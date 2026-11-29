@@ -1,3 +1,7 @@
+## Purpose
+
+Guard the images inside blog post bodies at source level, drafts included and without a build: every body image has alt text and is a local file within the 100 KB weight limit of the covers, checked by `scripts/check-seo-26.mjs` in CI and in the blog pipeline's draft step.
+
 ## ADDED Requirements
 
 ### Requirement: Every body image has alt text

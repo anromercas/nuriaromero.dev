@@ -24,7 +24,7 @@ Story [NRD-387](https://nuriaromerodev.atlassian.net/browse/NRD-387).
 |---|---|---|
 | create | `scripts/lib/blog-body-images.mjs` | `DEFAULT_MAX_BYTES`, `bodyImages(text)`, `bodyImageFailures(input)` |
 | create | `scripts/check-seo-26.mjs` | CLI: file args or all `src/content/blog/*.md`, `--root <dir>` for tests |
-| modify | `package.json` | `check:seo-26`, `check:seo-26:dist` (both `node scripts/check-seo-26.mjs`; no build needed), append `&& node scripts/check-seo-26.mjs` to `check:seo:dist` |
+| modify | `package.json` | `check:seo-26`: `pnpm build && node scripts/check-seo-26.mjs` (the `pnpm build &&` prefix every `check:seo-NN` carries, required by `tests/package-scripts.test.js`); `check:seo-26:dist`: `node scripts/check-seo-26.mjs`; append `&& node scripts/check-seo-26.mjs` to `check:seo:dist`. The script itself needs no build |
 | create | `tests/blog-body-images.test.js` | contract tests |
 | create | `tests/check-seo-26.test.js` | CLI tests on a `mktemp`-style temp root and on the repo |
 | modify | `.claude/skills/blog-pipeline/SKILL.md` | step 4 run list, first item (shared path routed to `app`) |
