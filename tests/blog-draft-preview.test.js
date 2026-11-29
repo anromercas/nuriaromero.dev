@@ -160,3 +160,15 @@ describe("production build with the switch set", () => {
     );
   });
 });
+
+describe("dev:borradores script", () => {
+  test("starts astro dev with the preview switch", async () => {
+    const pkg = JSON.parse(
+      await readFile(new URL("../package.json", import.meta.url), "utf8"),
+    );
+    assert.equal(
+      pkg.scripts["dev:borradores"],
+      "BLOG_DRAFT_PREVIEW=1 astro dev",
+    );
+  });
+});
