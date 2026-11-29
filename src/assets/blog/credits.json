@@ -68,6 +68,23 @@
         },
         "licence": "Imagen generada con IA para nuriaromero.dev"
       }
+    ],
+    "diferencia-entre-seo-y-sem.jpg": [
+      {
+        "origin": "Imagen generada con Google Flow (Nano Banana 2.1) para la mediateca de nuriaromero.dev, recortada a 16:9",
+        "libraryId": "negocio-local-planta-monedas-h-20261129-02",
+        "libraryFile": "social/mediateca/negocio-local/negocio-local-planta-monedas-h-20261129-02.jpg",
+        "source": "flow",
+        "model": "Nano Banana 2.1",
+        "generatedAt": "2026-11-29",
+        "crop": {
+          "left": 10,
+          "top": 0,
+          "width": 2731,
+          "height": 1536
+        },
+        "licence": "Imagen generada con IA para nuriaromero.dev"
+      }
     ]
   }
 }

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640" role="img" aria-labelledby="t d">
+  <title id="t">Zonas de una página de resultados de Google</title>
+  <desc id="d">Esquema con tres zonas: arriba los anuncios marcados como Patrocinado, que son SEM; en medio el mapa con tres negocios, que es SEO local; abajo los resultados normales, que son SEO.</desc>
+  <rect width="800" height="640" rx="24" fill="#0f172a"/>
+  <rect x="40" y="32" width="460" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+  <text x="68" y="61" font-family="system-ui, sans-serif" font-size="18" fill="#cbd5e1">fontanero sevilla</text>
+
+  <rect x="40" y="100" width="460" height="130" rx="14" fill="#081024" stroke="#facc15" stroke-width="2"/>
+  <text x="62" y="130" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#facc15">Patrocinado</text>
+  <rect x="62" y="146" width="300" height="12" rx="6" fill="#334155"/>
+  <rect x="62" y="168" width="400" height="10" rx="5" fill="#1e293b"/>
+  <rect x="62" y="194" width="260" height="12" rx="6" fill="#334155"/>
+
+  <rect x="40" y="250" width="460" height="170" rx="14" fill="#081024" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="62" y="270" width="160" height="130" rx="10" fill="#1e293b"/>
+  <circle cx="110" cy="310" r="8" fill="#38bdf8"/>
+  <circle cx="160" cy="340" r="8" fill="#38bdf8"/>
+  <circle cx="130" cy="370" r="8" fill="#38bdf8"/>
+  <rect x="242" y="282" width="200" height="12" rx="6" fill="#334155"/>
+  <rect x="242" y="324" width="180" height="12" rx="6" fill="#334155"/>
+  <rect x="242" y="366" width="210" height="12" rx="6" fill="#334155"/>
+
+  <rect x="40" y="440" width="460" height="170" rx="14" fill="#081024" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="62" y="464" width="320" height="12" rx="6" fill="#334155"/>
+  <rect x="62" y="486" width="400" height="10" rx="5" fill="#1e293b"/>
+  <rect x="62" y="524" width="280" height="12" rx="6" fill="#334155"/>
+  <rect x="62" y="546" width="380" height="10" rx="5" fill="#1e293b"/>
+  <rect x="62" y="580" width="240" height="10" rx="5" fill="#1e293b"/>
+
+  <g font-family="system-ui, sans-serif">
+    <text x="530" y="150" font-size="24" font-weight="700" fill="#facc15">SEM</text>
+    <text x="530" y="178" font-size="16" fill="#e2e8f0">Anuncios de Google Ads.</text>
+    <text x="530" y="200" font-size="16" fill="#e2e8f0">Pagas por cada clic.</text>
+
+    <text x="530" y="320" font-size="24" font-weight="700" fill="#38bdf8">SEO local</text>
+    <text x="530" y="348" font-size="16" fill="#e2e8f0">El mapa y tu ficha</text>
+    <text x="530" y="370" font-size="16" fill="#e2e8f0">de Google.</text>
+
+    <text x="530" y="510" font-size="24" font-weight="700" fill="#7dd3fc">SEO</text>
+    <text x="530" y="538" font-size="16" fill="#e2e8f0">Resultados normales.</text>
+    <text x="530" y="560" font-size="16" fill="#e2e8f0">No pagas por clic.</text>
+  </g>
+</svg>
