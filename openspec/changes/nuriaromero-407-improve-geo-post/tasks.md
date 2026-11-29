@@ -4,7 +4,7 @@
 
 ## 2. Outline (stop: Aprobación 2)
 
-- [ ] 2.1 [NRD-420 app] Write `esquema.md` with the nine-H2 outline of the design (sources diagram in the GEO section, Nervión example, FAQ from the measured PAA, byte-exact signal headings, offer last, placement and anchors of the two in-text links) and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
+- [x] 2.1 [NRD-420 app] Write `esquema.md` with the nine-H2 outline of the design (sources diagram in the GEO section, Nervión example, FAQ from the measured PAA, byte-exact signal headings, offer last, placement and anchors of the two in-text links) and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
 
 ## 3. Cover (stop: Aprobación 3)
 
