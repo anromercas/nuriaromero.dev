@@ -3,7 +3,7 @@
 - Slug: diferencia-entre-seo-y-sem
 - Palabra clave: diferencia entre seo y sem
 - Pregunta: ¿Qué diferencia hay entre SEO y SEM?
-- Objetivo de palabras: 1100
+- Objetivo de palabras: 1250
 - Estado: aprobado (2026-11-29)
 - Portada: diferencia-entre-seo-y-sem.jpg | alt: Maceta de barro con una planta joven a un lado y una pila de monedas al otro, sobre el mostrador de madera de una tienda de barrio con azulejos sevillanos al fondo | aprobada (2026-11-29)
 
@@ -44,3 +44,5 @@ El SEO es conseguir que tu web aparezca en los resultados normales de Google sin
 - Volúmenes de búsqueda en España, Google Ads vía DataForSEO: diferencia entre seo y sem 590/mes, seo y sem 880/mes, que es sem 390/mes, que es el seo y el sem 320/mes (consultado 2026-11-29)
 - Coste por clic medio en la provincia de Sevilla, Google Ads vía DataForSEO: peluqueria sevilla 0,71 €, fontanero sevilla 2,24 € (880 búsquedas/mes), dentista sevilla 5,51 € (consultado 2026-11-29)
 - Resultados de Google para «diferencia entre seo y sem», España, vía DataForSEO: AI Overview, preguntas relacionadas y top 10 (consultado 2026-11-29)
+- Acerca de las palabras clave negativas, Ayuda de Google Ads (https://support.google.com/google-ads/answer/2453972?hl=es) (consultado 2026-11-29)
+- Acerca del nivel de calidad de las campañas de búsqueda, Ayuda de Google Ads (https://support.google.com/google-ads/answer/6167118?hl=es): la experiencia en la página de destino es uno de sus tres componentes (consultado 2026-11-29)

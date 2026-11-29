@@ -15,6 +15,8 @@ La diferencia entre SEO y SEM está en cómo llegas a Google: con el SEO aparece
 
 En esta guía tienes las dos cosas explicadas sin jerga, una tabla para compararlas y un plan sencillo para un negocio de barrio en Sevilla.
 
+![Esquema de una página de resultados de Google: arriba los anuncios marcados como Patrocinado (SEM), en medio el mapa con tres negocios (SEO local) y abajo los resultados normales (SEO)](../../assets/blog/diferencia-entre-seo-y-sem-resultados.svg)
+
 ## ¿Qué es el SEO? Definición y un ejemplo de negocio de barrio
 
 El SEO es el trabajo para que tu web aparezca en los resultados normales de Google, los que no llevan la etiqueta de "Patrocinado", cuando alguien busca lo que ofreces. No pagas a Google por cada visita: inviertes en que tu web sea clara, rápida y útil para quien busca.
@@ -38,6 +40,16 @@ Las siglas vienen de Search Engine Marketing, "marketing en buscadores". Según 
 - "dentista sevilla": unos 5,51 € por clic.
 
 Son medias: lo que pagues tú puede subir o bajar según tu anuncio y la competencia de cada día.
+
+### Antes de pagar el primer anuncio
+
+Antes de gastar un euro en anuncios, revisa tres cosas:
+
+- **A quién te diriges.** Un anuncio para "fontanero urgente en Triana" no habla igual que uno para "reforma de baño".
+- **Qué te diferencia.** Si tu anuncio dice lo mismo que el de al lado, compites solo por precio.
+- **La página a la que llega el anuncio.** Pagas el clic aunque la persona se vaya. Si la página no dice qué haces, dónde y cómo contactarte, ese dinero se pierde. Google, además, tiene en cuenta la experiencia en esa página al valorar la calidad de tus anuncios.
+
+Un truco que ahorra dinero desde el primer día: las palabras clave negativas. Sirven para que tu anuncio no salga en búsquedas que no te interesan. Si eres fontanero, añadir "curso" o "trabajo" evita pagar clics de quien quiere aprender el oficio o busca empleo, no contratarte.
 
 ## SEO y SEM comparados: coste, plazo, duración y confianza
 
