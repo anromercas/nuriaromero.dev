@@ -1,18 +1,8 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: One structured idea queue
+### Requirement: An idea may carry a reference
 
-The repository SHALL hold one idea queue at `seo/contenido/ideas.json` with `version` 1 and an `ideas` array. Each idea MUST have `id`, `question`, `keyword`, `intent`, `volume` (number or null), `difficulty` (number or null), `target`, `pillar`, `score`, `source` with `name` and `date`, `status` and `added`. `status` MUST be one of `propuesta`, `aprobada`, `rechazada`, `en curso`, `publicada`. An idea MAY have `reference` with `url` and `date` (YYYY-MM-DD), and nothing else in it; an idea without `reference` SHALL serialise exactly as before.
-
-#### Scenario: Valid queue in the repository
-
-- **WHEN** the unit suite validates `seo/contenido/ideas.json`
-- **THEN** the file parses and every entry has all fields and a known status
-
-#### Scenario: Entry without a source
-
-- **WHEN** an entry has no `source.date`
-- **THEN** validation fails naming the entry and the field
+An idea in `seo/contenido/ideas.json` MAY have `reference` with `url` and `date` (YYYY-MM-DD), and nothing else in it. When present it SHALL be serialised right after `source`; an idea without `reference` SHALL serialise exactly as before.
 
 #### Scenario: Entry with a reference
 
@@ -23,8 +13,6 @@ The repository SHALL hold one idea queue at `seo/contenido/ideas.json` with `ver
 
 - **WHEN** a queue whose ideas have no `reference` is parsed and serialised
 - **THEN** the output is byte-identical to the serialisation before this change
-
-## ADDED Requirements
 
 ### Requirement: Reference blogs are listed in a versioned file
 
