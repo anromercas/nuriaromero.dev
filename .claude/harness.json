@@ -252,8 +252,10 @@
       "reportHour": 7,
       "reportSubjectPrefix": "[nuriaromero.dev]",
       "alerts": {
-        "enabled": true
+        "enabled": true,
+        "push": true
       },
+      "panelUrl": "https://claude.ai/artifact/JT8FJsSiAekeCnNRNSXAnA",
       "browserExceptions": [
         "gbp-insights"
       ]
