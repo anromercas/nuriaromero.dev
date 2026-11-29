@@ -25,6 +25,7 @@ Portfolio y web de servicios SEO local de Nuria Romero (nuriaromero.dev). Sitio 
 - Ramas: `feat/*` desde `develop`. `develop` se fusiona en `main` para publicar.
 - Commits: conventional commits. Sin `Co-Authored-By` ni atribución de IA.
 - Los cambios de comportamiento van con su test en `tests/`.
+- Scripts antes que pasos del modelo: todo lo determinista (leer y calcular datos, dar formato, comprobaciones con reglas fijas, generar ficheros como HTML o PDF) va en un script con tests, no lo hace el modelo, para ahorrar tokens del plan. El modelo solo decide y redacta. Al diseñar o cambiar una skill, un agente o un flujo de team-harness, ese trabajo pasa a un script.
 
 ## Prohibiciones
 
