@@ -83,6 +83,15 @@ The cover step of `.claude/skills/blog-pipeline/SKILL.md` SHALL say that the `- 
 - **WHEN** the skill test runs the marked scaffold block with its sample values and an approved outline
 - **THEN** the post is written with `draft: true`, as before
 
+### Requirement: The draft step checks the body images
+
+Step 4 (draft) of `.claude/skills/blog-pipeline/SKILL.md` SHALL run `node scripts/check-seo-26.mjs src/content/blog/<slug>.md` after writing the body and before the build, and SHALL fix any failure before asking for "Aprobación 4 (borrador)".
+
+#### Scenario: Skill runs the check in the draft step
+
+- **WHEN** the skill test reads the text between `## Step 4` and `## Step 5` of `SKILL.md`
+- **THEN** it finds `scripts/check-seo-26.mjs`
+
 ### Requirement: The topic step documents the accepted exports
 
 Step 1 of `.claude/skills/blog-pipeline/SKILL.md` SHALL say that `scripts/blog-shortlist.mjs` takes the saved exports in `.claude/state/seo/raw/<date>-<KEY>/` and `.claude/state/seo/ideas/<date>/` as they are, that informational keywords without question form are candidates, and that grouped variants and the "Fuera por intención" list are shown to the owner. `seo/contenido/README.md` SHALL list the accepted input shapes under "Entradas aceptadas".
