@@ -14,6 +14,9 @@ import {
   BLOCKING_STATUSES,
   dedupeCandidates,
   describeReason,
+  FRAME_WORDS,
+  intentCore,
+  groupNearDuplicates,
 } from "../scripts/lib/topic-dedup.mjs";
 
 const dir = new URL("./fixtures/blog-pipeline/dedup/", import.meta.url);
@@ -198,4 +201,148 @@ test("CLI applies --limit after de-duplication", () => {
     result.candidates.map((c) => c.question),
     ["¿Qué es un chatbot para una clínica?"],
   );
+});
+
+// --- NRD-386: near-duplicate intents ----------------------------------------
+
+const row = (question, volume, extra = {}) => ({
+  key: question,
+  question,
+  keyword: question,
+  volume,
+  sources: [{ name: "x", date: "2026-11-29" }],
+  variants: [],
+  ...extra,
+});
+
+test("intentCore drops frame words and stopwords and sorts", () => {
+  assert.ok(FRAME_WORDS.has("diferencia"));
+  assert.deepEqual(intentCore("¿Diferencia entre SEO y SEM?"), ["sem", "seo"]);
+  assert.deepEqual(intentCore("¿Qué es el SEO y el SEM?"), ["sem", "seo"]);
+  assert.deepEqual(intentCore("que es el seo"), ["seo"]);
+});
+
+test("owner's example: the two SEO/SEM questions become one group", () => {
+  const out = groupNearDuplicates([
+    row("¿Diferencia entre seo y sem?", 590),
+    row("¿Que es el seo y el sem?", 90),
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].question, "¿Diferencia entre seo y sem?");
+  assert.deepEqual(out[0].variants, [
+    {
+      question: "¿Que es el seo y el sem?",
+      keyword: "¿Que es el seo y el sem?",
+      volume: 90,
+      sources: [{ name: "x", date: "2026-11-29" }],
+    },
+  ]);
+});
+
+test("the highest volume is the primary, unknown last, ties keep the earlier one", () => {
+  const [a] = groupNearDuplicates([
+    row("¿Que es el seo y el sem?", null),
+    row("¿Diferencia entre seo y sem?", 40),
+  ]);
+  assert.equal(a.question, "¿Diferencia entre seo y sem?");
+  const [b] = groupNearDuplicates([
+    row("¿Diferencia entre seo y sem?", 40),
+    row("¿Que es el seo y el sem?", 40),
+  ]);
+  assert.equal(b.question, "¿Diferencia entre seo y sem?");
+});
+
+test("single-token cores and different intents stay apart", () => {
+  const single = groupNearDuplicates([
+    row("¿Que es el seo?", 100),
+    row("¿Que es el sem?", 90),
+  ]);
+  assert.equal(single.length, 2);
+  const different = groupNearDuplicates([
+    row("¿Como hacer seo local?", 100),
+    row("¿Que es el seo local?", 90),
+  ]);
+  assert.equal(different.length, 2);
+  assert.ok(different.every((c) => c.variants.length === 0));
+});
+
+test("a group takes the position of its primary and keeps the others in order", () => {
+  const out = groupNearDuplicates([
+    row("¿Cuanto cuesta una web?", 900),
+    row("¿Que es el seo y el sem?", 90),
+    row("¿Diferencia entre seo y sem?", 590),
+    row("¿Que tiempo hace?", 10),
+  ]);
+  assert.deepEqual(
+    out.map((c) => c.question),
+    [
+      "¿Cuanto cuesta una web?",
+      "¿Diferencia entre seo y sem?",
+      "¿Que tiempo hace?",
+    ],
+  );
+});
+
+const seoSem = ["--queue", path("ideas.json"), "--posts", path("posts")];
+const runSaved = (...extra) =>
+  spawnSync(
+    process.execPath,
+    [
+      "scripts/blog-shortlist.mjs",
+      new URL(
+        "./fixtures/blog-pipeline/saved/2026-11-29-ideas/labs-keyword-ideas.json",
+        import.meta.url,
+      ).pathname,
+      new URL(
+        "./fixtures/blog-pipeline/saved/2026-11-29-ideas/labs-related-keywords.json",
+        import.meta.url,
+      ).pathname,
+      ...seoSem,
+      ...extra,
+    ],
+    { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
+  );
+
+test("CLI prints one candidate for the pair and lists it under Variantes agrupadas", () => {
+  const out = runSaved();
+  assert.equal(out.status, 0, out.stderr);
+  const [table, rest] = out.stdout.split("### Variantes agrupadas");
+  assert.match(table, /¿Diferencia entre seo y sem\?/);
+  assert.doesNotMatch(table, /¿Que es el seo y el sem\?/);
+  const [groups, afterGroups] = rest.split("### Descartadas");
+  assert.match(
+    groups,
+    /\| Pregunta principal \| Variantes \|\n\| --- \| --- \|\n\| ¿Diferencia entre seo y sem\? \| ¿Que es el seo y el sem\? \(90\) \|/,
+  );
+  assert.match(afterGroups, /### Fuera por intención/);
+});
+
+test("CLI prints Ninguna when no group exists", () => {
+  const out = spawnSync(
+    process.execPath,
+    ["scripts/blog-shortlist.mjs", path("keywords.json"), ...seoSem],
+    { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
+  );
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(
+    out.stdout,
+    /### Variantes agrupadas\n\nNinguna\n\n### Descartadas/,
+  );
+});
+
+test("CLI --limit counts groups and --json carries the variants", () => {
+  const out = runSaved("--json", "--limit", "1");
+  assert.equal(out.status, 0, out.stderr);
+  const result = JSON.parse(out.stdout);
+  assert.equal(result.candidates.length, 1);
+  const [only] = result.candidates;
+  assert.equal(only.question, "¿Diferencia entre seo y sem?");
+  assert.deepEqual(
+    only.variants.map((v) => [v.question, v.volume]),
+    [["¿Que es el seo y el sem?", 90]],
+  );
+});
+
+test("CLI output is byte-identical across runs with groups", () => {
+  assert.equal(runSaved().stdout, runSaved().stdout);
 });

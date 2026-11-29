@@ -68,3 +68,35 @@ The publish step SHALL hand the draft branch to the team-harness PR flow (PR int
 
 - **WHEN** the skill test scans `SKILL.md`
 - **THEN** it finds `publish-approved` in step 5 with the statement that only the owner applies it, and finds no instruction to add the label
+
+### Requirement: The skill states what --cover expects
+
+The cover step of `.claude/skills/blog-pipeline/SKILL.md` SHALL say that the `- Portada:` value is the bare file name of the image saved in `src/assets/blog/`, and the draft step SHALL say, next to the marked scaffold block, that `--cover` takes exactly that file name without a path, with a real example (`--cover "diferencia-entre-seo-y-sem.jpg"` for `src/assets/blog/diferencia-entre-seo-y-sem.jpg`).
+
+#### Scenario: Draft step explains --cover
+
+- **WHEN** the skill test reads the text of step 4 of `SKILL.md`
+- **THEN** it finds that `--cover` takes only the file name, the folder `src/assets/blog/` and the example `diferencia-entre-seo-y-sem.jpg`
+
+#### Scenario: Marked scaffold block still runs
+
+- **WHEN** the skill test runs the marked scaffold block with its sample values and an approved outline
+- **THEN** the post is written with `draft: true`, as before
+
+### Requirement: The draft step checks the body images
+
+Step 4 (draft) of `.claude/skills/blog-pipeline/SKILL.md` SHALL run `node scripts/check-seo-26.mjs src/content/blog/<slug>.md` after writing the body and before the build, and SHALL fix any failure before asking for "Aprobación 4 (borrador)".
+
+#### Scenario: Skill runs the check in the draft step
+
+- **WHEN** the skill test reads the text between `## Step 4` and `## Step 5` of `SKILL.md`
+- **THEN** it finds `scripts/check-seo-26.mjs`
+
+### Requirement: The topic step documents the accepted exports
+
+Step 1 of `.claude/skills/blog-pipeline/SKILL.md` SHALL say that `scripts/blog-shortlist.mjs` takes the saved exports in `.claude/state/seo/raw/<date>-<KEY>/` and `.claude/state/seo/ideas/<date>/` as they are, that informational keywords without question form are candidates, and that grouped variants and the "Fuera por intención" list are shown to the owner. `seo/contenido/README.md` SHALL list the accepted input shapes under "Entradas aceptadas".
+
+#### Scenario: Skill and README name the inputs
+
+- **WHEN** the skill test reads step 1 of `SKILL.md` and `seo/contenido/README.md`
+- **THEN** step 1 names `.claude/state/seo/raw/` and "variantes", and the README has an "Entradas aceptadas" section naming Keyword Ideas, Related Keywords and People Also Ask

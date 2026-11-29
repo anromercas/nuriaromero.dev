@@ -67,6 +67,56 @@ The target question appears where a person would say it. No keyword lists, place
 
 The body ends with a practical next step. The post layout already renders "Reserva una llamada" with the booking link, so the body adds no booking block and no second CTA.
 
+## Long-tail titles
+
+Titles use the words a business owner types, as a full long-tail query. Patterns that work (reference: the topics of danillamazares.com/blog, an experienced SEO, adapted to Seville):
+
+- "Cómo + verb": "Cómo aparecer primero en Google Maps con tu negocio en Sevilla".
+- "Qué es X": "Qué es el GEO y por qué importa a un negocio local".
+- "X para [sector]": "Estrategias de marketing para clínicas en Sevilla".
+- Comparisons: "Diferencia entre SEO y SEM: cuál le conviene a un negocio local".
+
+The slug is the keyword without stop words or years. No year in the title unless the body was really updated that year (see "Dates are real").
+
+## Choosing keywords
+
+The keyword of a post comes from data, not intuition:
+
+1. Take the candidate from `seo/contenido/ideas.json` or from a reference topic.
+2. Check its real search volume in Spain (Google Ads through DataForSEO) and record it with its source and date in `tema.md`.
+3. Check that no other page owns it (ADR 0012).
+4. Build the outline with `claude-seo:seo-content-brief`, `claude-seo:seo-sxo` and `claude-seo:seo-geo`: secondary keywords, People Also Ask questions for the H2 and FAQ, and what the top 10 lacks.
+
+## Post structure
+
+A post that answers fast and is easy to scan:
+
+- `## Respuesta corta` first, then one H2 per question the reader has, phrased as that question when natural.
+- Numbered steps for anything the reader does; a table when two things are compared.
+- At least one concrete, practical tip the reader can apply today (for example, negative keywords in Google Ads).
+- Local figures with a source when they exist (cost per click in Seville, search volume).
+- One original explanatory image or diagram when it helps, never a screenshot of a third-party interface passed off as ours.
+- `## Preguntas frecuentes` with H3 questions taken from People Also Ask.
+
+## Honest examples
+
+Experience makes a post credible, but it has to be true.
+
+- A hypothetical example is allowed when it reads as one: "Pongamos que tienes una fontanería en Triana…".
+- A real case (a client, someone the owner knows) only with that person's permission and without names or personal data.
+- Never an invented story, anecdote, client or result told as if it were real.
+
+- Do: "Pongamos que tienes una peluquería en Nervión y pagas 0,71 € por clic…"
+- Don't: "Un cliente mío duplicó sus llamadas en un mes con Google Ads." (when it did not happen)
+
+## Patterns we do not copy
+
+Some habits of other SEO blogs clash with this guide:
+
+- Promising income or results ("gana dinero con…").
+- A year in the title over an old body.
+- Stacked CTA banners, coupons or affiliate links inside the body.
+
 ## Checklist
 
 Mark each item meets / does not meet on a draft or a published post.
@@ -79,3 +129,5 @@ Mark each item meets / does not meet on a draft or a published post.
 6. Every figure or claim has a source listed in `esquema.md`; no invented testimonials or clients.
 7. The brand appears only as "Nuria Romero".
 8. Keywords read naturally; the close points to booking a call without a duplicate CTA block.
+9. The title is a long-tail query with real volume recorded in `tema.md`, owned by no other page.
+10. Examples are true or clearly hypothetical, and the post has at least one practical tip the reader can apply.

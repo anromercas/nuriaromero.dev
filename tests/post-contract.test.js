@@ -145,3 +145,18 @@ test("postContract ignores Astro asset hashes in JSON-LD URLs, not file names", 
   assert.deepEqual(a, c);
   assert.notDeepEqual(a, other);
 });
+
+test("postContract drops Astro hashes that contain underscores (NRD-383)", () => {
+  const withImage = (image) =>
+    page.replace(
+      '{"@type":"Article","headline":"Mi post"}',
+      JSON.stringify({ "@type": "Article", headline: "Mi post", image }),
+    );
+  const url = (file) => `https://nuriaromero.dev/_astro/${file}`;
+  const local = postContract(
+    withImage(url("portada.Q83wBxj__ZADs5Q.jpg")),
+  ).jsonld;
+  const ci = postContract(withImage(url("portada.Q83wBxj__QQU3s.jpg"))).jsonld;
+  assert.deepEqual(local, ci);
+  assert.match(JSON.stringify(local), /_astro\/portada\.jpg/);
+});

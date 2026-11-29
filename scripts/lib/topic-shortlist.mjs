@@ -1,7 +1,7 @@
 // Turns normalised keyword-data exports into a deterministic shortlist of
-// question-shaped blog topics.
+// blog topics (question-shaped by default, informational with admit).
 import { normaliseTerm } from "./keyword-ownership.mjs";
-import { isQuestion } from "./keyword-data.mjs";
+import { admissionOf } from "./topic-intent.mjs";
 import { classifyTopic } from "./blog-pillars.mjs";
 
 const KIND_PRIORITY = ["client-question", "paa", "gsc", "keyword"];
@@ -14,11 +14,6 @@ function questionOf(item) {
   const text = item.keyword.trim();
   return `¿${text.charAt(0).toUpperCase()}${text.slice(1)}?`;
 }
-
-const isCandidate = (item) =>
-  item.kind === "paa" ||
-  item.kind === "client-question" ||
-  isQuestion(item.question ?? item.keyword);
 
 const maxOf = (a, b) => (a === null ? b : b === null ? a : Math.max(a, b));
 const minOf = (a, b) => (a === null ? b : b === null ? a : Math.min(a, b));
@@ -33,12 +28,19 @@ function compareNullsLast(a, b, direction) {
 export function shortlistTopics(datasets, options = {}) {
   const limit = options.limit ?? DEFAULT_LIMIT;
   const merged = new Map();
-  const skipped = new Set();
+  const admit = options.admit ?? "question";
+  const skipped = new Map();
 
   for (const dataset of datasets) {
     for (const item of dataset.items) {
-      if (!isCandidate(item)) {
-        skipped.add(normaliseTerm(item.keyword));
+      const admission = admissionOf(item, admit);
+      if (!admission.admitted) {
+        const norm = normaliseTerm(item.keyword);
+        if (!skipped.has(norm))
+          skipped.set(norm, {
+            keyword: item.keyword,
+            reason: admission.reason,
+          });
         continue;
       }
       const question = questionOf(item);
@@ -79,6 +81,7 @@ export function shortlistTopics(datasets, options = {}) {
     const fit = classifyTopic(`${c.question} ${c.keyword}`);
     return {
       ...c,
+      variants: [],
       pillar: fit?.pillar ?? null,
       target: fit?.target ?? null,
       fit: fit ? 1 : 0,
@@ -98,6 +101,11 @@ export function shortlistTopics(datasets, options = {}) {
 
   return {
     candidates: candidates.slice(0, limit),
-    skipped: { notQuestion: skipped.size },
+    skipped: {
+      notQuestion: skipped.size,
+      excluded: [...skipped.values()].sort((a, b) =>
+        a.keyword.localeCompare(b.keyword, "es"),
+      ),
+    },
   };
 }
