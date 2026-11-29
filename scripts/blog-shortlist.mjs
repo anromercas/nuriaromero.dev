@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { normaliseKeywordData } from "./lib/keyword-data.mjs";
 import { shortlistTopics } from "./lib/topic-shortlist.mjs";
+import { describeExclusion } from "./lib/topic-intent.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
 import { dedupeCandidates, describeReason } from "./lib/topic-dedup.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
@@ -62,7 +63,10 @@ for (const file of files) {
   }
 }
 
-const pool = shortlistTopics(datasets, { limit: Infinity });
+const pool = shortlistTopics(datasets, {
+  limit: Infinity,
+  admit: "informational",
+});
 let dedup;
 try {
   dedup = dedupeCandidates(pool.candidates, {
@@ -114,6 +118,12 @@ if (asJson) {
         `| ${cell(candidate.question)} | ${cell(describeReason(reason))} |`,
       );
   }
-  lines.push("", `Sin forma de pregunta: ${result.skipped.notQuestion}`);
+  lines.push("", "### Fuera por intención", "");
+  if (result.skipped.excluded.length === 0) lines.push("Ninguna");
+  else {
+    lines.push("| Palabra clave | Motivo |", "| --- | --- |");
+    for (const { keyword, reason } of result.skipped.excluded)
+      lines.push(`| ${cell(keyword)} | ${cell(describeExclusion(reason))} |`);
+  }
   console.log(lines.join("\n"));
 }
