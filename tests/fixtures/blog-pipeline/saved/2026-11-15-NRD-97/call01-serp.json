@@ -1,0 +1,28 @@
+{
+  "note": "Condensed extract of the raw response (trimmed fixture).",
+  "call": 1,
+  "endpoint": "serp_organic_live_advanced",
+  "keyword": "plan seo sevilla",
+  "location": "Seville,Andalusia,Spain",
+  "language": "es",
+  "device": "mobile",
+  "depth": 10,
+  "id": "11151152-2687-0139-0000-0fbb2020af71",
+  "status": "20000 Ok.",
+  "paa": {
+    "present": true,
+    "questions": [
+      "¿Qué es un servicio SEO?",
+      "¿Cuáles son los 4 pilares del SEO?"
+    ]
+  },
+  "local_pack": { "present": false },
+  "organic": [
+    {
+      "pos": 1,
+      "domain": "seosevilla.com",
+      "title": "Landing Page Sevilla",
+      "type": "service page"
+    }
+  ]
+}

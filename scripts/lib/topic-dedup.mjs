@@ -81,3 +81,64 @@ export function dedupeCandidates(candidates, context) {
   }
   return { kept, dropped };
 }
+
+// Words that frame a question without naming its topic.
+export const FRAME_WORDS = new Set(
+  "que es son cual cuales como diferencia diferencias entre hay significa significado definicion vs versus o".split(
+    " ",
+  ),
+);
+
+export function intentCore(text) {
+  return topicTokens(text).filter((token) => !FRAME_WORDS.has(token));
+}
+
+const MIN_CORE_TOKENS = 2;
+
+const volumeRank = (volume) => (volume === null ? -1 : volume);
+
+/**
+ * Groups candidates whose intent core is the same set of at least two tokens.
+ * The primary is the highest-volume member (unknown last, ties keep the
+ * earlier one) and takes its own position; the rest become its `variants`.
+ */
+export function groupNearDuplicates(candidates) {
+  const groups = new Map();
+  const order = [];
+  for (const candidate of candidates) {
+    const core = intentCore(candidate.question);
+    const key = core.length >= MIN_CORE_TOKENS ? core.join(" ") : null;
+    if (key === null) {
+      order.push([candidate]);
+    } else if (groups.has(key)) {
+      groups.get(key).push(candidate);
+    } else {
+      const members = [candidate];
+      groups.set(key, members);
+      order.push(members);
+    }
+  }
+  const primaries = order.map((members) => {
+    let primary = members[0];
+    for (const member of members)
+      if (volumeRank(member.volume) > volumeRank(primary.volume))
+        primary = member;
+    const variants = members
+      .filter((member) => member !== primary)
+      .map(({ question, keyword, volume, sources }) => ({
+        question,
+        keyword,
+        volume,
+        sources,
+      }));
+    return { primary, variants };
+  });
+  // Each group sits where its primary sat in the input.
+  const position = new Map(candidates.map((c, index) => [c, index]));
+  return primaries
+    .sort((a, b) => position.get(a.primary) - position.get(b.primary))
+    .map(({ primary, variants }) => ({
+      ...primary,
+      variants: [...(primary.variants ?? []), ...variants],
+    }));
+}

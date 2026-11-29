@@ -1,0 +1,7 @@
+{
+  "call": 10,
+  "endpoint": "serp_organic_live_advanced",
+  "keyword": "automatización de procesos sevilla",
+  "status": "ERROR: API Error: Internal SE Server Error. (Code: 40101)",
+  "note": "counted against the cap; retry scheduled once"
+}
