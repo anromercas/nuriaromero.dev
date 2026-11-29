@@ -1,0 +1,30 @@
+{
+  "version": "0.1.20240801",
+  "status_code": 20000,
+  "tasks": [
+    {
+      "status_code": 20000,
+      "data": {
+        "api": "dataforseo_labs",
+        "function": "google/related_keywords/live"
+      },
+      "result": [
+        {
+          "seed_keyword": "seo",
+          "datetime": "2026-11-29 08:00:00 +00:00",
+          "items": [
+            {
+              "keyword_data": {
+                "keyword": "que es el seo y el sem",
+                "keyword_info": { "search_volume": 90 },
+                "keyword_properties": { "keyword_difficulty": 28 },
+                "search_intent_info": { "main_intent": "informational" }
+              },
+              "depth": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

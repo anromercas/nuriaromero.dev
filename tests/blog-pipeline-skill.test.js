@@ -197,3 +197,24 @@ test("step 4 explains that --cover takes only the file name", () => {
   assert.ok(step4.includes("src/assets/blog/"));
   assert.ok(step4.includes("diferencia-entre-seo-y-sem.jpg"));
 });
+
+test("step 1 documents the saved exports and the grouped variants", () => {
+  const text = skill();
+  const step1 = text.indexOf("## Step 1");
+  const topic = text.slice(step1, text.indexOf("## Step 2"));
+  assert.ok(topic.includes(".claude/state/seo/raw/"));
+  assert.ok(topic.includes(".claude/state/seo/ideas/"));
+  assert.ok(topic.includes("variantes"));
+  assert.ok(topic.includes("Fuera por intención"));
+});
+
+test("the content README lists the accepted shortlist inputs", () => {
+  const text = read("seo/contenido/README.md");
+  const start = text.indexOf("## Entradas aceptadas");
+  assert.ok(start >= 0, "README needs an Entradas aceptadas section");
+  const next = text.indexOf("\n## ", start + 1);
+  const section = text.slice(start, next < 0 ? undefined : next);
+  assert.ok(section.includes("Keyword Ideas"));
+  assert.ok(section.includes("Related Keywords"));
+  assert.ok(section.includes("People Also Ask"));
+});
