@@ -4,7 +4,7 @@
 
 ## 2. Outline (stop: Aprobación 2)
 
-- [ ] 2.1 [NRD-412 app] Write `esquema.md` with the ten-H2 outline of the design (diagram, illustrative case, FAQ, byte-exact signal headings) and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
+- [x] 2.1 [NRD-412 app] Write `esquema.md` with the ten-H2 outline of the design (diagram, illustrative case, FAQ, byte-exact signal headings) and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
 
 ## 3. Cover (stop: Aprobación 3)
 
