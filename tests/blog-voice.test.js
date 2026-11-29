@@ -35,6 +35,11 @@ test("guide exists with every rule heading", () => {
     "Direct answer first",
     "One brand",
     "Close",
+    "Long-tail titles",
+    "Choosing keywords",
+    "Post structure",
+    "Honest examples",
+    "Patterns we do not copy",
     "Checklist",
   ]) {
     assert.match(
@@ -55,6 +60,24 @@ test("never-promise rule covers position, AI mentions and guarantees", () => {
 test("brand string matches SITE.name", () => {
   assert.ok(siteName, "SITE.name not found in src/data/site.ts");
   assert.ok(section(guide(), "One brand").includes(`"${siteName}"`));
+});
+
+test("honest-examples rule forbids invented stories told as real", () => {
+  const body = section(guide(), "Honest examples");
+  assert.match(
+    body,
+    /hypothetical/i,
+    "rule must allow labelled hypothetical examples",
+  );
+  assert.match(body, /permission/i, "real cases need permission");
+  assert.match(body, /invented/i, "rule must forbid invented stories");
+});
+
+test("choosing-keywords rule names the SEO skills and real volume", () => {
+  const body = section(guide(), "Choosing keywords");
+  assert.match(body, /seo-content-brief/, "rule must name the brief skill");
+  assert.match(body, /volume/i, "rule must ask for real search volume");
+  assert.match(body, /ADR 0012/, "rule must point to keyword ownership");
 });
 
 test("checklist has 5 to 10 items", () => {
