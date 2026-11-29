@@ -85,6 +85,19 @@ export function validateIdea(idea) {
   if (!isText(idea.source?.date)) bad("source.date", "required");
   else if (!DATE.test(idea.source.date))
     bad("source.date", "must be YYYY-MM-DD");
+  if (idea.reference !== undefined) {
+    const ref = idea.reference;
+    if (ref === null || typeof ref !== "object" || Array.isArray(ref))
+      bad("reference", "must be an object");
+    else {
+      if (!isText(ref.url)) bad("reference.url", "required");
+      if (!isText(ref.date) || !DATE.test(ref.date))
+        bad("reference.date", "must be YYYY-MM-DD");
+      for (const key of Object.keys(ref))
+        if (key !== "url" && key !== "date")
+          bad("reference", `unexpected field "${key}"`);
+    }
+  }
   if (!IDEA_STATUSES.includes(idea.status))
     bad("status", `must be one of ${IDEA_STATUSES.join(", ")}`);
   if (!isText(idea.added) || !DATE.test(idea.added))
@@ -167,6 +180,7 @@ export function mergeIdeas(queue, candidates, context) {
       pillar: candidate.pillar,
       score: scoreIdea(candidate),
       source: { name: source.name, date: source.date },
+      ...(candidate.reference ? { reference: candidate.reference } : {}),
       status: "propuesta",
       added: context.date,
     });
@@ -226,11 +240,17 @@ export function serializeQueue(queue) {
     )
     .map((idea) => {
       const out = {};
-      for (const field of FIELD_ORDER)
+      for (const field of FIELD_ORDER) {
         out[field] =
           field === "source"
             ? { name: idea.source.name, date: idea.source.date }
             : idea[field];
+        if (field === "source" && idea.reference)
+          out.reference = {
+            url: idea.reference.url,
+            date: idea.reference.date,
+          };
+      }
       return out;
     });
   return JSON.stringify({ version: 1, ideas: ordered }, null, 2) + "\n";

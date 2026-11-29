@@ -178,3 +178,104 @@ test("the repository queue validates", () => {
   );
   assert.doesNotThrow(() => parseIdeaQueue(json));
 });
+
+const refDir = new URL("./fixtures/blog-pipeline/references/", import.meta.url)
+  .pathname;
+const refFixture = (name) => join(refDir, name);
+const seedsFile = (ws, keyword) => {
+  const seeds = JSON.parse(readFileSync(refFixture("seeds-ok.json"), "utf8"));
+  seeds.posts[0].keyword = keyword;
+  const file = join(ws.dir, "seeds.json");
+  writeFileSync(file, JSON.stringify(seeds));
+  return file;
+};
+const seedArgs = (ws, keyword) => [
+  "--date",
+  "2026-11-30",
+  "--references",
+  refFixture("referencias.json"),
+  "--seeds",
+  seedsFile(ws, keyword),
+  refFixture("export-seed-volume.json"),
+];
+
+test("a seed with measured volume becomes a proposal carrying its reference", () => {
+  const ws = workspace();
+  const result = refresh(ws, seedArgs(ws, "seo para restaurantes en sevilla"));
+  assert.equal(result.status, 0, result.stderr);
+  const idea = parseIdeaQueue(
+    JSON.parse(readFileSync(ws.queue, "utf8")),
+  ).ideas.find((i) => i.keyword === "seo para restaurantes en sevilla");
+  assert.equal(idea.status, "propuesta");
+  assert.equal(idea.volume, 30);
+  assert.deepEqual(idea.source, {
+    name: "dataforseo:keyword-overview",
+    date: "2026-11-30",
+  });
+  assert.deepEqual(idea.reference, {
+    url: "https://danillamazares.com/blog/seo-restaurantes/",
+    date: "2026-11-30",
+  });
+  assert.match(result.stdout, /### Semillas de blogs de referencia/);
+  assert.match(result.stdout, /añadida como seo-para-restaurantes-en-sevilla/);
+});
+
+test("a seed without volume adds nothing and is reported as pending", () => {
+  const ws = workspace();
+  const before = readFileSync(ws.queue, "utf8");
+  const result = refresh(ws, seedArgs(ws, "seo para abogados en sevilla"));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /pendiente de medir/);
+  const ideas = parseIdeaQueue(
+    JSON.parse(readFileSync(ws.queue, "utf8")),
+  ).ideas;
+  assert.ok(!ideas.some((i) => i.reference));
+  assert.ok(!ideas.some((i) => i.keyword === "seo para abogados en sevilla"));
+  assert.ok(before.length > 0);
+});
+
+test("a seed on another page's keyword is discarded with the owner", () => {
+  const ws = workspace();
+  const result = refresh(ws, seedArgs(ws, "seo local sevilla"));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /descartada: Intención con página propietaria: \/seo-local-sevilla\//,
+  );
+  const ideas = parseIdeaQueue(
+    JSON.parse(readFileSync(ws.queue, "utf8")),
+  ).ideas;
+  assert.ok(!ideas.some((i) => i.reference));
+  assert.ok(!ideas.some((i) => i.keyword === "seo local sevilla"));
+});
+
+test("a run without --seeds prints no seeds section and stores no reference", () => {
+  const ws = workspace();
+  const result = refresh(ws, [
+    "--date",
+    "2026-11-23",
+    fixture("export-week1.json"),
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(!result.stdout.includes("Semillas"));
+  assert.ok(!readFileSync(ws.queue, "utf8").includes('"reference"'));
+});
+
+test("an invalid seed file exits 1 naming the file and leaves the queue untouched", () => {
+  const ws = workspace();
+  const before = readFileSync(ws.queue, "utf8");
+  const result = refresh(ws, [
+    "--date",
+    "2026-11-30",
+    "--references",
+    refFixture("referencias.json"),
+    "--seeds",
+    refFixture("seeds-foreign-url.json"),
+  ]);
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stderr,
+    /blog-ideas-refresh: .*seeds-foreign-url\.json: post 1/,
+  );
+  assert.equal(readFileSync(ws.queue, "utf8"), before);
+});
