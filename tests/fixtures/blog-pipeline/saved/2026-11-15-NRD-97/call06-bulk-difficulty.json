@@ -1,0 +1,10 @@
+{
+  "call": 6,
+  "endpoint": "dataforseo_labs_bulk_keyword_difficulty",
+  "location": "Spain",
+  "language": "es",
+  "id": "11151153-2687-0392-0000-21055d63849a",
+  "status": "20000 Ok. total_count 2",
+  "values": { "experto seo sevilla": 0, "paginas web sevilla": 22 },
+  "no_value_returned": ["plan seo sevilla"]
+}

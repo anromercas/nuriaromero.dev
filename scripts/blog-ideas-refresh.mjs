@@ -5,7 +5,7 @@
 // "Ideas para el blog" report section.
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
-import { basename } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { normaliseKeywordData } from "./lib/keyword-data.mjs";
 import { shortlistTopics } from "./lib/topic-shortlist.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
@@ -52,8 +52,11 @@ for (const file of files) {
       normaliseKeywordData(JSON.parse(readFileSync(file, "utf8")), {
         date,
         file: basename(file),
+        folder: basename(dirname(resolve(file))),
       }),
     );
+    const notice = datasets.at(-1).notice;
+    if (notice) console.error(`blog-ideas-refresh: ${notice}`);
   } catch (error) {
     fail(`${file}: ${error.message}`);
   }
