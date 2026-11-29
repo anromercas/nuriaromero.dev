@@ -82,10 +82,11 @@ export function assertPostStructure(html, bookingUrl) {
 }
 
 // Astro names built assets `/_astro/<name>.<hash>.<ext>` (hash `<a>` or
-// `<a>_<b>`). The transform part differs between platforms, so the contract
-// keeps the file name and drops the hash.
+// `<a>_<b>`, and either part may itself contain `_` or `-`, as in
+// `Q83wBxj__ZADs5Q`). The transform part differs between platforms, so the
+// contract keeps the file name and drops the hash.
 const ASTRO_ASSET_HASH =
-  /(\/_astro\/[^/"'\s]+?)\.[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)?(\.[a-z0-9]+)(?=$|[?#"'\s])/g;
+  /(\/_astro\/[^/"'\s]+?)\.[A-Za-z0-9_-]+(\.[a-z0-9]+)(?=$|[?#"'\s])/g;
 
 function stripAssetHashes(value) {
   if (typeof value === "string") {
