@@ -73,12 +73,27 @@ test("publishedPosts ignores changes that do not publish", () => {
   const none = [
     { path: A, before: null, after: draft },
     { path: A, before: draft, after: draft + "more" },
-    { path: A, before: flipped, after: flipped + "more" },
     { path: "src/content/blog/b.md", before: flipped, after: flipped },
     { path: A, before: draft, after: null },
     { path: "src/pages/x.md", before: null, after: removed },
   ];
   assert.deepEqual(publishedPosts(none), []);
+});
+
+test("publishedPosts lists a content change to a published post as revised", () => {
+  assert.deepEqual(
+    publishedPosts([{ path: A, before: flipped, after: flipped + "more" }]),
+    [{ path: A, reason: "revised" }],
+  );
+  assert.deepEqual(
+    publishedPosts([{ path: A, before: removed, after: removed + "more" }]),
+    [{ path: A, reason: "revised" }],
+  );
+  // unchanged content (for example a pure rename) is not a revision
+  assert.deepEqual(
+    publishedPosts([{ path: A, before: removed, after: removed }]),
+    [],
+  );
 });
 
 test("publishedPosts is fail-closed for nested paths, other extensions and special files", () => {
@@ -127,7 +142,7 @@ test("before side treats ambiguous draft values as draft", () => {
     publishedPosts([
       { path: A, before: fm("draft: false # x"), after: removed },
     ]),
-    [],
+    [{ path: A, reason: "revised" }],
   );
 });
 
@@ -157,12 +172,28 @@ test("checkPublishApproval blocks without the label and names path and label", (
   assert.match(ok.message, /approved by the GitHub label "publish-approved"/);
 });
 
+test("checkPublishApproval blocks a revised post without the label", () => {
+  const changes = [{ path: A, before: removed, after: removed + "more" }];
+  const blocked = checkPublishApproval({ changes, labels: [] });
+  assert.equal(blocked.ok, false);
+  assert.equal(
+    blocked.message,
+    `Publish approval guard: ${A} revises a published post and the PR lacks the GitHub label "publish-approved". Only the owner adds it.`,
+  );
+  const ok = checkPublishApproval({ changes, labels: [PUBLISH_LABEL] });
+  assert.equal(ok.ok, true);
+  assert.equal(
+    ok.message,
+    `Publish approval guard: ${A} revises a published post, approved by the GitHub label "publish-approved".`,
+  );
+});
+
 test("checkPublishApproval passes with nothing published and no labels", () => {
   const r = checkPublishApproval({ changes: [], labels: [] });
   assert.equal(r.ok, true);
   assert.equal(
     r.message,
-    "Publish approval guard: no blog post goes from draft to published in this PR.",
+    "Publish approval guard: no blog post is published or revised in this PR.",
   );
 });
 
@@ -234,7 +265,64 @@ test("CLI: body-only edit of a draft exits 0", () => {
   try {
     const r = runCli(dir, { BASE_SHA: base, HEAD_SHA: head, PR_LABELS: "[]" });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /no blog post goes from draft to published/);
+    assert.match(r.stdout, /no blog post is published or revised/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function setupPublished(headContent) {
+  const dir = mkdtempSync(join(tmpdir(), "publish-guard-"));
+  git(dir, "init", "-q", "-b", "main");
+  mkdirSync(join(dir, "src/content/blog"), { recursive: true });
+  writeFileSync(join(dir, A), removed);
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "base");
+  const base = git(dir, "rev-parse", "HEAD");
+  git(dir, "checkout", "-q", "-b", "feature");
+  writeFileSync(join(dir, A), headContent);
+  git(dir, "commit", "-q", "--allow-empty", "-am", "revise");
+  return { dir, base, head: git(dir, "rev-parse", "HEAD") };
+}
+
+test("CLI: body-only edit of a published post without label exits 1", () => {
+  const { dir, base, head } = setupPublished(removed + "more\n");
+  try {
+    const r = runCli(dir, { BASE_SHA: base, HEAD_SHA: head, PR_LABELS: "[]" });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(
+      r.stderr,
+      /src\/content\/blog\/a\.md revises a published post/,
+    );
+    assert.match(r.stderr, /publish-approved/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: body-only edit of a published post with label exits 0", () => {
+  const { dir, base, head } = setupPublished(removed + "more\n");
+  try {
+    const r = runCli(dir, {
+      BASE_SHA: base,
+      HEAD_SHA: head,
+      PR_LABELS: '["publish-approved"]',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /revises a published post, approved by/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: renaming a published post without changing it lists nothing", () => {
+  const { dir, base } = setupPublished(removed);
+  try {
+    git(dir, "mv", A, "src/content/blog/renamed.md");
+    git(dir, "commit", "-q", "-m", "rename");
+    const head = git(dir, "rev-parse", "HEAD");
+    const r = runCli(dir, { BASE_SHA: base, HEAD_SHA: head, PR_LABELS: "[]" });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
