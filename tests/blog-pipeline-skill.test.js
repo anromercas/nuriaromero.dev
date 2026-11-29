@@ -241,3 +241,18 @@ test("step 4 tells the owner to open the local draft preview", () => {
   assert.ok(step4.includes("pnpm dev:borradores"));
   assert.ok(step4.includes("/blog/<slug>/"));
 });
+
+test("step 0, the README and the SEO brief name the reference blogs list", () => {
+  const text = skill();
+  const step0 = text.indexOf("## Step 0");
+  const section = text.slice(step0, text.indexOf("## Step 1"));
+  assert.ok(section.includes("seo/contenido/referencias.json"));
+  assert.ok(section.includes("volumen"));
+  assert.ok(
+    read("seo/contenido/README.md").includes("seo/contenido/referencias.json"),
+  );
+  const brief = read(".claude/harness/seo.md");
+  const refresh = brief.slice(brief.indexOf("## Weekly blog idea refresh"));
+  assert.ok(refresh.includes("seo/contenido/referencias.json"));
+  assert.ok(refresh.includes("--seeds"));
+});

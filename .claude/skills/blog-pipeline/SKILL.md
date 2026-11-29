@@ -24,6 +24,8 @@ The idea queue is `seo/contenido/ideas.json` (fields in `seo/contenido/README.md
 1. Apply the owner's decisions: `node scripts/blog-idea-status.mjs <id> <aprobada|rechazada>` for each idea she approved or rejected.
 2. If no idea is `aprobada`, show the latest four proposals (`node scripts/blog-ideas-refresh.mjs --dry-run --date <today>` with no exports prints them) and stop; there is nothing to write yet.
 
+Reference blogs: `seo/contenido/referencias.json` lists the SEO blogs whose topics feed the queue (the first is danillamazares.com/blog). The owner adds one by adding an entry (`id`, `name`, `url`, `added`) to that file. The scheduled run saves only the title and URL of their posts, never their text, and passes them with `--seeds`. A seed becomes a proposal only once its volumen is measured in an export of the same run; otherwise the report lists it as «pendiente de medir». See "Blogs de referencia" in `seo/contenido/README.md`.
+
 ## Step 1. Topic
 
 1. Input: an `aprobada` idea of `seo/contenido/ideas.json`. The saved keyword exports remain a fallback: `node scripts/blog-shortlist.mjs <exports...> --limit 5` takes the files in `.claude/state/seo/raw/<date>-<KEY>/` and `.claude/state/seo/ideas/<date>/` as they were saved (no manual conversion; the date comes from the folder name). Informational keywords without question form are candidates too. Show the owner the candidates, the grouped variantes ("Variantes agrupadas": near-duplicate intents shown as one candidate), the reasons in "Descartadas" and the keywords left out in "Fuera por intención".

@@ -1,5 +1,6 @@
 // CLI: node scripts/blog-ideas-refresh.mjs --date YYYY-MM-DD [--queue seo/contenido/ideas.json]
-//   [--posts src/content/blog] [--dry-run] [export.json...]
+//   [--posts src/content/blog] [--references seo/contenido/referencias.json]
+//   [--seeds <file>]... [--dry-run] [export.json...]
 // Merges new question ideas from saved exports into the idea queue (never
 // calls an API), rewrites the queue file unless --dry-run, and prints the
 // "Ideas para el blog" report section.
@@ -8,10 +9,19 @@ import { writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { normaliseKeywordData } from "./lib/keyword-data.mjs";
 import { shortlistTopics } from "./lib/topic-shortlist.mjs";
+import {
+  DEFAULT_REFERENCES_PATH,
+  matchSeeds,
+  parseSeedFile,
+  readReferences,
+} from "./lib/reference-seeds.mjs";
+import { describeExclusion } from "./lib/topic-intent.mjs";
+import { dedupeCandidates, describeReason } from "./lib/topic-dedup.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
 import {
   DEFAULT_QUEUE_PATH,
+  IDEA_STATUSES,
   mergeIdeas,
   pickProposals,
   readIdeaQueue,
@@ -30,6 +40,8 @@ const files = [];
 let date;
 let queuePath = DEFAULT_QUEUE_PATH;
 let postsDir = "src/content/blog";
+let referencesPath = DEFAULT_REFERENCES_PATH;
+const seedFiles = [];
 let dryRun = false;
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
@@ -38,6 +50,10 @@ for (let i = 0; i < args.length; i++) {
     queuePath = args[++i] ?? fail("--queue needs a value");
   else if (args[i] === "--posts")
     postsDir = args[++i] ?? fail("--posts needs a value");
+  else if (args[i] === "--references")
+    referencesPath = args[++i] ?? fail("--references needs a value");
+  else if (args[i] === "--seeds")
+    seedFiles.push(args[++i] ?? fail("--seeds needs a value"));
   else if (args[i] === "--dry-run") dryRun = true;
   else if (args[i].startsWith("--")) fail(`unknown option ${args[i]}`);
   else files.push(args[i]);
@@ -63,15 +79,81 @@ for (const file of files) {
 }
 
 let result;
+let seedRows = [];
 try {
   const queue = await readIdeaQueue(queuePath);
   const pool = shortlistTopics(datasets, { limit: Infinity }).candidates;
-  result = mergeIdeas(queue, pool, {
+  const posts = await readPosts(postsDir);
+  const context = {
     date,
     owners: keywordOwners,
     intents: intentMatrix,
-    posts: await readPosts(postsDir),
-  });
+    posts,
+  };
+  let seeds = [];
+  if (seedFiles.length > 0) {
+    const references = await readReferences(referencesPath);
+    for (const file of seedFiles) {
+      let json;
+      try {
+        json = JSON.parse(readFileSync(file, "utf8"));
+      } catch (error) {
+        throw new Error(`${file}: ${error.message}`);
+      }
+      seeds.push(...parseSeedFile(json, references, file));
+    }
+  }
+  const { measured, pending, excluded } = matchSeeds(seeds, datasets);
+  for (const { candidate } of measured) {
+    const same = pool.find((c) => c.key === candidate.key);
+    if (same) same.reference ??= candidate.reference;
+    else pool.push(candidate);
+  }
+  result = mergeIdeas(queue, pool, context);
+  if (seedFiles.length > 0) {
+    const covered = dedupeCandidates(
+      pending.map(({ seed }) => ({
+        seed,
+        question: seed.keyword ?? "",
+        keyword: seed.keyword ?? "",
+      })),
+      { ...context, queue, blockingStatuses: IDEA_STATUSES },
+    );
+    const reasons = new Map(
+      covered.dropped.map(({ candidate, reason }) => [candidate.seed, reason]),
+    );
+    const ideasByUrl = new Map(
+      result.added.filter((i) => i.reference).map((i) => [i.reference.url, i]),
+    );
+    const measuredStatus = new Map(
+      measured.map(({ seed, candidate }) => {
+        const added = ideasByUrl.get(seed.url);
+        if (added) return [seed, `añadida como ${added.id}`];
+        const drop = result.dropped.find(
+          (d) => d.candidate.reference?.url === seed.url,
+        );
+        if (drop?.reason.kind === "no-pillar")
+          return [seed, "descartada: sin pilar del blog"];
+        if (drop) return [seed, `descartada: ${describeReason(drop.reason)}`];
+        return [seed, `ya en la cola de ideas (${candidate.question})`];
+      }),
+    );
+    const excludedStatus = new Map(
+      excluded.map(({ seed, reason }) => [
+        seed,
+        `descartada: ${describeExclusion(reason)}`,
+      ]),
+    );
+    seedRows = seeds.map((seed) => ({
+      seed,
+      status:
+        measuredStatus.get(seed) ??
+        excludedStatus.get(seed) ??
+        (reasons.has(seed)
+          ? `descartada: ${describeReason(reasons.get(seed))}`
+          : "pendiente de medir"),
+    }));
+  }
 } catch (error) {
   fail(error.message);
 }
@@ -106,6 +188,17 @@ if (picked.length === 0) {
       "",
       `Solo hay ${picked.length} ideas con datos; no se inventa ninguna.`,
     );
+}
+if (seedFiles.length > 0) {
+  lines.push("", "### Semillas de blogs de referencia", "");
+  if (seedRows.length === 0) lines.push("Ninguna");
+  else {
+    lines.push("| Título | URL | Estado |", "| --- | --- | --- |");
+    for (const { seed, status } of seedRows)
+      lines.push(
+        `| ${[cell(seed.title), cell(seed.url), cell(status)].join(" | ")} |`,
+      );
+  }
 }
 lines.push(
   "",

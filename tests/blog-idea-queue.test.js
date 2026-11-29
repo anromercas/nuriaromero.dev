@@ -272,3 +272,29 @@ test("setIdeaStatus changes only one entry and throws on unknown id or status", 
     /unknown status/,
   );
 });
+
+test("an entry with a reference validates and is written right after source", () => {
+  const entry = {
+    ...queue.ideas[1],
+    reference: {
+      url: "https://danillamazares.com/blog/x/",
+      date: "2026-11-30",
+    },
+  };
+  assert.deepEqual(validateIdea(entry), []);
+  const out = serializeQueue({ version: 1, ideas: [entry] });
+  const keys = Object.keys(JSON.parse(out).ideas[0]);
+  assert.equal(keys[keys.indexOf("source") + 1], "reference");
+  assert.deepEqual(JSON.parse(out).ideas[0].reference, entry.reference);
+  assert.ok(validateIdea({ ...entry, reference: { url: "x" } }).length > 0);
+  assert.ok(
+    validateIdea({ ...entry, reference: { ...entry.reference, text: "t" } })
+      .length > 0,
+  );
+});
+
+test("a queue without references serialises without a reference field", () => {
+  const out = serializeQueue(parseIdeaQueue(queue));
+  assert.ok(!out.includes('"reference"'));
+  assert.equal(serializeQueue(parseIdeaQueue(JSON.parse(out))), out);
+});
