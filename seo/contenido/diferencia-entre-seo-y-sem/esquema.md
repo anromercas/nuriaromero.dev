@@ -5,7 +5,7 @@
 - Pregunta: ¿Qué diferencia hay entre SEO y SEM?
 - Objetivo de palabras: 1250
 - Estado: aprobado (2026-11-29)
-- Portada: diferencia-entre-seo-y-sem.jpg | alt: Maceta de barro con una planta joven a un lado y una pila de monedas al otro, sobre el mostrador de madera de una tienda de barrio con azulejos sevillanos al fondo | aprobada (2026-11-29)
+- Portada: diferencia-entre-seo-y-sem.jpg | alt: Maceta con una planta joven junto a una pila de monedas sobre el mostrador de una tienda de barrio sevillana | aprobada (2026-11-29)
 
 ## Respuesta directa
 

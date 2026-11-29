@@ -5,8 +5,8 @@ pubDate: 2026-11-29
 tags: ["seo local", "google ads", "sevilla"]
 cover:
   src: "../../assets/blog/diferencia-entre-seo-y-sem.jpg"
-  alt: "Maceta de barro con una planta joven a un lado y una pila de monedas al otro, sobre el mostrador de madera de una tienda de barrio con azulejos sevillanos al fondo"
-draft: true
+  alt: "Maceta con una planta joven junto a una pila de monedas sobre el mostrador de una tienda de barrio sevillana"
+draft: false
 ---
 
 ## Respuesta corta
