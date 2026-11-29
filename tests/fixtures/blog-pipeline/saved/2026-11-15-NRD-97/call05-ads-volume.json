@@ -1,0 +1,22 @@
+{
+  "call": 5,
+  "endpoint": "kw_data_google_ads_search_volume",
+  "location": "Spain (location_code 2724)",
+  "language": "es",
+  "id": "11151153-2687-0367-0000-431f2fe8a291",
+  "status": "20000 Ok. BUT only 2 of 3 requested keywords came back",
+  "requested": 3,
+  "returned": [
+    {
+      "keyword": "plan seo sevilla",
+      "search_volume": null,
+      "note": "item with no volume fields"
+    },
+    {
+      "keyword": "presupuesto seo sevilla",
+      "search_volume": 10,
+      "competition": "LOW"
+    }
+  ],
+  "not_returned": ["apps a medida sevilla"]
+}

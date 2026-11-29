@@ -1,0 +1,39 @@
+{
+  "seed_keyword": "seo",
+  "seed_keyword_data": null,
+  "location_code": 2724,
+  "language_code": "es",
+  "total_count": 4,
+  "items_count": 4,
+  "offset": 0,
+  "items": [
+    {
+      "se_type": "google",
+      "keyword": "diferencia entre seo y sem",
+      "keyword_info": { "search_volume": 590 },
+      "keyword_properties": { "keyword_difficulty": 31 },
+      "search_intent_info": { "main_intent": "informational" }
+    },
+    {
+      "se_type": "google",
+      "keyword": "estrategias de marketing para restaurantes",
+      "keyword_info": { "search_volume": 210 },
+      "keyword_properties": { "keyword_difficulty": 24 },
+      "search_intent_info": { "main_intent": null }
+    },
+    {
+      "se_type": "google",
+      "keyword": "tienda online sevilla",
+      "keyword_info": { "search_volume": 500 },
+      "keyword_properties": { "keyword_difficulty": 40 },
+      "search_intent_info": { "main_intent": "commercial" }
+    },
+    {
+      "se_type": "google",
+      "keyword": "plux digital",
+      "keyword_info": { "search_volume": 70 },
+      "keyword_properties": { "keyword_difficulty": 5 },
+      "search_intent_info": { "main_intent": "navigational" }
+    }
+  ]
+}

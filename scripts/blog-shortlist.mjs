@@ -2,7 +2,7 @@
 //   [--queue seo/contenido/ideas.json] [--posts src/content/blog]
 // Reads saved keyword exports only: no API calls, no files written.
 import { readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { normaliseKeywordData } from "./lib/keyword-data.mjs";
 import { shortlistTopics } from "./lib/topic-shortlist.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
@@ -51,8 +51,11 @@ for (const file of files) {
       normaliseKeywordData(JSON.parse(readFileSync(file, "utf8")), {
         date,
         file: basename(file),
+        folder: basename(dirname(resolve(file))),
       }),
     );
+    const notice = datasets.at(-1).notice;
+    if (notice) console.error(`blog-shortlist: ${notice}`);
   } catch (error) {
     console.error(`blog-shortlist: ${file}: ${error.message}`);
     process.exit(1);
