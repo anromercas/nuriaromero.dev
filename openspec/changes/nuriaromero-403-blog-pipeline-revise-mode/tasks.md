@@ -4,7 +4,7 @@
 
 ## 2. Publish guard
 
-- [ ] 2.1 [NRD-409 app] `publishedPosts` lists a content change to a published post with reason `revised` and `checkPublishApproval` prints its message; no workflow change; tests: revised unit and CLI cases in `tests/publish-approval.test.js` first (RED)
+- [x] 2.1 [NRD-409 app] `publishedPosts` lists a content change to a published post with reason `revised` and `checkPublishApproval` prints its message; no workflow change; tests: revised unit and CLI cases in `tests/publish-approval.test.js` first (RED)
 
 ## 3. Skill revise mode
 
