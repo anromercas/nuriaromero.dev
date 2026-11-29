@@ -7,7 +7,11 @@ import { normaliseKeywordData } from "./lib/keyword-data.mjs";
 import { shortlistTopics } from "./lib/topic-shortlist.mjs";
 import { describeExclusion } from "./lib/topic-intent.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
-import { dedupeCandidates, describeReason } from "./lib/topic-dedup.mjs";
+import {
+  dedupeCandidates,
+  describeReason,
+  groupNearDuplicates,
+} from "./lib/topic-dedup.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
 import { DEFAULT_QUEUE_PATH, readIdeaQueue } from "./lib/idea-queue.mjs";
 import { keywordOwners, intentMatrix } from "../src/data/seo-intents.ts";
@@ -80,7 +84,7 @@ try {
   process.exit(1);
 }
 const result = {
-  candidates: dedup.kept.slice(0, limit ?? DEFAULT_LIMIT),
+  candidates: groupNearDuplicates(dedup.kept).slice(0, limit ?? DEFAULT_LIMIT),
   dropped: dedup.dropped,
   skipped: pool.skipped,
 };
@@ -109,6 +113,20 @@ if (asJson) {
       ].join(" | ")} |`,
     );
   });
+  lines.push("", "### Variantes agrupadas", "");
+  const grouped = result.candidates.filter((c) => c.variants.length > 0);
+  if (grouped.length === 0) lines.push("Ninguna");
+  else {
+    lines.push("| Pregunta principal | Variantes |", "| --- | --- |");
+    for (const c of grouped)
+      lines.push(
+        `| ${cell(c.question)} | ${cell(
+          c.variants
+            .map((v) => `${v.question} (${number(v.volume)})`)
+            .join("; "),
+        )} |`,
+      );
+  }
   lines.push("", "### Descartadas", "");
   if (result.dropped.length === 0) lines.push("Ninguna");
   else {

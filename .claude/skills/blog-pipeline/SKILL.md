@@ -26,7 +26,7 @@ The idea queue is `seo/contenido/ideas.json` (fields in `seo/contenido/README.md
 
 ## Step 1. Topic
 
-1. Input: an `aprobada` idea of `seo/contenido/ideas.json`. The saved keyword exports in `.claude/state/seo/` with `node scripts/blog-shortlist.mjs <exports...> --limit 5` remain a fallback; show the owner the candidates and the reasons in "Descartadas".
+1. Input: an `aprobada` idea of `seo/contenido/ideas.json`. The saved keyword exports remain a fallback: `node scripts/blog-shortlist.mjs <exports...> --limit 5` takes the files in `.claude/state/seo/raw/<date>-<KEY>/` and `.claude/state/seo/ideas/<date>/` as they were saved (no manual conversion; the date comes from the folder name). Informational keywords without question form are candidates too. Show the owner the candidates, the grouped variantes ("Variantes agrupadas": near-duplicate intents shown as one candidate), the reasons in "Descartadas" and the keywords left out in "Fuera por intención".
 2. Set the chosen idea to `en curso`: `node scripts/blog-idea-status.mjs <id> "en curso"`.
 3. Write `seo/contenido/<slug>/tema.md` from `templates/tema.md` (question, keyword, intent, volume with source and date, pillar, target page, all taken from the idea) with `Estado: pendiente de aprobación`.
 4. Commit `seo/contenido/ideas.json` together with `tema.md` on the post branch.

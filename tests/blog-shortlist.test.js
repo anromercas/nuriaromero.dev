@@ -621,8 +621,8 @@ test("CLI --json keeps candidates, dropped, skipped.notQuestion and adds variant
     out.skipped.excluded.map((e) => e.keyword),
     ["plux digital", "tienda online sevilla"],
   );
-  assert.ok(out.candidates.length >= 3);
-  for (const c of out.candidates) assert.deepEqual(c.variants, []);
+  assert.equal(out.candidates.length, 2);
+  for (const c of out.candidates) assert.ok(Array.isArray(c.variants));
 });
 
 test("CLI markdown lists keywords left out by intent with their reason", () => {
