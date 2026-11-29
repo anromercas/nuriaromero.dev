@@ -8,7 +8,7 @@ Blocks a pull request that publishes a blog post of `src/content/blog/` unless i
 
 ### Requirement: The guard lists posts a pull request makes published
 
-`scripts/check-publish-approval.mjs` SHALL list every `src/content/blog/<name>.md` or `.mdx` that is published at the PR head and was not published at the merge base (or did not exist). A post is a draft when its frontmatter has the line `draft: true`, otherwise published. A renamed post SHALL be compared with its previous path; deletions and other folders never count.
+`scripts/check-publish-approval.mjs` SHALL list every `src/content/blog/<name>.md` or `.mdx` that is published at the PR head and was not published at the merge base (or did not exist), and every such post that was already published at the merge base and whose content differs at the PR head (reason `revised`). A post is a draft when its frontmatter has the line `draft: true`, otherwise published.
 
 #### Scenario: Draft flipped to published
 
@@ -25,9 +25,28 @@ Blocks a pull request that publishes a blog post of `src/content/blog/` unless i
 - **WHEN** a PR adds `src/content/blog/b.md` without `draft: true`
 - **THEN** the guard lists `src/content/blog/b.md`
 
+#### Scenario: Published post revised
+
+- **WHEN** a PR changes the body or the frontmatter of `src/content/blog/c.md`, which has no `draft: true` at the merge base nor at the head
+- **THEN** the guard lists `src/content/blog/c.md` with reason `revised` and its message says the PR revises a published post and needs `publish-approved`
+
 #### Scenario: No draft change
 
-- **WHEN** a PR adds a post with `draft: true`, edits the body of a draft or of a published post, or renames a published post
+- **WHEN** a PR adds a post with `draft: true`, edits the body of a draft, or renames a published post without changing its content
+- **THEN** the guard lists nothing
+
+### Requirement: Renames, deletions and other folders
+
+The guard SHALL compare a renamed post with its previous path. A rename without content change, a deleted post and a file outside `src/content/blog/` SHALL never be listed.
+
+#### Scenario: Rename without content change
+
+- **WHEN** a PR renames the published post `src/content/blog/c.md` to `src/content/blog/d.md` without changing its content
+- **THEN** the guard lists nothing
+
+#### Scenario: Deletion and other folders
+
+- **WHEN** a PR deletes `src/content/blog/c.md` or adds a published Markdown file under `src/pages/`
 - **THEN** the guard lists nothing
 
 ### Requirement: Publishing needs the owner's label
