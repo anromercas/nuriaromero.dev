@@ -2,7 +2,7 @@
 
 ### Requirement: The shortlist reads only known export shapes
 
-`scripts/blog-shortlist.mjs` SHALL read one or more saved JSON exports in the project's normalized keyword-data format, a DataForSEO API response envelope, a bare DataForSEO Labs result (`items[]`), a condensed per-call DataForSEO export as saved by the SEO runs in `.claude/state/seo/raw/` (`endpoint` with `returned[]` or `paa.questions[]`), or a Google Search Console search-analytics response. Related Keywords items SHALL be read from `keyword_data`. A condensed export of a failed call or of an endpoint without keyword data SHALL yield no items and a notice on stderr naming the file. An export of any other shape, or an export with no date from the file, `--date` or a `YYYY-MM-DD-…` parent folder, SHALL fail with a non-zero exit and a message naming the file. The script SHALL NOT call any API and SHALL NOT write files.
+`scripts/blog-shortlist.mjs` SHALL read saved JSON exports in the normalized keyword-data format, the DataForSEO API envelope, a bare DataForSEO Labs result (`items[]`), a condensed per-call DataForSEO export (`endpoint` with `returned[]` or `paa.questions[]`) or a Search Console response. Any other shape SHALL fail with a non-zero exit naming the file. The script SHALL NOT call any API or write files.
 
 #### Scenario: Unknown export shape
 
@@ -24,39 +24,19 @@
 - **WHEN** the inputs are a bare Keyword Ideas result (`items[].keyword`, `keyword_info.search_volume`) and a Related Keywords result (`items[].keyword_data.keyword`, `keyword_data.keyword_info.search_volume`)
 - **THEN** every item of both is read with its keyword, volume, difficulty and intent
 
-#### Scenario: Failed call in the folder
-
-- **WHEN** one input is a condensed export whose `status` starts with "ERROR" and has no `returned`
-- **THEN** the run succeeds with the other files and stderr names the skipped file
-
 ### Requirement: Shortlist candidates are real questions with dated sources
 
-A question-shaped topic (a People Also Ask question, a client question, or a keyword or query starting with a Spanish interrogative) SHALL always be a candidate. With `admit: "informational"`, which `scripts/blog-shortlist.mjs` uses, a keyword without question form SHALL also be a candidate when its intent is `informational`, or when it has no intent and starts with an informational head word. Navigational, commercial, transactional and brand keywords SHALL NOT be candidates, and each SHALL be listed with its reason. With the default `admit: "question"` the rule SHALL be the question-only rule. Same-question candidates SHALL be merged, keeping the highest volume and every source. Each candidate MUST carry its question, keyword, volume and difficulty when known, pillar and target when it fits one, and at least one dated source.
+A question-shaped topic (a People Also Ask question, a client question, or a keyword or query starting with a Spanish interrogative) SHALL always be a candidate; other keywords SHALL be candidates only as the informational admission rule allows. Same-question candidates SHALL be merged, keeping the highest volume and every source. Each candidate MUST carry its question, keyword, volume and difficulty when known, pillar and target when it fits one, and at least one dated source.
 
 #### Scenario: Candidates from mixed exports
 
 - **WHEN** the shortlist runs on a normalized export with "¿Cuánto cuesta una tienda online?" (volume 90) and a DataForSEO SERP response whose People Also Ask holds "¿Qué es el SEO local?"
 - **THEN** both appear as candidates, each with its question, pillar, target page and a source naming the export and its date, the fitting higher-volume one first
 
-#### Scenario: Informational keyword without question form
-
-- **WHEN** an export holds "diferencia entre seo y sem" with intent `informational` and "estrategias de marketing para restaurantes" with no intent
-- **THEN** both are candidates of the CLI shortlist
-
 #### Scenario: Non-question keyword
 
 - **WHEN** an export holds the keyword "tienda online sevilla" with intent `commercial` and volume 500
 - **THEN** it is not a candidate and the output lists it under "Fuera por intención" with the reason "Intención comercial (no informativa)"
-
-#### Scenario: Brand keyword
-
-- **WHEN** an export holds an informational keyword that contains a brand term of `BRAND_TERMS`
-- **THEN** it is not a candidate and its reason names the brand term
-
-#### Scenario: Default rule unchanged
-
-- **WHEN** `shortlistTopics` runs without `admit` on the existing fixtures
-- **THEN** its candidates and `skipped.notQuestion` equal today's values
 
 #### Scenario: Duplicate across exports
 
@@ -76,3 +56,33 @@ Candidates SHALL be ordered by pillar fit, then volume (unknown last), then diff
 
 - **WHEN** the CLI runs with `--json`
 - **THEN** the output has `candidates`, `dropped`, `skipped.notQuestion` (a number) and `skipped.excluded` (a list of keyword and reason), and every candidate has a `variants` list
+
+## ADDED Requirements
+
+### Requirement: Saved exports without data or date are handled explicitly
+
+Related Keywords items SHALL be read from `keyword_data`. A condensed export of a failed call or of an endpoint without keyword data SHALL yield no items and a notice on stderr naming the file. The date SHALL come from the file, `--date` or a `YYYY-MM-DD-…` parent folder; with none of them the export SHALL fail naming the file.
+
+#### Scenario: Failed call in the folder
+
+- **WHEN** one input is a condensed export whose `status` starts with "ERROR" and has no `returned`
+- **THEN** the run succeeds with the other files and stderr names the skipped file
+
+### Requirement: Informational keywords are admitted with reasons for the rest
+
+With `admit: "informational"`, which `scripts/blog-shortlist.mjs` uses, a keyword without question form SHALL be a candidate when its intent is `informational`, or when it has no intent and starts with an informational head word. Navigational, commercial, transactional and brand keywords SHALL NOT be candidates and each SHALL be listed with its reason. The default `admit: "question"` SHALL keep the question-only rule.
+
+#### Scenario: Informational keyword without question form
+
+- **WHEN** an export holds "diferencia entre seo y sem" with intent `informational` and "estrategias de marketing para restaurantes" with no intent
+- **THEN** both are candidates of the CLI shortlist
+
+#### Scenario: Brand keyword
+
+- **WHEN** an export holds an informational keyword that contains a brand term of `BRAND_TERMS`
+- **THEN** it is not a candidate and its reason names the brand term
+
+#### Scenario: Default rule unchanged
+
+- **WHEN** `shortlistTopics` runs without `admit` on the existing fixtures
+- **THEN** its candidates and `skipped.notQuestion` equal today's values
