@@ -65,6 +65,7 @@ node scripts/blog-scaffold.mjs --slug "<slug>" --title "<title>" --description "
 3. Write the body following the outline and `docs/blog-voice.md`: direct answer first, H2 from the outline, every figure cited from the outline sources, no promises.
 4. Run, in this order:
    - `node scripts/blog-word-count.mjs src/content/blog/<slug>.md --outline seo/contenido/<slug>/esquema.md`
+   - `node scripts/check-seo-26.mjs src/content/blog/<slug>.md` (fix any failure before asking for the approval)
    - `node --test tests/*.test.js`
    - `pnpm build`
    - `pnpm check:seo:dist`

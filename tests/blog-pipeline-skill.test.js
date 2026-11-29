@@ -186,3 +186,16 @@ test("step 0 records the owner's decisions and the topic step starts from the qu
   assert.ok(topic.includes("en curso"));
   assert.ok(text.includes("publicada"));
 });
+
+test("step 4 runs the body image check before the build", () => {
+  const text = skill();
+  const step4 = text.slice(
+    text.indexOf("## Step 4"),
+    text.indexOf("## Step 5"),
+  );
+  const check = step4.indexOf(
+    "node scripts/check-seo-26.mjs src/content/blog/<slug>.md",
+  );
+  assert.ok(check >= 0, "step 4 must run check-seo-26 on the post");
+  assert.ok(check < step4.indexOf("pnpm build"), "before the build");
+});
