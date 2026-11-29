@@ -1,6 +1,6 @@
 ## 1. Revise script
 
-- [ ] 1.1 [NRD-408 app] `scripts/lib/post-revise.mjs` `revisePostFrontmatter` and CLI `scripts/blog-revise.mjs` (gates: existing published post, approved lint-clean outline with the same slug, bare cover file that exists, `--cover` with `--alt`; Spanish `--help`); tests: `tests/blog-revise.test.js` helper and CLI scenarios first (RED)
+- [x] 1.1 [NRD-408 app] `scripts/lib/post-revise.mjs` `revisePostFrontmatter` and CLI `scripts/blog-revise.mjs` (gates: existing published post, approved lint-clean outline with the same slug, bare cover file that exists, `--cover` with `--alt`; Spanish `--help`); tests: `tests/blog-revise.test.js` helper and CLI scenarios first (RED)
 
 ## 2. Publish guard
 
