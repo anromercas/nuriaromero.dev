@@ -24,7 +24,11 @@ export function publishedPosts(changes) {
     }
     if (!isBlogPost(path) || after === null) continue;
     if (isDraft(after)) continue;
-    if (before !== null && !wasDraft(before)) continue;
+    if (before !== null && !wasDraft(before)) {
+      // Already published at the merge base: only a content change counts (ADR 0022).
+      if (before !== after) posts.push({ path, reason: "revised" });
+      continue;
+    }
     const reason =
       before === null
         ? "new"
@@ -55,15 +59,19 @@ export function checkPublishApproval({ changes, labels }) {
       ok: true,
       published,
       message:
-        "Publish approval guard: no blog post goes from draft to published in this PR.",
+        "Publish approval guard: no blog post is published or revised in this PR.",
     };
   }
   const ok = labels.includes(PUBLISH_LABEL);
   const message = published
     .map(({ path, reason }) =>
-      ok
-        ? `Publish approval guard: ${path} goes from draft to published (${reason}), approved by the GitHub label "${PUBLISH_LABEL}".`
-        : `Publish approval guard: ${path} goes from draft to published (${reason}) and the PR lacks the GitHub label "${PUBLISH_LABEL}". Only the owner adds it.`,
+      reason === "revised"
+        ? ok
+          ? `Publish approval guard: ${path} revises a published post, approved by the GitHub label "${PUBLISH_LABEL}".`
+          : `Publish approval guard: ${path} revises a published post and the PR lacks the GitHub label "${PUBLISH_LABEL}". Only the owner adds it.`
+        : ok
+          ? `Publish approval guard: ${path} goes from draft to published (${reason}), approved by the GitHub label "${PUBLISH_LABEL}".`
+          : `Publish approval guard: ${path} goes from draft to published (${reason}) and the PR lacks the GitHub label "${PUBLISH_LABEL}". Only the owner adds it.`,
     )
     .join("\n");
   return { ok, published, message };
