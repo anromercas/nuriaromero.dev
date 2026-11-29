@@ -3,6 +3,8 @@
 //        [--root <dir>]
 // Prints the frontmatter; only --write creates src/content/blog/<slug>.md, and it
 // requires an approved, lint-clean --outline with the same slug.
+// --cover takes only the file name of an image in src/assets/blog/ (no path);
+// a value with / or \ fails with a Spanish message. --help prints the usage.
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -13,6 +15,24 @@ function fail(message) {
   console.error(`blog-scaffold: ${message}`);
   process.exit(1);
 }
+
+const USAGE = `Uso: node scripts/blog-scaffold.mjs [opciones]
+
+  --slug <slug>         slug del post
+  --title <texto>       título del post
+  --description <texto> descripción del post
+  --date <AAAA-MM-DD>   fecha de publicación
+  --cover <fichero>     solo el nombre del fichero de la portada, que debe estar en src/assets/blog/ (sin ruta), p. ej. diferencia-entre-seo-y-sem.jpg
+  --alt <texto>         texto alternativo de la portada
+  --tags <a,b>          etiquetas separadas por comas (opcional)
+  --outline <fichero>   esquema.md aprobado (obligatorio con --write)
+  --root <directorio>   raíz del repositorio (por defecto, el directorio actual)
+  --write               crea src/content/blog/<slug>.md
+  --help                muestra esta ayuda
+`;
+
+const coverPathMessage = (value) =>
+  `--cover espera solo el nombre del fichero de la portada, que debe estar en src/assets/blog/ (por ejemplo --cover "diferencia-entre-seo-y-sem.jpg"), no una ruta: ${value}`;
 
 const VALUE_FLAGS = new Set([
   "slug",
@@ -31,12 +51,17 @@ const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   const name = args[i].replace(/^--/, "");
   if (!args[i].startsWith("--")) fail(`unexpected argument ${args[i]}`);
-  if (name === "write") write = true;
+  if (name === "help") {
+    process.stdout.write(USAGE);
+    process.exit(0);
+  } else if (name === "write") write = true;
   else if (VALUE_FLAGS.has(name)) {
     if (args[i + 1] === undefined) fail(`--${name} needs a value`);
     opts[name] = args[++i];
   } else fail(`unknown option --${name}`);
 }
+
+if (/[/\\]/.test(opts.cover ?? "")) fail(coverPathMessage(opts.cover));
 
 let built;
 try {

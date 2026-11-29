@@ -187,6 +187,17 @@ test("step 0 records the owner's decisions and the topic step starts from the qu
   assert.ok(text.includes("publicada"));
 });
 
+test("step 4 explains that --cover takes only the file name", () => {
+  const text = skill();
+  const step4 = text.slice(
+    text.indexOf("## Step 4"),
+    text.indexOf("## Step 5"),
+  );
+  assert.ok(step4.includes("only the file name"));
+  assert.ok(step4.includes("src/assets/blog/"));
+  assert.ok(step4.includes("diferencia-entre-seo-y-sem.jpg"));
+});
+
 test("step 4 runs the body image check before the build", () => {
   const text = skill();
   const step4 = text.slice(
