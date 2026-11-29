@@ -134,4 +134,10 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     { path: "/", anchor: "consultor SEO en Sevilla", kind: "contextual" },
     { path: "/contacto/", anchor: "cuéntame qué necesita tu negocio", kind: "conversion" },
   ],
+  "/blog/diferencia-entre-seo-y-sem/": [
+    { path: "/seo-local-sevilla/", anchor: "SEO local para negocios de barrio en Sevilla", kind: "contextual" },
+    { path: "/blog/como-aparecer-en-google-maps-negocio-sevilla/", anchor: "guía para salir en Google Maps", kind: "contextual" },
+    { path: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/", anchor: "qué es el GEO y cómo te ven las IA", kind: "contextual" },
+    { path: "/contacto/", anchor: "cuéntame si te conviene SEO, anuncios o los dos", kind: "conversion" },
+  ],
 }
