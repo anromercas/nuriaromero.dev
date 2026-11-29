@@ -26,7 +26,7 @@ The idea queue is `seo/contenido/ideas.json` (fields in `seo/contenido/README.md
 
 ## Step 1. Topic
 
-1. Input: an `aprobada` idea of `seo/contenido/ideas.json`. The saved keyword exports in `.claude/state/seo/` with `node scripts/blog-shortlist.mjs <exports...> --limit 5` remain a fallback; show the owner the candidates and the reasons in "Descartadas".
+1. Input: an `aprobada` idea of `seo/contenido/ideas.json`. The saved keyword exports remain a fallback: `node scripts/blog-shortlist.mjs <exports...> --limit 5` takes the files in `.claude/state/seo/raw/<date>-<KEY>/` and `.claude/state/seo/ideas/<date>/` as they were saved (no manual conversion; the date comes from the folder name). Informational keywords without question form are candidates too. Show the owner the candidates, the grouped variantes ("Variantes agrupadas": near-duplicate intents shown as one candidate), the reasons in "Descartadas" and the keywords left out in "Fuera por intención".
 2. Set the chosen idea to `en curso`: `node scripts/blog-idea-status.mjs <id> "en curso"`.
 3. Write `seo/contenido/<slug>/tema.md` from `templates/tema.md` (question, keyword, intent, volume with source and date, pillar, target page, all taken from the idea) with `Estado: pendiente de aprobación`.
 4. Commit `seo/contenido/ideas.json` together with `tema.md` on the post branch.
@@ -47,7 +47,7 @@ Only after the outline is approved.
 1. Get the image from the owner, or from `social/mediateca` or `team-harness:flow-media`. Never use a stock image with an unclear license or a recognisable person without consent.
 2. Save it as `src/assets/blog/<slug>.<jpg|png|webp>`, cropped to 16:9, at least 1280 px wide (the largest generated width) and within the weight guard of `scripts/check-seo-25.mjs`.
 3. Write the alt text in Spanish, describing the image.
-4. Record `- Portada: <file> | alt: <texto>` in `esquema.md`.
+4. Record `- Portada: <file> | alt: <texto>` in `esquema.md`, where `<file>` is the bare file name (for example `diferencia-entre-seo-y-sem.jpg`).
 
 Stop: **Aprobación 3 (portada)**. On approval append `| aprobada (<fecha>)` to that field. Do not scaffold a post before this approval.
 
@@ -62,9 +62,12 @@ Stop: **Aprobación 3 (portada)**. On approval append `| aprobada (<fecha>)` to 
 node scripts/blog-scaffold.mjs --slug "<slug>" --title "<title>" --description "<description>" --date "<date>" --cover "<cover>" --alt "<alt>" --tags "<tags>" --outline "seo/contenido/<slug>/esquema.md" --write
 ```
 
+`--cover` takes only the file name of the cover saved in step 3, without any path: for `src/assets/blog/diferencia-entre-seo-y-sem.jpg` pass `--cover "diferencia-entre-seo-y-sem.jpg"`. A path makes the script stop with a message.
+
 3. Write the body following the outline and `docs/blog-voice.md`: direct answer first, H2 from the outline, every figure cited from the outline sources, no promises.
 4. Run, in this order:
    - `node scripts/blog-word-count.mjs src/content/blog/<slug>.md --outline seo/contenido/<slug>/esquema.md`
+   - `node scripts/check-seo-26.mjs src/content/blog/<slug>.md` (fix any failure before asking for the approval)
    - `node --test tests/*.test.js`
    - `pnpm build`
    - `pnpm check:seo:dist`

@@ -217,3 +217,41 @@ test("CLI rejects --draft", () => {
   const r = cli(["--draft", "false"]);
   assert.equal(r.status, 1);
 });
+
+test("CLI rejects a path in --cover with a Spanish message and writes nothing", async () => {
+  const r = cli(["--cover", "src/assets/blog/mi-tema.jpg"]);
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout.toString(), "");
+  assert.match(r.stderr.toString(), /solo el nombre del fichero/);
+  assert.match(r.stderr.toString(), /src\/assets\/blog\//);
+  const outline = await writeOutline(approved);
+  await rm(postPath(), { force: true });
+  const w = cli([
+    "--cover",
+    "src/assets/blog/mi-tema.jpg",
+    "--write",
+    "--outline",
+    outline,
+  ]);
+  assert.equal(w.status, 1);
+  assert.match(w.stderr.toString(), /solo el nombre del fichero/);
+  assert.equal(existsSync(postPath()), false);
+});
+
+test("CLI rejects a Windows-style path in --cover", () => {
+  const r = cli(["--cover", "assets\\mi-tema.jpg"]);
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout.toString(), "");
+  assert.match(r.stderr.toString(), /solo el nombre del fichero/);
+});
+
+test("CLI --help documents --cover as the file name only", () => {
+  const r = spawnSync(process.execPath, [
+    "scripts/blog-scaffold.mjs",
+    "--help",
+  ]);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout.toString(), /^Uso: node scripts\/blog-scaffold\.mjs/);
+  assert.match(r.stdout.toString(), /--cover/);
+  assert.match(r.stdout.toString(), /src\/assets\/blog\//);
+});
