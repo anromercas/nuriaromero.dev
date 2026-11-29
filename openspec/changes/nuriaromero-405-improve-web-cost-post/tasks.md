@@ -1,6 +1,6 @@
 ## 1. Topic (stop: Aprobación 1)
 
-- [ ] 1.1 [NRD-411 app] Measure the keyword, cluster and SERP (DataForSEO, exports in `.claude/state/seo/raw/<date>-NRD-405/`) and write `seo/contenido/cuanto-cuesta-una-pagina-web-en-sevilla/tema.md` with `- Modo: revisión` and `Estado: pendiente de aprobación`; tests: none (pipeline artifact; every figure with source and date)
+- [ ] 1.1 [NRD-411 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls, output `.claude/state/seo/2026-11-29-NRD-405-calls.md` and `.claude/state/seo/raw/2026-11-29-NRD-405/`), write `seo/contenido/cuanto-cuesta-una-pagina-web-en-sevilla/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `- Modo: revisión` and `Estado: pendiente de aprobación`, every figure sourced to the calls file or "sin dato"; tests: none (pipeline artifact)
 
 ## 2. Outline (stop: Aprobación 2)
 
