@@ -67,14 +67,15 @@ node scripts/blog-scaffold.mjs --slug "<slug>" --title "<title>" --description "
 `--cover` takes only the file name of the cover saved in step 3, without any path: for `src/assets/blog/diferencia-entre-seo-y-sem.jpg` pass `--cover "diferencia-entre-seo-y-sem.jpg"`. A path makes the script stop with a message.
 
 3. Write the body following the outline and `docs/blog-voice.md`: direct answer first, H2 from the outline, every figure cited from the outline sources, no promises.
-4. Run, in this order:
+4. Preview the draft as it will be published: run `pnpm dev:borradores` and open `/blog/<slug>/` on the local dev server (cover and body images included). The preview exists only locally, never in production, and its pages are `noindex`; never run the SEO checks on a preview build.
+5. Run, in this order:
    - `node scripts/blog-word-count.mjs src/content/blog/<slug>.md --outline seo/contenido/<slug>/esquema.md`
    - `node scripts/check-seo-26.mjs src/content/blog/<slug>.md` (fix any failure before asking for the approval)
    - `node --test tests/*.test.js`
    - `pnpm build`
    - `pnpm check:seo:dist`
-5. Apply the voice checklist of `docs/blog-voice.md` and paste the result for the owner.
-6. Commit `seo/contenido/<slug>/`, the cover and the post by exact path.
+6. Apply the voice checklist of `docs/blog-voice.md` and paste the result for the owner.
+7. Commit `seo/contenido/<slug>/`, the cover and the post by exact path.
 
 Stop: **Aprobación 4 (borrador)**.
 

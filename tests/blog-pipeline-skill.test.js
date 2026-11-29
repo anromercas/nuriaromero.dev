@@ -232,6 +232,16 @@ test("the content README lists the accepted shortlist inputs", () => {
   assert.ok(section.includes("People Also Ask"));
 });
 
+test("step 4 tells the owner to open the local draft preview", () => {
+  const text = skill();
+  const step4 = text.slice(
+    text.indexOf("## Step 4"),
+    text.indexOf("## Step 5"),
+  );
+  assert.ok(step4.includes("pnpm dev:borradores"));
+  assert.ok(step4.includes("/blog/<slug>/"));
+});
+
 test("step 0, the README and the SEO brief name the reference blogs list", () => {
   const text = skill();
   const step0 = text.indexOf("## Step 0");

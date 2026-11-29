@@ -9,6 +9,7 @@ import robotsTxt from "astro-robots-txt"
 import { CRAWLER_POLICY } from "./src/data/crawler-policy.ts"
 import rehypeTableScroll from "./src/lib/rehype-table-scroll.mjs"
 import { assetsInlineLimit } from "./src/lib/asset-inline-limit.mjs"
+import { draftSlugsFromSources } from "./src/lib/draft-preview.ts"
 
 // Lee `pubDate`/`updatedDate` del frontmatter de los posts del blog para poder
 // asignar un `lastmod` real por URL en el sitemap (no la fecha de build).
@@ -45,6 +46,21 @@ function getBlogLastmodBySlug() {
 
 const blogLastmodBySlug = getBlogLastmodBySlug()
 
+// Los borradores nunca se listan en el sitemap, ni siquiera en una build de
+// vista previa local (BLOG_DRAFT_PREVIEW=1): se excluyen por su frontmatter.
+const blogDraftPaths = new Set(
+  [
+    ...draftSlugsFromSources(
+      readdirSync(blogContentDir)
+        .filter((file) => /\.mdx?$/.test(file))
+        .map((file) => ({
+          name: file,
+          text: readFileSync(new URL(file, `file://${blogContentDir}`), 'utf-8'),
+        })),
+    ),
+  ].map((slug) => `/blog/${slug}/`),
+)
+
 // https://astro.build/config
 export default defineConfig({
   integrations: [
@@ -56,7 +72,8 @@ export default defineConfig({
           !page.includes('/components') &&
           !page.endsWith('/rss.xml') &&
           !pathname.startsWith('/ai/') &&
-          !pathname.startsWith('/.well-known/')
+          !pathname.startsWith('/.well-known/') &&
+          !blogDraftPaths.has(pathname)
         )
       },
       serialize(item) {
