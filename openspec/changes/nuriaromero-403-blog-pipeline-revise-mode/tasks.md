@@ -8,4 +8,4 @@
 
 ## 3. Skill revise mode
 
-- [ ] 3.1 [NRD-410 app] `## Revise mode (published post)` in `.claude/skills/blog-pipeline/SKILL.md` with the marked `blog-pipeline:revise` block, the amended write rule and the resume rule (`.claude/` guard: edit only `SKILL.md`, keep the scaffold block byte-identical), and the "Revisar un post publicado" section in `seo/contenido/README.md`; tests: revise section, marked revise block run in a temporary root and README assertions in `tests/blog-pipeline-skill.test.js` first (RED)
+- [x] 3.1 [NRD-410 app] `## Revise mode (published post)` in `.claude/skills/blog-pipeline/SKILL.md` with the marked `blog-pipeline:revise` block, the amended write rule and the resume rule (`.claude/` guard: edit only `SKILL.md`, keep the scaffold block byte-identical), and the "Revisar un post publicado" section in `seo/contenido/README.md`; tests: revise section, marked revise block run in a temporary root and README assertions in `tests/blog-pipeline-skill.test.js` first (RED)

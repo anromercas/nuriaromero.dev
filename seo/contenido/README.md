@@ -40,6 +40,10 @@ La fecha sale de `--date`; si no, de la propia respuesta; si no, del nombre de l
 - Una semilla solo se convierte en propuesta si su palabra clave tiene volumen medido en un export de la misma ejecución y pasa las mismas reglas que cualquier idea (páginas propietarias, posts publicados, ideas ya en la cola). Si no tiene volumen, el informe la lista como «pendiente de medir»; nunca se propone sin dato.
 - La idea guarda `reference` (`url` y `date`) justo después de `source`.
 
+## Revisar un post publicado
+
+Para mejorar un post que ya está publicado se usa el modo revisión de la skill (`## Revise mode (published post)`), con las mismas cinco aprobaciones. `tema.md` y `esquema.md` llevan la línea `- Modo: revisión` (en `tema.md`, `- Modo: revisión (publicado el <pubDate>)`) y el mismo `Slug` que el post. El slug, el nombre del fichero y la URL no cambian, `pubDate` se mantiene y el post nunca vuelve a borrador. El frontmatter lo actualiza `scripts/blog-revise.mjs` (`updatedDate` y, si cambian, título, descripción y portada); el cuerpo se reescribe después. La PR necesita la etiqueta `publish-approved` de la dueña, como un post nuevo.
+
 ## Qué no va aquí
 
 - Los borradores van a `src/content/blog/<slug>.md` con `draft: true`.
