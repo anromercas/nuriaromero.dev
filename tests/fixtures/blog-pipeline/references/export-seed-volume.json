@@ -33,6 +33,14 @@
       "volume": null,
       "difficulty": null,
       "intent": null
+    },
+    {
+      "kind": "keyword",
+      "keyword": "nuria romero seo curso sevilla",
+      "question": null,
+      "volume": 30,
+      "difficulty": 20,
+      "intent": "informational"
     }
   ]
 }

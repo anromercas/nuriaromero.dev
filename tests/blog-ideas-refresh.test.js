@@ -279,3 +279,32 @@ test("an invalid seed file exits 1 naming the file and leaves the queue untouche
   );
   assert.equal(readFileSync(ws.queue, "utf8"), before);
 });
+
+test("a brand seed is not added and is reported as discarded with its reason", () => {
+  const ws = workspace();
+  const before = readFileSync(ws.queue, "utf8");
+  const result = refresh(ws, seedArgs(ws, "nuria romero seo curso sevilla"));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /descartada: Marca: «nuria romero»/);
+  const ids = (text) =>
+    JSON.parse(text)
+      .ideas.map((i) => i.id)
+      .sort();
+  assert.deepEqual(ids(readFileSync(ws.queue, "utf8")), ids(before));
+});
+
+test("a malformed seed file exits 1 naming the file", () => {
+  const ws = workspace();
+  const bad = join(ws.dir, "bad-seeds.json");
+  writeFileSync(bad, "{ not json");
+  const result = refresh(ws, [
+    "--date",
+    "2026-11-30",
+    "--references",
+    refFixture("referencias.json"),
+    "--seeds",
+    bad,
+  ]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /blog-ideas-refresh: .*bad-seeds\.json: /);
+});

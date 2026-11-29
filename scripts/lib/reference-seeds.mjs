@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { normaliseTerm } from "./keyword-ownership.mjs";
 import { questionOf } from "./topic-shortlist.mjs";
 import { classifyTopic } from "./blog-pillars.mjs";
+import { admissionOf } from "./topic-intent.mjs";
 
 export const DEFAULT_REFERENCES_PATH = "seo/contenido/referencias.json";
 
@@ -13,7 +14,6 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const BLOG_URL = /^https:\/\/[^\s/]+\/(\S*\/)?$/;
 const POST_FIELDS = ["title", "url", "keyword"];
-const BLOCKED_INTENTS = ["navigational", "commercial", "transactional"];
 
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 const isObject = (value) =>
@@ -77,38 +77,36 @@ export function parseSeedFile(json, references, file) {
   });
 }
 
-const mainIntent = (intent) =>
-  typeof intent === "string"
-    ? (/^[a-z]+/.exec(intent.trim().toLowerCase())?.[0] ?? null)
-    : null;
-
 /**
  * A seed is measured only when an export of the run holds its normalised
- * keyword with a non-null volume and an intent that is not navigational,
- * commercial or transactional.
- * @returns {{ measured: { seed, candidate }[], pending: { seed }[] }}
+ * keyword with a non-null volume and the admission rule of any idea does not
+ * exclude it (brand, or a navigational, commercial or transactional intent).
+ * @returns {{ measured: { seed, candidate }[], pending: { seed }[], excluded: { seed, reason }[] }}
  */
 export function matchSeeds(seeds, datasets) {
   const measured = [];
   const pending = [];
+  const excluded = [];
   for (const seed of seeds) {
     const wanted = seed.keyword ? normaliseTerm(seed.keyword) : null;
     let found = null;
+    let reason = null;
     if (wanted)
       for (const dataset of datasets) {
         const item = dataset.items.find(
-          (it) =>
-            normaliseTerm(it.keyword) === wanted &&
-            it.volume !== null &&
-            !BLOCKED_INTENTS.includes(mainIntent(it.intent)),
+          (it) => normaliseTerm(it.keyword) === wanted && it.volume !== null,
         );
-        if (item) {
+        if (!item) continue;
+        const admission = admissionOf(item, "informational");
+        if (admission.admitted || admission.reason.kind === "no-signal") {
           found = { dataset, item };
           break;
         }
+        reason ??= admission.reason;
       }
     if (!found) {
-      pending.push({ seed });
+      if (reason) excluded.push({ seed, reason });
+      else pending.push({ seed });
       continue;
     }
     const { dataset, item } = found;
@@ -133,5 +131,5 @@ export function matchSeeds(seeds, datasets) {
       },
     });
   }
-  return { measured, pending };
+  return { measured, pending, excluded };
 }

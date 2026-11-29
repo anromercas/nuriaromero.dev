@@ -113,16 +113,35 @@ test("matchSeeds: measured seed carries its reference", () => {
   assert.equal(candidate.question, "¿Seo para restaurantes en sevilla?");
 });
 
-test("matchSeeds: absent, null volume, or non-informational intent are pending", () => {
+test("matchSeeds: absent, null volume, or is not in an export are pending", () => {
   const { measured, pending } = matchSeeds(
     [
       seed("seo para fontaneros en sevilla"),
       seed("seo para abogados en sevilla"),
-      seed("agencia seo para clinicas"),
       { ...seed(undefined), keyword: undefined },
     ],
     [dataset()],
   );
   assert.equal(measured.length, 0);
-  assert.equal(pending.length, 4);
+  assert.equal(pending.length, 3);
+});
+
+test("matchSeeds: a brand seed is excluded with its reason, not pending", () => {
+  const result = matchSeeds(
+    [seed("nuria romero seo curso sevilla")],
+    [dataset()],
+  );
+  assert.equal(result.measured.length, 0);
+  assert.equal(result.pending.length, 0);
+  assert.equal(result.excluded.length, 1);
+  assert.deepEqual(result.excluded[0].reason, {
+    kind: "brand",
+    term: "nuria romero",
+  });
+});
+
+test("matchSeeds: a commercial intent is excluded with its reason", () => {
+  const result = matchSeeds([seed("agencia seo para clinicas")], [dataset()]);
+  assert.equal(result.measured.length, 0);
+  assert.equal(result.excluded[0].reason.kind, "intent");
 });

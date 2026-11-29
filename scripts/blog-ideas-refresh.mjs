@@ -15,6 +15,7 @@ import {
   parseSeedFile,
   readReferences,
 } from "./lib/reference-seeds.mjs";
+import { describeExclusion } from "./lib/topic-intent.mjs";
 import { dedupeCandidates, describeReason } from "./lib/topic-dedup.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
@@ -92,16 +93,17 @@ try {
   let seeds = [];
   if (seedFiles.length > 0) {
     const references = await readReferences(referencesPath);
-    for (const file of seedFiles)
-      seeds.push(
-        ...parseSeedFile(
-          JSON.parse(readFileSync(file, "utf8")),
-          references,
-          file,
-        ),
-      );
+    for (const file of seedFiles) {
+      let json;
+      try {
+        json = JSON.parse(readFileSync(file, "utf8"));
+      } catch (error) {
+        throw new Error(`${file}: ${error.message}`);
+      }
+      seeds.push(...parseSeedFile(json, references, file));
+    }
   }
-  const { measured, pending } = matchSeeds(seeds, datasets);
+  const { measured, pending, excluded } = matchSeeds(seeds, datasets);
   for (const { candidate } of measured) {
     const same = pool.find((c) => c.key === candidate.key);
     if (same) same.reference ??= candidate.reference;
@@ -136,10 +138,17 @@ try {
         return [seed, `ya en la cola de ideas (${candidate.question})`];
       }),
     );
+    const excludedStatus = new Map(
+      excluded.map(({ seed, reason }) => [
+        seed,
+        `descartada: ${describeExclusion(reason)}`,
+      ]),
+    );
     seedRows = seeds.map((seed) => ({
       seed,
       status:
         measuredStatus.get(seed) ??
+        excludedStatus.get(seed) ??
         (reasons.has(seed)
           ? `descartada: ${describeReason(reasons.get(seed))}`
           : "pendiente de medir"),
