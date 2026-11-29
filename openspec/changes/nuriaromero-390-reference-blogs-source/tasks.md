@@ -1,0 +1,4 @@
+## 1. Reference blogs as a topic source
+
+- [ ] 1.1 [NRD-399 app] `seo/contenido/referencias.json` with `danillamazares` first and the pure `scripts/lib/reference-seeds.mjs` (`parseReferences`, `readReferences`, `parseSeedFile`, `matchSeeds`); tests: `tests/reference-seeds.test.js` with fixtures under `tests/fixtures/blog-pipeline/references/` first (RED)
+- [ ] 1.2 [NRD-400 app] `--seeds`/`--references` in `blog-ideas-refresh.mjs`, optional `reference` in `idea-queue.mjs` (validate, serialise after `source`, copy in `mergeIdeas`), `questionOf` exported, step 0 of the skill, "Blogs de referencia" in `seo/contenido/README.md` and the weekly refresh of `.claude/harness/seo.md` (`.claude/` guard: edit only `SKILL.md` and the refresh section of `seo.md`; never `settings.json`, `harness.json` or a `permissions` entry); tests: `--seeds` CLI cases, queue round-trip and docs assertions in `tests/blog-ideas-refresh.test.js` and `tests/blog-pipeline-skill.test.js` first (RED)
