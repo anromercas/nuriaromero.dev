@@ -8,16 +8,31 @@ Provide four deterministic, dependency-free scripts for the mechanical steps of 
 
 ### Requirement: The shortlist reads only known export shapes
 
-`scripts/blog-shortlist.mjs` SHALL read one or more saved JSON exports in the project's normalized keyword-data format, a DataForSEO API response envelope or a Google Search Console search-analytics response. An export of any other shape, or a Search Console export without `--date`, SHALL fail with a non-zero exit and a message naming the file. The script SHALL NOT call any API and SHALL NOT write files.
+`scripts/blog-shortlist.mjs` SHALL read saved JSON exports in the normalized keyword-data format, the DataForSEO API envelope, a bare DataForSEO Labs result (`items[]`), a condensed per-call DataForSEO export (`endpoint` with `returned[]` or `paa.questions[]`) or a Search Console response. Any other shape SHALL fail with a non-zero exit naming the file. The script SHALL NOT call any API or write files.
 
 #### Scenario: Unknown export shape
 
 - **WHEN** an input file is JSON of no recognised shape
 - **THEN** the script exits non-zero naming the file and prints no candidates
 
+#### Scenario: Condensed SERP export as saved
+
+- **WHEN** the input is a copy of a condensed SERP export (`endpoint: "serp_organic_live_advanced"`, `paa.questions` with "¿Qué es un servicio SEO?") inside a folder named `2026-11-15-NRD-97`, and no `--date`
+- **THEN** "¿Qué es un servicio SEO?" is a candidate of kind `paa` with source `dataforseo:serp_organic_live_advanced` dated 2026-11-15
+
+#### Scenario: Condensed overview export as saved
+
+- **WHEN** the input is a condensed `dataforseo_labs_google_keyword_overview` export whose `returned` holds `{ "keyword": "automatización de procesos con ia", "search_volume": 260, "intent": "informational" }`
+- **THEN** the item is read with volume 260 and intent `informational`
+
+#### Scenario: Labs Keyword Ideas and Related Keywords results
+
+- **WHEN** the inputs are a bare Keyword Ideas result (`items[].keyword`, `keyword_info.search_volume`) and a Related Keywords result (`items[].keyword_data.keyword`, `keyword_data.keyword_info.search_volume`)
+- **THEN** every item of both is read with its keyword, volume, difficulty and intent
+
 ### Requirement: Shortlist candidates are real questions with dated sources
 
-Only question-shaped topics (a People Also Ask question, a client question, or a keyword or query starting with a Spanish interrogative) SHALL become candidates. Candidates with the same normalized question SHALL be merged, keeping the highest volume and every source. Each candidate MUST carry its question, keyword, volume and difficulty when known, pillar and target page when it fits one, and at least one source with its date.
+A question-shaped topic (a People Also Ask question, a client question, or a keyword or query starting with a Spanish interrogative) SHALL always be a candidate; other keywords SHALL be candidates only as the informational admission rule allows. Same-question candidates SHALL be merged, keeping the highest volume and every source. Each candidate MUST carry its question, keyword, volume and difficulty when known, pillar and target when it fits one, and at least one dated source.
 
 #### Scenario: Candidates from mixed exports
 
@@ -26,8 +41,8 @@ Only question-shaped topics (a People Also Ask question, a client question, or a
 
 #### Scenario: Non-question keyword
 
-- **WHEN** an export holds the keyword "tienda online sevilla" with volume 500
-- **THEN** it is not a candidate and the summary counts it as skipped for not being a question
+- **WHEN** an export holds the keyword "tienda online sevilla" with intent `commercial` and volume 500
+- **THEN** it is not a candidate and the output lists it under "Fuera por intención" with the reason "Intención comercial (no informativa)"
 
 #### Scenario: Duplicate across exports
 
@@ -36,12 +51,17 @@ Only question-shaped topics (a People Also Ask question, a client question, or a
 
 ### Requirement: Shortlist order is deterministic
 
-Candidates SHALL be ordered by pillar fit, then volume (unknown last), then difficulty (unknown last), then question text, and the same inputs SHALL always produce byte-identical output.
+Candidates SHALL be ordered by pillar fit, then volume (unknown last), then difficulty (unknown last), then question text; grouped candidates SHALL take the position of their primary, and the same inputs SHALL always produce byte-identical output. `--json` SHALL keep the keys `candidates`, `dropped` and `skipped.notQuestion` with their current meaning and SHALL add `candidates[].variants` and `skipped.excluded`.
 
 #### Scenario: Deterministic order
 
 - **WHEN** the shortlist runs twice on the same inputs
 - **THEN** both outputs are identical
+
+#### Scenario: JSON keys kept
+
+- **WHEN** the CLI runs with `--json`
+- **THEN** the output has `candidates`, `dropped`, `skipped.notQuestion` (a number) and `skipped.excluded` (a list of keyword and reason), and every candidate has a `variants` list
 
 ### Requirement: Topics are classified into content pillars
 
@@ -132,3 +152,55 @@ Candidates SHALL be ordered by pillar fit, then volume (unknown last), then diff
 
 - **WHEN** a post has a 12-word frontmatter and a 50-word body
 - **THEN** the count is 50
+
+### Requirement: The scaffold CLI takes only the cover's file name
+
+`scripts/blog-scaffold.mjs` SHALL accept in `--cover` only the bare file name of an image stored in `src/assets/blog/`. When the value contains `/` or `\`, the CLI SHALL exit 1 before printing or writing anything, with a message in Spanish on stderr that says it expects only the file name, names `src/assets/blog/` and gives an example. It SHALL NOT normalise a path to its file name. `--help` SHALL print the usage, including this rule, and exit 0. A bare file name SHALL behave exactly as before.
+
+#### Scenario: Path in --cover
+
+- **WHEN** the CLI runs with `--cover src/assets/blog/mi-tema.jpg` (with or without `--write`)
+- **THEN** it exits 1, stderr contains "solo el nombre del fichero" and "src/assets/blog/", stdout is empty and no post file exists
+
+#### Scenario: Windows-style path in --cover
+
+- **WHEN** the CLI runs with `--cover assets\mi-tema.jpg`
+- **THEN** it exits 1 with the same Spanish message
+
+#### Scenario: Help documents the rule
+
+- **WHEN** the CLI runs with `--help`
+- **THEN** it exits 0 and stdout documents `--cover` as the file name only, inside `src/assets/blog/`
+
+#### Scenario: Bare file name unchanged
+
+- **WHEN** the CLI runs with `--cover mi-tema.jpg` and no `--write`
+- **THEN** it exits 0 and prints the same frontmatter as `buildPostFrontmatter` for that input
+
+### Requirement: Saved exports without data or date are handled explicitly
+
+Related Keywords items SHALL be read from `keyword_data`. A condensed export of a failed call or of an endpoint without keyword data SHALL yield no items and a notice on stderr naming the file. The date SHALL come from the file, `--date` or a `YYYY-MM-DD-…` parent folder; with none of them the export SHALL fail naming the file.
+
+#### Scenario: Failed call in the folder
+
+- **WHEN** one input is a condensed export whose `status` starts with "ERROR" and has no `returned`
+- **THEN** the run succeeds with the other files and stderr names the skipped file
+
+### Requirement: Informational keywords are admitted with reasons for the rest
+
+With `admit: "informational"`, which `scripts/blog-shortlist.mjs` uses, a keyword without question form SHALL be a candidate when its intent is `informational`, or when it has no intent and starts with an informational head word. Navigational, commercial, transactional and brand keywords SHALL NOT be candidates and each SHALL be listed with its reason. The default `admit: "question"` SHALL keep the question-only rule.
+
+#### Scenario: Informational keyword without question form
+
+- **WHEN** an export holds "diferencia entre seo y sem" with intent `informational` and "estrategias de marketing para restaurantes" with no intent
+- **THEN** both are candidates of the CLI shortlist
+
+#### Scenario: Brand keyword
+
+- **WHEN** an export holds an informational keyword that contains a brand term of `BRAND_TERMS`
+- **THEN** it is not a candidate and its reason names the brand term
+
+#### Scenario: Default rule unchanged
+
+- **WHEN** `shortlistTopics` runs without `admit` on the existing fixtures
+- **THEN** its candidates and `skipped.notQuestion` equal today's values

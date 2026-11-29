@@ -22,6 +22,16 @@ Se trabaja con la skill `.claude/skills/blog-pipeline/`: tema, esquema, portada,
 
 Cada semana el informe del SEO programado trae la sección «Ideas para el blog» con las 4 mejores propuestas. Responde en una sesión con «aprueba idea <id>» o «rechaza idea <id>». La skill lo registra con `node scripts/blog-idea-status.mjs <id> <aprobada|rechazada>` (paso 0). Las rechazadas no vuelven a proponerse. Para ver las propuestas actuales sin tocar la cola: `node scripts/blog-ideas-refresh.mjs --dry-run --date <hoy>`.
 
+## Entradas aceptadas
+
+`scripts/blog-shortlist.mjs` lee los exports guardados tal como están en `.claude/state/seo/raw/<fecha>-<KEY>/` y `.claude/state/seo/ideas/<fecha>/`, sin conversión manual. Formas aceptadas:
+
+- Export condensado por llamada que escriben las ejecuciones SEO: `endpoint` con `returned[]` (Keyword Overview, Keyword Ideas, Related Keywords, Keyword Suggestions, volumen de Google Ads) o `endpoint` con `paa.questions[]` (SERP con People Also Ask). Una llamada con error, o de un endpoint sin palabras clave (dificultad en bloque, fichas de negocio), no aporta temas y se avisa por stderr.
+- Resultado de DataForSEO Labs sin sobre (`items[]`; en Related Keywords la palabra clave va en `keyword_data`) y la misma respuesta dentro del sobre de la API.
+- Formato normalizado del proyecto y respuesta de Search Console.
+
+La fecha sale de `--date`; si no, de la propia respuesta; si no, del nombre de la carpeta (`AAAA-MM-DD-...`). Si no hay ninguna, el script falla nombrando el fichero. Una palabra clave sin forma de pregunta es candidata si su intención es informativa (o, sin intención, si empieza por «diferencia», «estrategias», «tipos»...); las navegacionales, comerciales, transaccionales y de marca salen en «Fuera por intención» con su motivo. Las preguntas con el mismo núcleo de intención se agrupan en una candidata con sus variantes.
+
 ## Qué no va aquí
 
 - Los borradores van a `src/content/blog/<slug>.md` con `draft: true`.

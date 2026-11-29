@@ -1,0 +1,36 @@
+{
+  "call": 2,
+  "endpoint": "dataforseo_labs_google_keyword_overview",
+  "location": "Spain",
+  "language": "es",
+  "id": "11151152-2687-0607-0000-ec6d7e15e953",
+  "status": "20000 Ok.",
+  "requested": [
+    "experto seo sevilla",
+    "paginas web sevilla",
+    "automatización de procesos con ia"
+  ],
+  "returned": [
+    {
+      "keyword": "experto seo sevilla",
+      "search_volume": 90,
+      "last_updated_time": "2026-11-13",
+      "cpc": 5.36,
+      "competition_level": "LOW",
+      "intent": "commercial"
+    },
+    {
+      "keyword": "paginas web sevilla",
+      "search_volume": 30,
+      "last_updated_time": "2026-11-12",
+      "keyword_difficulty": 22,
+      "intent": "navigational"
+    },
+    {
+      "keyword": "automatización de procesos con ia",
+      "search_volume": 260,
+      "last_updated_time": "2026-11-12",
+      "intent": "informational"
+    }
+  ]
+}
