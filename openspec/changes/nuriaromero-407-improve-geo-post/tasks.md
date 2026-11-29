@@ -1,6 +1,6 @@
 ## 1. Topic (stop: Aprobación 1)
 
-- [ ] 1.1 [NRD-419 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls, output `.claude/state/seo/<date>-NRD-407-calls.md` and `.claude/state/seo/raw/<date>-NRD-407/`), write `seo/contenido/que-es-geo-posicionamiento-ia-negocios-sevilla/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `- Modo: revisión (publicado el 2026-09-21)`, `Estado: pendiente de aprobación`, the keyword chosen by the design's keyword rule (never `seo para ia` or `posicionamiento en ia`) and every figure sourced to the calls file or "sin dato"; tests: none (pipeline artifact)
+- [x] 1.1 [NRD-419 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls, output `.claude/state/seo/<date>-NRD-407-calls.md` and `.claude/state/seo/raw/<date>-NRD-407/`), write `seo/contenido/que-es-geo-posicionamiento-ia-negocios-sevilla/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `- Modo: revisión (publicado el 2026-09-21)`, `Estado: pendiente de aprobación`, the keyword chosen by the design's keyword rule (never `seo para ia` or `posicionamiento en ia`) and every figure sourced to the calls file or "sin dato"; tests: none (pipeline artifact)
 
 ## 2. Outline (stop: Aprobación 2)
 
