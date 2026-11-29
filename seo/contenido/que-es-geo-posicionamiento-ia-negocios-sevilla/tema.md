@@ -4,12 +4,13 @@
 - Modo: revisión (publicado el 2026-09-21)
 - Pregunta: ¿Qué es el GEO (posicionamiento en IA) y qué puede hacer un negocio de Sevilla?
 - Palabra clave: que es geo
+- Palabra clave secundaria: que es el geo (320 búsquedas al mes, misma fuente; ya la cubre el título «Qué es el GEO»)
 - Intención: informacional
 - Volumen: 390 búsquedas al mes (fuente: Google Ads vía DataForSEO, España, 2026-11-29; dato a 2026-10, rango 12 meses 260 a 590). Variantes medidas en la misma llamada: `que es el geo` 320, `geo seo` 590, `generative engine optimization` 260, `geo posicionamiento ia` 30 búsquedas al mes
 - Pilar: ia
 - Página destino: /seo-para-ia/
 - Fuentes: .claude/state/seo/2026-11-29-NRD-407-calls.md (llamadas 1 a 3, consultado 2026-11-29)
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-11-29)
 
 ## Elección de la palabra clave (regla del diseño)
 
@@ -27,3 +28,11 @@ Decisión que debe confirmar la dueña: `geo seo` tiene más volumen (590, compe
 ## Nota para el esquema
 
 El post debe cubrir los puntos comunes de los dos AI Overview (definición, no sustituye al SEO, contenido citable con datos, autoridad, base técnica, AEO) más el ángulo de Sevilla. El FAQ saldrá de las 3 PAA españolas medidas.
+
+## Decisiones de la dueña (2026-11-29)
+
+- Palabra clave `que es geo` y secundaria `que es el geo`. `geo seo` no se usa como principal.
+- Preguntas frecuentes, 2:
+  - ¿Qué diferencia hay entre GEO y SEO?
+  - ¿Qué significa GEO en marketing digital? (une «¿Qué significa GEO?» y «¿Qué es GEO en marketing digital?», que repiten la definición)
+- `que es geo` se registra como palabra clave propia del post, como dice el diseño.
