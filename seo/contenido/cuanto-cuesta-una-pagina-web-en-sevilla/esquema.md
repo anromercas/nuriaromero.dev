@@ -5,7 +5,7 @@
 - Palabra clave: cuanto cuesta una pagina web en sevilla
 - Pregunta: ¿Cuánto cuesta una página web en Sevilla?
 - Objetivo de palabras: 1300
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-11-30)
 - Portada:
 
 ## Respuesta directa
