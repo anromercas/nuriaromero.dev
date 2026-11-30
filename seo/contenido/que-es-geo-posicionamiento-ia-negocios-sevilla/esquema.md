@@ -5,7 +5,7 @@
 - Palabra clave: que es geo
 - Pregunta: ¿Qué es el GEO (posicionamiento en IA) y qué puede hacer un negocio de Sevilla?
 - Objetivo de palabras: 1350
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-11-30)
 - Portada:
 
 ## Respuesta directa
@@ -36,7 +36,7 @@ El GEO es preparar la información de tu negocio para que los asistentes de inte
 - «¿Por qué importa el GEO ahora?»: cualquier cifra irá enlazada y fechada; si no se encuentra una fuente que se pueda enlazar, se mantiene el texto actual sin cifra («sin dato»).
 - Ejemplo de barrio (apartado nuevo): arranque que dice que es un ejemplo ilustrativo y nombra Nervión; lista de cuatro elementos con lo que cada fuente le cuenta al asistente (ficha de Google: categoría, horario, zona y reseñas; web: servicios y dirección; directorios: mismo nombre, dirección y teléfono; reseñas: lo que dicen los clientes); cierre diciendo que ningún asistente garantiza recomendarla, pero que si esos datos faltan o se contradicen no tiene de dónde sacarla. Sin conversación inventada, sin respuesta del asistente y sin resultados.
 - Preguntas frecuentes (apartado nuevo, antes del cierre): párrafo de entrada de 15 a 45 palabras y dos preguntas como `###`, decididas por la dueña el 2026-11-29 a partir de las PAA en español medidas: «¿Qué diferencia hay entre GEO y SEO?» y «¿Qué significa GEO en marketing digital?» (une «¿Qué significa GEO?» y «¿Qué es GEO en marketing digital?», que repiten la definición). Cada respuesta abre con la respuesta. Sin `<details>`. Una respuesta que mencione «SEO para IA» enlaza /seo-para-ia/.
-- Aviso para el diseño: el diseño y su test previsto piden al menos tres preguntas en el FAQ; la decisión de la dueña fija dos. Se deja a la dueña y al Tech Lead resolverlo en la Aprobación 2 (opciones: aceptar dos y ajustar el test a dos, o añadir una tercera pregunta medida).
+- Decisión de la dueña en la Aprobación 2 (2026-11-30): el FAQ se queda con dos preguntas. El diseño y su test previsto, que pedían al menos tres, se ajustan a dos.
 - Precios: el post no cita ningún precio de servicio, así que no se toma ninguna cifra de `src/data`. Si el borrador necesitara uno, solo saldrá de `src/data`.
 - No prometer recomendaciones, citas ni menciones. Ninguna cifra sin fuente y fecha; lo no medido se dice «sin dato».
 
