@@ -1,6 +1,6 @@
 ## 1. Topic (stop: Aprobación 1)
 
-- [ ] 1.1 [NRD-424 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls, output `.claude/state/seo/<date>-NRD-401-calls.md` and `.claude/state/seo/raw/<date>-NRD-401/`), run `blog-shortlist.mjs` read-only on those exports and write `seo/contenido/como-conseguir-mas-clientes-negocio-sevilla/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `Estado: pendiente de aprobación`, the keyword chosen by the design's keyword rule (no `keywordOwners` term), every variant's volume sourced to the calls file or "sin dato", the PAA and the story's Search Console figures; tests: none (pipeline artifact)
+- [x] 1.1 [NRD-424 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls, output `.claude/state/seo/<date>-NRD-401-calls.md` and `.claude/state/seo/raw/<date>-NRD-401/`), run `blog-shortlist.mjs` read-only on those exports and write `seo/contenido/como-conseguir-mas-clientes-negocio-sevilla/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `Estado: pendiente de aprobación`, the keyword chosen by the design's keyword rule (no `keywordOwners` term), every variant's volume sourced to the calls file or "sin dato", the PAA and the story's Search Console figures; tests: none (pipeline artifact)
 
 ## 2. Outline (stop: Aprobación 2)
 
