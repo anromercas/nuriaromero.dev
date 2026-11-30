@@ -1,6 +1,6 @@
 ## 1. Topic (stop: Aprobación 1)
 
-- [ ] 1.1 [NRD-428 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls plus the platform pricing pages, output `.claude/state/seo/<date>-NRD-406-calls.md` and `.claude/state/seo/raw/<date>-NRD-406/`), write `seo/contenido/pagina-web-para-restaurantes-que-necesita/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `- Modo: revisión (publicado el 2026-06-24)`, `Estado: pendiente de aprobación`, `Pilar: web`, `Página destino: /diseno-web-sevilla/`, the keyword chosen by the design's keyword rule (recorded only, no `keywordOwners` row) and every figure sourced to the calls file or "sin dato"; tests: none (pipeline artifact)
+- [x] 1.1 [NRD-428 app] After Step 0 (orchestrator runs `team-harness:seo-strategist`, at most 6 DataForSEO calls plus the platform pricing pages, output `.claude/state/seo/<date>-NRD-406-calls.md` and `.claude/state/seo/raw/<date>-NRD-406/`), write `seo/contenido/pagina-web-para-restaurantes-que-necesita/tema.md` from `.claude/skills/blog-pipeline/templates/tema.md` with `- Modo: revisión (publicado el 2026-06-24)`, `Estado: pendiente de aprobación`, `Pilar: web`, `Página destino: /diseno-web-sevilla/`, the keyword chosen by the design's keyword rule (recorded only, no `keywordOwners` row) and every figure sourced to the calls file or "sin dato"; tests: none (pipeline artifact)
 
 ## 2. Outline (stop: Aprobación 2)
 
