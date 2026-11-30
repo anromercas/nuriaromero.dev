@@ -3,17 +3,17 @@
 - Slug: pagina-web-para-restaurantes-que-necesita
 - Modo: revisión (publicado el 2026-06-24)
 - Pregunta: ¿Qué debe tener la página web de un restaurante (y qué no)?
-- Palabra clave: carta digital restaurante
+- Palabra clave: pagina web restaurante
 - Intención: informacional
-- Volumen: 210 búsquedas al mes (campo `search_volume`, media de 12 meses); 140 en el último mes, 2026-10 (fuente: Google Ads vía DataForSEO, España, 2026-11-30). Medidas el mismo día: `pagina web restaurante` 90 (110 en 2026-10), `web restaurante` 70, `pagina web para restaurante` 30, `que debe tener la pagina web de un restaurante` sin dato. `diseño web restaurantes` (70) queda fuera por regla: comercial, clúster aparcado
+- Volumen: 90 búsquedas al mes (campo `search_volume`, media de 12 meses); 110 en el último mes, 2026-10 (fuente: Google Ads vía DataForSEO, España, 2026-11-30). Medidas el mismo día: `carta digital restaurante` 210 (140 en 2026-10, secundaria), `web restaurante` 70, `pagina web para restaurante` 30, `que debe tener la pagina web de un restaurante` sin dato. `diseño web restaurantes` (70) queda fuera por regla: comercial, clúster aparcado
 - Pilar: web
 - Página destino: /diseno-web-sevilla/
 - Fuentes: .claude/state/seo/2026-11-30-NRD-406-calls.md (volúmenes, SERP, PAA y cifras de plataformas; consultado 2026-11-30)
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-11-30)
 
 ## Por qué esta palabra clave
 
-- Regla del diseño: la variante informacional con mayor volumen medido entre `pagina web para restaurante`, `pagina web restaurante`, `web restaurante`, `que debe tener la pagina web de un restaurante` y `carta digital restaurante`. Gana `carta digital restaurante` con cualquiera de las tres lecturas del fichero de llamadas: `search_volume` 210, último mes 140 y media calculada de 12 meses 242. Le sigue `pagina web restaurante` (90, 110 y 98).
+- Propuesta original, sustituida por la decisión de la dueña de abajo. Regla del diseño: la variante informacional con mayor volumen medido entre `pagina web para restaurante`, `pagina web restaurante`, `web restaurante`, `que debe tener la pagina web de un restaurante` y `carta digital restaurante`. Gana `carta digital restaurante` con cualquiera de las tres lecturas del fichero de llamadas: `search_volume` 210, último mes 140 y media calculada de 12 meses 242. Le sigue `pagina web restaurante` (90, 110 y 98).
 - Compite poco con la página aparcada: no contiene «web para restaurante», así que puede aparecer en la descripción y en el texto corrido sin chocar con `/web-para-restaurantes-sevilla/`. Nunca irá en el título, un H2 ni un H3 si llega a contener «web para restaurante».
 - No se registra en `keywordOwners`: el post no tiene rol de propietario de palabra clave (ADR 0013; apoya un clúster aparcado). Registrar la variante ganadora más cercana a la página aparcada haría que `check-seo-07` marcara esa página.
 
@@ -29,7 +29,8 @@
 - Oficial: Uber Eats publica sus tarifas en https://merchants.ubereats.com/es/es/pricing/ (Uber Delivery 30 %, autorreparto 15 %, recogida 15 %; consultada 2026-11-30).
 - Glovo, Just Eat, TheFork y TripAdvisor: sin dato público oficial accesible; las cifras de terceros del fichero de llamadas no se usan en el post sin verificar en origen.
 
-## Decisiones para la dueña (Aprobación 1)
+## Decisión de la dueña (Aprobación 1, 2026-11-30)
 
-- Confirmar la palabra clave `carta digital restaurante` (ganadora por la regla) y que el post siga sin propietario de palabra clave.
-- Confirmar que el post sigue siendo una guía informacional que empuja a `/diseno-web-sevilla/` y mantiene su enlace a la página aparcada solo en el cierre.
+- Palabra clave principal: `pagina web restaurante`, no `carta digital restaurante`. La regla elegía por volumen, pero quien busca «carta digital restaurante» busca sobre todo una herramienta de menú con QR, y su SERP no se midió; `pagina web restaurante` encaja con la pregunta que responde el post. `carta digital restaurante` queda como palabra clave secundaria y la carta digital puede tratarse como apartado del post.
+- El post sigue sin propietario de palabra clave (no se registra en `keywordOwners`).
+- El post sigue siendo una guía informacional que empuja a `/diseno-web-sevilla/` y mantiene su enlace a la página aparcada solo en el cierre.
