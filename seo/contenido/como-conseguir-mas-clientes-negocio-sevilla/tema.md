@@ -8,7 +8,7 @@
 - Pilar: seo
 - Página destino: /seo-local-sevilla/
 - Fuentes: .claude/state/seo/2026-11-30-NRD-401-calls.md (consultado 2026-11-30); Search Console, 2026-08-31 a 2026-11-26 (cifras de NRD-401); docs/marketing/2026-11-29-buyer-persona.md (consultado 2026-11-30)
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-11-30)
 
 ## Por qué esta palabra clave
 
@@ -18,18 +18,18 @@ Regla del diseño: la variante informacional «conseguir / atraer / encontrar cl
 
 Volumen medio mensual de Google Ads vía DataForSEO (España / es; Sevilla = provincia), datos hasta 2026-10, llamadas del 2026-11-30. Los volúmenes van redondeados a decenas. «Sin dato» = la API devolvió la palabra sin volumen (por debajo del umbral de Google Ads); no se estima.
 
-| Variante | España | Sevilla | Fuente y fecha |
-| --- | --- | --- | --- |
-| como atraer clientes a mi negocio | 40 | 10 | Google Ads vía DataForSEO, llamadas 1 y 5, 2026-11-30 |
-| como conseguir clientes para mi negocio | 30 | 10 | ídem |
-| como conseguir mas clientes | 10 | no consultado | Google Ads vía DataForSEO, llamada 1, 2026-11-30 |
-| como conseguir mas clientes para mi negocio | 10 (pico 20 en 2026-10) | 10 (solo 2026-10 y 2026-05 con dato) | llamadas 1 y 5, 2026-11-30 |
-| como conseguir mas clientes en sevilla | sin dato | no consultado | llamada 1, 2026-11-30 |
-| como atraer clientes rapidamente | sin dato | no consultado | ídem |
-| como encontrar mas clientes para mi negocio | sin dato | no consultado | ídem |
-| como mejorar la visibilidad de mi negocio | sin dato | no consultado | ídem |
-| como aumentar mi presencia online | sin dato | no consultado | ídem |
-| vender sin tienda | sin dato | no consultado | ídem |
+| Variante                                    | España                  | Sevilla                              | Fuente y fecha                                        |
+| ------------------------------------------- | ----------------------- | ------------------------------------ | ----------------------------------------------------- |
+| como atraer clientes a mi negocio           | 40                      | 10                                   | Google Ads vía DataForSEO, llamadas 1 y 5, 2026-11-30 |
+| como conseguir clientes para mi negocio     | 30                      | 10                                   | ídem                                                  |
+| como conseguir mas clientes                 | 10                      | no consultado                        | Google Ads vía DataForSEO, llamada 1, 2026-11-30      |
+| como conseguir mas clientes para mi negocio | 10 (pico 20 en 2026-10) | 10 (solo 2026-10 y 2026-05 con dato) | llamadas 1 y 5, 2026-11-30                            |
+| como conseguir mas clientes en sevilla      | sin dato                | no consultado                        | llamada 1, 2026-11-30                                 |
+| como atraer clientes rapidamente            | sin dato                | no consultado                        | ídem                                                  |
+| como encontrar mas clientes para mi negocio | sin dato                | no consultado                        | ídem                                                  |
+| como mejorar la visibilidad de mi negocio   | sin dato                | no consultado                        | ídem                                                  |
+| como aumentar mi presencia online           | sin dato                | no consultado                        | ídem                                                  |
+| vender sin tienda                           | sin dato                | no consultado                        | ídem                                                  |
 
 DataForSEO Labs (llamada 2, semilla «como conseguir mas clientes para mi negocio», límite 50) solo devolvió la semilla: no hay variantes relacionadas medidas. «Vender sin tienda» es otra intención (sin forma de pregunta ni intención informativa para el pipeline): se lista, no es objetivo.
 
