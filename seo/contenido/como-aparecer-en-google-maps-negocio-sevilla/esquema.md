@@ -7,7 +7,7 @@ Revisión del post publicado «Cómo aparecer en Google Maps si tienes un negoci
 - Palabra clave: como aparecer en google maps
 - Pregunta: ¿Cómo aparecer en Google Maps si tienes un negocio en Sevilla?
 - Objetivo de palabras: 1350
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-11-30)
 - Portada:
 
 ## Respuesta directa
