@@ -78,6 +78,7 @@ export async function isolatedBuild({
     const env = { ...process.env };
     delete env.GOOGLE_PLACES_API_KEY;
     delete env.GOOGLE_PLACE_ID;
+    delete env.BLOG_DRAFT_PREVIEW;
     Object.assign(env, extraEnv);
     const imports = preload.flatMap((file) => [
       "--import",

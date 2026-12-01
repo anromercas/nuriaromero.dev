@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -230,4 +230,170 @@ test("the content README lists the accepted shortlist inputs", () => {
   assert.ok(section.includes("Keyword Ideas"));
   assert.ok(section.includes("Related Keywords"));
   assert.ok(section.includes("People Also Ask"));
+});
+
+test("step 4 tells the owner to open the local draft preview", () => {
+  const text = skill();
+  const step4 = text.slice(
+    text.indexOf("## Step 4"),
+    text.indexOf("## Step 5"),
+  );
+  assert.ok(step4.includes("pnpm dev:borradores"));
+  assert.ok(step4.includes("/blog/<slug>/"));
+});
+
+test("step 0, the README and the SEO brief name the reference blogs list", () => {
+  const text = skill();
+  const step0 = text.indexOf("## Step 0");
+  const section = text.slice(step0, text.indexOf("## Step 1"));
+  assert.ok(section.includes("seo/contenido/referencias.json"));
+  assert.ok(section.includes("volumen"));
+  assert.ok(
+    read("seo/contenido/README.md").includes("seo/contenido/referencias.json"),
+  );
+  const brief = read(".claude/harness/seo.md");
+  const refresh = brief.slice(brief.indexOf("## Weekly blog idea refresh"));
+  assert.ok(refresh.includes("seo/contenido/referencias.json"));
+  assert.ok(refresh.includes("--seeds"));
+});
+
+// Revise mode (NRD-403, ADR 0022)
+const REVISE_HEADING = "## Revise mode (published post)";
+const reviseSection = () => {
+  const text = skill();
+  const start = text.indexOf(REVISE_HEADING);
+  assert.ok(start >= 0, `${REVISE_HEADING} missing`);
+  assert.ok(
+    start > text.indexOf("## Step 5"),
+    "revise mode comes after step 5",
+  );
+  const next = text.indexOf("\n## ", start + 1);
+  return text.slice(start, next < 0 ? undefined : next);
+};
+
+test("revise section is present with its four stops in order and the Modo field", () => {
+  const section = reviseSection();
+  let from = 0;
+  for (const name of [
+    "Aprobación 1 (tema)",
+    "Aprobación 2 (esquema)",
+    "Aprobación 3 (portada)",
+    "Aprobación 4 (borrador)",
+    "Aprobación 5 (publicación)",
+  ]) {
+    const at = section.indexOf(name, from);
+    assert.ok(at >= 0, `${name} missing or out of order in revise mode`);
+    from = at + name.length;
+  }
+  assert.ok(section.includes("Modo: revisión"));
+});
+
+test("revise section keeps the URL and pubDate, skips step 0 and never touches draft", () => {
+  const section = reviseSection();
+  for (const needle of ["pubDate", "updatedDate", "ADR 0012", "step 0"]) {
+    assert.ok(section.includes(needle), `${needle} missing`);
+  }
+  assert.doesNotMatch(section, /draft:\s*(true|false)/);
+});
+
+test("revise section names the five step 4 checks, the baseline, llms.txt and the intent test", () => {
+  const section = reviseSection();
+  for (const needle of [
+    "scripts/blog-word-count.mjs",
+    "scripts/check-seo-26.mjs",
+    "node --test tests/*.test.js",
+    "pnpm build",
+    "pnpm check:seo:dist",
+    "node scripts/check-seo-18.mjs --write",
+    "public/llms.txt",
+    "scripts/blog-revise.mjs",
+    "post-intent.test.js",
+  ]) {
+    assert.ok(section.includes(needle), `${needle} missing`);
+  }
+});
+
+test("revise section ends with the owner-only publish-approved label", () => {
+  const section = reviseSection();
+  assert.match(section, /`publish-approved`/);
+  assert.match(
+    section,
+    /Only the owner applies `publish-approved`; the skill never adds it\./,
+  );
+  assert.doesNotMatch(section, /gh pr edit/);
+});
+
+test("the write rule allows blog-revise.mjs only in revise mode and resume covers it", () => {
+  const text = skill();
+  const before = text.slice(
+    text.indexOf("## Before you start"),
+    text.indexOf("## Resume"),
+  );
+  assert.ok(before.includes("scripts/blog-scaffold.mjs"));
+  assert.ok(before.includes("scripts/blog-revise.mjs"));
+  assert.match(before, /Never set `draft` to false/);
+  const resume = text.slice(
+    text.indexOf("## Resume"),
+    text.indexOf("## Step 0"),
+  );
+  assert.match(resume, /revise mode/i);
+});
+
+function reviseArgv(root) {
+  const block = skill().match(
+    /<!-- blog-pipeline:revise -->\s*```bash\n([\s\S]*?)\n```/,
+  );
+  assert.ok(block, "marked revise block not found");
+  const filled = block[1].replace(/<(\w+)>/g, (_, key) => {
+    assert.ok(key in SAMPLE, `unknown placeholder <${key}>`);
+    return SAMPLE[key];
+  });
+  const argv = [...filled.matchAll(/"([^"]*)"|(\S+)/g)].map(
+    (m) => m[1] ?? m[2],
+  );
+  assert.equal(argv[0], "node");
+  return [...argv.slice(1), "--root", root];
+}
+
+test("revise block as written updates a published post and keeps pubDate, path and body", async () => {
+  const root = await sandbox("aprobado (2026-12-01)");
+  const postPath = join(root, "src/content/blog", `${SAMPLE.slug}.md`);
+  const body = "\nCuerpo intacto del post.\n";
+  const original = [
+    "---",
+    'title: "Título viejo"',
+    'description: "Descripción vieja."',
+    "pubDate: 2026-07-07",
+    "updatedDate: 2026-11-19",
+    'tags: ["seo"]',
+    "cover:",
+    '  src: "../../assets/blog/viejo.jpg"',
+    '  alt: "Alt viejo"',
+    "---",
+  ].join("\n");
+  try {
+    await writeFile(postPath, original + "\n" + body);
+    const r = spawnSync(process.execPath, reviseArgv(root), { cwd: repoRoot });
+    assert.equal(r.status, 0, r.stderr.toString());
+    const post = readFileSync(postPath, "utf8");
+    assert.match(post, /^pubDate: 2026-07-07$/m);
+    assert.match(post, new RegExp(`^updatedDate: ${SAMPLE.date}$`, "m"));
+    assert.ok(post.endsWith("---\n" + body));
+    assert.doesNotMatch(post, /^draft/m);
+    assert.deepEqual(readdirSync(join(root, "src/content/blog")), [
+      `${SAMPLE.slug}.md`,
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("the content README documents the revise mode field", () => {
+  const text = read("seo/contenido/README.md");
+  const start = text.indexOf("## Revisar un post publicado");
+  assert.ok(start >= 0, "README needs a Revisar un post publicado section");
+  const next = text.indexOf("\n## ", start + 1);
+  const section = text.slice(start, next < 0 ? undefined : next);
+  assert.ok(section.includes("Modo: revisión"));
+  assert.ok(section.includes("scripts/blog-revise.mjs"));
 });

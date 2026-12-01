@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "blog": "danillamazares",
+  "date": "2026-11-30",
+  "posts": [
+    { "title": "Bien", "url": "https://danillamazares.com/blog/a/" },
+    { "title": "Mal", "url": "https://otro.example/blog/b/" }
+  ]
+}

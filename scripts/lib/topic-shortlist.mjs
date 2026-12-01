@@ -9,7 +9,7 @@ const DEFAULT_LIMIT = 10;
 
 const rank = (kind) => KIND_PRIORITY.indexOf(kind);
 
-function questionOf(item) {
+export function questionOf(item) {
   if (item.question) return item.question;
   const text = item.keyword.trim();
   return `¿${text.charAt(0).toUpperCase()}${text.slice(1)}?`;

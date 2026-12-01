@@ -1,0 +1,46 @@
+{
+  "source": "dataforseo:keyword-overview",
+  "date": "2026-11-30",
+  "items": [
+    {
+      "kind": "keyword",
+      "keyword": "seo para restaurantes en sevilla",
+      "question": null,
+      "volume": 30,
+      "difficulty": 18,
+      "intent": "informational"
+    },
+    {
+      "kind": "keyword",
+      "keyword": "seo local sevilla",
+      "question": null,
+      "volume": 320,
+      "difficulty": 40,
+      "intent": "informational"
+    },
+    {
+      "kind": "keyword",
+      "keyword": "agencia seo para clinicas",
+      "question": null,
+      "volume": 50,
+      "difficulty": 22,
+      "intent": "commercial"
+    },
+    {
+      "kind": "keyword",
+      "keyword": "seo para abogados en sevilla",
+      "question": null,
+      "volume": null,
+      "difficulty": null,
+      "intent": null
+    },
+    {
+      "kind": "keyword",
+      "keyword": "nuria romero seo curso sevilla",
+      "question": null,
+      "volume": 30,
+      "difficulty": 20,
+      "intent": "informational"
+    }
+  ]
+}

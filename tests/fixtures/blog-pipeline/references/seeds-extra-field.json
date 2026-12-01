@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "blog": "danillamazares",
+  "date": "2026-11-30",
+  "posts": [
+    {
+      "title": "Con texto",
+      "url": "https://danillamazares.com/blog/a/",
+      "excerpt": "texto copiado"
+    }
+  ]
+}

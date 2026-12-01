@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "blogs": [
+    {
+      "id": "danillamazares",
+      "name": "Dani Llamazares",
+      "url": "https://danillamazares.com/blog/",
+      "added": "2026-11-29"
+    }
+  ]
+}

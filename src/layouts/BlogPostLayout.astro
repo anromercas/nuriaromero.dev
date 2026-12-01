@@ -17,6 +17,9 @@ interface Props {
 
 const { post } = Astro.props;
 const { title, description, pubDate, updatedDate, cover } = post.data;
+// A draft page only exists in a local preview build: mark it and keep it out of indexes.
+const isDraft = post.data.draft === true;
+const DRAFT_BADGE_TEXT = "Borrador · vista previa local, no publicado";
 // One 1200 px JPEG for og:image, twitter:image and the Article image: not every
 // social preview supports AVIF/WebP. Quality 60, like the cover Picture, keeps
 // every cover within the 100 KB guard of check-seo-25.
@@ -55,6 +58,7 @@ const relatedLinks = internalLinksBySource[url] ?? [];
   description={description}
   ogType="article"
   ogImage={image}
+  noindex={isDraft}
 >
   <Schema
     slot="head"
@@ -69,6 +73,13 @@ const relatedLinks = internalLinksBySource[url] ?? [];
         <Breadcrumbs items={breadcrumbs} />
         <article>
           <header class="post-header">
+            {isDraft && (
+              <p
+                class="post-draft-badge"
+                data-draft-badge
+                set:text={DRAFT_BADGE_TEXT}
+              />
+            )}
             <h1 class="tpl-display post-title">{title}</h1>
             <p class="post-lede">{description}</p>
             <p class="post-meta">
@@ -79,7 +90,9 @@ const relatedLinks = internalLinksBySource[url] ?? [];
               {" · "}
               <span>
                 Publicado el{" "}
-                <time datetime={pubDate.toISOString()} data-post-published>{formattedPubDate}</time>
+                <time datetime={pubDate.toISOString()} data-post-published>
+                  {formattedPubDate}
+                </time>
               </span>
               {updatedDate && formattedUpdatedDate && (
                 <span>
@@ -143,6 +156,26 @@ const relatedLinks = internalLinksBySource[url] ?? [];
     padding-bottom: 2rem;
     margin-bottom: 2.5rem;
     border-bottom: 1px solid var(--hairline);
+  }
+
+  .post-draft-badge {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 0 1rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--sky-signal);
+    border-radius: 999px;
+    background: var(--card-surface);
+    color: var(--text-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 479px) {
+    .post-draft-badge {
+      border-radius: 0.5rem;
+    }
   }
 
   .post-cover {

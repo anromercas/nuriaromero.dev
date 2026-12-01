@@ -2,9 +2,10 @@
 import BlogPostLayout from "@/layouts/BlogPostLayout.astro"
 import { getCollection } from "astro:content"
 import type { CollectionEntry } from "astro:content"
+import { isDraftPreview } from "@/lib/draft-preview"
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => !data.draft)
+  const posts = await getCollection("blog", ({ data }) => !data.draft || isDraftPreview(process.env))
   return posts.map((post) => ({
     params: { slug: post.slug },
     props: { post },

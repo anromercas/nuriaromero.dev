@@ -32,6 +32,18 @@ Cada semana el informe del SEO programado trae la sección «Ideas para el blog�
 
 La fecha sale de `--date`; si no, de la propia respuesta; si no, del nombre de la carpeta (`AAAA-MM-DD-...`). Si no hay ninguna, el script falla nombrando el fichero. Una palabra clave sin forma de pregunta es candidata si su intención es informativa (o, sin intención, si empieza por «diferencia», «estrategias», «tipos»...); las navegacionales, comerciales, transaccionales y de marca salen en «Fuera por intención» con su motivo. Las preguntas con el mismo núcleo de intención se agrupan en una candidata con sus variantes.
 
+## Blogs de referencia
+
+`seo/contenido/referencias.json` lista los blogs de SEO de referencia de los que se toman temas (el primero es `danillamazares`, https://danillamazares.com/blog/). Para añadir uno, añade una entrada con `id` (kebab-case), `name`, `url` (https, acabada en `/`) y `added` (AAAA-MM-DD).
+
+- Solo se toma el tema: de cada entrada del blog se guarda el título y la URL, nunca su texto. La ejecución SEO programada los guarda, con una palabra clave adaptada a Sevilla, en `.claude/state/seo/referencias/<fecha>-<id>.json` (no se versiona) y los pasa a `scripts/blog-ideas-refresh.mjs --seeds <fichero>`.
+- Una semilla solo se convierte en propuesta si su palabra clave tiene volumen medido en un export de la misma ejecución y pasa las mismas reglas que cualquier idea (páginas propietarias, posts publicados, ideas ya en la cola). Si no tiene volumen, el informe la lista como «pendiente de medir»; nunca se propone sin dato.
+- La idea guarda `reference` (`url` y `date`) justo después de `source`.
+
+## Revisar un post publicado
+
+Para mejorar un post que ya está publicado se usa el modo revisión de la skill (`## Revise mode (published post)`), con las mismas cinco aprobaciones. `tema.md` y `esquema.md` llevan la línea `- Modo: revisión` (en `tema.md`, `- Modo: revisión (publicado el <pubDate>)`) y el mismo `Slug` que el post. El slug, el nombre del fichero y la URL no cambian, `pubDate` se mantiene y el post nunca vuelve a borrador. El frontmatter lo actualiza `scripts/blog-revise.mjs` (`updatedDate` y, si cambian, título, descripción y portada); el cuerpo se reescribe después. La PR necesita la etiqueta `publish-approved` de la dueña, como un post nuevo.
+
 ## Qué no va aquí
 
 - Los borradores van a `src/content/blog/<slug>.md` con `draft: true`.
