@@ -19,7 +19,7 @@ Assumption: text pieces count in the existing `social.cadence` like any other pi
 
 | ID | Specs | Repo | Route | Status | Commit |
 | --- | --- | --- | --- | --- | --- |
-| T1 | S1-S4, S6 schema | team-harness | delegated writer (parallel unit with T2) | done, 1675/0 tests; not released | edddf27, 8c1e77e (feat/social-text-format) |
+| T1 | S1-S4, S6 schema | team-harness | delegated writer (parallel unit with T2) | done, 1675/0 tests; release 0.21.0 prepared locally (main bcf55e1, tag v0.21.0), push pending by the owner | edddf27, 8c1e77e (feat/social-text-format) |
 | T2 | S5-S6 | nuriaromero.dev | inline | done (RED 4 failing, GREEN 1337/0) | c176ee8 |
 | T3 | S7 + config | nuriaromero.dev | inline | strategy written in social/estrategia-redes.md (gitignored); config committed, merge only after the T1 release | 0f33f53 |
 
