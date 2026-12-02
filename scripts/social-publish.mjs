@@ -13,7 +13,11 @@
 // - Approval: the team-harness publishing gate (scripts/social-gate.mjs checkGate, sha256-bound piece state) must
 //   ALLOW the piece for --at; a DENY stops before any call. Found via --harness-dir, TEAM_HARNESS_DIR or the
 //   $schema path of the config.
-// - Routes: social.publishing.routes over the defaults (tiktok -> metricool, the rest -> postiz). Postiz options
+// - Routes: social.publishing.routes over the defaults (tiktok -> metricool, the rest -> postiz); a network routed
+//   to browser (e.g. linkedin while its API is pending) calls no API: its posts and files are returned for the
+//   orchestrator to schedule in the owner's Chrome. Threads: a text piece whose copy section has several fenced
+//   blocks is published as one Postiz post with one value item per block, the first comment after the last.
+//   Postiz options
 //   in social.publishing.postiz: url (default https://postiz.nuriaromero.dev), channels (network -> integration
 //   id), rateLimitPerHour (default 30, the documented public API limit), firstComment { text with {url}, url,
 //   networks: { <network>: { enabled, text, url } } }. These keys are optional and not yet in the team-harness
@@ -39,8 +43,9 @@
 // - API key: POSTIZ_API_KEY, else the macOS Keychain item postiz-api-key. Never printed or stored.
 // - Output: one JSON result on stdout { piece, at, dryRun, ok, requests, rateLimit?, networks, refused?, reasons?,
 //   error? }; human messages on stderr. Per network:
-//     route      postiz | metricool
-//     status     dry-run | scheduled (postiz, with postId) | ready-for-metricool | error (with error, httpStatus?)
+//     route      postiz | metricool | browser
+//     status     dry-run | scheduled (postiz, with postId) | ready-for-metricool | ready-for-browser (with browser { network, posts, files,
+//                date, timezone }) | error (with error, httpStatus?)
 //     comment    the first comment text, or null (none, switched off, or no link: then warnings says so)
 //     warnings   optional list of WARN lines
 //     payload    the Postiz create-post body (postiz route)
@@ -142,7 +147,8 @@ async function main(argv) {
 
   const captions = {};
   for (const group of gateMod.postGroups({ pieceDir, layout }).groups)
-    for (const n of group.networks) captions[n] = group.text;
+    // group.posts (team-harness text pieces) is the thread, one entry per post; older gates give text only.
+    for (const n of group.networks) captions[n] = group.posts ?? group.text;
   let copy = "";
   try {
     copy = readFileSync(join(pieceDir, layout.files.copy), "utf8");
