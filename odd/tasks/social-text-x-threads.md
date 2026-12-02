@@ -19,9 +19,9 @@ Assumption: text pieces count in the existing `social.cadence` like any other pi
 
 | ID | Specs | Repo | Route | Status | Commit |
 | --- | --- | --- | --- | --- | --- |
-| T1 | S1-S4 | team-harness | delegated writer (parallel unit with T2; trigger: two independent units, disjoint repos) | pending | |
-| T2 | S5-S6 | nuriaromero.dev | inline | pending | |
-| T3 | S7 + config | nuriaromero.dev | inline, after T1 is released | pending | |
+| T1 | S1-S4, S6 schema | team-harness | delegated writer (parallel unit with T2) | done, 1675/0 tests; not released | edddf27, 8c1e77e (feat/social-text-format) |
+| T2 | S5-S6 | nuriaromero.dev | inline | done (RED 4 failing, GREEN 1337/0) | c176ee8 |
+| T3 | S7 + config | nuriaromero.dev | inline | strategy written in social/estrategia-redes.md (gitignored); config committed, merge only after the T1 release | 0f33f53 |
 
 ## Log
 
@@ -30,3 +30,5 @@ Assumption: text pieces count in the existing `social.cadence` like any other pi
 - L3 (2026-12-02): research done in the owner's signed-in X and Threads. Most engagement in Spanish: saveable guide threads (466 likes, 369 bookmarks), case studies (8.1k views against ~150 usual), AI prompts for local SEO (10k views); daily short opinion posts 60-300 views; link-plus-image posts underperform. Threads: single conversational text ending in a question.
 - L4 (2026-12-02, owner, verbatim): "Sí, móntalo"
 - L5: team-harness map: `FORMATS` at `scripts/social-state.mjs:134`; empty-export refusal at `:494`; credits denial in the gate `creditProblems`; `captionIn` reads only the first fenced block (`scripts/lib/social-layout.mjs:168`); cadence regex `scripts/social-cadence.mjs:170`; schema limits `additionalProperties:false`.
+- L6 (2026-12-02): main checkout had uncommitted owner changes conflicting with develop, so this branch lives in the worktree ../wt-social-text from origin/develop c33d6d0. team-harness T1 runs in ../team-harness-wt-text. Added S6 browser route to the team-harness schema enum (T1 follow-up).
+- L7 (2026-12-02): verification. team-harness suite 1675 pass / 0 fail (parent rerun). End-to-end dry run in a scratch project with a text piece (init --format text, copy-ready, final-pending-approval, approve): x = thread of 2 posts plus link reply, threads = 1 post plus link reply, linkedin = browser, 3 Postiz requests, 0 uploads. Differential: carousel 2026-12-07 and video 2026-12-03 dry runs byte-identical with team-harness 0.20.0 and the new branch. Next: team-harness release (owner pushes), then PR of this branch to develop.
