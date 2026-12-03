@@ -2,18 +2,18 @@
 title: "¿Cuánto cuesta una página web en Sevilla? Qué influye en el precio"
 description: "Cuánto cuesta una página web en Sevilla: qué factores influyen en el precio, qué partidas comparar en cada presupuesto y qué preguntar antes de contratar."
 pubDate: 2026-07-07
-updatedDate: 2026-11-19
+updatedDate: 2026-12-03
 tags: ["diseño web", "precios", "sevilla"]
 cover:
   src: "../../assets/blog/cuanto-cuesta-una-pagina-web-en-sevilla.jpg"
-  alt: "Dos manos sostienen un móvil sobre una mesa de madera de cafetería, junto a una taza de café"
+  alt: "Boceto de una web a lápiz en una libreta, junto a una calculadora y un folio rayado sobre pizarra"
 ---
 
-No hay un precio de mercado único para una web, así que aquí no doy cifras de mercado, solo mis tarifas: a 19 de noviembre de 2026, una landing de una página cuesta desde 149 € y una web completa de hasta 5 páginas, desde 399 €. El resto de la guía te ayuda a comparar lo que incluye cada presupuesto.
+No hay un precio de mercado único para una web, así que aquí no doy cifras de mercado, solo mis tarifas: a 3 de diciembre de 2026, una landing de una página cuesta desde 149 € y una web completa de hasta 5 páginas, desde 399 €. El resto de la guía te ayuda a comparar lo que incluye cada presupuesto.
 
 ## Respuesta corta
 
-Con mis tarifas, vigentes a 19 de noviembre de 2026, una landing de una página cuesta desde 149 € y una web completa de hasta 5 páginas, desde 399 €.
+Con mis tarifas, vigentes a 3 de diciembre de 2026, una landing de una página cuesta desde 149 € y una web completa de hasta 5 páginas, desde 399 €.
 
 | Tarifa                         |      Precio | Qué incluye                                                                                                                                                                                                               |
 | ------------------------------ | ----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,17 +26,43 @@ El dominio y el hosting los pagas tú directamente, a tu nombre. Para comparar c
 
 Lo que más mueve el precio es el alcance: cuántas páginas, diseño a medida o plantilla, tienda online, redacción de textos, integraciones y soporte después del lanzamiento.
 
+![Esquema del precio de una web: el proyecto, que se paga una vez (diseño, contenido y funciones), y los gastos de cada año (dominio y hosting, y mantenimiento)](../../assets/blog/cuanto-cuesta-una-pagina-web-en-sevilla-precio.svg)
+
+El esquema separa lo que se paga una vez de lo que se renueva cada año. En el proyecto entran tres partes: el diseño, el contenido (los textos y las imágenes) y las funciones, como el contacto, las reservas o los pagos. Cada año se renuevan dos: el dominio y el hosting, y el mantenimiento.
+
+El dominio es la dirección de tu web, como nuriaromero.dev, y el hosting es el espacio donde vive. Un consejo para aplicar hoy: antes de pedir presupuestos, apunta qué páginas necesitas, qué quieres que haga el visitante (llamar, escribir o reservar) y qué textos e imágenes tienes ya. Con esa lista, dos propuestas se comparan partida a partida y no solo por el total.
+
 ## ¿Qué cambia entre una web sencilla, una corporativa y una tienda online?
 
 Una web sencilla de pocas páginas, una web corporativa con más secciones y una tienda online con pagos y catálogo no requieren el mismo trabajo, así que tampoco cuestan lo mismo.
 
-Si lo que necesitas es vender por internet, revisa qué incluye el [presupuesto de una tienda online](/tienda-online-sevilla/).
+La diferencia más clara está en el trabajo que hay detrás. Una web sencilla explica quién eres y cómo contactarte; una corporativa reparte los servicios en varias páginas; una tienda añade catálogo, carrito y pagos.
+
+Si lo que necesitas es vender por internet, mi [tienda online](/tienda-online-sevilla/) parte desde 499 €. Allí explico qué incluye.
 
 ## ¿Qué gastos se pagan cada año?
 
 Además del proyecto, una web suele tener costes que se repiten: la renovación del dominio, el alojamiento, el mantenimiento y, si las hay, las licencias de plantillas o plugins.
 
 Pide que la propuesta indique cada renovación, quién la paga y a nombre de quién queda.
+
+El dominio y el hosting los pagas al proveedor, a tu nombre y cada año. No pongo aquí su cuota porque depende del proveedor que elijas y cambia con el tiempo; lo que sí te pido es que lo tengas a tu nombre. El mantenimiento (actualizar la web y resolver dudas después del primer mes de soporte) se presupuesta aparte, según lo que necesites.
+
+## Un ejemplo: la web de una peluquería de Triana, partida a partida
+
+Este ejemplo es ilustrativo: una peluquería de Triana que quiere una web de cuatro páginas para que la encuentren en Google y le pidan cita por WhatsApp.
+
+| Partida                                         | Cómo se paga                       |
+| ----------------------------------------------- | ---------------------------------- |
+| Diseño a medida adaptado a móvil                | Incluido en la tarifa de 399 €     |
+| Textos optimizados para SEO local               | Incluido en la tarifa de 399 €     |
+| Botón de WhatsApp y formulario de contacto      | Incluido en la tarifa de 399 €     |
+| Configuración del dominio y el hosting          | Incluido en la tarifa de 399 €     |
+| Cuota del dominio y del hosting                 | Lo pagas al proveedor, a tu nombre |
+| Reserva de citas online                         | Se presupuesta aparte              |
+| Mantenimiento después del primer mes de soporte | Se presupuesta aparte              |
+
+En este ejemplo, lo que me pagas a mí parte de 399 €, más lo que se presupueste aparte; el dominio y el hosting los pagas directamente al proveedor.
 
 ## ¿Qué debo revisar en una propuesta económica?
 
@@ -70,6 +96,28 @@ Antes de contratar, pregunta de quién serán el dominio y el hosting, qué resu
 5. ¿Qué pasa después del lanzamiento? ¿Hay soporte incluido?
 
 Si alguien no puede responderte con claridad a estas cinco, sigue buscando.
+
+## Preguntas frecuentes
+
+Estas son las dudas sobre el precio de una web que más se repiten en las búsquedas, respondidas solo con mis tarifas publicadas y sin cifras de mercado.
+
+### ¿Cuánto cobra un diseñador de páginas web?
+
+Mis tarifas publicadas parten desde 149 € para una landing de una página y desde 399 € para una web completa de hasta 5 páginas. Cada diseñador fija las suyas, así que compara siempre lo que incluye cada una.
+
+Lo que mueve el precio es el alcance: las páginas, el diseño, los textos, las funciones y el soporte posterior. Por eso un total más bajo no siempre es una oferta mejor.
+
+### ¿Cuánto cuesta subir una página web?
+
+Subir una web a internet obliga a pagar cada año el dominio y el hosting al proveedor, a tu nombre. No pongo cifra porque cambia según el proveedor y el plan que elijas.
+
+En mis tarifas, crear y configurar el dominio y el hosting va incluido en el proyecto; lo que se renueva cada año es la cuota del proveedor.
+
+### ¿Es necesario pagar para tener una página web?
+
+No siempre: un creador de webs gratuito puede servirte para empezar con una página sencilla. Se queda corto si necesitas aparecer bien en Google o que la web sea tuya.
+
+Cuando quieras que te encuentren en tu zona y tener el control de tu dominio, mis tarifas parten desde 149 €. El plazo habitual es de 2 a 4 semanas desde que tengo los contenidos.
 
 ## ¿Cómo trabajo en cada proyecto?
 
