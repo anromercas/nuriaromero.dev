@@ -435,7 +435,8 @@
     },
     "production": {
       "carouselCommand": "node social/plantillas/carrusel/render.mjs {piece}/carrusel.json",
-      "videoCommand": "node social/plantillas/video/render.mjs {piece}/video.json"
+      "videoCommand": "node social/plantillas/video/render.mjs {piece}/video.json",
+      "voiceVideoCommand": "node social/plantillas/video-voz/render.mjs {piece}"
     },
     "publishing": {
       "tool": "metricool",
