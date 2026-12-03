@@ -12,7 +12,10 @@ import {
   buildPostizPost,
   buildMetricoolPayload,
 } from "../scripts/lib/social-publish.mjs";
-import { publishPiece } from "../scripts/lib/social-publish.mjs";
+import {
+  publishPiece,
+  briefCommentUrl,
+} from "../scripts/lib/social-publish.mjs";
 import {
   parseArgs,
   resolveApiKey,
@@ -1173,4 +1176,75 @@ test("a network routed to browser calls no API and hands its posts and files to 
     total: 0,
   });
   assert.deepEqual(client.calls, { upload: [], posts: [], list: 0 });
+});
+
+test("briefCommentUrl reads the Enlace or Link line of a brief and ignores everything else", () => {
+  assert.equal(
+    briefCommentUrl(
+      "# Brief\n\n- Formato: texto\n- Enlace: https://nuriaromero.dev/seo-local-sevilla/\n",
+    ),
+    "https://nuriaromero.dev/seo-local-sevilla/",
+  );
+  assert.equal(
+    briefCommentUrl("- Link: <https://nuriaromero.dev/diseno-web-sevilla/>"),
+    "https://nuriaromero.dev/diseno-web-sevilla/",
+  );
+  assert.equal(
+    briefCommentUrl("- Fuente: https://support.google.com/x\n"),
+    null,
+  );
+  assert.equal(briefCommentUrl("- Enlace: pendiente\n"), null);
+  assert.equal(briefCommentUrl(""), null);
+});
+
+test("CLI dry run takes the comment link from the brief Enlace line, with UTM tags", () => {
+  const { root, piece } = fixture();
+  try {
+    writeFileSync(
+      join(piece, "brief.md"),
+      "# Brief\n\n- Enlace: https://nuriaromero.dev/seo-local-sevilla/\n",
+    );
+    const r = run(root, [
+      "--piece",
+      piece,
+      "--at",
+      "2026-11-24T10:00:00+01:00",
+    ]);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(
+      out.networks.instagram.comment,
+      "https://nuriaromero.dev/seo-local-sevilla/?utm_source=instagram&utm_medium=social&utm_campaign=2026-11-24-carrusel-x",
+    );
+    const value = out.networks.instagram.payload.posts[0].value;
+    assert.equal(value.at(-1).content, out.networks.instagram.comment);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("CLI --comment-url wins over the brief Enlace line", () => {
+  const { root, piece } = fixture();
+  try {
+    writeFileSync(
+      join(piece, "brief.md"),
+      "- Enlace: https://nuriaromero.dev/seo-local-sevilla/\n",
+    );
+    const r = run(root, [
+      "--piece",
+      piece,
+      "--at",
+      "2026-11-24T10:00:00+01:00",
+      "--comment-url",
+      "https://nuriaromero.dev/contacto/",
+    ]);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.match(
+      out.networks.instagram.comment,
+      /^https:\/\/nuriaromero\.dev\/contacto\/\?utm_source=instagram/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
