@@ -30,7 +30,8 @@
 //   background. The dry run prints the planned request count and, over the budget, the batches and finish time.
 // - First comment (default, owner-approved): just the piece link with
 //   utm_source=<network>&utm_medium=social&utm_campaign=<piece>, unless firstComment.text is configured. The link is
-//   --comment-url <url>, else firstComment.networks.<network>.url, else firstComment.url. Without a link the
+//   --comment-url <url>, else the "- Enlace: <url>" (or "- Link:") line of the piece brief, else
+//   firstComment.networks.<network>.url, else firstComment.url. Without a link the
 //   network is published with no comment and a WARN line. --no-comment <nets> switches it off per network. On X
 //   the comment is a reply billed as a post (about 0.20 USD with a URL, accepted by the owner);
 //   STRIP_LINKS_FROM_X_POSTS must stay unset in Postiz.
@@ -74,6 +75,7 @@ import {
   waitMessage,
 } from "./lib/rate-limit.mjs";
 import {
+  briefCommentUrl,
   harnessDirFromConfig,
   parseArgs,
   publishPiece,
@@ -161,6 +163,15 @@ async function main(argv) {
       layoutMod.titleIn(layoutMod.sectionOf(copy, n) ?? ""),
     ]),
   );
+  // The brief may name the piece's own comment link ("- Enlace: <url>"); --comment-url still wins.
+  let briefLink = null;
+  try {
+    briefLink = briefCommentUrl(
+      readFileSync(join(pieceDir, layout.files.brief ?? "brief.md"), "utf8"),
+    );
+  } catch {
+    // no brief: the configured link applies
+  }
   if (args.youtubeTitle) titles.youtube = args.youtubeTitle;
   if (args.tiktokTitle) titles.tiktok = args.tiktokTitle;
 
@@ -209,7 +220,7 @@ async function main(argv) {
     client,
     readFile: (rel) => readFile(join(pieceDir, rel)),
     dryRun: args.dryRun,
-    commentUrl: args.commentUrl,
+    commentUrl: args.commentUrl ?? briefLink,
     noComment: args.noComment,
     limiter,
   });

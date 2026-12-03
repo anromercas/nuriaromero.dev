@@ -26,6 +26,18 @@ export function resolveRoutes(publishing) {
   return { ...DEFAULT_ROUTES, ...given };
 }
 
+/**
+ * The piece's own first-comment link: the URL of an "- Enlace: <url>" or "- Link: <url>" line of its brief
+ * (angle brackets allowed), or null when the brief has no such line or the line holds no http(s) URL.
+ */
+export function briefCommentUrl(brief) {
+  const line = String(brief ?? "").match(
+    /^\s*[-*]\s*(?:Enlace|Link)\s*:\s*(.*)$/im,
+  );
+  const url = line?.[1].match(/https?:\/\/[^\s>)]+/);
+  return url ? url[0] : null;
+}
+
 /** The link with utm_source=<network>&utm_medium=social&utm_campaign=<campaign>, existing params kept. */
 export function withUtm(url, { network, campaign }) {
   const u = new URL(url);
