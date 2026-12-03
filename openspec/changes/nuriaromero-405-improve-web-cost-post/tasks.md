@@ -8,7 +8,7 @@
 
 ## 3. Cover (stop: Aprobación 3)
 
-- [ ] 3.1 [NRD-413 app] New 16:9 cover replacing `src/assets/blog/cuanto-cuesta-una-pagina-web-en-sevilla.jpg`, its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
+- [x] 3.1 [NRD-413 app] New 16:9 cover replacing `src/assets/blog/cuanto-cuesta-una-pagina-web-en-sevilla.jpg`, its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
 
 ## 4. Revised draft (stop: Aprobación 4)
 
