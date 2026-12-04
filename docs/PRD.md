@@ -86,7 +86,7 @@ Priority mapping: Highest = blocks the team or production correctness (CI); High
 
 - Sprints of 14 days (`NRD Sprint n`), initial capacity 20 points, WIP 1.
 - Sizes: S = 1-2, M = 3-5, L = 8, XL = 13+ points. Anything above 8 is split before planning.
-- Branches `{type}/{KEY}-{slug}` from `develop`, merge commits into `develop`; `develop` is promoted to `main` by the scheduled task about every 2 days, at most about 20 production deploys a month. Sprints never deploy.
+- Branches `{type}/{KEY}-{slug}` from `develop`, merge commits into `develop`; `develop` is promoted to `main` by the scheduled task once a day; since 2026-12-04 the paid Netlify plan allows about 66 production deploys a month shared with the owner's other sites, and the old cap of 20 a month is disabled. Sprints never deploy.
 - **Batching:** plan sprints so related stories land on `develop` together; a hotfix outside the schedule is the user's call because it spends budget.
 
 **Definition of Ready**

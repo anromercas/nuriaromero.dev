@@ -5,7 +5,7 @@
 
 ## Context
 
-Until NRD-6 the repository had no CI: unit tests and the build ran only on developers' machines, and the team-harness auto-merge needs a required status check (`.claude/harness.json`: `ci.workflowFile: ci.yml`, `ci.requiredChecks: ["verify"]`). Production is built by Netlify from `main` only, on a budget of about 20 deploys a month (ADR 0009), so CI must not deploy or trigger builds there.
+Until NRD-6 the repository had no CI: unit tests and the build ran only on developers' machines, and the team-harness auto-merge needs a required status check (`.claude/harness.json`: `ci.workflowFile: ci.yml`, `ci.requiredChecks: ["verify"]`). Production is built by Netlify from `main` only, on a limited credit budget (ADR 0009), so CI must not deploy or trigger builds there.
 
 The toolchain has two version constraints: `pnpm-workspace.yaml` uses `allowBuilds` (pnpm 11 syntax) so `sharp` and `esbuild` can run their install scripts, and the lockfile is `lockfileVersion: '9.0'`.
 
