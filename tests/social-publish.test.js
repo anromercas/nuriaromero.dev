@@ -12,7 +12,10 @@ import {
   buildPostizPost,
   buildMetricoolPayload,
 } from "../scripts/lib/social-publish.mjs";
-import { publishPiece } from "../scripts/lib/social-publish.mjs";
+import {
+  publishPiece,
+  briefCommentUrl,
+} from "../scripts/lib/social-publish.mjs";
 import {
   parseArgs,
   resolveApiKey,
@@ -1053,6 +1056,194 @@ test("CLI sends the copy TikTok title, --tiktok-title overrides it, and a missin
     assert.equal(out.networks.tiktok.status, "error");
     assert.equal(out.networks.instagram.status, "dry-run");
     assert.match(missing.stderr, /FAIL tiktok: tiktok needs a title/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("buildPostizPost turns a thread into one value item per post, media on the first, the comment last", () => {
+  const body = buildPostizPost({
+    integrationId: "x1",
+    date: "2026-12-05T09:00:00Z",
+    text: ["Post 1", "Post 2", "Post 3"],
+    media: [{ id: "m1", path: "https://p/u/a.jpg" }],
+    comment: "https://nuriaromero.dev/",
+    settings: { __type: "x", who_can_reply_post: "everyone" },
+  });
+  const value = body.posts[0].value;
+  assert.deepEqual(
+    value.map((v) => v.content),
+    ["Post 1", "Post 2", "Post 3", "https://nuriaromero.dev/"],
+  );
+  assert.deepEqual(value[0].image, [{ id: "m1", path: "https://p/u/a.jpg" }]);
+  assert.deepEqual(
+    value.slice(1).map((v) => v.image),
+    [[], [], []],
+  );
+});
+
+test("buildPostizPost with a single text keeps the post plus comment shape", () => {
+  const body = buildPostizPost({
+    integrationId: "t1",
+    date: "2026-12-05T09:00:00Z",
+    text: "Solo",
+    media: [],
+    comment: null,
+    settings: { __type: "threads" },
+  });
+  assert.deepEqual(body.posts[0].value, [{ content: "Solo", image: [] }]);
+});
+
+test("publishPiece publishes a text-only thread on x and threads with no upload", async () => {
+  const client = fakeClient({
+    integrations: [
+      { id: "x1", identifier: "x", disabled: false },
+      { id: "th1", identifier: "threads", disabled: false },
+    ],
+  });
+  const out = await publishPiece({
+    piece: "2026-12-05-texto-categoria",
+    networks: ["x", "threads"],
+    at: "2026-12-05T10:00:00+01:00",
+    timezone: "Europe/Madrid",
+    gate: { allow: true, files: { x: [], threads: [] } },
+    captions: { x: ["Uno", "Dos"], threads: ["Uno largo"] },
+    routes: DEFAULT_ROUTES,
+    postiz: { firstComment: { url: "https://nuriaromero.dev/" } },
+    client,
+    readFile: async () => new Uint8Array(),
+    dryRun: false,
+  });
+  assert.equal(out.ok, true);
+  assert.deepEqual(client.calls.upload, []);
+  assert.deepEqual(out.requests, {
+    integrations: 1,
+    uploads: 0,
+    posts: 2,
+    total: 3,
+  });
+  const x = out.networks.x.payload.posts[0].value;
+  assert.deepEqual(
+    x.slice(0, 2).map((v) => v.content),
+    ["Uno", "Dos"],
+  );
+  assert.match(x[2].content, /utm_source=x/);
+  assert.equal(
+    out.networks.threads.payload.posts[0].value[0].content,
+    "Uno largo",
+  );
+  assert.equal(out.networks.x.status, "scheduled");
+});
+
+test("resolveRoutes accepts browser as a route", () => {
+  assert.equal(
+    resolveRoutes({ routes: { linkedin: "browser" } }).linkedin,
+    "browser",
+  );
+});
+
+test("a network routed to browser calls no API and hands its posts and files to the orchestrator", async () => {
+  const client = fakeClient();
+  const input = {
+    piece: "2026-12-05-texto-categoria",
+    networks: ["linkedin"],
+    at: "2026-12-05T10:00:00+01:00",
+    timezone: "Europe/Madrid",
+    gate: { allow: true, files: { linkedin: ["export/01.jpg"] } },
+    captions: { linkedin: ["Post de LinkedIn"] },
+    routes: { ...DEFAULT_ROUTES, linkedin: "browser" },
+    postiz: {},
+    client,
+    readFile: async () => new Uint8Array(),
+  };
+  const dry = await publishPiece({ ...input, dryRun: true });
+  assert.equal(dry.networks.linkedin.status, "dry-run");
+  const out = await publishPiece({ ...input, dryRun: false });
+  assert.equal(out.ok, true);
+  assert.equal(out.networks.linkedin.route, "browser");
+  assert.equal(out.networks.linkedin.status, "ready-for-browser");
+  assert.deepEqual(out.networks.linkedin.browser, {
+    network: "linkedin",
+    posts: ["Post de LinkedIn"],
+    files: ["export/01.jpg"],
+    date: "2026-12-05T10:00:00+01:00",
+    timezone: "Europe/Madrid",
+  });
+  assert.deepEqual(out.requests, {
+    integrations: 0,
+    uploads: 0,
+    posts: 0,
+    total: 0,
+  });
+  assert.deepEqual(client.calls, { upload: [], posts: [], list: 0 });
+});
+
+test("briefCommentUrl reads the Enlace or Link line of a brief and ignores everything else", () => {
+  assert.equal(
+    briefCommentUrl(
+      "# Brief\n\n- Formato: texto\n- Enlace: https://nuriaromero.dev/seo-local-sevilla/\n",
+    ),
+    "https://nuriaromero.dev/seo-local-sevilla/",
+  );
+  assert.equal(
+    briefCommentUrl("- Link: <https://nuriaromero.dev/diseno-web-sevilla/>"),
+    "https://nuriaromero.dev/diseno-web-sevilla/",
+  );
+  assert.equal(
+    briefCommentUrl("- Fuente: https://support.google.com/x\n"),
+    null,
+  );
+  assert.equal(briefCommentUrl("- Enlace: pendiente\n"), null);
+  assert.equal(briefCommentUrl(""), null);
+});
+
+test("CLI dry run takes the comment link from the brief Enlace line, with UTM tags", () => {
+  const { root, piece } = fixture();
+  try {
+    writeFileSync(
+      join(piece, "brief.md"),
+      "# Brief\n\n- Enlace: https://nuriaromero.dev/seo-local-sevilla/\n",
+    );
+    const r = run(root, [
+      "--piece",
+      piece,
+      "--at",
+      "2026-11-24T10:00:00+01:00",
+    ]);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(
+      out.networks.instagram.comment,
+      "https://nuriaromero.dev/seo-local-sevilla/?utm_source=instagram&utm_medium=social&utm_campaign=2026-11-24-carrusel-x",
+    );
+    const value = out.networks.instagram.payload.posts[0].value;
+    assert.equal(value.at(-1).content, out.networks.instagram.comment);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("CLI --comment-url wins over the brief Enlace line", () => {
+  const { root, piece } = fixture();
+  try {
+    writeFileSync(
+      join(piece, "brief.md"),
+      "- Enlace: https://nuriaromero.dev/seo-local-sevilla/\n",
+    );
+    const r = run(root, [
+      "--piece",
+      piece,
+      "--at",
+      "2026-11-24T10:00:00+01:00",
+      "--comment-url",
+      "https://nuriaromero.dev/contacto/",
+    ]);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.match(
+      out.networks.instagram.comment,
+      /^https:\/\/nuriaromero\.dev\/contacto\/\?utm_source=instagram/,
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
