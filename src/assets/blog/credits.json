@@ -21,16 +21,16 @@
     "cuanto-cuesta-una-pagina-web-en-sevilla.jpg": [
       {
         "origin": "Imagen generada con Google Flow (Nano Banana 2.1) para la mediateca de nuriaromero.dev, recortada a 16:9",
-        "libraryId": "busqueda-movil-manos-cafe-v-20261119-01",
-        "libraryFile": "social/mediateca/busqueda-movil/busqueda-movil-manos-cafe-v-20261119-01.jpg",
+        "libraryId": "negocio-local-libreta-calculadora-h-20261203-01",
+        "libraryFile": "social/mediateca/negocio-local/negocio-local-libreta-calculadora-h-20261203-01.jpg",
         "source": "flow",
         "model": "Nano Banana 2.1",
-        "generatedAt": "2026-11-19",
+        "generatedAt": "2026-12-03",
         "crop": {
-          "left": 0,
-          "top": 560,
-          "width": 1536,
-          "height": 864
+          "left": 11,
+          "top": 0,
+          "width": 2730,
+          "height": 1536
         },
         "licence": "Imagen generada con IA para nuriaromero.dev"
       }

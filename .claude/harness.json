@@ -414,7 +414,10 @@
       "instagram",
       "tiktok",
       "youtube",
-      "facebook"
+      "facebook",
+      "x",
+      "threads",
+      "linkedin"
     ],
     "dir": "social",
     "piecesDir": "social/piezas",
@@ -432,7 +435,8 @@
     },
     "production": {
       "carouselCommand": "node social/plantillas/carrusel/render.mjs {piece}/carrusel.json",
-      "videoCommand": "node social/plantillas/video/render.mjs {piece}/video.json"
+      "videoCommand": "node social/plantillas/video/render.mjs {piece}/video.json",
+      "voiceVideoCommand": "node social/plantillas/video-voz/render.mjs {piece}"
     },
     "publishing": {
       "tool": "metricool",
@@ -444,7 +448,7 @@
         "youtube": "postiz",
         "x": "postiz",
         "threads": "postiz",
-        "linkedin": "postiz",
+        "linkedin": "browser",
         "linkedin-page": "postiz",
         "tiktok": "metricool"
       },
@@ -528,6 +532,21 @@
         },
         "facebook": {
           "emoji": 2
+        },
+        "x": {
+          "caption": 280,
+          "hashtags": 1,
+          "emoji": 1
+        },
+        "threads": {
+          "caption": 500,
+          "hashtags": 1,
+          "emoji": 2
+        },
+        "linkedin": {
+          "caption": 3000,
+          "hashtags": 3,
+          "emoji": 2
         }
       },
       "cards": {
@@ -559,7 +578,7 @@
     "provider": "netlify",
     "readOnlyCommands": [],
     "productionUrl": "https://nuriaromero.dev",
-    "notes": "Netlify builds production from main only; the user has a budget of about 20 production deploys a month (300 credits). develop is promoted to main by a separate scheduled task every 2 days, never by the sprint. No netlify.toml: headers and redirects live in public/_headers and public/_redirects."
+    "notes": "Netlify builds production from main only; since 2026-12-04 the user is on the paid Netlify plan (1,000 credits a month, about 15 per production deploy, so about 66 deploys a month shared with her other sites); the old cap of 20 deploys a month is disabled while she stays on it. develop is promoted to main by a separate scheduled task once a day, never by the sprint. No netlify.toml: headers and redirects live in public/_headers and public/_redirects."
   },
   "docs": {
     "claudeMd": "CLAUDE.md",
