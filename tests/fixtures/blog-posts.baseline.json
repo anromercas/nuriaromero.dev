@@ -11,7 +11,7 @@
         "url": "https://nuriaromero.dev/blog/como-aparecer-en-google-maps-negocio-sevilla/",
         "image": "https://nuriaromero.dev/_astro/como-aparecer-en-google-maps-negocio-sevilla.jpg",
         "datePublished": "2026-07-01T00:00:00.000Z",
-        "dateModified": "2026-12-05T00:00:00.000Z",
+        "dateModified": "2026-12-06T00:00:00.000Z",
         "author": {
           "@id": "https://nuriaromero.dev/#person"
         },
@@ -81,6 +81,10 @@
       {
         "href": "/diseno-web-sevilla/",
         "text": "así las construyo yo"
+      },
+      {
+        "href": "https://support.google.com/business/answer/7107242?hl=es",
+        "text": "verifica"
       },
       {
         "href": "https://support.google.com/business/answer/7107242?hl=es",

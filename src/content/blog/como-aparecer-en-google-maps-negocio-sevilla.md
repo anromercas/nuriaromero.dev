@@ -2,7 +2,7 @@
 title: "Cómo aparecer en Google Maps si tienes un negocio en Sevilla (guía práctica)"
 description: "Pasos para aparecer en Google Maps con tu negocio en Sevilla: crea y verifica tu Perfil de Empresa, complétalo, consigue reseñas y conéctalo con tu web."
 pubDate: 2026-07-01
-updatedDate: 2026-12-05
+updatedDate: 2026-12-06
 tags: ["seo local", "google maps", "sevilla"]
 cover:
   src: "../../assets/blog/como-aparecer-en-google-maps-negocio-sevilla.jpg"
@@ -90,7 +90,7 @@ Una rutina sencilla:
 Pongamos, como ejemplo, una peluquería pequeña en Nervión que todavía no aparece en Google Maps. Es un caso hipotético, pero estos son los pasos que seguiría su dueña, en este orden:
 
 1. **Reclama la ficha**: busca el nombre en Google Business Profile y encuentra una ficha creada automáticamente con un teléfono antiguo. La reclama con la cuenta de Google de la peluquería.
-2. **La verifica** con el método que Google le ofrece y espera a que se confirme antes de tocar nada más.
+2. **La [verifica](https://support.google.com/business/answer/7107242?hl=es)** con el método que Google le ofrece y espera a que se confirme antes de tocar nada más.
 3. **Elige la categoría principal**, «Peluquería», y añade solo las adicionales que de verdad ofrece.
 4. **Pone el horario real**, con el cierre del lunes y los festivos que ya conoce.
 5. **Sube fotos reales**: la fachada para que la reconozcan desde la calle, el interior y algunos trabajos.

@@ -140,3 +140,18 @@ test("the FAQ holds at least three questions and the offer stays last", () => {
   assert.equal(headings.at(-1), CLOSING);
   assert.equal(headings.at(-2), "Preguntas frecuentes");
 });
+
+test("each new H2 section links an official Google help or developer page", () => {
+  for (const heading of [
+    "Un ejemplo de principio a fin: una peluquería de Nervión",
+    "Preguntas frecuentes",
+  ]) {
+    const section = sectionText(body, heading);
+    assert.ok(section, `${heading} missing`);
+    assert.match(
+      section,
+      /\]\(https:\/\/(support|developers)\.google\.com\//,
+      `${heading} links no official Google page`,
+    );
+  }
+});
