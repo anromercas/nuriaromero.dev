@@ -8,7 +8,7 @@
 
 ## 3. Cover (stop: Aprobación 3)
 
-- [ ] 3.1 [NRD-421 app] New 16:9 AI-related cover replacing `src/assets/blog/que-es-geo-posicionamiento-ia-negocios-sevilla.jpg`, its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
+- [x] 3.1 [NRD-421 app] New 16:9 AI-related cover replacing `src/assets/blog/que-es-geo-posicionamiento-ia-negocios-sevilla.jpg`, its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
 
 ## 4. Revised draft (stop: Aprobación 4)
 
