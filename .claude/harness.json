@@ -29,7 +29,8 @@
       ".gitignore",
       "README.md",
       "PRODUCT.md",
-      "DESIGN.md"
+      "DESIGN.md",
+      "CLAUDE.md"
     ]
   },
   "tracker": {
