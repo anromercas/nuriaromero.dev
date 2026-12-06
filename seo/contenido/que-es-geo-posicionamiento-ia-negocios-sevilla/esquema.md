@@ -6,7 +6,7 @@
 - Pregunta: ¿Qué es el GEO (posicionamiento en IA) y qué puede hacer un negocio de Sevilla?
 - Objetivo de palabras: 1350
 - Estado: aprobado (2026-11-30)
-- Portada:
+- Portada: que-es-geo-posicionamiento-ia-negocios-sevilla.jpg | alt: Tendero con delantal oscuro detrás del mostrador de madera de su tienda de barrio hablando al móvil
 
 ## Respuesta directa
 
