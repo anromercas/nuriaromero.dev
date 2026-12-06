@@ -12,4 +12,4 @@
 
 ## 4. Revised draft (stop: Aprobación 4)
 
-- [ ] 4.1 [NRD-418 app] `blog-revise.mjs`, revised body, profile diagram SVG, `public/llms.txt` line if needed and regenerated check-seo-18 baseline; tests: new cases in `tests/maps-post-intent.test.js` first (RED), then the five step 4 checks
+- [x] 4.1 [NRD-418 app] `blog-revise.mjs`, revised body, profile diagram SVG, `public/llms.txt` line if needed and regenerated check-seo-18 baseline; tests: new cases in `tests/maps-post-intent.test.js` first (RED), then the five step 4 checks
