@@ -12,4 +12,4 @@
 
 ## 4. Revised draft (stop: Aprobación 4)
 
-- [ ] 4.1 [NRD-422 app] `blog-revise.mjs`, revised body, sources diagram SVG, `keywordOwners` row for the approved term, `public/llms.txt` line if needed and regenerated check-seo-18 baseline; tests: new `tests/geo-post-intent.test.js` and the new row in `tests/keyword-ownership.test.js` first (RED), then the six step 4 checks
+- [x] 4.1 [NRD-422 app] `blog-revise.mjs`, revised body, sources diagram SVG, `keywordOwners` row for the approved term, `public/llms.txt` line if needed and regenerated check-seo-18 baseline; tests: new `tests/geo-post-intent.test.js` and the new row in `tests/keyword-ownership.test.js` first (RED), then the six step 4 checks

@@ -112,7 +112,7 @@ describe("/blog/ dateModified (NRD-344)", () => {
     ].map((m) => JSON.parse(m[1]));
     const nodes = ld.flatMap((d) => d["@graph"] ?? [d]);
     const page = nodes.find((n) => n["@type"] === "WebPage");
-    assert.equal(page?.dateModified, new Date("2026-11-29").toISOString());
+    assert.equal(page?.dateModified, new Date("2026-12-07").toISOString());
   });
 });
 
