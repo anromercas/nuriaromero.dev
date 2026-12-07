@@ -96,12 +96,22 @@ The post SHALL have one H2 with a hypothetical example of a Seville neighbourhoo
 
 ### Requirement: The guide answers the People Also Ask in a FAQ
 
-The post SHALL have a `## Preguntas frecuentes` section right before "¿Prefieres que te lo monte alguien?", opening with a direct-answer paragraph and holding at least three H3 questions ending in "?" taken from the People Also Ask recorded in the approved outline, written as plain headings and paragraphs (no `<details>`).
+The post SHALL have a `## Preguntas frecuentes` section right before "¿Prefieres que te lo monte alguien?", opening with a direct-answer paragraph and holding at least two H3 questions ending in "?" taken from the Spanish People Also Ask measured and recorded in the approved outline, written as plain headings and paragraphs (no `<details>`). With fewer than two such questions the H2 SHALL be omitted.
 
 #### Scenario: FAQ present
 
 - **WHEN** the intent test reads the body
-- **THEN** the second-to-last H2 is "Preguntas frecuentes", it has at least three `### ` headings ending in "?", and the body contains no `<details>`
+- **THEN** the second-to-last H2 is "Preguntas frecuentes", it has at least two `### ` headings ending in "?", and the body contains no `<details>`
+
+#### Scenario: Owner merges measured questions
+
+- **WHEN** the owner merges two measured People Also Ask questions into one H3, as recorded in `tema.md`
+- **THEN** the merged H3 counts as one question and the FAQ still holds at least two `### ` headings
+
+#### Scenario: Too few Spanish questions
+
+- **WHEN** fewer than two relevant Spanish People Also Ask questions are measured
+- **THEN** the "Preguntas frecuentes" H2 is omitted and no invented question is added
 
 ### Requirement: The guide never promises a recommendation
 

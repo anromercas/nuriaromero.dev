@@ -39,7 +39,7 @@ Task 1.1 then writes `tema.md` from `.claude/skills/blog-pipeline/templates/tema
 5. "¿Por qué importa el GEO ahora?": lead; any figure linked and dated, otherwise keep the current "no cifra" wording.
 6. New: example, for example "Un ejemplo de barrio: «¿dónde corto el pelo en Nervión?»" (lead 15-45 words naming Nervión and saying it is an example; then a list: from the Google profile (category, hours, zone, reviews), from the website (services, address), from directories (same name, address and phone), from reviews (what clients say); closing sentence that no assistant guarantees a recommendation).
 7. "¿Qué cuatro cosas puedes hacer ya?" (byte-exact, ordered list of four kept: `check-seo-08` needs the `<ol>`).
-8. New: "Preguntas frecuentes": intro paragraph (15-45 words), then at least three H3 from the measured PAA, verbatim, each answered in its first sentence; no H3 with "seo para ia" or "posicionamiento en ia" (if the PAA question has it, the question is kept out and the next measured one is used); an answer that mentions those terms links `/seo-para-ia/`.
+8. New: "Preguntas frecuentes": intro paragraph (15-45 words), then at least two H3 from the measured Spanish PAA, verbatim (or merged by the owner, as recorded in `tema.md` on 2026-11-29), each answered in its first sentence; no H3 with "seo para ia" or "posicionamiento en ia" (if the PAA question has it, the question is kept out and the next measured one is used); an answer that mentions those terms links `/seo-para-ia/`.
 9. "¿Prefieres que te lo monte alguien?" (byte-exact, last; its two absolute service links stay).
 
 **Content direction (for the outline, the draft and the ux-designer's UI spec; the owner's approved wording wins).**
@@ -68,6 +68,7 @@ Task 1.1 then writes `tema.md` from `.claude/skills/blog-pipeline/templates/tema
 | 4.1 | modify | `src/content/blog/que-es-geo-posicionamiento-ia-negocios-sevilla.md` (frontmatter via `blog-revise.mjs`, body by hand) |
 | 4.1 | create | `src/assets/blog/que-es-geo-posicionamiento-ia-negocios-sevilla-fuentes.svg` |
 | 4.1 | modify | `public/llms.txt` (line 30, only if title or description change; keep "límites explícitos"), `tests/fixtures/blog-posts.baseline.json` (regenerated) |
+| 4.1 | modify | `.claude/harness.json` (`rankTracking` keyword `que es geo` for the post URL, group "GEO / IA"; shared path, `.claude/` guard applies), `docs/seo-audit/measurement-seo.md` (owner pages table row for the post; shared path) |
 
 **Interfaces.** No new module. `keywordOwners` gains `{ keyword: "<approved term>", url: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/" }` after the two blog rows. New `tests/geo-post-intent.test.js`, reusing `readPost`, `sections`, `sectionText`, `plainText`, `sentences`, `isDirectAnswer` from `tests/helpers/post-sections.js` and `normaliseTerm` from `scripts/lib/keyword-ownership.mjs`:
 
@@ -83,7 +84,7 @@ test("the text links /seo-para-ia/ and the Maps guide before the closing section
 test("no heading targets a term owned by /seo-para-ia/", ...);        // title, ## and ### via normaliseTerm
 test("the GEO section holds the sources diagram after its lead", ...); // ![alt](../../assets/blog/<slug>-fuentes.svg)
 test("one H2 walks a Seville neighbourhood example", ...);           // exactly one lead: barrio + ejemplo|ilustrativo; >= 3 "- " items, no "1. " items
-test("the FAQ holds at least three questions before the offer", ...); // second-to-last H2, >= 3 "### ...?", no <details>
+test("the FAQ holds at least two questions before the offer", ...); // second-to-last H2, >= 2 "### ...?", no <details>
 test("no sentence promises a recommendation or a guarantee", ...);
 test("service links stay absolute", ...);                            // https://nuriaromero.dev/seo-local-sevilla/ and /diseno-web-sevilla/
 test("the update date is set and coherent", ...);
@@ -125,7 +126,7 @@ Promise rule: a sentence fails when it matches `/garantiz|recomendar[áa]n?\b|ci
 - **Wait time.** Each task ends at an owner stop; tasks 1.1 to 3.1 are commits on the story branch only and no PR opens before Aprobación 4.
 - **Baseline conflict with NRD-404 and NRD-405.** All three regenerate `tests/fixtures/blog-posts.baseline.json`; the later ones rebuild it after merging `develop`.
 - **`keyword-ownership.test.js` conflict.** If another story adds an owner row in parallel, the expected map conflicts on merge; resolve by keeping both rows.
-- **Off-topic or English PAA.** The 2026-11-16 GEO SERP had off-topic PAA and an English-dominant top 10. If fewer than three relevant Spanish PAA are measured, the FAQ is not added ("No measured sample") and the H2 cap stays nine; the outline says so.
+- **Off-topic or English PAA.** The 2026-11-16 GEO SERP had off-topic PAA and an English-dominant top 10. If fewer than two relevant Spanish PAA are measured, the FAQ is not added ("No measured sample") and the H2 cap stays nine; the outline says so.
 - **Owned terms in the PAA.** Questions with "SEO para IA" are left out of the H3 by the stricter test; the answer content can still mention the term and link the owner.
 - **Example overlap with the Maps post.** Both use a Nervión hair salon (the story asks for this one); the GEO example is about what an assistant reads, not about setting up the profile, and links the Maps guide for the setup.
 
@@ -193,7 +194,7 @@ Copy below marked `Assumption:` is a proposal for the outline (Aprobación 2) an
 
 **Placement.** Second-to-last H2, right before "¿Prefieres que te lo monte alguien?", which stays last.
 
-**Hierarchy.** Intro paragraph (direct answer, 15 to 45 words), then at least three H3 questions ending in "?" taken verbatim from the measured People Also Ask recorded in the approved outline, each followed by one paragraph of one to three sentences whose first sentence answers the question. No H3 contains "seo para ia" or "posicionamiento en ia"; an answer that mentions either term links `/seo-para-ia/` inline. No `<details>` accordion, no FAQ component: plain headings and paragraphs, always expanded, as in the SEO vs SEM post. If fewer than three relevant Spanish PAA are measured, the whole H2 is omitted (design Risks), never padded with invented questions.
+**Hierarchy.** Intro paragraph (direct answer, 15 to 45 words), then at least two H3 questions ending in "?" taken verbatim from the measured Spanish People Also Ask recorded in the approved outline (the owner merged two of them into one on 2026-11-29, recorded in `tema.md`), each followed by one paragraph of one to three sentences whose first sentence answers the question. No H3 contains "seo para ia" or "posicionamiento en ia"; an answer that mentions either term links `/seo-para-ia/` inline. No `<details>` accordion, no FAQ component: plain headings and paragraphs, always expanded, as in the SEO vs SEM post. If fewer than two relevant Spanish PAA are measured, the whole H2 is omitted (design Risks), never padded with invented questions.
 
 **Copy.** Intro, Assumption: "Estas son las dudas sobre el GEO que más se buscan en Google, cada una con una respuesta corta y sin promesas." The H3 questions are not specified here: they come from the measured PAA (task 1.1) and are not paraphrased.
 
