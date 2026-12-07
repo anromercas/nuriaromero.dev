@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" width="640" height="760" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+  <title id="t">De qué se compone el precio de una web</title>
+  <desc id="d">Esquema del precio de una web: el proyecto, que se paga una vez (diseño, contenido y funciones), y los gastos de cada año (dominio y hosting, y mantenimiento).</desc>
+  <rect width="640" height="760" rx="24" fill="#0f172a"/>
+
+  <rect x="24" y="24" width="592" height="396" rx="18" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <text x="48" y="74" font-size="32" font-weight="700" fill="#ffffff">El proyecto: se paga una vez</text>
+  <rect x="48" y="100" width="544" height="92" rx="14" fill="#081024" stroke="#334155" stroke-width="3"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 100)">
+    <rect x="72" y="22" width="52" height="48" rx="6" stroke="#475569"/>
+    <path d="M84 36h28" stroke="#475569"/>
+    <path d="M86 62l32-30" stroke="#38bdf8"/>
+  </g>
+  <text x="152" y="140" font-size="28" font-weight="600" fill="#e2e8f0">Diseño</text>
+  <text x="152" y="174" font-size="26" fill="#cbd5e1">a medida o con plantilla</text>
+  <rect x="48" y="206" width="544" height="92" rx="14" fill="#081024" stroke="#334155" stroke-width="3"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 206)">
+    <path d="M72 28h52" stroke="#38bdf8"/>
+    <path d="M72 46h52" stroke="#475569"/>
+    <path d="M72 64h32" stroke="#475569"/>
+  </g>
+  <text x="152" y="246" font-size="28" font-weight="600" fill="#e2e8f0">Contenido</text>
+  <text x="152" y="280" font-size="26" fill="#cbd5e1">textos e imágenes</text>
+  <rect x="48" y="312" width="544" height="92" rx="14" fill="#081024" stroke="#334155" stroke-width="3"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 312)">
+    <rect x="70" y="30" width="56" height="32" rx="16" stroke="#475569"/>
+    <circle cx="110" cy="46" r="10" stroke="#38bdf8"/>
+  </g>
+  <text x="152" y="352" font-size="28" font-weight="600" fill="#e2e8f0">Funciones</text>
+  <text x="152" y="386" font-size="26" fill="#cbd5e1">contacto, reservas, pagos</text>
+
+  <rect x="24" y="444" width="592" height="292" rx="18" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="48" y="494" font-size="32" font-weight="700" fill="#ffffff">Cada año: se renueva</text>
+  <rect x="48" y="520" width="544" height="92" rx="14" fill="#081024" stroke="#334155" stroke-width="3"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 520)">
+    <circle cx="98" cy="46" r="26" stroke="#38bdf8"/>
+    <ellipse cx="98" cy="46" rx="11" ry="26" stroke="#475569"/>
+    <path d="M72 46h52" stroke="#475569"/>
+  </g>
+  <text x="152" y="560" font-size="28" font-weight="600" fill="#e2e8f0">Dominio y hosting</text>
+  <text x="152" y="594" font-size="26" fill="#cbd5e1">a tu nombre, al proveedor</text>
+  <rect x="48" y="626" width="544" height="92" rx="14" fill="#081024" stroke="#334155" stroke-width="3"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 626)">
+    <circle cx="110" cy="32" r="14" stroke="#38bdf8"/>
+    <path d="M100 42L74 70" stroke="#38bdf8"/>
+    <path d="M118 22l-8 10" stroke="#475569"/>
+  </g>
+  <text x="152" y="666" font-size="28" font-weight="600" fill="#e2e8f0">Mantenimiento</text>
+  <text x="152" y="700" font-size="26" fill="#cbd5e1">actualizaciones y soporte</text>
+</svg>

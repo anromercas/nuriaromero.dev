@@ -278,3 +278,37 @@ Medición de la subtarea 1.2 (NRD-128), 2026-11-18 (00:51-00:52 UTC), `pnpm buil
 Ejecuciones individuales después (1 / 2 / 3): LCP 1,955 / 1,953 / 1,952 s; CLS 0,0234 / 0,0031 / 0,0031; TBT 0 ms en las tres; score 99 en las tres.
 
 Veredicto: sin regresión. El elemento LCP sigue siendo el primer párrafo del cuerpo (texto, ahora el párrafo de introducción nuevo); el LCP mediano no cambia (1,953 s) y el CLS mediano queda en 0,003, por debajo de 0,1. El CLS de la línea base (0,083) y el de después varían entre ejecuciones del mismo contenido en preview local, por lo que la diferencia se atribuye al ruido de la medición y no se afirma una mejora.
+
+
+## Medición 2026-12-06 (NRD-404)
+
+Medición del post `/blog/como-aparecer-en-google-maps-negocio-sevilla/` antes y después de la revisión de NRD-404 (nuevas secciones, ejemplo de principio a fin, preguntas frecuentes, portada y esquema nuevos).
+
+### Condiciones
+
+- **Fecha:** 2026-12-06.
+- **Herramienta:** Lighthouse CLI 12.8.2 (`npx -y lighthouse@12.8.2 <url> --form-factor=mobile --output=json --chrome-flags="--headless=new" --quiet`), modo navegación, el mismo comando que NRD-18; no se añade a `package.json`.
+- **Dispositivo / throttling:** móvil (Moto G Power por defecto), throttling simulado por defecto (RTT 150 ms, CPU x4, 1,6 Mbps).
+- **Muestra:** 3 ejecuciones secuenciales por URL; se registra la mediana.
+- **URLs:** producción (`https://nuriaromero.dev/...`, versión publicada, anterior al cambio); `pnpm build && pnpm preview` de `origin/develop` (`9b57714`) en un worktree temporal; y `pnpm build && pnpm preview` de la rama `feat/NRD-404-improve-google-maps-post` con el cambio (`a8c4671`). Previews en `http://localhost:4321/...`.
+- **Informes JSON:** guardados fuera del repo (no se commitean).
+
+### Antes de la edición (medianas de 3 ejecuciones, móvil)
+
+| URL                      | LCP     | CLS   | TBT  | Score | Elemento LCP                                  |
+| ------------------------ | ------- | ----- | ---- | ----- | --------------------------------------------- |
+| Producción               | 1,801 s | 0,000 | 0 ms | 100   | `article > figure.post-cover > picture > img` |
+| `pnpm preview` (develop) | 1,806 s | 0,010 | 0 ms | 100   | `article > figure.post-cover > picture > img` |
+
+Ejecuciones individuales (1 / 2 / 3): producción LCP 1,866 / 1,801 / 1,782 s, CLS 0 / 0 / 0, TBT 83 / 0 / 0 ms, score 99 / 100 / 100; preview develop LCP 1,807 / 1,805 / 1,806 s, CLS 0,0104 / 0,0104 / 0, TBT 0 / 0 / 0 ms, score 100 / 100 / 100.
+
+### Después de la edición (medianas de 3 ejecuciones, móvil)
+
+| URL                           | Momento | LCP     | CLS   | TBT  | Score | Elemento LCP                                  |
+| ----------------------------- | ------- | ------- | ----- | ---- | ----- | --------------------------------------------- |
+| `pnpm preview` (develop)      | antes   | 1,806 s | 0,010 | 0 ms | 100   | `article > figure.post-cover > picture > img` |
+| `pnpm preview` (rama NRD-404) | después | 2,029 s | 0,010 | 0 ms | 99    | `article > figure.post-cover > picture > img` |
+
+Ejecuciones individuales después (1 / 2 / 3): LCP 2,033 / 1,955 / 2,029 s; CLS 0,0104 en las tres; TBT 0 ms en las tres; score 99 en las tres.
+
+Veredicto: sin regresión que cruce umbrales. El elemento LCP es la imagen de portada (`figure.post-cover`) antes y después, no texto. El LCP del preview sube 0,22 s (1,806 a 2,029 s), por debajo de los 2,5 s de «bueno»; CLS (0,010) y TBT (0 ms) no cambian. La portada se sustituyó en este cambio (JPG de 105 907 a 77 115 bytes) y se añadió una imagen en el cuerpo, por lo que la diferencia no se atribuye al texto; no se investiga más aquí. Producción mide la versión publicada anterior al cambio y es la referencia de entorno (CDN y compresión de Netlify frente a servidor local); no se vuelve a medir hasta que la rama se promocione.
