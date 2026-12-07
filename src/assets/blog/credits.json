@@ -55,16 +55,16 @@
     "que-es-geo-posicionamiento-ia-negocios-sevilla.jpg": [
       {
         "origin": "Imagen generada con Google Flow (Nano Banana 2.1) para la mediateca de nuriaromero.dev, recortada a 16:9",
-        "libraryId": "negocio-local-peluqueria-v-20261119-02",
-        "libraryFile": "social/mediateca/negocio-local/negocio-local-peluqueria-v-20261119-02.jpg",
+        "libraryId": "negocio-local-mostrador-movil-h-20261207-01",
+        "libraryFile": "social/mediateca/negocio-local/negocio-local-mostrador-movil-h-20261207-01.jpg",
         "source": "flow",
         "model": "Nano Banana 2.1",
-        "generatedAt": "2026-11-19",
+        "generatedAt": "2026-12-07",
         "crop": {
-          "left": 0,
-          "top": 1270,
-          "width": 1536,
-          "height": 864
+          "left": 10,
+          "top": 0,
+          "width": 2731,
+          "height": 1536
         },
         "licence": "Imagen generada con IA para nuriaromero.dev"
       }
