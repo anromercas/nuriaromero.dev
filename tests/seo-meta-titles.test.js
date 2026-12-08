@@ -7,18 +7,34 @@ import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 const source = (path) =>
   readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-// Extrae { title, description } del bloque `seo: { title: "...", description: "..." }`
-// que sigue a cada `export const <name>` en services.ts / niches.ts.
-function extractSeoBlocks(src) {
-  const blocks = [];
-  const exportRegex =
-    /export const (\w+)[\s\S]*?seo:\s*\{\s*title:\s*"((?:\\.|[^"\\])*)",\s*description:\s*"((?:\\.|[^"\\])*)"\s*,?\s*\}/g;
-  let m;
-  while ((m = exportRegex.exec(src)) !== null) {
-    blocks.push({ name: m[1], title: m[2], description: m[3] });
-  }
-  return blocks;
-}
+const services = await import(
+  new URL("../src/data/services.ts", import.meta.url)
+);
+const niches = await import(new URL("../src/data/niches.ts", import.meta.url));
+const { STORE_FROM } = await import(
+  new URL("../src/data/store-offer.ts", import.meta.url)
+);
+
+// One row per page whose title carries the published starting price.
+// Expected title: `${phrase} desde ${from}${suffix ?? ""}`.
+const PRICE_TITLES = [
+  {
+    name: "tiendaOnline",
+    page: services.tiendaOnline,
+    phrase: "Diseño de tienda online en Sevilla",
+    from: STORE_FROM,
+  },
+];
+
+// { name, title, description } de cada export con `seo` en el módulo importado.
+const seoBlocks = (mod) =>
+  Object.entries(mod)
+    .filter(([, value]) => value?.seo?.title)
+    .map(([name, value]) => ({
+      name,
+      title: value.seo.title,
+      description: value.seo.description,
+    }));
 
 test("home title includes Sevilla and description stays within 160 chars", async () => {
   const home = await source("src/pages/index.astro");
@@ -34,8 +50,7 @@ test("home title includes Sevilla and description stays within 160 chars", async
 });
 
 test("services.ts: los 4 seo.description de servicio miden <=160 y mencionan la credencial de experiencia", async () => {
-  const servicesSrc = await source("src/data/services.ts");
-  const blocks = extractSeoBlocks(servicesSrc);
+  const blocks = seoBlocks(services);
   const targets = [
     "disenoWeb",
     "desarrolloSoftware",
@@ -62,8 +77,7 @@ test("services.ts: los 4 seo.description de servicio miden <=160 y mencionan la 
 });
 
 test("services.ts: los seo.title de los 4 servicios no cambian (blindaje del patrón servicio+Sevilla+precio)", async () => {
-  const servicesSrc = await source("src/data/services.ts");
-  const blocks = extractSeoBlocks(servicesSrc);
+  const blocks = seoBlocks(services);
 
   const expectedTitles = {
     disenoWeb:
@@ -91,8 +105,7 @@ test("services.ts: los seo.title de los 4 servicios no cambian (blindaje del pat
 });
 
 test("niches.ts: los 4 seo.description de nicho miden <=160 caracteres", async () => {
-  const nichesSrc = await source("src/data/niches.ts");
-  const blocks = extractSeoBlocks(nichesSrc);
+  const blocks = seoBlocks(niches);
   const targets = ["restaurantes", "clinicas", "comercios", "profesionales"];
 
   for (const name of targets) {
@@ -106,8 +119,7 @@ test("niches.ts: los 4 seo.description de nicho miden <=160 caracteres", async (
 });
 
 test("niches.ts: los seo.title de los 4 nichos no cambian", async () => {
-  const nichesSrc = await source("src/data/niches.ts");
-  const blocks = extractSeoBlocks(nichesSrc);
+  const blocks = seoBlocks(niches);
 
   const expectedTitles = {
     restaurantes:
@@ -210,4 +222,25 @@ test('home: ningún title, H1, H2 o H3 trabaja "posicionamiento web sevilla" y l
     (home.match(/posicionamiento web/gi) ?? []).length <= 1,
     'más de 1 aparición de "posicionamiento web" en la home',
   );
+});
+
+test("AC1 AC2 SCstore-offer-1 SCstore-offer-2: PRICE_TITLES carry the price read from the single source", () => {
+  for (const { name, page, phrase, from, suffix } of PRICE_TITLES) {
+    const { title } = page.seo;
+    assert.equal(title, `${phrase} desde ${from}${suffix ?? ""}`, name);
+    assert.ok(title.length <= 65, `${name}: title mide ${title.length}`);
+    assert.doesNotMatch(title, /Nuria Romero|nuriaromero\.dev/, name);
+    assert.equal(page.pricing.from, from, `${name}: pricing.from`);
+  }
+});
+
+test("AC7 SCstore-offer-4: tiendaOnline description cites the source price, 140-160 chars and the own gateway", () => {
+  const { description } = services.tiendaOnline.seo;
+  assert.ok(description.includes(`desde ${STORE_FROM}`), description);
+  assert.doesNotMatch(description, /499 euros/);
+  assert.ok(
+    description.length >= 140 && description.length <= 160,
+    `description mide ${description.length}`,
+  );
+  assert.match(description, /pasarela de pago propia/);
 });
