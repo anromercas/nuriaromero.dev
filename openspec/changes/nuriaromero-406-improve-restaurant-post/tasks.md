@@ -12,4 +12,4 @@
 
 ## 4. Revised draft (stop: Aprobación 4)
 
-- [ ] 4.1 [NRD-431 app] `blog-revise.mjs`, revised body, journey diagram SVG, `public/llms.txt` line if needed and regenerated check-seo-18 baseline; tests: new `tests/restaurant-post-intent.test.js` first (RED), then the six step 4 checks
+- [x] 4.1 [NRD-431 app] `blog-revise.mjs`, revised body, journey diagram SVG, `public/llms.txt` line if needed and regenerated check-seo-18 baseline; tests: new `tests/restaurant-post-intent.test.js` first (RED), then the six step 4 checks
