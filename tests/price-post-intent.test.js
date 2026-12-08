@@ -32,8 +32,16 @@ const { disenoWeb } = await import(
 const { data, body } = readPost(SLUG);
 const row = intentMatrix.find((r) => r.url === POST_PATH);
 
+const { STORE_FROM } = await import(
+  new URL("../src/data/store-offer.ts", import.meta.url)
+);
+
 const tiers = disenoWeb.pricing.tiers;
 const tierAmounts = new Set(tiers.map((t) => t.from.replace(/\s?€$/, "")));
+const allowedAmounts = new Set([
+  ...tierAmounts,
+  STORE_FROM.replace(/\s?€$/, ""),
+]);
 const rateDate = new Intl.DateTimeFormat("es-ES", {
   day: "numeric",
   month: "long",
@@ -82,8 +90,36 @@ test("content signal headings stay byte-exact", () => {
   );
 });
 
-test("at most two H2 sections are added to the six existing ones", () => {
-  assert.ok(sections(body).length <= 8);
+test("at most two H2 sections are added to the eight of the NRD-405 baseline", () => {
+  assert.ok(sections(body).length <= 10);
+});
+
+test("the variable-price section holds the price diagram after its lead", () => {
+  const section = sectionText(
+    body,
+    "¿Qué hace variar el presupuesto de una web?",
+  );
+  const blocks = section.split(/\r?\n[ \t]*\r?\n/).map((b) => b.trim());
+  assert.match(
+    blocks[1] ?? "",
+    /^!\[[^\]]+\]\(\.\.\/\.\.\/assets\/blog\/cuanto-cuesta-una-pagina-web-en-sevilla-precio\.svg\)$/,
+    "the diagram is not the block right after the lead",
+  );
+});
+
+test("one H2 works an illustrative neighbourhood case", () => {
+  const found = sections(body).find(
+    (s) => /Triana/.test(s.heading) && /ejemplo/i.test(s.heading),
+  );
+  assert.ok(found, "no H2 works the neighbourhood example");
+  assert.ok(/ilustrativo/i.test(found.lead), 'the lead lacks "ilustrativo"');
+  assert.ok(isDirectAnswer(found), "the case lead is not a direct answer");
+});
+
+test("the FAQ holds at least three questions", () => {
+  const section = sectionText(body, "Preguntas frecuentes");
+  const questions = section.match(/^### .+\?\s*$/gm) ?? [];
+  assert.ok(questions.length >= 3, `${questions.length} questions`);
 });
 
 test("the opening paragraph and the short answer give my published rates", () => {
@@ -133,12 +169,14 @@ test("every euro amount and long number comes from the tiers", () => {
   const text = withoutLinkUrls(body).replace(/^\s*\d+\.\s/gm, "");
   const foreignEuros = [...text.matchAll(/(\d{1,3}(?:\.\d{3})*|\d+)\s?€/g)]
     .map((m) => m[1])
-    .filter((n) => !tierAmounts.has(n));
+    .filter((n) => !allowedAmounts.has(n));
   assert.deepEqual(foreignEuros, [], "euro amounts outside the tiers");
   assert.doesNotMatch(text, /\beuros?\b|\bEUR\b/i);
   const foreignLong = (text.match(/\d+(?:\.\d{3})*/g) ?? []).filter(
     (n) =>
-      n.replace(/\./g, "").length >= 3 && !tierAmounts.has(n) && n !== rateYear,
+      n.replace(/\./g, "").length >= 3 &&
+      !allowedAmounts.has(n) &&
+      n !== rateYear,
   );
   assert.deepEqual(
     foreignLong,

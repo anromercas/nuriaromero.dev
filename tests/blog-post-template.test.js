@@ -262,3 +262,18 @@ test("the new prose rules use tokens only, no loose colours", () => {
     assert.ok(!/rgba?\((?!var\()/.test(body), `${selector} has a raw rgb`);
   }
 });
+
+test("long words in body text wrap instead of overflowing (NRD-442)", () => {
+  const rule = layout.match(
+    /\.post-prose :global\(p\),\s*\.post-prose :global\(ul\),\s*\.post-prose :global\(ol\),\s*\.post-prose :global\(h2\),\s*\.post-prose :global\(h3\) \{([^}]*)\}/,
+  );
+  assert.ok(rule, "shared prose text rule missing");
+  assert.match(rule[1], /overflow-wrap:\s*(break-word|anywhere)/);
+  assert.doesNotMatch(rule[1], /hyphens:/, "headings must not hyphenate");
+});
+
+test("only paragraphs hyphenate long words (NRD-442)", () => {
+  const rule = layout.match(/\.post-prose :global\(p\) \{([^}]*)\}/);
+  assert.ok(rule, "paragraph rule missing");
+  assert.match(rule[1], /hyphens:\s*auto/);
+});
