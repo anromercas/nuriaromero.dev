@@ -8,7 +8,7 @@
 
 ## 3. Cover (stop: Aprobación 3)
 
-- [ ] 3.1 [NRD-426 app] New 16:9 cover `src/assets/blog/como-conseguir-mas-clientes-negocio-sevilla.jpg` from `social/mediateca` (else `team-harness:flow-media`), its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
+- [x] 3.1 [NRD-426 app] New 16:9 cover `src/assets/blog/como-conseguir-mas-clientes-negocio-sevilla.jpg` from `social/mediateca` (else `team-harness:flow-media`), its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
 
 ## 4. Draft (stop: Aprobación 4)
 

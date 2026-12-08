@@ -5,7 +5,7 @@
 - Pregunta: ¿Cómo consigo más clientes para mi negocio en Sevilla?
 - Objetivo de palabras: 1300
 - Estado: aprobado (2026-12-08)
-- Portada: como-conseguir-mas-clientes-negocio-sevilla.jpg | alt: Manos con un móvil en la puerta de una ferretería de barrio que da a una calle encalada de Sevilla al anochecer
+- Portada: como-conseguir-mas-clientes-negocio-sevilla.jpg | alt: Manos con un móvil en la puerta de una ferretería de barrio que da a una calle encalada de Sevilla al anochecer | aprobada (2026-12-08)
 
 ## Respuesta directa
 
