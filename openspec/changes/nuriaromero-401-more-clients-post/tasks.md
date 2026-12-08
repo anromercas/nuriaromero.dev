@@ -12,4 +12,4 @@
 
 ## 4. Draft (stop: Aprobación 4)
 
-- [ ] 4.1 [NRD-427 app] `blog-scaffold.mjs --write` (`draft: true`) and the body by hand following the approved outline and `docs/blog-voice.md`; tests: new `tests/more-clients-post-intent.test.js` first (RED, post missing), then the five step 4 checks and the voice checklist
+- [x] 4.1 [NRD-427 app] `blog-scaffold.mjs --write` (`draft: true`) and the body by hand following the approved outline and `docs/blog-voice.md`; tests: new `tests/more-clients-post-intent.test.js` first (RED, post missing), then the five step 4 checks and the voice checklist
