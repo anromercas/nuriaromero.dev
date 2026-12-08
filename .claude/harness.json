@@ -303,6 +303,10 @@
     ],
     "fetchBudget": 40,
     "brief": ".claude/harness/seo.md",
+    "postRun": {
+      "command": "node scripts/blog-ideas-weekly.mjs",
+      "exports": true
+    },
     "unattended": {
       "enabled": true,
       "everyDays": 1
