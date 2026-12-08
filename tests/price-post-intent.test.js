@@ -1,5 +1,6 @@
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 import {
@@ -279,4 +280,22 @@ test("AC7 SCweb-price-guide-post-4: the llms.txt line of the post gives every ti
       `llms.txt line lacks "desde ${tier.from}"`,
     );
   }
+});
+
+test("AC4 SCweb-price-guide-post-3: the post title stays as published", () => {
+  assert.equal(
+    data.title,
+    "¿Cuánto cuesta una página web en Sevilla? Qué influye en el precio",
+  );
+});
+
+test("AC6 SCweb-price-guide-post-3: the update date and the Markdown body stay as published", () => {
+  assert.equal(String(data.updatedDate).slice(0, 10), "2026-12-03");
+  // Pins the body as of the meta-only revision (ADR 0017, ADR 0022): a body
+  // edit is a content update and must change this hash together with updatedDate.
+  const hash = createHash("sha256").update(body).digest("hex");
+  assert.equal(
+    hash,
+    "b05cbcdcd8a7d9e34cf4a4864f3564787a9f464fbb357ec9f61ef708f09c420d",
+  );
 });
