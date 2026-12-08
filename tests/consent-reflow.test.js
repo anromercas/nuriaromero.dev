@@ -22,9 +22,11 @@ test("AC1 consent actions can shrink and use auto-fit columns that collapse at 2
   assert.match(css, /min-width: 0/);
   assert.ok(
     css.includes(
-      "grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr))",
+      "grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), max-content))",
     ),
   );
+  assert.match(css, /width: 100%/);
+  assert.match(css, /justify-content: start/);
   assert.ok(!css.includes("repeat(3, minmax(0, 1fr))"));
 });
 
