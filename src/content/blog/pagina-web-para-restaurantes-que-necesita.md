@@ -27,7 +27,7 @@ Cinco cosas: la carta en texto, una forma de reservar sin llamar, información l
 
 ### 1. Carta digital que se lea bien en el móvil
 
-Nada de PDF escaneados que hay que ampliar con los dedos. La carta digital debe ser una página web normal, en texto: carga rápido, se lee en cualquier móvil y es **fácil de actualizar** cuando cambias un plato o un precio. Además, Google puede leer el texto de una página, algo que con una foto de la carta es mucho más difícil. Un QR en las mesas puede enlazar a esa misma página; valora también tener una versión impresa para quien la prefiera.
+Nada de PDF escaneados que hay que ampliar con los dedos. La carta digital debe ser una página web normal, en texto: carga rápido, se lee en cualquier móvil y es **fácil de actualizar** cuando cambias un plato o un precio. Además, para Google es más fiable leer el texto de una página que el de una foto de la carta. Un QR en las mesas puede enlazar a esa misma página; valora también tener una versión impresa para quien la prefiera.
 
 ### 2. Reservas sin coger el teléfono
 
@@ -38,7 +38,7 @@ En hora punta puede ser difícil atender llamadas. Un **enlace para consultar o 
 Algunas búsquedas de restaurantes incluyen una zona o un tipo de comida, por ejemplo "restaurante en Triana" o "arroz en Sevilla". Para ayudar a posibles clientes a entender tu oferta, puedes incluir:
 
 - Textos que mencionen tu zona y tu especialidad de forma natural
-- Datos estructurados de negocio local: código invisible para el visitante que describe la información que sí se ve, como dirección y horario. Pueden ayudar a Google a entender la página, pero no garantizan que esos datos aparezcan en los resultados ([documentación de LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business) y [políticas de Google](https://developers.google.com/search/docs/appearance/structured-data/sd-policies))
+- Datos estructurados de negocio local: código invisible para el visitante que describe la información que sí se ve, como dirección y horario. Pueden ayudar a Google a entender la página, pero no garantizan que esos datos aparezcan en los resultados ([documentación de LocalBusiness](https://developers.google.com/search/docs/appearance/structured-data/local-business) y [normas de Google sobre datos estructurados](https://developers.google.com/search/docs/appearance/structured-data/sd-policies))
 - Conexión con tu ficha de Google Maps — aquí tienes [la guía completa de Google Business Profile](/blog/como-aparecer-en-google-maps-negocio-sevilla/)
 
 ### 4. Fotos que abran el apetito
@@ -68,7 +68,7 @@ Usa las plataformas para que te descubran y tu web para que te contacten directa
 | Qué pagas | Dominio, alojamiento y mantenimiento | Lo que marque el contrato o el plan de cada servicio |
 | Qué te llevas | El contacto directo con el cliente | Visibilidad ante quien compara sitios para comer |
 
-Hay plataformas de opiniones, como TripAdvisor; de reservas, como TheFork; y de pedidos a domicilio. Sus condiciones cambian según el servicio y el acuerdo, y muchas no publican sus tarifas. Una de las que sí lo hace es Uber Eats: su [página de tarifas para restaurantes](https://merchants.ubereats.com/es/es/pricing/) indicaba, a 30 de noviembre de 2026, una comisión del 30 % cuando reparte Uber, del 15 % cuando repartes tú y del 15 % cuando el cliente recoge el pedido. Por eso conviene que quien ya te conoce tenga en tu web una forma directa de reservar o pedir.
+Hay plataformas de opiniones, como TripAdvisor; de reservas, como TheFork; y de pedidos a domicilio. Sus condiciones cambian según el servicio y el acuerdo, y muchas no publican sus tarifas. Una de las que sí lo hace es Uber Eats: su [página de tarifas para restaurantes](https://merchants.ubereats.com/es/es/pricing/) indicaba, a 30 de noviembre de 2026, una comisión del 30 % cuando reparte Uber, del 15 % cuando repartes tú y del 15 % cuando el cliente recoge el pedido. Por eso conviene que quien ya te conoce tenga en tu web una forma directa de reservar o contactar.
 
 ## Un ejemplo de barrio: un bar de tapas en Triana
 
