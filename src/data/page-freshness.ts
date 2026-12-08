@@ -9,7 +9,7 @@ const SERVICES = "src/data/services.ts";
  * newest published post date from frontmatter (drafts must not move it).
  */
 export const pageSources: Readonly<Record<string, readonly string[]>> = {
-  "/": ["src/pages/index.astro", SERVICES],
+  "/": ["src/pages/index.astro", SERVICES, "src/data/page-faqs.ts"],
   "/seo-local-sevilla/": [
     "src/pages/seo-local-sevilla.astro",
     SERVICES,
