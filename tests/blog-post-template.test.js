@@ -262,3 +262,11 @@ test("the new prose rules use tokens only, no loose colours", () => {
     assert.ok(!/rgba?\((?!var\()/.test(body), `${selector} has a raw rgb`);
   }
 });
+
+test("long words in body text wrap instead of overflowing (NRD-442)", () => {
+  const rule = layout.match(
+    /\.post-prose :global\(p\),\s*\.post-prose :global\(ul\),\s*\.post-prose :global\(ol\),\s*\.post-prose :global\(h2\),\s*\.post-prose :global\(h3\) \{([^}]*)\}/,
+  );
+  assert.ok(rule, "shared prose text rule missing");
+  assert.match(rule[1], /overflow-wrap:\s*(break-word|anywhere)/);
+});
