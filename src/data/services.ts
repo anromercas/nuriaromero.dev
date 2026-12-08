@@ -18,6 +18,9 @@ export const SOFTWARE_FROM = "999 €"
 // Precio único del chatbot con IA: `pricing.from` y la respuesta de coste lo toman de aquí.
 const AI_FROM = "399 €"
 
+// Precio único de automatizaciones: `pricing.from`, el título y la description lo toman de aquí.
+export const AUTOMATION_FROM = "149 €"
+
 type Tier = NonNullable<ServicePageData["pricing"]["tiers"]>[number]
 
 /** Named pricing tier; throws so a renamed tier fails the build. */
@@ -289,9 +292,8 @@ export const automatizaciones: ServicePageData = {
   slug: "/automatizaciones/",
   breadcrumbName: "Automatizaciones",
   seo: {
-    title: "Automatización de procesos en Sevilla para negocios | n8n y Make",
-    description:
-      "Automatización de procesos en Sevilla con n8n y Make: facturas, citas e informes que se hacen solos, desde 149 euros. Más de 10 años de experiencia.",
+    title: `Automatización de procesos en Sevilla desde ${AUTOMATION_FROM} | n8n y Make`,
+    description: `Automatización de procesos en Sevilla con n8n y Make: facturas, citas e informes que se hacen solos, desde ${AUTOMATION_FROM}. Más de 10 años de experiencia.`,
   },
   hero: {
     h1: "Automatización de procesos en Sevilla: que tu negocio trabaje solo",
@@ -356,7 +358,7 @@ export const automatizaciones: ServicePageData = {
     },
   ],
   pricing: {
-    from: "149 €",
+    from: AUTOMATION_FROM,
     includes: [
       "Auditoría de procesos",
       "Diseño y montaje del flujo con n8n o Make",
