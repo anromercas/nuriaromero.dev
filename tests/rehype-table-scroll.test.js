@@ -39,11 +39,15 @@ test("a table with a right-aligned cell is wrapped in a focusable region", () =>
   assert.equal(wrapper.children[0].tagName, "table");
 });
 
-test("a table without aligned cells is left untouched", () => {
-  const tree = root(el("h2", {}, [text("GEO")]), table(null));
-  const before = structuredClone(tree);
-  run(tree);
-  assert.deepEqual(tree, before);
+test("a table without aligned cells is also wrapped (NRD-444 AC1 AC2)", () => {
+  const tree = run(root(el("h2", {}, [text("GEO")]), table(null)));
+  const wrapper = tree.children[1];
+  assert.equal(wrapper.tagName, "div");
+  assert.deepEqual(wrapper.properties.className, ["table-scroll"]);
+  assert.equal(wrapper.properties.role, "region");
+  assert.equal(wrapper.properties.tabIndex, 0);
+  assert.equal(wrapper.properties.ariaLabel, "Tabla: GEO");
+  assert.equal(wrapper.children[0].tagName, "table");
 });
 
 test("without a previous H2 the label is just Tabla", () => {
