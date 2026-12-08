@@ -1,0 +1,4 @@
+## 1. Shared permanence answer and home FAQ
+
+- [x] 1.1 [NRD-468 app] Export `SETUP_AND_TERM_FAQ` from `src/data/services.ts` with the PO's reworded answer, used by `seoLocal.faqs` at the same position; regenerate `tests/fixtures/seo-local-sevilla.baseline.json`; tests: exact-answer and reference-equality tests in `tests/seo-local-faq.test.js` first (RED), then `node --test tests/*.test.js`, `pnpm build`, `node scripts/check-seo-16.mjs --write`, `pnpm check:seo:dist`
+- [x] 1.2 [NRD-469 app] `homeFaqs` with the monthly-fee entry and `SETUP_AND_TERM_FAQ` after the price question, five existing answers shortened per D3, question count via import in `tests/home-template.test.js`; tests: `tests/home-fee-permanence.test.js` first (RED), then `node --test tests/*.test.js`, `pnpm build`, `node scripts/check-seo-17.mjs` (900-1,100 words, "Sevilla" at most 14), `pnpm check:seo:dist`

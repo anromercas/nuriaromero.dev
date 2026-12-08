@@ -514,6 +514,12 @@ export const inteligenciaArtificial: ServicePageData = {
   ],
 }
 
+/** Shared by `seoLocal.faqs` and the home FAQ so both pages hold one copy. */
+export const SETUP_AND_TERM_FAQ: ServicePageData["faqs"][number] = {
+  q: "¿Hay una puesta en marcha separada o una permanencia?",
+  a: "No se cobra una puesta en marcha independiente. Los planes se facturan mes a mes y las condiciones publicadas no establecen una permanencia contractual.",
+}
+
 export const seoLocal: ServicePageData = {
   slug: "/seo-local-sevilla/",
   offersFromTiers: true,
@@ -645,10 +651,7 @@ export const seoLocal: ServicePageData = {
       q: "¿Necesito tener web?",
       a: "No para trabajar el plan Local. Si tu web necesita acompañar a la ficha, Local Pro incluye la revisión y el trabajo web que se acuerde para tu negocio.",
     },
-    {
-      q: "¿Hay una puesta en marcha separada o una permanencia?",
-      a: "No se cobra una puesta en marcha independiente. Los planes se facturan mes a mes y esta página no establece una permanencia contractual.",
-    },
+    SETUP_AND_TERM_FAQ,
     {
       q: "¿Qué papel tienen los sistemas de IA?",
       a: "Una información clara y estructurada puede ayudar a que buscadores y sistemas de IA entiendan el negocio. No implica una recomendación, cita ni aparición garantizada.",
@@ -820,9 +823,9 @@ export const tiendaOnline: ServicePageData = {
   slug: "/tienda-online-sevilla/",
   breadcrumbName: "Tienda online en Sevilla",
   seo: {
-    title: "Diseño de tienda online en Sevilla | Pasarela de pago propia",
+    title: `Diseño de tienda online en Sevilla desde ${STORE_FROM}`,
     description:
-      "Diseño tiendas online para negocios de Sevilla desde 499 euros, con pasarela de pago propia y sin comisión de marketplace. Presupuesto cerrado.",
+      `Diseño tiendas online para negocios de Sevilla desde ${STORE_FROM}, con pasarela de pago propia y sin comisión de marketplace. Presupuesto cerrado por escrito.`,
   },
   hero: {
     h1: "Diseño de tienda online en Sevilla para negocios que quieren vender",
