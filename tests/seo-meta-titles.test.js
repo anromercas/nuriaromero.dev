@@ -14,6 +14,7 @@ const niches = await import(new URL("../src/data/niches.ts", import.meta.url));
 const { STORE_FROM } = await import(
   new URL("../src/data/store-offer.ts", import.meta.url)
 );
+const { SOFTWARE_FROM } = services;
 
 // One row per page whose title carries the published starting price.
 // Expected title: `${phrase} desde ${from}${suffix ?? ""}`.
@@ -23,6 +24,12 @@ const PRICE_TITLES = [
     page: services.tiendaOnline,
     phrase: "Diseño de tienda online en Sevilla",
     from: STORE_FROM,
+  },
+  {
+    name: "desarrolloSoftware",
+    page: services.desarrolloSoftware,
+    phrase: "Desarrollo de software a medida en Sevilla",
+    from: SOFTWARE_FROM,
   },
 ];
 
@@ -76,14 +83,12 @@ test("services.ts: los 4 seo.description de servicio miden <=160 y mencionan la 
   }
 });
 
-test("services.ts: los seo.title de los 4 servicios no cambian (blindaje del patrón servicio+Sevilla+precio)", async () => {
+test("services.ts: los seo.title de los servicios sin precio en el título no cambian (blindaje del patrón servicio+Sevilla+precio)", async () => {
   const blocks = seoBlocks(services);
 
   const expectedTitles = {
     disenoWeb:
       "Diseño web Sevilla | Diseñadora web, precio cerrado desde 149 €",
-    desarrolloSoftware:
-      "Desarrollo de software a medida en Sevilla | Aplicaciones web",
     automatizaciones:
       "Automatización de procesos en Sevilla para negocios | n8n y Make",
     inteligenciaArtificial:
@@ -224,7 +229,7 @@ test('home: ningún title, H1, H2 o H3 trabaja "posicionamiento web sevilla" y l
   );
 });
 
-test("AC1 AC2 SCstore-offer-1 SCstore-offer-2: PRICE_TITLES carry the price read from the single source", () => {
+test("AC1 AC2 AC3 AC5 AC6 SCstore-offer-1 SCstore-offer-2 SCsoftware-page-1 SCsoftware-page-2 SCsoftware-page-7: PRICE_TITLES carry the price read from the single source", () => {
   for (const { name, page, phrase, from, suffix } of PRICE_TITLES) {
     const { title } = page.seo;
     assert.equal(title, `${phrase} desde ${from}${suffix ?? ""}`, name);
