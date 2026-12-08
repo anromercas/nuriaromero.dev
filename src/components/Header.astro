@@ -47,12 +47,12 @@ const navLinkClass =
 ---
 
 <header class="fixed top-0 z-10 flex items-center justify-center w-full mx-auto mt-2 px-3">
-  <nav class="relative flex px-3 text-base font-medium rounded-full text-gray-200 justify-center items-center">
-    <a href="/" class="flex min-h-12 items-center px-2">
+  <nav class="relative flex min-w-0 max-w-full px-3 text-base font-medium rounded-full text-gray-200 justify-center items-center">
+    <a href="/" class="flex min-h-12 min-w-0 shrink items-center px-2">
       <Image
         src={logoLight}
         alt="Nuria Romero, nuriaromero.dev"
-        class="block h-10 w-auto"
+        class="block h-10 w-auto max-w-full object-contain"
         loading="eager"
       />
     </a>
@@ -133,7 +133,7 @@ const navLinkClass =
     <button
       id="mobile-menu-btn"
       type="button"
-      class="md:hidden relative flex min-h-11 min-w-11 items-center justify-center"
+      class="md:hidden relative flex min-h-11 min-w-11 shrink-0 items-center justify-center"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Abrir menú de navegación"
