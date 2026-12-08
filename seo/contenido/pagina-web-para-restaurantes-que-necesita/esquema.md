@@ -6,7 +6,7 @@
 - Pregunta: ¿Qué debe tener la página web de un restaurante (y qué no)?
 - Objetivo de palabras: 1350
 - Estado: aprobado (2026-12-08)
-- Portada: pagina-web-para-restaurantes-que-necesita.jpg | alt: Mesa de un restaurante sevillano con la carta, un azulejo en un soporte y un móvil apagado
+- Portada: pagina-web-para-restaurantes-que-necesita.jpg | alt: Mesa de un restaurante sevillano con la carta, un azulejo en un soporte y un móvil apagado | aprobada (2026-12-08)
 
 ## Respuesta directa
 
