@@ -231,6 +231,8 @@ const relatedLinks = internalLinksBySource[url] ?? [];
   .post-prose :global(h2),
   .post-prose :global(h3) {
     max-width: 68ch;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   .post-prose :global(p) {

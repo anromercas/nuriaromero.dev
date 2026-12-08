@@ -191,6 +191,10 @@ export const keywordOwners: KeywordOwner[] = [
     keyword: "cuanto cuesta una pagina web en sevilla",
     url: "/blog/cuanto-cuesta-una-pagina-web-en-sevilla/",
   },
+  {
+    keyword: "que es geo",
+    url: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
+  },
 ]
 
 export const nicheRoutes = [

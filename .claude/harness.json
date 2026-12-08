@@ -29,7 +29,8 @@
       ".gitignore",
       "README.md",
       "PRODUCT.md",
-      "DESIGN.md"
+      "DESIGN.md",
+      "CLAUDE.md"
     ]
   },
   "tracker": {
@@ -373,6 +374,11 @@
           "keyword": "desarrollo de software a medida sevilla",
           "page": "/desarrollo-software-medida/",
           "group": "Software"
+        },
+        {
+          "keyword": "que es geo",
+          "page": "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
+          "group": "GEO / IA"
         }
       ],
       "maxCallsPerRun": 14,

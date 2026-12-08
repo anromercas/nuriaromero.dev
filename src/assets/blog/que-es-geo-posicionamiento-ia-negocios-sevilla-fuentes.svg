@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" width="640" height="720" role="img" aria-labelledby="t d">
+  <title id="t">De dónde saca un asistente de IA los datos de un negocio</title>
+  <desc id="d">Esquema ilustrativo con cuatro fuentes que alimentan a un asistente de IA genérico: tu web (servicios y zona), la ficha de Google (categoría y horario), los directorios (nombre, dirección y teléfono) y las reseñas (lo que dicen tus clientes). El asistente recibe la pregunta de ejemplo «¿Dónde corto el pelo en Nervión?».</desc>
+  <!-- drawing-surface -->
+  <rect width="640" height="720" rx="24" fill="#0f172a"/>
+
+  <!-- sky-signal lines, drawn under the cards: row 1 runs down the gutter -->
+  <g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M290 160V168H314V470"/>
+    <path d="M350 160V168H326V470"/>
+    <path d="M170 304V470"/>
+    <path d="M470 304V470"/>
+  </g>
+  <g fill="#38bdf8">
+    <circle cx="170" cy="470" r="5"/>
+    <circle cx="314" cy="470" r="5"/>
+    <circle cx="326" cy="470" r="5"/>
+    <circle cx="470" cy="470" r="5"/>
+  </g>
+
+  <!-- card-surface cards with sky-signal stroke -->
+  <g fill="#080f20" stroke="#38bdf8" stroke-width="3">
+    <rect x="32" y="32" width="276" height="128" rx="16"/>
+    <rect x="332" y="32" width="276" height="128" rx="16"/>
+    <rect x="32" y="176" width="276" height="128" rx="16"/>
+    <rect x="332" y="176" width="276" height="128" rx="16"/>
+  </g>
+
+  <g font-family="system-ui, sans-serif">
+    <!-- text-strong labels -->
+    <g font-size="28" font-weight="700" fill="#ffffff">
+      <text x="52" y="78">Tu web</text>
+      <text x="352" y="78">Ficha de Google</text>
+      <text x="52" y="222">Directorios</text>
+      <text x="352" y="222">Reseñas</text>
+    </g>
+    <!-- text-body content -->
+    <g font-size="26" fill="#e2e8f0">
+      <text x="52" y="116">servicios y zona</text>
+      <text x="352" y="116">categoría y horario</text>
+      <text x="52" y="260">nombre, dirección</text>
+      <text x="52" y="290">y teléfono</text>
+      <text x="352" y="260">lo que dicen</text>
+      <text x="352" y="290">tus clientes</text>
+    </g>
+  </g>
+
+  <!-- generic speech bubble, hairline-strong stroke -->
+  <path d="M72 610L56 640L108 610" fill="#080f20" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="32" y="470" width="576" height="140" rx="24" fill="#080f20" stroke="#64748b" stroke-width="3"/>
+  <rect x="75" y="607" width="31" height="6" fill="#080f20"/>
+  <g font-family="system-ui, sans-serif">
+    <!-- text-muted small label -->
+    <text x="60" y="514" font-size="22" fill="#94a3b8">Asistente de IA</text>
+    <!-- text-strong question -->
+    <text x="60" y="568" font-size="26" font-weight="600" fill="#ffffff">«¿Dónde corto el pelo en Nervión?»</text>
+    <text x="32" y="694" font-size="22" fill="#94a3b8">Esquema ilustrativo</text>
+  </g>
+</svg>
