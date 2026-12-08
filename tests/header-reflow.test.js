@@ -36,3 +36,8 @@ test("AC1 menu button keeps its touch target and does not shrink", () => {
   for (const c of ["min-h-11", "min-w-11", "shrink-0"])
     assert.ok(cls.includes(c), c);
 });
+
+test("AC1 logo link does not shrink from md up", () => {
+  const cls = classes(/<a href="\/" class="([^"]*)"/);
+  assert.ok(cls.includes("md:shrink-0"));
+});
