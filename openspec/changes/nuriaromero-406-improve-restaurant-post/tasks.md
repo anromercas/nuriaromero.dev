@@ -4,7 +4,7 @@
 
 ## 2. Outline (stop: Aprobación 2)
 
-- [ ] 2.1 [NRD-429 app] Write `esquema.md` with the seven-H2 outline of the design (journey diagram in "Respuesta corta", own-web-versus-platforms table, Triana example, FAQ from the measured PAA, closing renamed without "web para restaurantes" and keeping its two links) and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
+- [x] 2.1 [NRD-429 app] Write `esquema.md` with the seven-H2 outline of the design (journey diagram in "Respuesta corta", own-web-versus-platforms table, Triana example, FAQ from the measured PAA, closing renamed without "web para restaurantes" and keeping its two links) and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
 
 ## 3. Cover (stop: Aprobación 3)
 

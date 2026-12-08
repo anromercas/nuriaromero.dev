@@ -5,7 +5,7 @@
 - Palabra clave: pagina web restaurante
 - Pregunta: ¿Qué debe tener la página web de un restaurante (y qué no)?
 - Objetivo de palabras: 1350
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-12-08)
 - Portada:
 
 ## Respuesta directa
