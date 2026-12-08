@@ -8,7 +8,7 @@
 
 ## 3. Cover (stop: Aprobación 3)
 
-- [ ] 3.1 [NRD-430 app] New 16:9 restaurant cover replacing `src/assets/blog/pagina-web-para-restaurantes-que-necesita.jpg`, its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
+- [x] 3.1 [NRD-430 app] New 16:9 restaurant cover replacing `src/assets/blog/pagina-web-para-restaurantes-que-necesita.jpg`, its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
 
 ## 4. Revised draft (stop: Aprobación 4)
 

@@ -38,16 +38,16 @@
     "pagina-web-para-restaurantes-que-necesita.jpg": [
       {
         "origin": "Imagen generada con Google Flow (Nano Banana 2.1) para la mediateca de nuriaromero.dev, recortada a 16:9",
-        "libraryId": "negocio-local-barra-cafe-v-20261119-03",
-        "libraryFile": "social/mediateca/negocio-local/negocio-local-barra-cafe-v-20261119-03.jpg",
+        "libraryId": "negocio-local-mesa-restaurante-h-20261208-01",
+        "libraryFile": "social/mediateca/negocio-local/negocio-local-mesa-restaurante-h-20261208-01.jpg",
         "source": "flow",
         "model": "Nano Banana 2.1",
-        "generatedAt": "2026-11-19",
+        "generatedAt": "2026-12-08",
         "crop": {
-          "left": 0,
-          "top": 1130,
-          "width": 1536,
-          "height": 864
+          "left": 16,
+          "top": 3,
+          "width": 2720,
+          "height": 1530
         },
         "licence": "Imagen generada con IA para nuriaromero.dev"
       }
