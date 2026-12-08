@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
-const { seoLocal, tierFrom, pricingTier } = await import(
+const { seoLocal, tierFrom, pricingTier, SETUP_AND_TERM_FAQ } = await import(
   new URL("../src/data/services.ts", import.meta.url).href
 );
 const { faqSchema, faqAnswerText } = await import(
@@ -139,4 +139,18 @@ test("the check-seo-16 baseline lists the same 11 FAQPage questions", () => {
   walk(baseline);
   assert.equal(found.length, 1);
   assert.deepEqual(found[0], QUESTIONS);
+});
+
+test("SCseo-local-page-1 AC2: the permanence answer is reworded and has no 'esta página'", () => {
+  const a = answerOf("¿Hay una puesta en marcha separada o una permanencia?");
+  assert.equal(
+    a,
+    "No se cobra una puesta en marcha independiente. Los planes se facturan mes a mes y las condiciones publicadas no establecen una permanencia contractual.",
+  );
+  assert.doesNotMatch(a, /esta página/);
+});
+
+test("SCseo-local-page-2 AC2: seoLocal.faqs holds SETUP_AND_TERM_FAQ by reference", () => {
+  assert.ok(SETUP_AND_TERM_FAQ, "SETUP_AND_TERM_FAQ is exported");
+  assert.ok(seoLocal.faqs.includes(SETUP_AND_TERM_FAQ));
 });
