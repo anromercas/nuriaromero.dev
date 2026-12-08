@@ -820,9 +820,9 @@ export const tiendaOnline: ServicePageData = {
   slug: "/tienda-online-sevilla/",
   breadcrumbName: "Tienda online en Sevilla",
   seo: {
-    title: "Diseño de tienda online en Sevilla | Pasarela de pago propia",
+    title: `Diseño de tienda online en Sevilla desde ${STORE_FROM}`,
     description:
-      "Diseño tiendas online para negocios de Sevilla desde 499 euros, con pasarela de pago propia y sin comisión de marketplace. Presupuesto cerrado.",
+      `Diseño tiendas online para negocios de Sevilla desde ${STORE_FROM}, con pasarela de pago propia y sin comisión de marketplace. Presupuesto cerrado por escrito.`,
   },
   hero: {
     h1: "Diseño de tienda online en Sevilla para negocios que quieren vender",

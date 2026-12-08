@@ -11,6 +11,20 @@ const services = await import(
   new URL("../src/data/services.ts", import.meta.url)
 );
 const niches = await import(new URL("../src/data/niches.ts", import.meta.url));
+const { STORE_FROM } = await import(
+  new URL("../src/data/store-offer.ts", import.meta.url)
+);
+
+// One row per page whose title carries the published starting price.
+// Expected title: `${phrase} desde ${from}${suffix ?? ""}`.
+const PRICE_TITLES = [
+  {
+    name: "tiendaOnline",
+    page: services.tiendaOnline,
+    phrase: "Diseño de tienda online en Sevilla",
+    from: STORE_FROM,
+  },
+];
 
 // { name, title, description } de cada export con `seo` en el módulo importado.
 const seoBlocks = (mod) =>
@@ -208,4 +222,25 @@ test('home: ningún title, H1, H2 o H3 trabaja "posicionamiento web sevilla" y l
     (home.match(/posicionamiento web/gi) ?? []).length <= 1,
     'más de 1 aparición de "posicionamiento web" en la home',
   );
+});
+
+test("AC1 AC2 SCstore-offer-1 SCstore-offer-2: PRICE_TITLES carry the price read from the single source", () => {
+  for (const { name, page, phrase, from, suffix } of PRICE_TITLES) {
+    const { title } = page.seo;
+    assert.equal(title, `${phrase} desde ${from}${suffix ?? ""}`, name);
+    assert.ok(title.length <= 65, `${name}: title mide ${title.length}`);
+    assert.doesNotMatch(title, /Nuria Romero|nuriaromero\.dev/, name);
+    assert.equal(page.pricing.from, from, `${name}: pricing.from`);
+  }
+});
+
+test("AC7 SCstore-offer-4: tiendaOnline description cites the source price, 140-160 chars and the own gateway", () => {
+  const { description } = services.tiendaOnline.seo;
+  assert.ok(description.includes(`desde ${STORE_FROM}`), description);
+  assert.doesNotMatch(description, /499 euros/);
+  assert.ok(
+    description.length >= 140 && description.length <= 160,
+    `description mide ${description.length}`,
+  );
+  assert.match(description, /pasarela de pago propia/);
 });

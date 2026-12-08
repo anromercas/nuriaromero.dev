@@ -71,3 +71,13 @@ test('keywordOwners maps the new term to the page', () => {
     )
   )
 })
+
+test('AC4 SCstore-offer-6: the price FAQ is asked once and says what the price includes', () => {
+  const asked = tiendaOnline.faqs.filter(
+    (f) => f.q === '¿Cuánto cuesta una tienda online en Sevilla?'
+  )
+  assert.equal(asked.length, 1)
+  assert.match(asked[0].a, /panel de gestión/)
+  assert.match(asked[0].a, /pago con tarjeta/)
+  assert.match(asked[0].a, /formación/)
+})
