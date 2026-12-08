@@ -9,7 +9,6 @@ cover:
   alt: "Mesa de un restaurante sevillano con la carta, un azulejo en un soporte y un móvil apagado"
 ---
 
-
 ## Respuesta corta
 
 Una web de restaurante necesita, como mínimo, una carta que se lea bien en el móvil, una forma fácil de reservar o llamar y el horario y la dirección a la vista.

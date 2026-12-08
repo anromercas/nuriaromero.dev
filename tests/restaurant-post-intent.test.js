@@ -145,6 +145,7 @@ test("one H2 walks a Seville neighbourhood example", () => {
 });
 
 test("the FAQ holds at least three questions before the closing", () => {
+  assert.equal(h2.at(-2)?.heading, "Preguntas frecuentes");
   const faq = sectionText(body, h2.at(-2).heading);
   const questions = faq.match(/^### .+\?$/gm) ?? [];
   assert.ok(questions.length >= 3, `${questions.length} FAQ questions`);
