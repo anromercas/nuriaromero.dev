@@ -31,6 +31,33 @@ test('"posicionamiento en ia" and "seo para ia" are tracked for /seo-para-ia/ in
   }
 });
 
+test("the revised posts and /automatizaciones/ are tracked, with a cap of 20 calls", () => {
+  const expected = [
+    [
+      "diferencia entre seo y sem",
+      "/blog/diferencia-entre-seo-y-sem/",
+      "SEO local",
+    ],
+    [
+      "pagina web restaurante",
+      "/blog/pagina-web-para-restaurantes-que-necesita/",
+      "Diseño web",
+    ],
+    [
+      "automatización de procesos sevilla",
+      "/automatizaciones/",
+      "Automatización",
+    ],
+  ];
+  for (const [keyword, page, group] of expected) {
+    const row = find(keyword);
+    assert.ok(row, `${keyword} no encontrada`);
+    assert.equal(row.page, page);
+    assert.equal(row.group, group);
+  }
+  assert.equal(maxCallsPerRun, 20);
+});
+
 test("untrackedOwners returns nothing when the owner term is tracked for its page", () => {
   assert.deepEqual(
     untrackedOwners(
