@@ -4,7 +4,7 @@
 
 ## 2. Outline (stop: Aprobación 2)
 
-- [ ] 2.1 [NRD-425 app] Write `esquema.md` with the eight-H2 outline of the design ("Respuesta corta" first, the three Google questions as headings, the Triana example, the naming section with the `/seo-local-sevilla/` link in the last third, "Preguntas frecuentes" last, no owned term in any heading), writing notes and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
+- [x] 2.1 [NRD-425 app] Write `esquema.md` with the eight-H2 outline of the design ("Respuesta corta" first, the three Google questions as headings, the Triana example, the naming section with the `/seo-local-sevilla/` link in the last third, "Preguntas frecuentes" last, no owned term in any heading), writing notes and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
 
 ## 3. Cover (stop: Aprobación 3)
 

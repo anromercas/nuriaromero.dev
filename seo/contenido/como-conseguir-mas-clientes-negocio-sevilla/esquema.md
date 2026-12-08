@@ -4,7 +4,7 @@
 - Palabra clave: como atraer clientes a mi negocio
 - Pregunta: ¿Cómo consigo más clientes para mi negocio en Sevilla?
 - Objetivo de palabras: 1300
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-12-08)
 - Portada:
 
 ## Respuesta directa
