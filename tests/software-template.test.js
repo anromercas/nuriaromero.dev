@@ -192,13 +192,13 @@ test("the single plan is built from desarrolloSoftware.pricing", () => {
   assert.equal(desarrolloSoftware.pricing.tiers, undefined, "no tiers in data");
 });
 
-test("SC-software-page-3 AC2: the hero subtitle states what the price covers", () => {
+test("AC2 SCsoftware-page-3: the hero subtitle states what the price covers", () => {
   const { subtitle } = desarrolloSoftware.hero;
   assert.ok(subtitle.includes(`Primera fase desde ${SOFTWARE_FROM}`), subtitle);
   assert.ok(subtitle.includes("precio cerrado"), subtitle);
 });
 
-test("services.ts holds the price once, as SOFTWARE_FROM", () => {
+test("AC3 SCsoftware-page-5: services.ts holds the price once, as SOFTWARE_FROM", () => {
   const services = read("src/data/services.ts");
   assert.equal(services.match(/"999 €"/g)?.length, 1);
   assert.match(services, /const SOFTWARE_FROM = "999 €"/);
@@ -228,7 +228,7 @@ test("data: six tiles, four steps, hero and closing copy", () => {
   );
 });
 
-test("intent signals and published price stay as they were", () => {
+test("AC4 SCsoftware-page-6: intent signals and published price stay as they were", () => {
   const { sectionTitles, hero, seo } = desarrolloSoftware;
   assert.equal(
     sectionTitles.process,
@@ -266,7 +266,7 @@ test("no figure other than the price and the experience in the page copy", () =>
   }
 });
 
-test("meta description carries the starting price from pricing.from", () => {
+test("AC3 SCsoftware-page-4: meta description carries the starting price from pricing.from", () => {
   const { description } = desarrolloSoftware.seo;
   assert.ok(
     description.includes(`desde ${desarrolloSoftware.pricing.from}`),

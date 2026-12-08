@@ -23,7 +23,7 @@ const worksTerm = (text) => {
   );
 };
 
-test("title works desarrollo de software a medida sevilla and stays within 65 chars", () => {
+test("AC1 AC6 SCsoftware-page-1: title works desarrollo de software a medida sevilla and stays within 65 chars", () => {
   const { title } = desarrolloSoftware.seo;
   assert.equal(
     title,
@@ -38,14 +38,15 @@ test("H1 works desarrollo de software a medida sevilla", () => {
   assert.ok(worksTerm(h1), h1);
 });
 
-test("description works the term, keeps años de experiencia and stays within 160 chars", () => {
+test("AC6 SCsoftware-page-4: description works the term, keeps años de experiencia and stays within 160 chars", () => {
   const { description } = desarrolloSoftware.seo;
+  assert.ok(description.includes("aplicaciones web a medida"), description);
   assert.ok(worksTerm(description), description);
   assert.ok(description.includes("años de experiencia"), description);
   assert.ok(description.length <= 160, `${description.length} chars`);
 });
 
-test("intentMatrix row follows the H1 and keeps the title and description signals", () => {
+test("AC4 SCsoftware-page-6: intentMatrix row follows the H1 and keeps the title and description signals", () => {
   const row = intentMatrix.find((r) => r.url === URL_PATH);
   assert.ok(row, "intentMatrix row exists");
   assert.ok(

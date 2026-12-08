@@ -324,37 +324,6 @@ if (storeHtml) {
     if (offer?.priceCurrency !== "EUR") addFailure(`/tienda-online-sevilla/: Offer priceCurrency ${offer?.priceCurrency} differs from EUR`)
     if (offer?.priceSpecification) addFailure("/tienda-online-sevilla/: the Offer must not carry a priceSpecification")
   }
-  // NRD-432: the built title and og:title carry the published starting price.
-  const decodeEntities = (value) => value.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
-  for (const { route, from } of PRICE_TITLE_PAGES) {
-    const routeHtml = route === "/tienda-online-sevilla/" ? storeHtml : await readFile(path.join(distDir, ...route.split("/").filter(Boolean), "index.html"), "utf8").catch(() => null)
-    if (!routeHtml) {
-      addFailure(`${route}: built page not found for the price title check`)
-      continue
-    }
-    const pageTitle = decodeEntities(routeHtml.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "")
-    const ogTitle = decodeEntities(routeHtml.match(/<meta\b[^>]*\bproperty=["']og:title["'][^>]*\bcontent=["']([^"']*)["']/i)?.[1] ?? "")
-    const brandSuffix = ` | ${SITE.name}`
-    if (!pageTitle.includes(`desde ${from}`)) addFailure(`${route}: <title> "${pageTitle}" does not contain "desde ${from}"`)
-    if (!pageTitle.endsWith(brandSuffix)) addFailure(`${route}: <title> "${pageTitle}" does not end with "${brandSuffix}"`)
-    if (ogTitle !== pageTitle.slice(0, -brandSuffix.length)) addFailure(`${route}: og:title "${ogTitle}" differs from the title without the brand`)
-    const routeOffers = []
-    for (const block of getJsonLdBlocks(routeHtml)) {
-      try {
-        const parsed = JSON.parse(block)
-        const entries = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.["@graph"]) ? parsed["@graph"] : [parsed]
-        for (const entry of entries.filter((item) => item?.["@type"] === "Service")) {
-          routeOffers.push(...(Array.isArray(entry.offers) ? entry.offers : entry.offers ? [entry.offers] : []))
-        }
-      } catch {
-        // Malformed JSON-LD is owned by other checks.
-      }
-    }
-    const fromNumber = from.replace(/[^\d.]/g, "")
-    for (const offer of routeOffers) {
-      if (String(offer?.price) !== fromNumber) addFailure(`${route}: Offer price ${offer?.price} differs from ${fromNumber}`)
-    }
-  }
   // NRD-195: the built <main> shows the offer read from the store offer source.
   const { storeOptions, storeIncludes, storeQuotedSeparately, STORE_FINAL_PRICE_NOTE } = await import("../src/data/store-offer.ts")
   const storeMain = getSections(storeHtml, "main").join("\n")
@@ -374,6 +343,38 @@ if (storeHtml) {
   }
 } else {
   addFailure("/tienda-online-sevilla/: missing dist page for the store Offer check")
+}
+
+// NRD-432: the built title and og:title carry the published starting price.
+const decodeEntities = (value) => value.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
+for (const { route, from } of PRICE_TITLE_PAGES) {
+  const routeHtml = await readFile(path.join(distDir, ...route.split("/").filter(Boolean), "index.html"), "utf8").catch(() => null)
+  if (!routeHtml) {
+    addFailure(`${route}: built page not found for the price title check`)
+    continue
+  }
+  const pageTitle = decodeEntities(routeHtml.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "")
+  const ogTitle = decodeEntities(routeHtml.match(/<meta\b[^>]*\bproperty=["']og:title["'][^>]*\bcontent=["']([^"']*)["']/i)?.[1] ?? "")
+  const brandSuffix = ` | ${SITE.name}`
+  if (!pageTitle.includes(`desde ${from}`)) addFailure(`${route}: <title> "${pageTitle}" does not contain "desde ${from}"`)
+  if (!pageTitle.endsWith(brandSuffix)) addFailure(`${route}: <title> "${pageTitle}" does not end with "${brandSuffix}"`)
+  if (ogTitle !== pageTitle.slice(0, -brandSuffix.length)) addFailure(`${route}: og:title "${ogTitle}" differs from the title without the brand`)
+  const routeOffers = []
+  for (const block of getJsonLdBlocks(routeHtml)) {
+    try {
+      const parsed = JSON.parse(block)
+      const entries = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.["@graph"]) ? parsed["@graph"] : [parsed]
+      for (const entry of entries.filter((item) => item?.["@type"] === "Service")) {
+        routeOffers.push(...(Array.isArray(entry.offers) ? entry.offers : entry.offers ? [entry.offers] : []))
+      }
+    } catch {
+      // Malformed JSON-LD is owned by other checks.
+    }
+  }
+  const fromNumber = from.replace(/[^\d.]/g, "")
+  for (const offer of routeOffers) {
+    if (String(offer?.price) !== fromNumber) addFailure(`${route}: Offer price ${offer?.price} differs from ${fromNumber}`)
+  }
 }
 
 const home = await readFile(path.join(distDir, "index.html"), "utf8").catch(() => null)

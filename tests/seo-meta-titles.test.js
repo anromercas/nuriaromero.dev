@@ -229,7 +229,7 @@ test('home: ningún title, H1, H2 o H3 trabaja "posicionamiento web sevilla" y l
   );
 });
 
-test("AC1 AC2 SCstore-offer-1 SCstore-offer-2: PRICE_TITLES carry the price read from the single source", () => {
+test("AC1 AC2 AC3 AC5 AC6 SCstore-offer-1 SCstore-offer-2 SCsoftware-page-1 SCsoftware-page-2 SCsoftware-page-7: PRICE_TITLES carry the price read from the single source", () => {
   for (const { name, page, phrase, from, suffix } of PRICE_TITLES) {
     const { title } = page.seo;
     assert.equal(title, `${phrase} desde ${from}${suffix ?? ""}`, name);
