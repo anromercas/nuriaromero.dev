@@ -379,9 +379,24 @@
           "keyword": "que es geo",
           "page": "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
           "group": "GEO / IA"
+        },
+        {
+          "keyword": "diferencia entre seo y sem",
+          "page": "/blog/diferencia-entre-seo-y-sem/",
+          "group": "SEO local"
+        },
+        {
+          "keyword": "pagina web restaurante",
+          "page": "/blog/pagina-web-para-restaurantes-que-necesita/",
+          "group": "Diseño web"
+        },
+        {
+          "keyword": "automatización de procesos sevilla",
+          "page": "/automatizaciones/",
+          "group": "Automatización"
         }
       ],
-      "maxCallsPerRun": 14,
+      "maxCallsPerRun": 20,
       "historyDir": "seo/ranks",
       "unattended": {
         "enabled": true,
