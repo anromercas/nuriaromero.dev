@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 import {
@@ -240,4 +241,42 @@ test("the update date is set and coherent", () => {
     data.updatedDate <= new Date().toISOString().slice(0, 10),
     "updatedDate in the future",
   );
+});
+
+test("AC1 AC2 SCweb-price-guide-post-1 SCweb-price-guide-post-2: the description gives every tier rate and no other amount", () => {
+  for (const tier of tiers) {
+    assert.ok(
+      data.description.includes(`desde ${tier.from}`),
+      `description lacks "desde ${tier.from}"`,
+    );
+  }
+  const foreign = [...data.description.matchAll(/(\d{1,3}(?:\.\d{3})*|\d+)\s?€/g)]
+    .map((m) => m[1])
+    .filter((n) => !tierAmounts.has(n));
+  assert.deepEqual(foreign, [], "description amounts outside the tiers");
+});
+
+test("AC3 SCweb-price-guide-post-1: the description promises no result", () => {
+  const offenders = sentences(data.description).filter(
+    (s) =>
+      /garantiz|primeras posiciones|primera posición|más clientes|más ventas/i.test(
+        s,
+      ) && !/\b(no|ninguna|ningún|nadie|sin)\b/i.test(s),
+  );
+  assert.deepEqual(offenders, []);
+});
+
+test("AC7 SCweb-price-guide-post-4: the llms.txt line of the post gives every tier rate", () => {
+  const llms = readFileSync(
+    new URL("../public/llms.txt", import.meta.url),
+    "utf8",
+  );
+  const line = llms.split(/\r?\n/).find((l) => l.includes(POST_PATH));
+  assert.ok(line, "llms.txt has no line for the post");
+  for (const tier of tiers) {
+    assert.ok(
+      line.includes(`desde ${tier.from}`),
+      `llms.txt line lacks "desde ${tier.from}"`,
+    );
+  }
 });
