@@ -76,8 +76,14 @@ test("on the weekly run it refreshes the queue from the exports and prints the s
   const before = readFileSync(ws.queue, "utf8");
   const result = weekly(ws);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^## Ideas para el blog \(2026-11-23\)/m);
+  assert.match(result.stdout, /^### Ideas para el blog \(2026-11-23\)/m);
   assert.notEqual(readFileSync(ws.queue, "utf8"), before);
+});
+
+test("its output has no level-2 heading, so the post-run section can be replaced (NRD-472)", () => {
+  const result = weekly(workspace());
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /^## /m);
 });
 
 test("exports that are not keyword data are skipped, not fatal", () => {

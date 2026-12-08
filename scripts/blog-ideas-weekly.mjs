@@ -7,7 +7,8 @@
 // "Weekly blog idea refresh"). On other days it prints one line and changes
 // nothing. On the weekly day it passes every export that is keyword data (plus
 // client-questions.json) to blog-ideas-refresh.mjs, each ref-<id>.json as
-// --seeds, and prints its "Ideas para el blog" section. Exports that are not
+// --seeds, and prints its "Ideas para el blog" section one heading level down
+// (### instead of ##). Exports that are not
 // keyword data (backlinks, AI mentions...) are skipped and listed.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -80,7 +81,10 @@ const result = spawnSync(
   ],
   { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
 );
-process.stdout.write(result.stdout ?? "");
+// seo-post-run.mjs wraps this output in its own "## Post-run: ..." section and
+// finds where that section ends by the next level-2 heading; a "## " line here
+// would leave a copy behind on every re-run (NRD-472), so headings go one level down.
+process.stdout.write((result.stdout ?? "").replace(/^(#{2,5}) /gm, "#$1 "));
 process.stderr.write(result.stderr ?? "");
 if (skipped.length)
   console.log(
