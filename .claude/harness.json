@@ -426,6 +426,34 @@
         "enabled": true,
         "day": 1
       }
+    },
+    "geo": {
+      "enabled": true,
+      "engines": [
+        "chatgpt",
+        "perplexity",
+        "gemini",
+        "claude"
+      ],
+      "runsPerQuestion": 3,
+      "maxCallsPerRun": 156,
+      "auditPages": [
+        "/",
+        "/seo-local-sevilla/",
+        "/seo-para-ia/",
+        "/diseno-web-sevilla/",
+        "/automatizaciones/"
+      ],
+      "auditTool": {
+        "package": "geo-optimizer-skill",
+        "version": "4.19.7"
+      },
+      "historyDir": "seo/geo",
+      "questions": [],
+      "unattended": {
+        "enabled": true,
+        "everyDays": 30
+      }
     }
   },
   "social": {
