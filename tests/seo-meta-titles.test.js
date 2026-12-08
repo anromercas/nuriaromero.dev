@@ -7,18 +7,20 @@ import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 const source = (path) =>
   readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-// Extrae { title, description } del bloque `seo: { title: "...", description: "..." }`
-// que sigue a cada `export const <name>` en services.ts / niches.ts.
-function extractSeoBlocks(src) {
-  const blocks = [];
-  const exportRegex =
-    /export const (\w+)[\s\S]*?seo:\s*\{\s*title:\s*"((?:\\.|[^"\\])*)",\s*description:\s*"((?:\\.|[^"\\])*)"\s*,?\s*\}/g;
-  let m;
-  while ((m = exportRegex.exec(src)) !== null) {
-    blocks.push({ name: m[1], title: m[2], description: m[3] });
-  }
-  return blocks;
-}
+const services = await import(
+  new URL("../src/data/services.ts", import.meta.url)
+);
+const niches = await import(new URL("../src/data/niches.ts", import.meta.url));
+
+// { name, title, description } de cada export con `seo` en el módulo importado.
+const seoBlocks = (mod) =>
+  Object.entries(mod)
+    .filter(([, value]) => value?.seo?.title)
+    .map(([name, value]) => ({
+      name,
+      title: value.seo.title,
+      description: value.seo.description,
+    }));
 
 test("home title includes Sevilla and description stays within 160 chars", async () => {
   const home = await source("src/pages/index.astro");
@@ -34,8 +36,7 @@ test("home title includes Sevilla and description stays within 160 chars", async
 });
 
 test("services.ts: los 4 seo.description de servicio miden <=160 y mencionan la credencial de experiencia", async () => {
-  const servicesSrc = await source("src/data/services.ts");
-  const blocks = extractSeoBlocks(servicesSrc);
+  const blocks = seoBlocks(services);
   const targets = [
     "disenoWeb",
     "desarrolloSoftware",
@@ -62,8 +63,7 @@ test("services.ts: los 4 seo.description de servicio miden <=160 y mencionan la 
 });
 
 test("services.ts: los seo.title de los 4 servicios no cambian (blindaje del patrón servicio+Sevilla+precio)", async () => {
-  const servicesSrc = await source("src/data/services.ts");
-  const blocks = extractSeoBlocks(servicesSrc);
+  const blocks = seoBlocks(services);
 
   const expectedTitles = {
     disenoWeb:
@@ -91,8 +91,7 @@ test("services.ts: los seo.title de los 4 servicios no cambian (blindaje del pat
 });
 
 test("niches.ts: los 4 seo.description de nicho miden <=160 caracteres", async () => {
-  const nichesSrc = await source("src/data/niches.ts");
-  const blocks = extractSeoBlocks(nichesSrc);
+  const blocks = seoBlocks(niches);
   const targets = ["restaurantes", "clinicas", "comercios", "profesionales"];
 
   for (const name of targets) {
@@ -106,8 +105,7 @@ test("niches.ts: los 4 seo.description de nicho miden <=160 caracteres", async (
 });
 
 test("niches.ts: los seo.title de los 4 nichos no cambian", async () => {
-  const nichesSrc = await source("src/data/niches.ts");
-  const blocks = extractSeoBlocks(nichesSrc);
+  const blocks = seoBlocks(niches);
 
   const expectedTitles = {
     restaurantes:

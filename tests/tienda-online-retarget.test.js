@@ -10,12 +10,14 @@ const promise =
 
 const services = await source('src/data/services.ts')
 const block = services.slice(services.indexOf('export const tiendaOnline'))
-const field = (re) => block.match(re)?.[1]
 
-const title = field(/seo:\s*\{\s*title:\s*"((?:\\.|[^"\\])*)"/)
-const description = field(/description:\s*\n?\s*"((?:\\.|[^"\\])*)"/)
-const h1 = field(/h1:\s*"((?:\\.|[^"\\])*)"/)
-const subtitle = field(/subtitle:\s*\n?\s*"((?:\\.|[^"\\])*)"/)
+const { tiendaOnline } = await import(
+  new URL('../src/data/services.ts', import.meta.url)
+)
+const title = tiendaOnline.seo.title
+const description = tiendaOnline.seo.description
+const h1 = tiendaOnline.hero.h1
+const subtitle = tiendaOnline.hero.subtitle
 
 const { intentMatrix, keywordOwners } = await import(
   new URL('../src/data/seo-intents.ts', import.meta.url)
