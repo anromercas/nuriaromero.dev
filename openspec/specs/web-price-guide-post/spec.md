@@ -33,17 +33,17 @@ Each H2 section of the post SHALL open with a paragraph (not a list or table) of
 
 ### Requirement: New sections close a measured gap
 
-The post SHALL add at most two new H2 sections, each only for a subtopic listed as a gap in the recorded competitor sample (covered by at least two measured competitors, or present in the People Also Ask) and not answered by the post; new sections SHALL be qualitative and SHALL NOT be added to reach a word count.
+The post SHALL have at most ten H2 sections. A new H2 SHALL be added only for a subtopic listed as a gap or a People Also Ask question in the dated sources of the approved outline (`seo/contenido/cuanto-cuesta-una-pagina-web-en-sevilla/esquema.md`) and not answered by the post; no section SHALL be added to reach a word count.
 
 #### Scenario: Gap section added
 
 - **WHEN** a new H2 appears in the post
-- **THEN** its subtopic is in the gap list of the "Dato observado (NRD-128)" entry and the section contains no price figure
+- **THEN** its subtopic is named in the approved outline's `## Estructura` and backed by a dated item of its `## Fuentes`, and the intent test counts at most ten H2 sections
 
 #### Scenario: No measured sample
 
-- **WHEN** the competitor sample could not be measured
-- **THEN** no new H2 section is added and no length target is set
+- **WHEN** the SERP and People Also Ask could not be measured for the revision
+- **THEN** no new H2 section is added and the outline records the figures as "sin dato" with their reason
 
 ### Requirement: The guide links to its hub and makes no promise
 
@@ -75,12 +75,12 @@ The post SHALL carry an `updatedDate` equal to the date of the commit that chang
 
 ### Requirement: The edit is backed by recorded evidence
 
-Before the content changes, the keyword cluster study SHALL hold a dated, measured competitor sample for `cuanto cuesta una pagina web en sevilla`, and figures that could not be measured SHALL be recorded as "sin dato" with their reason.
+Before the content changes, `seo/contenido/cuanto-cuesta-una-pagina-web-en-sevilla/tema.md` and `esquema.md` SHALL be committed and approved by the owner, holding the measured volume of `cuanto cuesta una pagina web en sevilla` with source and date, the People Also Ask questions and the dated sources of every figure; figures that could not be measured SHALL be recorded as "sin dato" with their reason.
 
 #### Scenario: Evidence committed first
 
 - **WHEN** the change reaches review
-- **THEN** a "Dato observado (NRD-128, <date>)" entry is committed before the content commit, with the ranking domains and page types, the People Also Ask questions, the main-content word count of the measured pages and their median, the post's body word count, a subtopic coverage table and a gap list
+- **THEN** `tema.md` and `esquema.md` carry `Estado: aprobado (<date>)` and `- Modo: revisión`, and were committed before the content commit
 
 ### Requirement: CWV are measured before and after the edit
 
@@ -136,7 +136,7 @@ Directly after its lead paragraph, the "Respuesta corta" section SHALL hold a Ma
 
 ### Requirement: Published rates come from the single price source
 
-Every euro amount in the post body SHALL be the `from` value of a tier of `disenoWeb.pricing.tiers` in `src/data/services.ts`, and every number of three or more digits in the body (outside link URLs and list markers) SHALL be the amount of one of those tiers or the year of `updatedDate`. The body SHALL NOT use the words "euro", "euros" or "EUR". A change of a tier price, name or included item in `src/data/services.ts` without the same change in the post SHALL fail the unit tests.
+Every euro amount in the post body SHALL be the `from` value of a tier of `disenoWeb.pricing.tiers` (`src/data/services.ts`) or `STORE_FROM` (`src/data/store-offer.ts`), and every number of three or more digits outside link URLs and list markers SHALL be one of those amounts or the year of `updatedDate`. The body SHALL NOT use "euro", "euros" or "EUR". A price change in those sources without the same change in the post SHALL fail the unit tests.
 
 #### Scenario: Drift between post and source fails
 
@@ -145,5 +145,47 @@ Every euro amount in the post body SHALL be the `from` value of a tier of `disen
 
 #### Scenario: Foreign figure fails
 
-- **WHEN** the body contains a euro amount that is not a tier `from` value (for example "800 €"), a currency word, or a number of three or more digits that is neither a tier amount nor the year of `updatedDate` (for example "5.000")
+- **WHEN** the body contains a euro amount that is neither a tier `from` value nor `STORE_FROM` (for example "800 €"), a currency word, or a number of three or more digits that is none of those amounts nor the year of `updatedDate` (for example "5.000")
 - **THEN** the intent test fails listing the offending figures
+
+#### Scenario: Store price allowed
+
+- **WHEN** the body says the store starts at the value of `STORE_FROM` ("499 €")
+- **THEN** the intent test passes
+
+### Requirement: The guide shows what makes up the price
+
+The section "¿Qué hace variar el presupuesto de una web?" SHALL hold, after its lead paragraph, the original image `../../assets/blog/cuanto-cuesta-una-pagina-web-en-sevilla-precio.svg` with a Spanish alt, showing the parts of a web budget (design, content, features, domain and hosting, maintenance) without a real interface or a logo. The file SHALL weigh at most 100 KB.
+
+#### Scenario: Diagram in place
+
+- **WHEN** the intent test reads that section
+- **THEN** its lead is still a direct-answer paragraph and the section contains the image with a non-empty alt
+- **AND** `node scripts/check-seo-26.mjs` passes for the post
+
+### Requirement: The guide works an illustrative neighbourhood case
+
+The post SHALL have one H2 with an example of a Seville neighbourhood business whose lead paragraph says the example is "ilustrativo" and whose budget breakdown uses only the published amounts allowed by the price-source requirement; third-party costs (domain, hosting) SHALL be named without a figure.
+
+#### Scenario: Case marked as illustrative
+
+- **WHEN** the intent test finds the H2 whose lead names a Seville neighbourhood
+- **THEN** the lead contains "ilustrativo" and the foreign-figure test still passes
+
+### Requirement: The guide answers the People Also Ask in a FAQ
+
+The post SHALL have a `## Preguntas frecuentes` section before its closing section "¿Cómo trabajo en cada proyecto?", opening with a direct-answer paragraph and holding at least three H3 questions ending in "?" taken from the People Also Ask recorded in the outline sources, each answered in its first paragraph.
+
+#### Scenario: FAQ present
+
+- **WHEN** the intent test reads the body
+- **THEN** a `## Preguntas frecuentes` section exists with at least three `### ` headings ending in "?"
+
+### Requirement: The cover relates to the topic
+
+The post cover SHALL be a new image about a web budget (no real interface, logo or recognisable person), 16:9, at least 1280 px wide, within the weight guard of `scripts/check-seo-25.mjs`, with a Spanish alt of 5 to 20 words and a sourced entry in `src/assets/blog/credits.json`, approved by the owner at "Aprobación 3 (portada)".
+
+#### Scenario: Cover checks
+
+- **WHEN** `node --test tests/blog-covers-content.test.js` runs
+- **THEN** the post cover passes the 16:9, width, alt and credits tests and `esquema.md` records `- Portada: cuanto-cuesta-una-pagina-web-en-sevilla.jpg | alt: <texto> | aprobada (<date>)`

@@ -224,17 +224,18 @@ Rutina para revisar, página a página, el efecto de los cambios sobre las pági
 
 ### Páginas propietarias
 
-| Página propietaria                                    | Keywords propietarias                                               |
-| ----------------------------------------------------- | ------------------------------------------------------------------- |
-| `/`                                                   | consultor seo sevilla                                               |
-| `/seo-local-sevilla/`                                 | seo local sevilla, agencia seo sevilla, posicionamiento web sevilla |
-| `/tienda-online-sevilla/`                             | diseño tienda online sevilla                                        |
-| `/diseno-web-sevilla/`                                | diseño web sevilla                                                  |
-| `/desarrollo-software-medida/`                        | desarrollo de software a medida sevilla                             |
-| `/inteligencia-artificial/`                           | inteligencia artificial para empresas sevilla                       |
-| `/seo-para-ia/`                                       | posicionamiento en ia, seo para ia                                  |
-| `/blog/como-aparecer-en-google-maps-negocio-sevilla/` | como aparecer en google maps                                        |
-| `/blog/cuanto-cuesta-una-pagina-web-en-sevilla/`      | cuanto cuesta una pagina web en sevilla                             |
+| Página propietaria                                      | Keywords propietarias                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------- |
+| `/`                                                     | consultor seo sevilla                                               |
+| `/seo-local-sevilla/`                                   | seo local sevilla, agencia seo sevilla, posicionamiento web sevilla |
+| `/tienda-online-sevilla/`                               | diseño tienda online sevilla                                        |
+| `/diseno-web-sevilla/`                                  | diseño web sevilla                                                  |
+| `/desarrollo-software-medida/`                          | desarrollo de software a medida sevilla                             |
+| `/inteligencia-artificial/`                             | inteligencia artificial para empresas sevilla                       |
+| `/seo-para-ia/`                                         | posicionamiento en ia, seo para ia                                  |
+| `/blog/como-aparecer-en-google-maps-negocio-sevilla/`   | como aparecer en google maps                                        |
+| `/blog/cuanto-cuesta-una-pagina-web-en-sevilla/`        | cuanto cuesta una pagina web en sevilla                             |
+| `/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/` | que es geo                                                          |
 
 ### Qué se compara por página
 

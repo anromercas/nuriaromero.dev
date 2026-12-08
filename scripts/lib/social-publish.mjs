@@ -12,7 +12,8 @@ export const DEFAULT_ROUTES = Object.freeze({
   "linkedin-page": "postiz",
   tiktok: "metricool",
 });
-export const PUBLISHERS = ["postiz", "metricool"];
+/** browser: the orchestrator schedules the post in the owner's Chrome (e.g. LinkedIn while its API is pending). */
+export const PUBLISHERS = ["postiz", "metricool", "browser"];
 
 /** Routes: social.publishing.routes (optional) over DEFAULT_ROUTES. */
 export function resolveRoutes(publishing) {
@@ -20,9 +21,21 @@ export function resolveRoutes(publishing) {
   for (const [network, route] of Object.entries(given))
     if (!PUBLISHERS.includes(route))
       throw new Error(
-        `unknown route "${route}" for ${network} (use ${PUBLISHERS.join(" or ")})`,
+        `unknown route "${route}" for ${network} (use ${PUBLISHERS.join(", ")})`,
       );
   return { ...DEFAULT_ROUTES, ...given };
+}
+
+/**
+ * The piece's own first-comment link: the URL of an "- Enlace: <url>" or "- Link: <url>" line of its brief
+ * (angle brackets allowed), or null when the brief has no such line or the line holds no http(s) URL.
+ */
+export function briefCommentUrl(brief) {
+  const line = String(brief ?? "").match(
+    /^\s*[-*]\s*(?:Enlace|Link)\s*:\s*(.*)$/im,
+  );
+  const url = line?.[1].match(/https?:\/\/[^\s>)]+/);
+  return url ? url[0] : null;
 }
 
 /** The link with utm_source=<network>&utm_medium=social&utm_campaign=<campaign>, existing params kept. */
@@ -158,6 +171,8 @@ export function providerSettings(
  * posts[{ integration: { id }, value: [{ content, image: [{ id, path }] }], settings: { __type, ... } }].
  * The first comment is the second `value` item: documented as a chained reply for x and threads; for
  * facebook, instagram and linkedin it is how the Postiz editor stores comments (not stated in the public API docs).
+ * `text` may be an array: a thread, one `value` item per post in order (a chained reply on x and threads), the
+ * media on the first post and the first comment after the last one.
  */
 export function buildPostizPost({
   integrationId,
@@ -167,9 +182,11 @@ export function buildPostizPost({
   comment,
   settings,
 }) {
-  const value = [
-    { content: text, image: media.map(({ id, path }) => ({ id, path })) },
-  ];
+  const posts = Array.isArray(text) ? text : [text];
+  const value = posts.map((content, i) => ({
+    content,
+    image: i === 0 ? media.map(({ id, path }) => ({ id, path })) : [],
+  }));
   if (comment) value.push({ content: comment, image: [] });
   return {
     type: "schedule",
@@ -307,7 +324,11 @@ export async function publishPiece({
       continue;
     }
     const files = gate.files?.[network] ?? [];
-    const text = captions[network];
+    const caption = captions[network];
+    const posts = (Array.isArray(caption) ? caption : [caption]).filter(
+      (p) => typeof p === "string" && p.trim(),
+    );
+    const text = posts.length > 1 ? posts : posts[0];
     if (!text) {
       fail(`no caption for ${network} in the copy file`);
       continue;
@@ -332,6 +353,10 @@ export async function publishPiece({
       url: commentUrl,
       disabled: noComment,
     };
+    if (route === "browser") {
+      plan[network] = { route, files, text, posts, comment: null };
+      continue;
+    }
     const comment =
       route === "postiz" ? firstComment(network, commentOpts) : null;
     entry.comment = comment;
@@ -343,11 +368,12 @@ export async function publishPiece({
       entry.warnings = [
         `no link for the first comment of ${network} (set --comment-url or social.publishing.postiz.firstComment.url); publishing without a comment`,
       ];
-    plan[network] = { route, files, text, comment, title };
+    plan[network] = { route, files, text, posts, comment, title };
   }
 
   const planned = Object.keys(plan);
-  const uniqueFiles = [...new Set(planned.flatMap((n) => plan[n].files))];
+  const uploaded = planned.filter((n) => plan[n].route !== "browser");
+  const uniqueFiles = [...new Set(uploaded.flatMap((n) => plan[n].files))];
   const postCount = planned.filter((n) => plan[n].route === "postiz").length;
   const requests = {
     integrations: postCount ? 1 : 0,
@@ -390,8 +416,14 @@ export async function publishPiece({
   }
 
   for (const network of planned) {
-    const { route, files, text, comment, title } = plan[network];
+    const { route, files, text, posts, comment, title } = plan[network];
     const entry = result.networks[network];
+    if (route === "browser") {
+      // No API: the orchestrator schedules it in the owner's Chrome after the owner's yes.
+      entry.browser = { network, posts, files, date: at, timezone };
+      entry.status = dryRun ? "dry-run" : "ready-for-browser";
+      continue;
+    }
     const items = files.map((rel) => media[rel]);
     if (route === "metricool") {
       const mediaUrls = items.map((m) => m.path);
@@ -404,7 +436,7 @@ export async function publishPiece({
       });
       entry.metricool = buildMetricoolPayload({
         network,
-        text,
+        text: posts.join("\n\n"),
         date: at,
         timezone,
         mediaUrls,
