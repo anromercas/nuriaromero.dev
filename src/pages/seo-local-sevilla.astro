@@ -5,6 +5,7 @@ import SeoLocalHero from "@/components/seo-local/SeoLocalHero.astro"
 import ProofStrip from "@/components/seo-local/ProofStrip.astro"
 import ReviewBento from "@/components/seo-local/ReviewBento.astro"
 import BentoTile from "@/components/seo-local/BentoTile.astro"
+import SeoLocalZones from "@/components/seo-local/SeoLocalZones.astro"
 import SeoLocalCycle from "@/components/seo-local/SeoLocalCycle.astro"
 import SeoLocalProcess from "@/components/seo-local/SeoLocalProcess.astro"
 import RealProof from "@/components/seo-local/RealProof.astro"
@@ -17,6 +18,7 @@ import SeoLocalPlans from "@/components/seo-local/SeoLocalPlans.astro"
 import ListingMock from "@/components/seo-local/ListingMock.astro"
 import { seoLocal, tierFrom } from "@/data/services"
 import { internalLinksBySource } from "@/data/internal-links"
+import { SERVICE_ZONES } from "@/data/service-zones"
 import { SITE_PROOF } from "@/data/site"
 import { getGoogleReviews } from "@/lib/google-reviews"
 
@@ -191,6 +193,15 @@ const proofItems = [
           </svg>
         </BentoTile>
       </ReviewBento>
+    </SectionContainer>
+    <SectionContainer id="zonas-sevilla">
+      <SeoLocalZones
+        headingId="zonas-title"
+        keyword="Zonas de Sevilla donde trabajo"
+        title={{ text: "Cerca de tu negocio", accent: "tu negocio" }}
+        answer="Si tu negocio está en una de estas zonas, de Sevilla capital a unos 20 km de La Rinconada, preparo tu ficha de Google y tu web con las búsquedas que hacen tus clientes cerca de ti."
+        zones={SERVICE_ZONES}
+      />
     </SectionContainer>
   </Fragment>
   <Fragment slot="process">

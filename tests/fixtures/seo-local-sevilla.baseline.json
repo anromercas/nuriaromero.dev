@@ -177,7 +177,7 @@
           "name": "¿Hay una puesta en marcha separada o una permanencia?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No se cobra una puesta en marcha independiente. Los planes se facturan mes a mes y esta página no establece una permanencia contractual."
+            "text": "No se cobra una puesta en marcha independiente. Los planes se facturan mes a mes y las condiciones publicadas no establecen una permanencia contractual."
           }
         },
         {
@@ -248,6 +248,18 @@
     {
       "level": 3,
       "text": "Medición de llamadas, clics y rutas"
+    },
+    {
+      "level": 2,
+      "text": "Zonas de Sevilla donde trabajo"
+    },
+    {
+      "level": 3,
+      "text": "Municipios"
+    },
+    {
+      "level": 3,
+      "text": "Barrios de Sevilla capital"
     },
     {
       "level": 2,

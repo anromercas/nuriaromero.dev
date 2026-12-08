@@ -385,13 +385,13 @@ const faqBlock = () =>
     /export const homeFaqs: ServicePageData\["faqs"\] = \[([\s\S]*?)\n\];/,
   )?.[1] ?? "";
 
-test("home FAQ has 6-8 questions and feeds both the component and FAQPage", () => {
-  const questions = [...faqBlock().matchAll(/\bq:\s*"([^"]+)"/g)].map(
-    (m) => m[1],
+test("home FAQ has 6-8 questions and feeds both the component and FAQPage", async () => {
+  const { homeFaqs } = await import(
+    new URL("../src/data/page-faqs.ts", import.meta.url).href
   );
   assert.ok(
-    questions.length >= 6 && questions.length <= 8,
-    `${questions.length} questions`,
+    homeFaqs.length >= 6 && homeFaqs.length <= 8,
+    `${homeFaqs.length} questions`,
   );
   assert.match(home(), /faqSchema\(homeFaqs\)/);
   assert.match(home(), /faqs=\{homeFaqs\}/);

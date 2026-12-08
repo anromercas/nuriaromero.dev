@@ -17,6 +17,7 @@ export const templatePages = [
     service: true,
     keySections: [
       "revision-title",
+      "zonas-title",
       "agencia-title",
       "planes-title",
       "proceso-title",
