@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises"
 
 const { SITE } = await import(new URL("../src/data/site.ts", import.meta.url))
 
+const { SERVICE_ZONES, ZONES_NOT_SERVED } = await import(new URL("../src/data/service-zones.ts", import.meta.url))
+
 const html = await readFile("dist/seo-local-sevilla/index.html", "utf8")
 const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
 const legacyOrUnsafe = /299\s*€|199\s*€|349\s*€|proyecto inicial|mínimo de tres meses|pacientes|tratamientos/i
@@ -63,6 +65,41 @@ const faqAnswers = (faqPage.mainEntity ?? []).map((question) => question.accepte
 const phraseAnswers = faqAnswers.filter((answer) => /posicionamiento web en Sevilla/i.test(answer))
 assert.equal(phraseAnswers.length, 1)
 assert.match(phraseAnswers[0], /consultora SEO/)
+
+// Zones section (NRD-423): exact list items from the single data source, none excluded.
+const decodeEntities = (value) =>
+  value
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+const visibleText = (fragment) => decodeEntities(fragment.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim()
+const normalise = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+
+const zonesHeading = html.match(/<h2\b[^>]*\bid="zonas-title"[^>]*>([\s\S]*?)<\/h2>/i)
+assert.ok(zonesHeading, "Expected h2#zonas-title")
+assert.match(visibleText(zonesHeading[1]), /Zonas/)
+const zonesSection = html.match(/<section\b[^>]*\bid="zonas"[^>]*>([\s\S]*?)<\/section>/i)
+assert.ok(zonesSection, "Expected section#zonas")
+const zoneItems = [...zonesSection[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(([, inner]) => visibleText(inner))
+assert.deepEqual(zoneItems, [...SERVICE_ZONES.municipalities, ...SERVICE_ZONES.neighbourhoods])
+for (const excluded of ZONES_NOT_SERVED) {
+  assert.ok(!zoneItems.includes(excluded), `Excluded zone listed: ${excluded}`)
+}
+const zonesText = visibleText(zonesSection[1])
+const zonesWords = zonesText.split(" ").filter(Boolean).length
+assert.ok(zonesWords <= 120, `Zones section has ${zonesWords} words (max 120)`)
+assert.ok((normalise(zonesText).match(/seo local sevilla/g) ?? []).length <= 1, "SEO local Sevilla at most once in the zones section")
+assert.doesNotMatch(zonesText, positivePromise)
+assert.doesNotMatch(zonesText, /\b(?:posici[oó]n(?:es)?|primer(?:a|os)? (?:lugar|puesto)|ChatGPT|asistentes? de IA|respuestas? de IA|garant)/i)
+const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? ""
+const mainText = visibleText(mainHtml)
+const zonesAt = mainText.indexOf(visibleText(zonesHeading[1]))
+assert.ok(zonesAt >= 0 && zonesAt < mainText.length / 2, "Zones section must start in the first half of <main>")
 
 assert.match(html, /Camino Andalucía, 426, 41309 La Rinconada, Sevilla/)
 assert.match(html, /href="tel:\+34611812431"/)

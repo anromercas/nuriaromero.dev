@@ -10,7 +10,11 @@ const SERVICES = "src/data/services.ts";
  */
 export const pageSources: Readonly<Record<string, readonly string[]>> = {
   "/": ["src/pages/index.astro", SERVICES],
-  "/seo-local-sevilla/": ["src/pages/seo-local-sevilla.astro", SERVICES],
+  "/seo-local-sevilla/": [
+    "src/pages/seo-local-sevilla.astro",
+    SERVICES,
+    "src/data/service-zones.ts",
+  ],
   "/seo-para-ia/": ["src/pages/seo-para-ia.astro", SERVICES],
   "/diseno-web-sevilla/": ["src/pages/diseno-web-sevilla.astro", SERVICES],
   "/desarrollo-software-medida/": [
