@@ -109,7 +109,7 @@ test("AutomationTileArt offers one drawing per kind", () => {
 
 // --- Task 2.1: page on the template (NRD-206) ----------------------------------
 
-const { automatizaciones } = await import(
+const { automatizaciones, AUTOMATION_FROM } = await import(
   new URL("../src/data/services.ts", import.meta.url)
 );
 const pageSource = () => read("src/pages/automatizaciones.astro");
@@ -172,7 +172,7 @@ test("keyword headings are bound to automatizaciones.sectionTitles", () => {
   assert.match(page, /keyword="¿Qué conviene automatizar primero y qué no\?"/);
 });
 
-test("the single plan is built from automatizaciones.pricing", () => {
+test("AC3 SCautomatizaciones-page-5: the single plan is built from automatizaciones.pricing, shown as a desde price", () => {
   const page = pageSource();
   assert.match(page, /tiers=\{\[plan\]\}/);
   for (const field of ["from", "includes", "note"]) {
@@ -181,7 +181,7 @@ test("the single plan is built from automatizaciones.pricing", () => {
   assert.match(page, /desde \$\{automatizaciones\.pricing\.from\}/);
   assert.doesNotMatch(page, /€/, "no price literal in the page");
   assert.equal(automatizaciones.pricing.tiers, undefined, "no tiers in data");
-  assert.equal(automatizaciones.pricing.from, "149 €");
+  assert.equal(automatizaciones.pricing.from, AUTOMATION_FROM);
 });
 
 test("proof strip shows the experience cell and the rating only", () => {
@@ -375,10 +375,11 @@ test(
 
 // --- Review round (NRD-166) ----------------------------------------------------
 
-test("meta description price comes from pricing.from", () => {
-  const price = automatizaciones.pricing.from.replace(/\s*€/, "");
+test("AC2 SCautomatizaciones-page-4: meta description price comes from pricing.from", () => {
   assert.ok(
-    automatizaciones.seo.description.includes(`desde ${price} euros`),
+    automatizaciones.seo.description.includes(
+      `desde ${automatizaciones.pricing.from}`,
+    ),
     automatizaciones.seo.description,
   );
 });

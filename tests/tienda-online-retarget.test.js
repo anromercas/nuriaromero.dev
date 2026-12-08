@@ -10,12 +10,14 @@ const promise =
 
 const services = await source('src/data/services.ts')
 const block = services.slice(services.indexOf('export const tiendaOnline'))
-const field = (re) => block.match(re)?.[1]
 
-const title = field(/seo:\s*\{\s*title:\s*"((?:\\.|[^"\\])*)"/)
-const description = field(/description:\s*\n?\s*"((?:\\.|[^"\\])*)"/)
-const h1 = field(/h1:\s*"((?:\\.|[^"\\])*)"/)
-const subtitle = field(/subtitle:\s*\n?\s*"((?:\\.|[^"\\])*)"/)
+const { tiendaOnline } = await import(
+  new URL('../src/data/services.ts', import.meta.url)
+)
+const title = tiendaOnline.seo.title
+const description = tiendaOnline.seo.description
+const h1 = tiendaOnline.hero.h1
+const subtitle = tiendaOnline.hero.subtitle
 
 const { intentMatrix, keywordOwners } = await import(
   new URL('../src/data/seo-intents.ts', import.meta.url)
@@ -68,4 +70,14 @@ test('keywordOwners maps the new term to the page', () => {
       (o) => o.keyword === 'diseño tienda online sevilla' && o.url === '/tienda-online-sevilla/'
     )
   )
+})
+
+test('AC4 SCstore-offer-6: the price FAQ is asked once and says what the price includes', () => {
+  const asked = tiendaOnline.faqs.filter(
+    (f) => f.q === '¿Cuánto cuesta una tienda online en Sevilla?'
+  )
+  assert.equal(asked.length, 1)
+  assert.match(asked[0].a, /panel de gestión/)
+  assert.match(asked[0].a, /pago con tarjeta/)
+  assert.match(asked[0].a, /formación/)
 })
