@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 
-const { desarrolloSoftware } = await import(
+const { desarrolloSoftware, SOFTWARE_FROM } = await import(
   new URL("../src/data/services.ts", import.meta.url)
 );
 const { internalLinksBySource } = await import(
@@ -27,7 +27,7 @@ test("title works desarrollo de software a medida sevilla and stays within 65 ch
   const { title } = desarrolloSoftware.seo;
   assert.equal(
     title,
-    "Desarrollo de software a medida en Sevilla | Aplicaciones web",
+    `Desarrollo de software a medida en Sevilla desde ${SOFTWARE_FROM}`,
   );
   assert.ok(worksTerm(title), title);
   assert.ok(title.length <= 65, `${title.length} chars`);

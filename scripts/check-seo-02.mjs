@@ -4,11 +4,15 @@ import path from "node:path"
 import { countH1 } from "./lib/one-h1.mjs"
 import { SITE } from "../src/data/site.ts"
 import { STORE_FROM } from "../src/data/store-offer.ts"
+import { SOFTWARE_FROM } from "../src/data/services.ts"
 
 const distDir = path.resolve("dist")
 // Pages whose <title> carries the published starting price (NRD-432 sets the
 // pattern; NRD-435 and NRD-439 add one row each).
-const PRICE_TITLE_PAGES = [{ route: "/tienda-online-sevilla/", from: STORE_FROM }]
+const PRICE_TITLE_PAGES = [
+  { route: "/tienda-online-sevilla/", from: STORE_FROM },
+  { route: "/desarrollo-software-medida/", from: SOFTWARE_FROM },
+]
 
 const pages = [
   { url: "/diseno-web-sevilla/", breadcrumbName: "Diseño web en Sevilla" },

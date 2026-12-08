@@ -13,7 +13,7 @@ const LANDING_FROM = "149 €"
 const WEB_FROM = "399 €"
 
 // Precio único de software a medida: `pricing.from` y las respuestas lo toman de aquí.
-const SOFTWARE_FROM = "999 €"
+export const SOFTWARE_FROM = "999 €"
 
 // Precio único del chatbot con IA: `pricing.from` y la respuesta de coste lo toman de aquí.
 const AI_FROM = "399 €"
@@ -186,9 +186,8 @@ export const desarrolloSoftware: ServicePageData = {
   slug: "/desarrollo-software-medida/",
   breadcrumbName: "Software a medida",
   seo: {
-    title: "Desarrollo de software a medida en Sevilla | Aplicaciones web",
-    description:
-      "Desarrollo de software y aplicaciones web a medida en Sevilla, desde 999 euros: gestión, reservas y portales de cliente. +10 años de experiencia.",
+    title: `Desarrollo de software a medida en Sevilla desde ${SOFTWARE_FROM}`,
+    description: `Desarrollo de software y aplicaciones web a medida en Sevilla, desde ${SOFTWARE_FROM}: gestión, reservas y portales de cliente. +10 años de experiencia.`,
   },
   hero: {
     h1: "Desarrollo de software a medida en Sevilla para tu empresa",
