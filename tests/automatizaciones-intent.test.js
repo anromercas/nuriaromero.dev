@@ -58,7 +58,6 @@ test("description works the variant within 160 characters and keeps años de exp
 });
 
 test("the published price and the llms.txt entry are untouched", async () => {
-  const { block } = await copy();
   assert.equal(automatizaciones.pricing.from, "149 €");
   const llms = await source("public/llms.txt");
   const line = llms
