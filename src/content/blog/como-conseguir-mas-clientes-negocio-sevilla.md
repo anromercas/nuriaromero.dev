@@ -5,23 +5,23 @@ pubDate: 2026-12-08
 tags: ["seo local", "google maps", "sevilla"]
 cover:
   src: "../../assets/blog/como-conseguir-mas-clientes-negocio-sevilla.jpg"
-  alt: "Manos con un móvil en la puerta de una ferretería de barrio que da a una calle encalada de Sevilla al anochecer"
+  alt: "Manos con un móvil frente a una ferretería de barrio de una calle encalada de Sevilla al anochecer"
 draft: true
 ---
 
 ## Respuesta corta
 
-La mayoría de tus clientes nuevos te buscan en el móvil, en Google Maps y en el buscador de Google. Para que te elijan, tu ficha y tu web tienen que estar completas, decir la verdad y coincidir, y necesitas reseñas de clientes contentos.
+Tus clientes nuevos pueden encontrarte en el móvil, en Google Maps y en el buscador de Google. Para que te elijan, tu ficha y tu web tienen que estar completas, decir la verdad y coincidir, y necesitas reseñas de clientes contentos.
 
 Nadie puede garantizarte un número de clientes, y desconfía de quien lo haga. Lo que sí está en tu mano es que, cuando alguien de tu zona busque lo que vendes, te encuentre y le dé confianza lo que ve. De eso va esta guía, paso a paso y sin tecnicismos.
 
 ## ¿Dónde te buscan hoy tus clientes?
 
-Muchos de tus clientes buscan un negocio cercano desde el móvil, en Google Maps o en el buscador de Google, muchas veces escribiendo «cerca de mí» o el nombre del barrio. Ahí es donde se gana o se pierde a un cliente nuevo.
+Piensa en cómo buscas tú un negocio cercano: desde el móvil, en Google Maps o en el buscador de Google, a menudo escribiendo «cerca de mí» o el nombre del barrio. Ahí es donde se gana o se pierde a un cliente nuevo.
 
 Cuando alguien busca «ferretería cerca de mí», Google le enseña primero un mapa con unos pocos negocios. Cada uno aparece con su **Perfil de Empresa de Google**: la ficha que Google muestra en el mapa con tu nombre, tu horario, tus fotos, tu teléfono y las reseñas que te han dejado. Debajo del mapa salen las páginas web.
 
-Por eso, cuando un dueño me dice que quiere «más visibilidad», casi siempre está hablando de lo mismo: salir en Google Maps cuando le buscan, y que lo que se ve de su negocio convenza.
+Por eso, cuando alguien dice que quiere «más visibilidad», suele referirse a lo mismo: salir en Google Maps cuando le buscan, y que lo que se ve de su negocio convenza.
 
 ## ¿Cómo puedo encontrar más clientes para mi negocio?
 
@@ -33,7 +33,7 @@ Empieza por lo que depende de ti y cuesta poco: completar tu ficha de Google, pe
 4. **Ten una web que diga qué haces y en qué barrio.** No hace falta una web grande: basta una página clara con tus servicios, tu zona, tu horario y cómo contactarte.
 5. **Publica novedades en tu ficha.** Una oferta, un producto nuevo o un cambio de horario. Así la ficha se ve viva y el cliente sabe que sigues abierto.
 
-Si quieres el detalle de cada paso en el mapa, tienes la [guía paso a paso para salir en Google Maps](/blog/como-aparecer-en-google-maps-negocio-sevilla/) con capturas de lo que hay que rellenar.
+Si quieres el detalle de cada paso en el mapa, tienes la [guía paso a paso para salir en Google Maps](/blog/como-aparecer-en-google-maps-negocio-sevilla/) con un esquema de lo que hay que rellenar.
 
 ## ¿Qué debo poner en mi negocio para atraer clientes?
 
@@ -53,7 +53,7 @@ La forma rápida de atraer clientes desde Google son los anuncios de pago, que a
 
 Con los anuncios de Google pagas para salir arriba en las búsquedas que eliges, y cuando dejas de pagar, desapareces; lo explica la propia [ayuda de Google Ads](https://support.google.com/google-ads/answer/6349091?hl=es). Pueden venir bien para una campaña concreta, como una temporada fuerte o una apertura.
 
-Lo que no se apaga es una ficha completa, con reseñas, y una web clara: eso sigue trabajando aunque no inviertas cada mes. Si dudas entre una cosa y otra, aquí te cuento [qué diferencia hay entre anunciarte en Google y aparecer sin pagar](/blog/diferencia-entre-seo-y-sem/), con ventajas e inconvenientes de cada camino.
+Lo que no se apaga es una ficha completa, con reseñas, y una web clara: eso sigue trabajando aunque no inviertas cada mes. Si dudas entre una cosa y otra, aquí te cuento [qué diferencia hay entre anunciarte en Google y aparecer sin pagar](/blog/diferencia-entre-seo-y-sem/), con lo que cuesta, lo que tarda y lo que dura cada camino.
 
 ## Un ejemplo: una ferretería de Triana
 
@@ -61,7 +61,7 @@ Pongamos, como ejemplo, una ferretería de Triana que lleva años abierta, tiene
 
 Primero buscaría en el móvil «ferretería cerca de mí» desde la calle de al lado. Si no sale en el mapa, lo primero es su ficha: puede que ni la tenga, o que tenga la categoría equivocada o el horario de hace dos años.
 
-Después miraría las reseñas: pocas y antiguas suelen pesar menos que muchas y recientes, así que le propondría pedirlas a los clientes habituales, que son los que más ganas tienen de echar una mano.
+Después miraría las reseñas: Google explica en su [ayuda sobre el posicionamiento local](https://support.google.com/business/answer/7091?hl=es) que las reseñas positivas y las respuestas útiles ayudan a que un negocio destaque, así que le propondría pedirlas a los clientes habituales, que son los que más ganas tienen de echar una mano.
 
 Por último revisaría que la dirección, el teléfono y el horario coincidan en la ficha, en la web y en las redes. Es un ejemplo inventado para que veas el método: no hay cifras ni resultados detrás, porque cada negocio parte de un sitio distinto.
 

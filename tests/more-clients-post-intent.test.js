@@ -212,3 +212,42 @@ test("one hypothetical neighbourhood example", () => {
   const distinct = BARRIOS.filter((b) => body.includes(b));
   assert.ok(distinct.length <= 2, distinct.join(", "));
 });
+
+test("the cover alt has 5 to 20 words and at most one comma", () => {
+  const alt = source.match(/^\s+alt: "([^"]+)"/m)?.[1] ?? "";
+  const words = alt.trim().split(/\s+/).filter(Boolean).length;
+  assert.ok(words >= 5 && words <= 20, `alt has ${words} words`);
+  assert.ok((alt.match(/,/g) ?? []).length <= 1, "alt has more than one comma");
+});
+
+test("every FAQ answer opens with a short direct answer", () => {
+  const blocks = sectionText(body, FAQ)
+    .split(/^### +.+$/m)
+    .slice(1);
+  assert.ok(blocks.length >= 3, `${blocks.length} answers`);
+  for (const block of blocks) {
+    const first = block
+      .trim()
+      .split(/\r?\n[ \t]*\r?\n/)[0]
+      .trim();
+    assert.doesNotMatch(
+      first,
+      /^(?:[-*] |\d+\. )/,
+      "answer starts with a list",
+    );
+    const sentence = sentences(plainText(first))[0] ?? "";
+    const words = sentence.split(/\s+/).filter(Boolean).length;
+    assert.ok(words >= 5 && words <= 45, `first sentence has ${words} words`);
+  }
+});
+
+test("the body holds no booking call to action", () => {
+  assert.doesNotMatch(
+    plainText(body),
+    /reserva (una|tu) llamada|agenda (una|tu) (llamada|cita)/i,
+  );
+  assert.doesNotMatch(
+    body,
+    /\]\([^)]*(reserva|contacto|calendly|cal\.com)[^)]*\)/i,
+  );
+});
