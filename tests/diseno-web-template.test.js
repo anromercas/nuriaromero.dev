@@ -344,12 +344,74 @@ const allStrings = (value, out = []) => {
   return out;
 };
 const sentences = (text) => text.split(/(?<=[.!?:])\s+|\n+/);
-const NEGATED_PANEL = /presupuest|sin panel|no incluye|no incluyen|sin un panel/i;
+const NEGATED_PANEL =
+  /presupuest|sin panel|no incluye|no incluyen|sin un panel/i;
 
-test("FAQ has six items, each a sourced question", () => {
-  assert.equal(disenoWeb.faqs.length, 6);
+// Questions added when the page regained depth (2026-12-09): redesign, life after
+// the support month and help with the texts.
+const ADDED = [
+  "haces tambien rediseno de webs",
+  "que pasa cuando termina el mes de soporte",
+  "me ayudas con los textos de la web",
+];
+
+test("FAQ keeps the six sourced questions first, then the added ones", () => {
   const questions = disenoWeb.faqs.map((f) => norm(f.q));
-  assert.deepEqual(questions, SOURCED);
+  assert.deepEqual(questions, [...SOURCED, ...ADDED]);
+});
+
+test("the after-support answer keeps the web with the client and quotes changes apart", () => {
+  const faq = disenoWeb.faqs.find((f) => norm(f.q) === ADDED[1]);
+  assert.match(faq.a, /a tu nombre/i);
+  assert.match(faq.a, /presupuesto aparte/i);
+});
+
+// --- Depth sections (2026-12-09) -----------------------------------------------------
+
+test("page restores the starting points and the programmer sections in the benefits slot", () => {
+  const page = pageSource();
+  const benefits = page.slice(
+    page.indexOf('slot="benefits"'),
+    page.indexOf('slot="process"'),
+  );
+  assert.match(
+    benefits,
+    /keyword="¿Tu web actual no te trae clientes, o todavía no tienes una\?"/,
+  );
+  assert.match(
+    benefits,
+    /keyword="Diseño web en Sevilla hecho por una programadora, no con plantillas"/,
+  );
+  assert.ok(
+    benefits.indexOf("partida-title") < benefits.indexOf("<ReviewBento"),
+    "starting points come before what the web includes",
+  );
+});
+
+test("page lists the web types with the store link and the served zones", () => {
+  const page = pageSource();
+  const before = page.slice(
+    page.indexOf('slot="before-pricing"'),
+    page.indexOf('slot="pricing"'),
+  );
+  assert.match(before, /keyword="Tipos de páginas web que diseño en Sevilla"/);
+  assert.match(before, /href:\s*"\/tienda-online-sevilla\/"/);
+  assert.match(before, /<SeoLocalZones[\s\S]*zones=\{SERVICE_ZONES\}/);
+  assert.match(
+    before,
+    /keyword="¿Diseñador web freelance, estudio o agencia\?"/,
+  );
+});
+
+test("web type prices come from the plans, never as literals", () => {
+  const page = pageSource();
+  const frontmatter = page.slice(0, page.indexOf("---", 3));
+  const types = frontmatter.slice(frontmatter.indexOf("const webTypes"));
+  assert.doesNotMatch(types.slice(0, types.indexOf("];")), /\d+ €/);
+});
+
+test("the byline links the about page", () => {
+  assert.match(pageSource(), /href="\/sobre-mi\/"/);
 });
 
 test("price and budget answers use the published prices and link to the guide", () => {
@@ -372,7 +434,10 @@ test("price and budget answers use the published prices and link to the guide", 
 
 test("FAQ data holds no market range and no price literal", () => {
   const block = disenoWebBlock();
-  const faqSource = block.slice(block.indexOf("faqs: ["), block.indexOf("cta:"));
+  const faqSource = block.slice(
+    block.indexOf("faqs: ["),
+    block.indexOf("cta:"),
+  );
   assert.doesNotMatch(faqSource, /500 y 3\.000/);
   assert.doesNotMatch(faqSource, /€/, "prices come from the constants");
   assert.match(faqSource, /\$\{LANDING_FROM\}/);

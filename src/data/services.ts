@@ -178,6 +178,18 @@ export const disenoWeb: ServicePageData = {
         },
       ],
     },
+    {
+      q: "¿Haces también rediseño de webs?",
+      a: "Sí. Si tu web se ha quedado lenta, anticuada o no te trae contactos, la rehago conservando lo que ya funciona: tus textos, tus fotos y las direcciones que Google ya conoce. Antes te envío una propuesta con precio cerrado.",
+    },
+    {
+      q: "¿Qué pasa cuando termina el mes de soporte?",
+      a: "La web sigue publicada y sigue siendo tuya, porque el dominio y el hosting están a tu nombre. Si más adelante necesitas cambios o una página nueva, te los preparo con presupuesto aparte y precio cerrado.",
+    },
+    {
+      q: "¿Me ayudas con los textos de la web?",
+      a: "Sí. Si no tienes los textos, los escribo contigo a partir de lo que me cuentas de tu negocio, pensando en cómo te buscan tus clientes en Google y en lo que necesitan saber para escribirte.",
+    },
   ],
   cta: {
     title: "Empecemos por tu web",
