@@ -40,7 +40,7 @@ export const intentMatrix: SeoIntentRow[] = [
   {
     url: "/seo-para-ia/",
     intent:
-      "Commercial: contract SEO for AI answers (GEO/AEO), national scope; does not target Seville-qualified queries",
+      "Commercial: contract SEO for AI answers (GEO/AEO), national scope from a Seville base; owns no Seville-qualified keyword (those stay with /seo-local-sevilla/)",
     topic: "servicio de SEO para IA y GEO",
     cta: "Book a call",
     titleSignal: "SEO para IA",

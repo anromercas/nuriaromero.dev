@@ -1,6 +1,7 @@
 // NRD-26: pure build contract of /seo-para-ia/ (page, sitemap, llms.txt).
 import { countH1 } from "./one-h1.mjs";
 import { jsonLdEntities } from "./page-contract.mjs";
+import { SITE } from "../../src/data/site.ts";
 import { mainContent, visibleText } from "./main-links.mjs";
 
 export const SEO_PARA_IA_URL = "https://nuriaromero.dev/seo-para-ia/";
@@ -125,6 +126,8 @@ function pageFailures(html, failures) {
       `expected 1 byline <a href="/">consultor SEO en Sevilla</a> in <main>, found ${bylines}`,
     );
 
+  headFailures(html, title, description, entities, failures);
+
   const scopes = {
     main: visibleText(main),
     title,
@@ -135,4 +138,45 @@ function pageFailures(html, failures) {
     const hit = text.match(PROMISE_PATTERN);
     if (hit) failures.push(`promise wording "${hit[0]}" in ${where}`);
   }
+}
+
+const MAX_OWNED_TITLE = 65;
+const MAX_DESCRIPTION = 160;
+
+/** NRD-433: brand, length, city and one-source rules on the head. */
+function headFailures(html, title, description, entities, failures) {
+  const suffix = ` | ${SITE.name}`;
+  const branded = title.endsWith(suffix);
+  if (!branded)
+    failures.push(`<title> must end with "${suffix}", found "${title}"`);
+  const owned = branded ? title.slice(0, -suffix.length) : title;
+  if (owned.length > MAX_OWNED_TITLE)
+    failures.push(
+      `page-owned title is ${owned.length} chars, max ${MAX_OWNED_TITLE}`,
+    );
+  if (!owned.includes("Sevilla"))
+    failures.push(`<title> must contain "Sevilla", found "${title}"`);
+  if (!description.includes("Sevilla"))
+    failures.push(`meta description must contain "Sevilla"`);
+  if (description.length > MAX_DESCRIPTION)
+    failures.push(
+      `meta description is ${description.length} chars, max ${MAX_DESCRIPTION}`,
+    );
+  const metaContent = (key, value) =>
+    tags(html, "meta")
+      .filter((t) => (attr(t, key) ?? "").toLowerCase() === value)
+      .map((t) => visibleText(attr(t, "content") ?? ""))[0];
+  for (const [label, value] of [
+    ["og:title", metaContent("property", "og:title")],
+    ["twitter:title", metaContent("name", "twitter:title")],
+  ])
+    if (value !== owned)
+      failures.push(
+        `${label} must equal the page-owned title "${owned}", found "${value ?? "none"}"`,
+      );
+  for (const e of entities)
+    if (e["@type"] === "WebPage" && e.name !== owned)
+      failures.push(
+        `WebPage name must equal the page-owned title "${owned}", found "${e.name}"`,
+      );
 }
