@@ -372,6 +372,11 @@ test("home related links keep the existing rows, the SEO para IA row at index 1,
       anchor: "web para despachos y gestorías",
       kind: "contextual",
     },
+    {
+      path: "/blog/diferencia-entre-seo-y-sem/",
+      anchor: "diferencia entre SEO y SEM",
+      kind: "contextual",
+    },
   ]);
 });
 

@@ -96,9 +96,9 @@ test("anchor rules across all sources", () => {
 test("existing rows of touched sources keep their relative order", () => {
   assert.equal(internalLinksBySource["/"][0].path, GEO_POST);
   assert.equal(internalLinksBySource["/"][1].path, PAGE);
-  assert.equal(internalLinksBySource["/"].length, 10);
+  assert.equal(internalLinksBySource["/"].length, 11);
   assert.equal(internalLinksBySource["/inteligencia-artificial/"].length, 6);
-  assert.equal(internalLinksBySource["/seo-local-sevilla/"].length, 10);
+  assert.equal(internalLinksBySource["/seo-local-sevilla/"].length, 11);
   assert.equal(internalLinksBySource[GEO_POST].length, 6);
 });
 
