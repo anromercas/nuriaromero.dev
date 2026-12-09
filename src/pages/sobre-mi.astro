@@ -221,9 +221,9 @@ const career = [
   }
 
   .career-list li {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
     padding: 0.6rem 0;
   }
 
@@ -232,6 +232,7 @@ const career = [
   }
 
   .career-year {
+    flex: 0 0 6.5rem;
     color: var(--text-strong);
     font-size: 0.95rem;
     font-weight: 650;
@@ -239,6 +240,9 @@ const career = [
   }
 
   .career-role {
+    flex: 1 1 10rem;
+    min-width: 0;
+    overflow-wrap: break-word;
     color: var(--text-secondary);
     font-size: 0.975rem;
     line-height: 1.5;

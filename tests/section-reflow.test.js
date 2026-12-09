@@ -14,6 +14,13 @@ const heading = await read("seo-local/SectionHeading.astro");
 const plans = await read("seo-local/SeoLocalPlans.astro");
 const scope = await read("tienda-online/StoreScope.astro");
 const faq = await read("seo-local/SeoLocalFaq.astro");
+const agencia = await read("seo-local/SeoLocalAgencia.astro");
+const process = await read("seo-local/SeoLocalProcess.astro");
+const tile = await read("seo-local/BentoTile.astro");
+const about = await readFile(
+  new URL("../src/pages/sobre-mi.astro", import.meta.url),
+  "utf8",
+);
 
 // Style block text outside any @media block.
 const baseCss = (src) => {
@@ -196,4 +203,43 @@ test("SCpage-template-13 AC5 FAQ question shrinks beside the indicator and break
   const q = rule(baseCss(faq), ".question");
   has(q, "min-width: 0");
   has(q, "overflow-wrap: break-word");
+});
+
+test("SCpage-template-14 AC5 comparison and process grids have an explicit column and break long words", () => {
+  const a = rule(baseCss(agencia), ".agencia");
+  has(a, "grid-template-columns: minmax(0, 1fr)");
+  has(a, "overflow-wrap: break-word");
+  const base = baseCss(process);
+  const g = rule(base, ".process-grid");
+  has(g, "grid-template-columns: minmax(0, 1fr)");
+  has(g, "overflow-wrap: break-word");
+  has(rule(base, ".steps"), "grid-template-columns: minmax(0, 1fr)");
+});
+
+test("SCpage-template-14 AC5 comparison and process keep their 1024px tracks", () => {
+  has(
+    rule(mediaCss(agencia, 1024), ".agencia"),
+    "grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr)",
+  );
+  has(
+    rule(mediaCss(process, 1024), ".process-grid"),
+    "grid-template-columns: minmax(0, 20rem) minmax(0, 1fr)",
+  );
+});
+
+test("SCpage-template-14 AC5 the tile link breaks long words", () => {
+  has(rule(baseCss(tile), ".tile .tile-link"), "overflow-wrap: break-word");
+});
+
+test("SCpage-template-15 AC5 career rows are wrapping flex rows, the role moves below the year when it does not fit", () => {
+  const base = baseCss(about);
+  const li = rule(base, ".career-list li");
+  has(li, "display: flex");
+  has(li, "flex-wrap: wrap");
+  has(li, "gap: 0.25rem 1rem");
+  has(rule(base, ".career-year"), "flex: 0 0 6.5rem");
+  const role = rule(base, ".career-role");
+  has(role, "flex: 1 1 10rem");
+  has(role, "min-width: 0");
+  has(role, "overflow-wrap: break-word");
 });
