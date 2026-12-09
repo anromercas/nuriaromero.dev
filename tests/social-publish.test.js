@@ -1248,3 +1248,17 @@ test("CLI --comment-url wins over the brief Enlace line", () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("titleText drops the bold label the copy writes before a network title", async () => {
+  const { titleText } = await import("../scripts/lib/social-publish.mjs");
+  assert.equal(
+    titleText("**Título:** Qué poner en la descripción de tu ficha de Google"),
+    "Qué poner en la descripción de tu ficha de Google",
+  );
+  assert.equal(titleText("**Title:** A plain title"), "A plain title");
+  assert.equal(titleText("Título: Sin negrita"), "Sin negrita");
+  assert.equal(titleText("A title with no label"), "A title with no label");
+  assert.equal(titleText("Chatbot: que conteste con tu información"), "Chatbot: que conteste con tu información");
+  assert.equal(titleText(""), "");
+  assert.equal(titleText(undefined), "");
+});

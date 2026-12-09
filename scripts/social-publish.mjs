@@ -82,6 +82,7 @@ import {
   rateLimitOf,
   resolveApiKey,
   resolveRoutes,
+  titleText,
 } from "./lib/social-publish.mjs";
 
 const say = (line) => process.stderr.write(`${line}\n`);
@@ -160,7 +161,7 @@ async function main(argv) {
   const titles = Object.fromEntries(
     networks.map((n) => [
       n,
-      layoutMod.titleIn(layoutMod.sectionOf(copy, n) ?? ""),
+      titleText(layoutMod.titleIn(layoutMod.sectionOf(copy, n) ?? "")),
     ]),
   );
   // The brief may name the piece's own comment link ("- Enlace: <url>"); --comment-url still wins.
