@@ -1,6 +1,6 @@
 ## 1. QA reflow sweep
 
-- [ ] 1.1 [NRD-488 app] Create `scripts/lib/reflow-sweep.mjs` (`parseArgs`, `listPages`, `chromePath`, `summarize`, `formatTable`) and the CLI `scripts/reflow-sweep.mjs` (static server over the build, installed Chrome over CDP with Node's `WebSocket`, text at 200 %, page width against viewport width and offenders); tests: `tests/reflow-sweep.test.js` first (RED, module missing) for SCreflow-sweep-1..5 and AC4, then `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`
+- [x] 1.1 [NRD-488 app] Create `scripts/lib/reflow-sweep.mjs` (`parseArgs`, `listPages`, `chromePath`, `summarize`, `formatTable`) and the CLI `scripts/reflow-sweep.mjs` (static server over the build, installed Chrome over CDP with Node's `WebSocket`, text at 200 %, page width against viewport width and offenders); tests: `tests/reflow-sweep.test.js` first (RED, module missing) for SCreflow-sweep-1..5 and AC4, then `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`
 
 ## 2. Template pieces reflow
 
