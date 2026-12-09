@@ -5,6 +5,7 @@ import SectionContainer from "@/components/SectionContainer.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import SeoLocalRelated from "@/components/seo-local/SeoLocalRelated.astro";
 import SeoLocalClosing from "@/components/seo-local/SeoLocalClosing.astro";
+import { preferredSourceUrl } from "@/data/site";
 import { internalLinksBySource } from "@/data/internal-links";
 import { articleSchema, breadcrumbSchema } from "@/lib/schema";
 import { Picture, getImage } from "astro:assets";
@@ -126,6 +127,8 @@ const relatedLinks = internalLinksBySource[url] ?? [];
           <div class="post-prose" data-post-body>
             <slot />
           </div>
+          {/* prettier-ignore */}
+          <p class="post-preferred-source"><a href={preferredSourceUrl} target="_blank" rel="noopener noreferrer" class="tpl-link" data-preferred-source>Añádenos como fuente preferida en Google<span class="sr-only"> (se abre en una pestaña nueva)</span></a></p>
         </article>
       </SectionContainer>
 
@@ -462,8 +465,23 @@ const relatedLinks = internalLinksBySource[url] ?? [];
     }
   }
 
+  .post-preferred-source {
+    margin: 3rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hairline);
+    max-width: 68ch;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .post-prose :global(a) {
+      transition: none;
+    }
+
+    .post-preferred-source a {
       transition: none;
     }
   }

@@ -14,7 +14,7 @@ const {
   ariaLabel = label,
 } = Astro.props
 const baseClass =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-blue-400 bg-blue-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring focus-visible:ring-blue-500/80 focus-visible:ring-offset-2"
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-blue-400 bg-blue-600 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring focus-visible:ring-blue-500/80 focus-visible:ring-offset-2"
 const isDefaultLabel = label === "Reserva una primera sesión"
 ---
 
@@ -31,7 +31,7 @@ const isDefaultLabel = label === "Reserva una primera sesión"
       ]}
     >
       <CalendarIcon class="size-4" aria-hidden="true" />
-      Reserva una <span class="booking-first-word">primera </span>sesión
+      <span class="booking-label inline-flex flex-wrap justify-center gap-x-2 md:contents">Reserva una <span class="booking-first-word">primera </span>sesión</span>
     </a>
   ) : (
     <a
