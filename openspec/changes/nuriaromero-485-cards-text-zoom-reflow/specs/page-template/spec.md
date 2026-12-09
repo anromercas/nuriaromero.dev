@@ -73,3 +73,33 @@ With this change, NRD-478 and NRD-484 merged, every public page that is not park
 
 - **WHEN** QA compares each page before and after the change at 1280 and 375 px with text at 100 %
 - **THEN** content, order and layout are the same
+
+### Requirement: Pricing plans, store scope lists and FAQ questions stay inside the viewport with text at 200 %
+
+The pricing plans (`SeoLocalPlans`), store scope (`StoreScope`) and FAQ questions (`SeoLocalFaq`) SHALL shrink to their container and break a word that does not fit, so that at 320 and 375 px with text at 200 % none of them, nor the FAQ indicator, is wider than the viewport. At 100 % text the layout SHALL NOT change.
+
+#### Scenario: Plans, scope and FAQ on the service pages
+
+- **WHEN** QA opens `/`, `/automatizaciones/`, `/diseno-web-sevilla/`, `/inteligencia-artificial/`, `/seo-local-sevilla/` or `/tienda-online-sevilla/` at 320 or 375 px with text at 200 % and runs the reflow sweep
+- **THEN** no plan heading, plan item, scope column or item, FAQ question or FAQ indicator is wider than the viewport, and their text reads in full
+
+#### Scenario: Source rules pin the plans, scope and FAQ reflow
+
+- **WHEN** the section reflow test reads `SeoLocalPlans.astro`, `StoreScope.astro` and `SeoLocalFaq.astro`
+- **THEN** `.plan-head` sets `max-width: 100%`, the plan `h3` sets `min-width: 0`, the plan `ul` sets `grid-template-columns: minmax(0, 1fr)` and the plan `li > span` sets `min-width: 0`; the base `.scope-grid` sets `grid-template-columns: minmax(0, 1fr)` and `overflow-wrap: break-word` while the 768 px rule keeps `repeat(2, minmax(0, 1fr))`, the scope `ul` sets `minmax(0, 1fr)` and the scope `li > span` sets `min-width: 0`; `.question` sets `min-width: 0` and `overflow-wrap: break-word`
+- **AND** the test fails on the sources before this change
+
+### Requirement: Comparison, process, bento tile link and career list stay inside the viewport with text at 200 %
+
+The comparison (`SeoLocalAgencia`), process (`SeoLocalProcess`), bento tile link (`BentoTile`) and about career list SHALL shrink to their container and break a word that does not fit; the career role SHALL move below its year when both do not fit. At 320 and 375 px with text at 200 % none SHALL be wider than the viewport; at 100 % the layout SHALL NOT change.
+
+#### Scenario: Comparison, process, tile link and career list
+
+- **WHEN** QA opens `/`, `/automatizaciones/`, `/seo-para-ia/` and `/sobre-mi/` at 320 or 375 px with text at 200 % and runs the reflow sweep
+- **THEN** the page width is no larger than the viewport, and the comparison, the portrait and timeline, the tile link "Automatizaciones" and every career year and role read in full
+
+#### Scenario: Source rules pin the comparison, process, tile link and career list
+
+- **WHEN** the section reflow test reads `SeoLocalAgencia.astro`, `SeoLocalProcess.astro`, `BentoTile.astro` and `src/pages/sobre-mi.astro`
+- **THEN** the base `.agencia` sets `grid-template-columns: minmax(0, 1fr)` and `overflow-wrap: break-word` while the 1024 px rule keeps its two tracks; the base `.process-grid` sets `grid-template-columns: minmax(0, 1fr)` and `overflow-wrap: break-word` and `.steps` sets `grid-template-columns: minmax(0, 1fr)` while the 1024 px rules keep their tracks; `.tile .tile-link` sets `overflow-wrap: break-word`; `.career-list li` sets `flex-wrap: wrap` and `.career-role` sets `min-width: 0` and `overflow-wrap: break-word`
+- **AND** the test fails on the sources before this change

@@ -11,6 +11,7 @@ Series: last of NRD-478 → NRD-484 → NRD-485; blocked by both. Its AC5 closes
 - `ReviewBento.astro`: `.bento` base track `1fr` becomes `minmax(0, 1fr)`.
 - `ListingMock.astro`: `.body` gets the explicit single column, the rating row wraps, name and category break long words.
 - `SeoLocalRelated.astro`: each link pill is at most the row width and may break inside.
+- Added after the AC5 sweep of 2026-12-09 (developer question, tasks 1.1-1.3 done): `SeoLocalPlans.astro` (plan head, plan name, plan items), `StoreScope.astro` (scope grid and items) and `SeoLocalFaq.astro` (question beside its indicator) get shrinkable tracks and flex items (D8); `SeoLocalAgencia.astro` and `SeoLocalProcess.astro` get the explicit single column and break long words, `BentoTile.astro` breaks its link, and the career list of `src/pages/sobre-mi.astro` wraps the role below the year when both do not fit (D9).
 - Accent headlines (`em.tpl-accent`) and the `/404` closing: no code here, covered by NRD-478 (D1, D2 of its design); this change verifies them and pins them with a regression test.
 - At 100 % text nothing moves: every rule only acts on content that would overflow.
 
@@ -22,11 +23,11 @@ None.
 
 ### Modified Capabilities
 
-- `page-template`: four ADDED requirements (real proof and project cards; review bento grid; listing mock, related links and accent headlines; non-parked pages fit the viewport with text at 200 %).
+- `page-template`: six ADDED requirements (real proof and project cards; review bento grid; listing mock, related links and accent headlines; non-parked pages fit the viewport with text at 200 %; pricing plans, store scope and FAQ questions; comparison, process, bento tile link and career list).
 
 ## Impact
 
-- Code: `src/components/seo-local/RealProof.astro`, `src/components/Projects.astro`, `src/components/seo-local/ReviewBento.astro`, `src/components/seo-local/ListingMock.astro`, `src/components/seo-local/SeoLocalRelated.astro`, new test `tests/section-reflow.test.js`. Layer `app` only.
+- Code: `src/components/seo-local/RealProof.astro`, `src/components/Projects.astro`, `src/components/seo-local/ReviewBento.astro`, `src/components/seo-local/ListingMock.astro`, `src/components/seo-local/SeoLocalRelated.astro`, `src/components/seo-local/SeoLocalPlans.astro`, `src/components/tienda-online/StoreScope.astro`, `src/components/seo-local/SeoLocalFaq.astro`, `src/components/seo-local/SeoLocalAgencia.astro`, `src/components/seo-local/SeoLocalProcess.astro`, `src/components/seo-local/BentoTile.astro` (tile link rule only), `src/pages/sobre-mi.astro` (career list styles only), new test `tests/section-reflow.test.js`. Layer `app` only.
 - No dependency, copy, proof, URL, structured data or CI change. Not radical.
 
 ## Out of scope
@@ -34,7 +35,8 @@ None.
 - 768 px with text at 200 % (NRD-480).
 - Parked pages: the four `web-para-*-sevilla` and `/seo-para-clinicas-capilares-sevilla/` (NRD-486).
 - Hero, update date, booking button, closing grid, template typography and the sweep tool (NRD-478); legal text, contact email and post title (NRD-484).
-- `BentoTile.astro` (the sweep located the overflow in the `ReviewBento` grid, not in the tile).
+- `BentoTile.astro` beyond its link rule (the sweep located the tile overflow in the `ReviewBento` grid; only the tile link needs a break rule, D9).
+- The offender list of `scripts/reflow-sweep.mjs` (NRD-478), which the closed off-canvas `#mobile-menu` fills; the page width it measures, which decides AC5, is correct.
 
 ## Acceptance criteria
 
