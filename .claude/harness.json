@@ -303,6 +303,10 @@
     ],
     "fetchBudget": 40,
     "brief": ".claude/harness/seo.md",
+    "postRun": {
+      "command": "node scripts/blog-ideas-weekly.mjs",
+      "exports": true
+    },
     "unattended": {
       "enabled": true,
       "everyDays": 1
@@ -379,9 +383,24 @@
           "keyword": "que es geo",
           "page": "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
           "group": "GEO / IA"
+        },
+        {
+          "keyword": "diferencia entre seo y sem",
+          "page": "/blog/diferencia-entre-seo-y-sem/",
+          "group": "SEO local"
+        },
+        {
+          "keyword": "pagina web restaurante",
+          "page": "/blog/pagina-web-para-restaurantes-que-necesita/",
+          "group": "Diseño web"
+        },
+        {
+          "keyword": "automatización de procesos sevilla",
+          "page": "/automatizaciones/",
+          "group": "Automatización"
         }
       ],
-      "maxCallsPerRun": 14,
+      "maxCallsPerRun": 20,
       "historyDir": "seo/ranks",
       "unattended": {
         "enabled": true,
@@ -410,6 +429,34 @@
       "unattended": {
         "enabled": true,
         "day": 1
+      }
+    },
+    "geo": {
+      "enabled": true,
+      "engines": [
+        "chatgpt",
+        "perplexity",
+        "gemini",
+        "claude"
+      ],
+      "runsPerQuestion": 3,
+      "maxCallsPerRun": 156,
+      "auditPages": [
+        "/",
+        "/seo-local-sevilla/",
+        "/seo-para-ia/",
+        "/diseno-web-sevilla/",
+        "/automatizaciones/"
+      ],
+      "auditTool": {
+        "package": "geo-optimizer-skill",
+        "version": "4.19.7"
+      },
+      "historyDir": "seo/geo",
+      "questions": [],
+      "unattended": {
+        "enabled": true,
+        "everyDays": 30
       }
     }
   },

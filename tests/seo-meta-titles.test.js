@@ -14,7 +14,7 @@ const niches = await import(new URL("../src/data/niches.ts", import.meta.url));
 const { STORE_FROM } = await import(
   new URL("../src/data/store-offer.ts", import.meta.url)
 );
-const { SOFTWARE_FROM, AUTOMATION_FROM } = services;
+const { SOFTWARE_FROM, AUTOMATION_FROM, AI_FROM } = services;
 
 // One row per page whose title carries the published starting price.
 // Expected title: `${phrase} desde ${from}${suffix ?? ""}`.
@@ -37,6 +37,12 @@ const PRICE_TITLES = [
     phrase: "Automatización de procesos en Sevilla",
     from: AUTOMATION_FROM,
     suffix: " | n8n y Make",
+  },
+  {
+    name: "inteligenciaArtificial",
+    page: services.inteligenciaArtificial,
+    phrase: "Inteligencia artificial para empresas en Sevilla",
+    from: AI_FROM,
   },
 ];
 
@@ -96,8 +102,6 @@ test("services.ts: los seo.title de los servicios sin precio en el título no ca
   const expectedTitles = {
     disenoWeb:
       "Diseño web Sevilla | Diseñadora web, precio cerrado desde 149 €",
-    inteligenciaArtificial:
-      "Inteligencia artificial para empresas en Sevilla | Chatbots",
   };
 
   for (const [name, expectedTitle] of Object.entries(expectedTitles)) {
@@ -234,7 +238,7 @@ test('home: ningún title, H1, H2 o H3 trabaja "posicionamiento web sevilla" y l
   );
 });
 
-test("AC1 AC2 AC3 AC5 AC6 SCstore-offer-1 SCstore-offer-2 SCsoftware-page-1 SCsoftware-page-2 SCsoftware-page-7 SCautomatizaciones-page-1: PRICE_TITLES carry the price read from the single source", () => {
+test("AC1 AC2 AC3 AC5 AC6 SCstore-offer-1 SCstore-offer-2 SCsoftware-page-1 SCsoftware-page-2 SCsoftware-page-7 SCautomatizaciones-page-1 SCai-page-1: PRICE_TITLES carry the price read from the single source", () => {
   for (const { name, page, phrase, from, suffix } of PRICE_TITLES) {
     const { title } = page.seo;
     assert.equal(title, `${phrase} desde ${from}${suffix ?? ""}`, name);

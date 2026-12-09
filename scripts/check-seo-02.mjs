@@ -4,7 +4,7 @@ import path from "node:path"
 import { countH1 } from "./lib/one-h1.mjs"
 import { SITE } from "../src/data/site.ts"
 import { STORE_FROM } from "../src/data/store-offer.ts"
-import { AUTOMATION_FROM, SOFTWARE_FROM } from "../src/data/services.ts"
+import { AI_FROM, AUTOMATION_FROM, SOFTWARE_FROM } from "../src/data/services.ts"
 
 const distDir = path.resolve("dist")
 // Pages whose <title> carries the published starting price (NRD-432 sets the
@@ -13,6 +13,7 @@ const PRICE_TITLE_PAGES = [
   { route: "/tienda-online-sevilla/", from: STORE_FROM },
   { route: "/desarrollo-software-medida/", from: SOFTWARE_FROM },
   { route: "/automatizaciones/", from: AUTOMATION_FROM },
+  { route: "/inteligencia-artificial/", from: AI_FROM },
 ]
 
 const pages = [
