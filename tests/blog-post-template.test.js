@@ -154,11 +154,10 @@ test("built price post wraps its rates table in a scroll region (NRD-304)", (t) 
   assert.match(html, /<div class="table-scroll"[^>]*>\s*<table/);
 });
 
-test("built GEO post keeps its table unwrapped (NRD-304)", (t) => {
+test("built GEO post wraps its table in a scroll region (NRD-444 AC2)", (t) => {
   const html = builtPost("que-es-geo-posicionamiento-ia-negocios-sevilla");
   if (!html) return t.skip("dist/ not built");
-  assert.ok(html.includes("<table"), "GEO post table missing");
-  assert.ok(!html.includes('class="table-scroll"'));
+  assert.match(html, /<div class="table-scroll"[^>]*>\s*<table/);
 });
 
 // --- Table borders (NRD-232) ---------------------------------------------------
@@ -269,4 +268,11 @@ test("long words in body text wrap instead of overflowing (NRD-442)", () => {
   );
   assert.ok(rule, "shared prose text rule missing");
   assert.match(rule[1], /overflow-wrap:\s*(break-word|anywhere)/);
+  assert.doesNotMatch(rule[1], /hyphens:/, "headings must not hyphenate");
+});
+
+test("only paragraphs hyphenate long words (NRD-442)", () => {
+  const rule = layout.match(/\.post-prose :global\(p\) \{([^}]*)\}/);
+  assert.ok(rule, "paragraph rule missing");
+  assert.match(rule[1], /hyphens:\s*auto/);
 });

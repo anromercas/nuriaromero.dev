@@ -1,15 +1,9 @@
-// Wraps tables that hold right-aligned (no-wrap) cells in a keyboard-focusable,
-// horizontally scrollable region, so the table scrolls instead of the page
-// (WCAG 1.4.10). Tables without aligned columns are left untouched.
+// Wraps every table of the post in a keyboard-focusable, horizontally
+// scrollable region, so a table that does not fit scrolls instead of the page
+// (WCAG 1.4.10).
 
 const isElement = (node, tagName) =>
   node?.type === "element" && (!tagName || node.tagName === tagName);
-
-const hasRightAlignedCell = (node) =>
-  isElement(node) &&
-  (((node.tagName === "th" || node.tagName === "td") &&
-    node.properties?.align === "right") ||
-    (node.children ?? []).some(hasRightAlignedCell));
 
 const textOf = (node) =>
   node.type === "text"
@@ -31,7 +25,6 @@ export default function rehypeTableScroll() {
         if (isElement(node, "h2")) {
           heading = textOf(node).trim();
         } else if (isElement(node, "table") && !isWrapper(parent)) {
-          if (!hasRightAlignedCell(node)) continue;
           children[i] = {
             type: "element",
             tagName: "div",

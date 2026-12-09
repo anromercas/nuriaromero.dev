@@ -137,7 +137,35 @@
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/owner-alerts.mjs send *)",
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/owner-alerts.mjs record *)",
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/sprint-panel.mjs render *)",
-      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/client-report.mjs *)"
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/client-report.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/seo-post-run.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/prd-lint.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/story-lint.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/design-lint.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/baseline-lint.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/story-trace.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/review-context.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/review-lint.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/guard-hits.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/finding-signal.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/audit-lint.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/coupling.mjs *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/release.mjs status *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/geo-report.mjs *)",
+      "Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev/' --format json)",
+      "Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev/seo-local-sevilla/' --format json)",
+      "Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev/seo-para-ia/' --format json)",
+      "Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev/diseno-web-sevilla/' --format json)",
+      "Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev/automatizaciones/' --format json)",
+      "Bash(npx -y @fission-ai/openspec@2.0.0 instructions *)",
+      "Bash(npx -y @fission-ai/openspec@2.0.0 show *)",
+      "Bash(npx -y @fission-ai/openspec@2.0.0 list *)",
+      "Bash(npx -y @fission-ai/openspec@2.0.0 status *)",
+      "mcp__dataforseo__ai_optimization_chat_gpt_scraper",
+      "mcp__dataforseo__ai_optimization_llm_response",
+      "mcp__dataforseo__ai_optimization_llm_models",
+      "mcp__dataforseo__dataforseo_labs_google_keyword_ideas",
+      "mcp__dataforseo__dataforseo_labs_google_related_keywords"
     ],
     "deny": [
       "Bash(* --plugin*)",
@@ -154,7 +182,14 @@
       "Read(./.env.*)",
       "Bash(git log *--output*)",
       "Bash(git show *--output*)",
-      "Bash(git diff *--output*)"
+      "Bash(git diff *--output*)",
+      "Bash(uvx *geo audit*--output*)",
+      "Bash(uvx *geo audit*--save-history*)",
+      "Bash(uvx *geo fix*)",
+      "Bash(uvx *geo citations*)"
     ]
+  },
+  "env": {
+    "OPENSPEC_TELEMETRY": "0"
   }
 }

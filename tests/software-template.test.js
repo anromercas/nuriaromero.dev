@@ -105,7 +105,7 @@ test("SoftwareTileArt offers one drawing per kind", () => {
 
 // --- Task 2.1: page on the template (NRD-209) ----------------------------------
 
-const { desarrolloSoftware } = await import(
+const { desarrolloSoftware, SOFTWARE_FROM } = await import(
   new URL("../src/data/services.ts", import.meta.url)
 );
 const pageSource = () => read("src/pages/desarrollo-software-medida.astro");
@@ -192,7 +192,13 @@ test("the single plan is built from desarrolloSoftware.pricing", () => {
   assert.equal(desarrolloSoftware.pricing.tiers, undefined, "no tiers in data");
 });
 
-test("services.ts holds the price once, as SOFTWARE_FROM", () => {
+test("AC2 SCsoftware-page-3: the hero subtitle states what the price covers", () => {
+  const { subtitle } = desarrolloSoftware.hero;
+  assert.ok(subtitle.includes(`Primera fase desde ${SOFTWARE_FROM}`), subtitle);
+  assert.ok(subtitle.includes("precio cerrado"), subtitle);
+});
+
+test("AC3 SCsoftware-page-5: services.ts holds the price once, as SOFTWARE_FROM", () => {
   const services = read("src/data/services.ts");
   assert.equal(services.match(/"999 €"/g)?.length, 1);
   assert.match(services, /const SOFTWARE_FROM = "999 €"/);
@@ -222,7 +228,7 @@ test("data: six tiles, four steps, hero and closing copy", () => {
   );
 });
 
-test("intent signals and published price stay as they were", () => {
+test("AC4 SCsoftware-page-6: intent signals and published price stay as they were", () => {
   const { sectionTitles, hero, seo } = desarrolloSoftware;
   assert.equal(
     sectionTitles.process,
@@ -238,7 +244,7 @@ test("intent signals and published price stay as they were", () => {
   );
   assert.equal(
     seo.title,
-    "Desarrollo de software a medida en Sevilla | Aplicaciones web",
+    `Desarrollo de software a medida en Sevilla desde ${SOFTWARE_FROM}`,
   );
 });
 
@@ -260,10 +266,12 @@ test("no figure other than the price and the experience in the page copy", () =>
   }
 });
 
-test("meta description carries the starting price from pricing.from", () => {
+test("AC3 SCsoftware-page-4: meta description carries the starting price from pricing.from", () => {
   const { description } = desarrolloSoftware.seo;
-  const price = desarrolloSoftware.pricing.from.replace(/\s*€/, "");
-  assert.ok(description.includes(`desde ${price} euros`), description);
+  assert.ok(
+    description.includes(`desde ${desarrolloSoftware.pricing.from}`),
+    description,
+  );
   assert.ok(description.length <= 160, `${description.length}`);
 });
 

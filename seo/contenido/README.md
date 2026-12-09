@@ -36,7 +36,7 @@ La fecha sale de `--date`; si no, de la propia respuesta; si no, del nombre de l
 
 `seo/contenido/referencias.json` lista los blogs de SEO de referencia de los que se toman temas (el primero es `danillamazares`, https://danillamazares.com/blog/). Para añadir uno, añade una entrada con `id` (kebab-case), `name`, `url` (https, acabada en `/`) y `added` (AAAA-MM-DD).
 
-- Solo se toma el tema: de cada entrada del blog se guarda el título y la URL, nunca su texto. La ejecución SEO programada los guarda, con una palabra clave adaptada a Sevilla, en `.claude/state/seo/referencias/<fecha>-<id>.json` (no se versiona) y los pasa a `scripts/blog-ideas-refresh.mjs --seeds <fichero>`.
+- Solo se toma el tema: de cada entrada del blog se guarda el título y la URL, nunca su texto. La ejecución SEO programada los guarda, con una palabra clave adaptada a Sevilla, en `.claude/state/seo/exports/<fecha>/ref-<id>.json` (no se versiona), y el paso posterior de esa ejecución (`scripts/blog-ideas-weekly.mjs`) los pasa a `scripts/blog-ideas-refresh.mjs --seeds <fichero>`.
 - Una semilla solo se convierte en propuesta si su palabra clave tiene volumen medido en un export de la misma ejecución y pasa las mismas reglas que cualquier idea (páginas propietarias, posts publicados, ideas ya en la cola). Si no tiene volumen, el informe la lista como «pendiente de medir»; nunca se propone sin dato.
 - La idea guarda `reference` (`url` y `date`) justo después de `source`.
 
