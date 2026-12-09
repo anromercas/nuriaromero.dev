@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (p) =>
+  readFile(new URL(`../src/components/${p}`, import.meta.url), "utf8");
+
+const proof = await read("seo-local/RealProof.astro");
+const projects = await read("Projects.astro");
+
+// Style block text outside any @media block.
+const baseCss = (src) => {
+  const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+  let out = "";
+  let depth = 0;
+  let inMedia = false;
+  let i = 0;
+  while (i < css.length) {
+    if (!inMedia && css.startsWith("@media", i)) {
+      inMedia = true;
+      depth = 0;
+      while (css[i] !== "{") i++;
+      depth = 1;
+      i++;
+      continue;
+    }
+    if (inMedia) {
+      if (css[i] === "{") depth++;
+      if (css[i] === "}") {
+        depth--;
+        if (depth === 0) inMedia = false;
+      }
+      i++;
+      continue;
+    }
+    out += css[i++];
+  }
+  return out;
+};
+
+const mediaCss = (src, min) => {
+  const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+  const i = css.indexOf(`@media (min-width: ${min}px)`);
+  assert.ok(i >= 0, `no ${min}px media block`);
+  let j = css.indexOf("{", i) + 1;
+  let depth = 1;
+  const start = j;
+  while (depth > 0) {
+    if (css[j] === "{") depth++;
+    if (css[j] === "}") depth--;
+    j++;
+  }
+  return css.slice(start, j - 1);
+};
+
+const rule = (css, selector) => {
+  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = css.match(new RegExp(`(?:^|[}\\s])${esc}\\s*\\{([^}]*)\\}`));
+  assert.ok(m, `no rule ${selector}`);
+  return m[1];
+};
+
+const has = (body, decl) =>
+  assert.ok(
+    body.replace(/\s+/g, " ").includes(decl),
+    `expected "${decl}" in: ${body.trim()}`,
+  );
+
+test("SCpage-template-1 AC1 proof section and quote have an explicit single column", () => {
+  const base = baseCss(proof);
+  has(rule(base, ".proof"), "grid-template-columns: minmax(0, 1fr)");
+  has(rule(base, ".quote"), "grid-template-columns: minmax(0, 1fr)");
+});
+
+test("SCpage-template-3 AC1 the 768px quote keeps its two tracks", () => {
+  has(
+    rule(mediaCss(proof, 768), ".quote"),
+    "grid-template-columns: minmax(0, 1fr) auto",
+  );
+});
+
+test("SCpage-template-2 AC7 quote text breaks, author and reviews link may break inside", () => {
+  const base = baseCss(proof);
+  has(rule(base, "blockquote p"), "overflow-wrap: break-word");
+  has(rule(base, ".author"), "overflow-wrap: anywhere");
+  has(rule(base, "figcaption a"), "overflow-wrap: anywhere");
+});
+
+test("SCpage-template-1 AC1 ink project cards have an explicit single column", () => {
+  const base = baseCss(projects);
+  has(rule(base, ".ink-projects"), "grid-template-columns: minmax(0, 1fr)");
+  has(rule(base, ".ink-project"), "grid-template-columns: minmax(0, 1fr)");
+});
+
+test("SCpage-template-3 AC1 the 768px ink project keeps its two tracks", () => {
+  const media = mediaCss(projects, 768);
+  has(
+    rule(media, ".ink-project"),
+    "grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr)",
+  );
+  has(
+    rule(media, ".ink-project:nth-child(even)"),
+    "grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr)",
+  );
+});
+
+test("SCpage-template-2 AC1 ink body breaks long words and links break anywhere", () => {
+  const base = baseCss(projects);
+  has(rule(base, ".ink-body"), "overflow-wrap: break-word");
+  has(rule(base, ".ink-links a"), "overflow-wrap: anywhere");
+});
+
+test("AC6 SCpage-template-2 legacy tag list wraps and title breaks long words", () => {
+  const h3 = projects.match(/<h3 class="([^"]*text-2xl[^"]*)"/);
+  assert.ok(h3);
+  assert.ok(h3[1].split(/\s+/).includes("break-words"));
+  const ul = projects.match(/<ul class="(flex flex-row[^"]*)"/);
+  assert.ok(ul);
+  const cls = ul[1].split(/\s+/);
+  assert.ok(cls.includes("flex-wrap"));
+  assert.ok(cls.includes("gap-y-2"));
+});
