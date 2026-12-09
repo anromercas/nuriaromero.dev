@@ -677,9 +677,9 @@ export const seoParaIa: ServicePageData = {
   breadcrumbName: "SEO para IA",
   ownOffer: false,
   seo: {
-    title: "SEO para IA y GEO: que la IA entienda tu negocio",
+    title: "SEO para IA y GEO en Sevilla: que la IA entienda tu negocio",
     description:
-      "SEO para IA (GEO): preparo la información de tu negocio para que ChatGPT, Gemini y los resúmenes con IA de Google la entiendan y puedan citarla. Sin promesas.",
+      "SEO para IA (GEO) desde Sevilla: preparo la información de tu negocio para que ChatGPT, Gemini y los resúmenes con IA de Google la entiendan. Sin promesas.",
   },
   hero: {
     h1: "SEO para IA: que ChatGPT, Gemini y Google entiendan tu negocio",
