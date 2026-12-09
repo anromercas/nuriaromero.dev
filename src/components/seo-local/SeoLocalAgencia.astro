@@ -40,6 +40,8 @@ const { id = "agencia-o-consultora", headingId, keyword, title, items, link, ans
 <style>
   .agencia {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: break-word;
     gap: 0;
     color: var(--text-body);
   }

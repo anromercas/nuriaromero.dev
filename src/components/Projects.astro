@@ -183,9 +183,11 @@ const hostnameOf = (link: string) =>
           </div>
 
           <div class="w-full md:w-1/2 md:max-w-lg">
-            <h3 class="text-2xl font-bold text-gray-100">{title}</h3>
+            <h3 class="text-2xl font-bold text-gray-100 break-words">
+              {title}
+            </h3>
             <div class="flex flex-wrap mt-2">
-              <ul class="flex flex-row mb-2 gap-x-2">
+              <ul class="flex flex-row flex-wrap mb-2 gap-x-2 gap-y-2">
                 {tags.map((tag) => (
                   <li>
                     <span
@@ -229,11 +231,13 @@ const hostnameOf = (link: string) =>
 <style>
   .ink-projects {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
   .ink-project {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding: 1rem;
     border: 1px solid var(--hairline);
@@ -255,6 +259,10 @@ const hostnameOf = (link: string) =>
     aspect-ratio: 16 / 9;
     object-fit: cover;
     object-position: top;
+  }
+
+  .ink-body {
+    overflow-wrap: break-word;
   }
 
   .ink-body h3 {
@@ -288,6 +296,10 @@ const hostnameOf = (link: string) =>
     border-radius: 9999px;
     color: var(--text-secondary);
     font-size: 0.8rem;
+  }
+
+  .ink-links a {
+    overflow-wrap: anywhere;
   }
 
   .ink-links {
