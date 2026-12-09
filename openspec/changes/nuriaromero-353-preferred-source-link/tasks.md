@@ -4,4 +4,4 @@
 
 ## 2. Build guard
 
-- [ ] 2.1 [NRD-500 app] Add `scripts/lib/preferred-source-contract.mjs` (`preferredSourceFailures`), `scripts/check-seo-27.mjs` and the `check:seo-27`, `check:seo-27:dist` and `check:seo:dist` entries in `package.json`; tests: `tests/check-seo-27.test.js` fixture cases first (RED), then `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`
+- [x] 2.1 [NRD-500 app] Add `scripts/lib/preferred-source-contract.mjs` (`preferredSourceFailures`), `scripts/check-seo-27.mjs` and the `check:seo-27`, `check:seo-27:dist` and `check:seo:dist` entries in `package.json`; tests: `tests/check-seo-27.test.js` fixture cases first (RED), then `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`
