@@ -7,8 +7,8 @@ const currentYear = new Date().getFullYear();
 ---
 
 <footer class="opacity-80 my-4 px-4 md:px-0 mt-16 w-full mx-auto container lg:max-w-4xl md:max-w-2xl mb-10">
-  <div class="grid gap-8 border-t border-gray-700 pt-8 sm:grid-cols-3">
-    <div>
+  <div class="grid grid-cols-1 gap-8 border-t border-gray-700 pt-8 sm:grid-cols-3">
+    <div class="min-w-0">
       <h2 class="mb-3 text-sm font-semibold text-zinc-100">Servicios</h2>
       <ul class="space-y-1.5 text-sm text-zinc-200/90">
         {serviceMenuLinks.map((service) => (
@@ -21,7 +21,7 @@ const currentYear = new Date().getFullYear();
       </ul>
     </div>
 
-    <div>
+    <div class="min-w-0">
       <h2 class="mb-3 text-sm font-semibold text-zinc-100">Por sector</h2>
       <ul class="space-y-1.5 text-sm text-zinc-200/90">
         {sectorLinks.map((sector) => (
@@ -34,7 +34,7 @@ const currentYear = new Date().getFullYear();
       </ul>
     </div>
 
-    <div>
+    <div class="min-w-0">
       <h2 class="mb-3 text-sm font-semibold text-zinc-100">{SITE.name}</h2>
       <address class="space-y-1.5 text-sm not-italic text-zinc-200/90">
         <p>{SITE.address.full}</p>
@@ -42,7 +42,7 @@ const currentYear = new Date().getFullYear();
         <p>
           <a
             href={`mailto:${SITE.email}`}
-            class="hover:text-blue-500 hover:underline"
+            class="hover:text-blue-500 hover:underline [overflow-wrap:anywhere]"
           >
             {SITE.email}
           </a>
