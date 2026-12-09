@@ -1,5 +1,11 @@
-import test from "node:test";
-import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
+import test, { after } from "node:test";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  copyFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -348,8 +354,8 @@ test("SC1: reconcileGscPages lists export rows matching no sitemap path so table
 });
 
 test("gitCommitLabel marks a dirty tree and returns N/D outside a repository", () => {
-  const dir = mkdtempSync(join(tmpdir(), "nrd452-git-"));
-  assert.equal(gitCommitLabel(dir), "N/D");
+  const dir = makeTempDir("nrd452-git-");
+  if (!insideGitTree(dir)) assert.equal(gitCommitLabel(dir), "N/D");
   const git = (...a) => execFileSync("git", a, { cwd: dir, stdio: "pipe" });
   git("init", "-q");
   git(
@@ -368,8 +374,29 @@ test("gitCommitLabel marks a dirty tree and returns N/D outside a repository", (
   assert.match(gitCommitLabel(dir), /^[0-9a-f]{7,}-dirty$/);
 });
 
+const tempDirs = [];
+function makeTempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+after(() => {
+  for (const d of tempDirs) rmSync(d, { recursive: true, force: true });
+});
+function insideGitTree(dir) {
+  try {
+    execFileSync("git", ["rev-parse", "--git-dir"], {
+      cwd: dir,
+      stdio: "pipe",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function makeCliRoot() {
-  const root = mkdtempSync(join(tmpdir(), "nrd452-cli-"));
+  const root = makeTempDir("nrd452-cli-");
   for (const f of [
     "scripts/seo-inventory.mjs",
     "scripts/lib/seo-inventory.mjs",
@@ -442,7 +469,8 @@ test("SC1: CLI with --gsc-pages and --prod-sitemap prints commit, window, reconc
     "--prod-sitemap",
     join(root, "prod.xml"),
   );
-  assert.match(out, /Build commit: N\/D/);
+  if (!insideGitTree(root)) assert.match(out, /Build commit: N\/D/);
+  else assert.match(out, /Build commit: /);
   assert.match(out, /GSC window: 2026-11-09 to 2026-12-06/);
   assert.match(out, /GSC export: 2 rows, 17 impressions, 2 clicks/);
   assert.match(out, /Table total: 10 impressions, 1 clicks/);
