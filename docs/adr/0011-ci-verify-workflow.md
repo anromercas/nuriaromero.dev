@@ -41,3 +41,10 @@ Context: with the unit tests before the build, every test case that reads `dist/
 - `ci.yml` and its contract test `tests/ci-workflow.test.js` change in the same commit, made by the subtask that owns `ci.yml` (infra). The contract test pins the step order, so editing either file alone leaves a red commit. This is the only `tests/` file an infra subtask edits.
 
 Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `tests/ci-dist-guard.test.js`, `openspec/changes/nuriaromero-311-ci-dist-tests/design.md`.
+
+## Amendment (2026-12-09, NRD-496)
+
+Context: the publish approval guard read labels from the event payload, a snapshot, so re-running a run that failed before `publish-approved` was added failed again and the stale failed `verify` stayed on the head SHA.
+
+- Token permissions are `contents: read` and `pull-requests: read`. Both are read-only; no write scope, no secrets.
+- The guard step reads the PR's live labels with `gh api repos/$REPO/issues/$PR_NUMBER/labels` (`GH_TOKEN: github.token`) and exports them as `PR_LABELS`; an API failure aborts the step, so the guard fails closed.
