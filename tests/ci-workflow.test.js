@@ -77,9 +77,18 @@ test("runs the SEO build checks once, right after the build", async () => {
   );
 });
 
-test("token permissions are read-only", async () => {
+test("token permissions are read-only (NRD-496: pull-requests read for live labels)", async () => {
   const yml = await readSource(workflowPath);
-  assert.match(yml, /^permissions:\s*\n\s+contents: read$/m);
+  const perms = yml.match(/^permissions:\n((?: {2,}.*\n)+)/m)?.[1];
+  assert.ok(perms, "missing top-level `permissions:` block");
+  assert.deepEqual(
+    perms
+      .trim()
+      .split("\n")
+      .map((l) => l.trim()),
+    ["contents: read", "pull-requests: read"],
+  );
+  assert.doesNotMatch(perms, /write/, "no write scope");
 });
 
 test("does not reference secrets, netlify or deploy", async () => {
@@ -102,7 +111,7 @@ test("checkout fetches full history for the merge base (NRD-370)", async () => {
   assert.match(yml, /actions\/checkout@v4\s*\n\s+with:\s*\n\s+fetch-depth: 0/);
 });
 
-test("publish approval guard runs on pull requests only, with env inputs (NRD-370)", async () => {
+test("publish approval guard runs on pull requests only, with env inputs and live labels (NRD-370, NRD-496)", async () => {
   const yml = await readSource(workflowPath);
   const step = yml.match(
     /- name: Publish approval guard\n((?: {8,}.*\n)+)/,
@@ -117,12 +126,30 @@ test("publish approval guard runs on pull requests only, with env inputs (NRD-37
     step,
     /HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/,
   );
+  assert.match(step, /GH_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(
     step,
-    /PR_LABELS: \$\{\{ toJSON\(github\.event\.pull_request\.labels\.\*\.name\) \}\}/,
+    /PR_NUMBER: \$\{\{ github\.event\.pull_request\.number \}\}/,
+  );
+  assert.match(step, /REPO: \$\{\{ github\.repository \}\}/);
+  assert.doesNotMatch(
+    step,
+    /github\.event\.pull_request\.labels/,
+    "labels come from the API, not the event payload snapshot (NRD-496)",
   );
   const run = step.slice(step.indexOf("run:"));
   assert.doesNotMatch(run, /\$\{\{/, "no expression interpolation in run");
+  assert.match(run, /set -euo pipefail/, "API failure must fail closed");
+  assert.match(
+    run,
+    /gh api "repos\/\$REPO\/issues\/\$PR_NUMBER\/labels" --paginate/,
+  );
+  assert.match(run, /export PR_LABELS=/);
+  assert.ok(
+    run.indexOf("export PR_LABELS=") <
+      run.indexOf("check-publish-approval.mjs"),
+    "PR_LABELS is exported before the guard runs",
+  );
 });
 
 test("publish approval guard runs the trusted BASE copy, not the PR head (NRD-370)", async () => {

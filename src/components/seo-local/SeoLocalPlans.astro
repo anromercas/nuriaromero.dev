@@ -90,6 +90,7 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
 
   .plan-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     align-items: stretch;
   }
@@ -97,6 +98,8 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
   .plan {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow-wrap: break-word;
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem;
@@ -108,6 +111,13 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
   .plan-cta {
     margin-top: auto;
     padding-top: 0.5rem;
+  }
+
+  /* One column: a definite width lets the booking button wrap its label inside the card at 200 % text. */
+  @media (max-width: 767px) {
+    .plan-cta {
+      align-self: stretch;
+    }
   }
 
   .plan.recommended {
