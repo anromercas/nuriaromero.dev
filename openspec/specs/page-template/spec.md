@@ -337,5 +337,5 @@ The update date (`PageUpdated`) SHALL NOT force its label onto one line, and the
 #### Scenario: Source rules pin the wrapping
 
 - **WHEN** the template reflow test reads `PageUpdated.astro` and `BookingButton.astro`
-- **THEN** `PageUpdated.astro` has no `white-space: nowrap`, the booking button base class contains `flex-wrap`, `max-w-full` and `text-center`, and the default label markup `Reserva una <span class="booking-first-word">primera </span>sesión` and `aria-label="Reserva una primera sesión"` are unchanged
+- **THEN** `PageUpdated.astro` has no `white-space: nowrap`, the booking button base class contains `inline-flex` and `max-w-full` and contains neither `flex-wrap` nor `text-center`, so at 100 % text the icon and the label share one flex line as before, and the default label markup `Reserva una <span class="booking-first-word">primera </span>sesión` and `aria-label="Reserva una primera sesión"` are unchanged
 - **AND** the test fails on the sources before this change

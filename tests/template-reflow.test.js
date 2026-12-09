@@ -92,12 +92,15 @@ test("SCpage-template-5 SCpage-template-7 AC1 the update date does not force one
   assert.doesNotMatch(pageUpdated, /nowrap/);
 });
 
-test("SCpage-template-6 SCpage-template-7 AC1 the booking button base class can wrap inside its container", () => {
+test("SCpage-template-6 SCpage-template-7 AC1 AC2 the booking button base class is inline-flex max-w-full without flex-wrap or text-center", () => {
   const m = booking.match(/const baseClass =\s*"([^"]*)"/);
   assert.ok(m, "baseClass found");
   const cls = m[1].split(/\s+/);
-  for (const c of ["inline-flex", "flex-wrap", "max-w-full", "text-center"]) {
+  for (const c of ["inline-flex", "max-w-full"]) {
     assert.ok(cls.includes(c), `baseClass has ${c}`);
+  }
+  for (const c of ["flex-wrap", "text-center"]) {
+    assert.ok(!cls.includes(c), `baseClass has no ${c}`);
   }
 });
 
