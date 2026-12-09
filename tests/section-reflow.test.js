@@ -7,6 +7,7 @@ const read = (p) =>
 
 const proof = await read("seo-local/RealProof.astro");
 const projects = await read("Projects.astro");
+const bento = await read("seo-local/ReviewBento.astro");
 
 // Style block text outside any @media block.
 const baseCss = (src) => {
@@ -119,4 +120,19 @@ test("AC6 SCpage-template-2 legacy tag list wraps and title breaks long words", 
   const cls = ul[1].split(/\s+/);
   assert.ok(cls.includes("flex-wrap"));
   assert.ok(cls.includes("gap-y-2"));
+});
+
+test("SCpage-template-4 AC2 base bento track can shrink below tile min-content", () => {
+  has(rule(baseCss(bento), ".bento"), "grid-template-columns: minmax(0, 1fr)");
+});
+
+test("SCpage-template-5 AC2 bento keeps its 768px and 1024px tracks", () => {
+  has(
+    rule(mediaCss(bento, 768), ".bento"),
+    "grid-template-columns: repeat(2, minmax(0, 1fr))",
+  );
+  has(
+    rule(mediaCss(bento, 1024), ".bento"),
+    "grid-template-columns: repeat(6, minmax(0, 1fr))",
+  );
 });
