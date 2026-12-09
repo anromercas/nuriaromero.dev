@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -124,12 +130,48 @@ test("reference seed files are passed as seeds", () => {
       version: 1,
       blog: "danillamazares",
       date: DATE,
-      posts: [],
+      posts: [
+        {
+          title: "Cómo elegir palabras clave locales",
+          url: "https://danillamazares.com/blog/palabras-clave-locales/",
+          keyword: "palabras clave locales sin medir",
+        },
+      ],
     }),
   );
   const result = weekly(ws, { args: ["--dry-run"] });
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /ref-danillamazares\.json/);
+  assert.match(result.stdout, /Semillas de blogs de referencia/);
+  assert.match(
+    result.stdout,
+    /\| Cómo elegir palabras clave locales \| https:\/\/danillamazares\.com\/blog\/palabras-clave-locales\/ \| pendiente de medir \|/,
+  );
+});
+
+test("it runs from a folder whose path has spaces", () => {
+  const ws = workspace();
+  const linked = join(mkdtempSync(join(tmpdir(), "ideas weekly ")), "repo dir");
+  symlinkSync(root, linked);
+  const result = spawnSync(
+    "node",
+    [
+      "--preserve-symlinks-main",
+      join(linked, "scripts", "blog-ideas-weekly.mjs"),
+      "--queue",
+      ws.queue,
+      "--posts",
+      ws.posts,
+      "--dry-run",
+    ],
+    {
+      cwd: ws.dir,
+      encoding: "utf8",
+      env: { ...process.env, SEO_RUN_DATE: DATE, SEO_EXPORTS_DIR: ws.exports },
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^### Ideas para el blog \(2026-11-23\)/m);
 });
 
 test("it needs the run date and the exports folder", () => {
