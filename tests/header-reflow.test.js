@@ -37,6 +37,14 @@ test("AC1 menu button keeps its touch target and does not shrink", () => {
     assert.ok(cls.includes(c), c);
 });
 
+test("AC1 header and nav overflow only to the right (safe centering)", () => {
+  for (const re of [/<header class="([^"]*)"/, /<nav class="([^"]*)"/]) {
+    const cls = classes(re);
+    assert.ok(cls.includes("[justify-content:safe_center]"), String(re));
+    assert.ok(cls.includes("justify-center"), String(re));
+  }
+});
+
 test("AC1 logo link does not shrink from md up", () => {
   const cls = classes(/<a href="\/" class="([^"]*)"/);
   assert.ok(cls.includes("md:shrink-0"));
