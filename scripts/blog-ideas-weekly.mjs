@@ -13,6 +13,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { normaliseKeywordData } from "./lib/keyword-data.mjs";
 
 const MARKER = "client-questions.json";
@@ -79,7 +80,7 @@ const result = spawnSync(
     ...seeds.flatMap((s) => ["--seeds", s]),
     ...files,
   ],
-  { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
+  { encoding: "utf8", cwd: fileURLToPath(new URL("..", import.meta.url)) },
 );
 // seo-post-run.mjs wraps this output in its own "## Post-run: ..." section and
 // finds where that section ends by the next level-2 heading; a "## " line here
