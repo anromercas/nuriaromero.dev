@@ -163,6 +163,17 @@ test("SCpage-template-9 AC3 listing name and category break long words", () => {
   has(rule(base, ".category"), "overflow-wrap: break-word");
 });
 
+test("SCpage-template-6 SCpage-template-9 AC3 listing checklist and hours row shrink and break long words", () => {
+  const base = baseCss(listing);
+  has(rule(base, ".checks"), "grid-template-columns: minmax(0, 1fr)");
+  const li = rule(base, ".checks li");
+  has(li, "min-width: 0");
+  has(li, "overflow-wrap: anywhere");
+  const span = rule(base, ".row span");
+  has(span, "min-width: 0");
+  has(span, "overflow-wrap: anywhere");
+});
+
 test("SCpage-template-7 SCpage-template-9 AC3 related pills are at most the row width and break inside", () => {
   const a = rule(baseCss(related), "a");
   has(a, "overflow-wrap: anywhere");
