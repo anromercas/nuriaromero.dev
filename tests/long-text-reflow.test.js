@@ -29,3 +29,11 @@ test("SCcontact-page-1 SCcontact-page-2 SCcontact-page-3 AC2 AC4 only the mailto
   assert.match(li[1], /class=\{textLink\}/);
   assert.doesNotMatch(li[1], /overflow-wrap/);
 });
+
+test("SCblog-post-layout-1 SCblog-post-layout-2 SCblog-post-layout-3 AC3 AC6 the .post-title rule breaks a word wider than the column without hyphens", async () => {
+  const src = await read("../src/layouts/BlogPostLayout.astro");
+  const m = src.match(/\.post-title\s*\{([^}]*)\}/);
+  assert.ok(m, "no .post-title rule");
+  assert.match(m[1], /overflow-wrap:\s*break-word/);
+  assert.doesNotMatch(m[1], /hyphens/);
+});
