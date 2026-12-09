@@ -83,3 +83,31 @@ test("SCpage-template-1 SCpage-template-3 AC1 AC2 one template.css rule breaks w
   assert.doesNotMatch(body, /anywhere/);
   assert.doesNotMatch(templateCss, /overflow-wrap:\s*anywhere/);
 });
+
+const pageUpdated = await read("src/components/PageUpdated.astro");
+const booking = await read("src/components/BookingButton.astro");
+
+test("SCpage-template-5 SCpage-template-7 AC1 the update date does not force one line", () => {
+  assert.doesNotMatch(pageUpdated, /white-space:\s*nowrap/);
+  assert.doesNotMatch(pageUpdated, /nowrap/);
+});
+
+test("SCpage-template-6 SCpage-template-7 AC1 the booking button base class can wrap inside its container", () => {
+  const m = booking.match(/const baseClass =\s*"([^"]*)"/);
+  assert.ok(m, "baseClass found");
+  const cls = m[1].split(/\s+/);
+  for (const c of ["inline-flex", "flex-wrap", "max-w-full", "text-center"]) {
+    assert.ok(cls.includes(c), `baseClass has ${c}`);
+  }
+});
+
+test("SCpage-template-7 AC2 the booking button keeps its default label markup and aria-label", () => {
+  assert.ok(
+    booking.includes(
+      'Reserva una <span class="booking-first-word">primera </span>sesión',
+    ),
+  );
+  assert.ok(booking.includes('aria-label="Reserva una primera sesión"'));
+  assert.ok(booking.includes('target="_blank"'));
+  assert.ok(booking.includes('rel="noopener noreferrer"'));
+});
