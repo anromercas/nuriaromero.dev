@@ -203,7 +203,7 @@ test("the single plan is built from inteligenciaArtificial.pricing", () => {
 
 test("services.ts holds the AI price in one constant", () => {
   const services = read("src/data/services.ts");
-  assert.match(services, /^const AI_FROM = "399 €"$/m);
+  assert.match(services, /^export const AI_FROM = "399 €"$/m);
   assert.match(services, /^\s*from: AI_FROM,?$/m);
   const block = services.slice(
     services.indexOf("export const inteligenciaArtificial"),
@@ -264,7 +264,7 @@ test("intent signals stay as they were", () => {
   assert.equal(hero.h1, "Inteligencia artificial para empresas en Sevilla");
   assert.equal(
     seo.title,
-    "Inteligencia artificial para empresas en Sevilla | Chatbots",
+    "Inteligencia artificial para empresas en Sevilla desde 399 €",
   );
   assert.ok(seo.description.includes("chatbots que atienden clientes"));
 });

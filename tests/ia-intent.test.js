@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 
@@ -21,14 +22,25 @@ const worksTerm = (text) => {
   );
 };
 
-test("title works inteligencia artificial para empresas sevilla and stays within 65 chars", () => {
+test("AC1 AC3 SCai-page-1 title works inteligencia artificial para empresas sevilla and stays within 65 chars", () => {
   const { title } = inteligenciaArtificial.seo;
   assert.equal(
     title,
-    "Inteligencia artificial para empresas en Sevilla | Chatbots",
+    "Inteligencia artificial para empresas en Sevilla desde 399 €",
   );
   assert.ok(worksTerm(title), title);
   assert.ok(title.length <= 65, `${title.length} chars`);
+});
+
+test("AC2 SCai-page-3 title source interpolates AI_FROM", async () => {
+  const src = await readFile(
+    new URL("../src/data/services.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    src,
+    /title: `Inteligencia artificial para empresas en Sevilla desde \$\{AI_FROM\}`/,
+  );
 });
 
 test("H1 works the term and keeps the word budget at 6 words", () => {
