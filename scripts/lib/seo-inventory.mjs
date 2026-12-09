@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 // Pure helpers for the URL inventory (NRD-22). Dependency-free: regex parsing
 // over built HTML, same approach as scripts/check-seo-06.mjs and check-seo-07.mjs.
 
@@ -220,14 +221,37 @@ export function fromInspectExport(json) {
  * @returns {{ window: { start: string, end: string } | null, totals: Map<string, { clicks: number, impressions: number, position: number }> }}
  */
 export function fromGscPageExport(json) {
-  const totals = new Map();
+  const acc = new Map();
+  let rowCount = 0;
+  let impressions = 0;
+  let clicks = 0;
   for (const r of json.rows ?? []) {
     const url = r.page ?? r.keys?.[0];
     if (!url) continue;
-    totals.set(toPath(url), {
-      clicks: r.clicks,
-      impressions: r.impressions,
-      position: r.position,
+    const path = toPath(url);
+    const cur = acc.get(path) ?? {
+      clicks: 0,
+      impressions: 0,
+      weighted: 0,
+      posSum: 0,
+      n: 0,
+    };
+    cur.clicks += r.clicks;
+    cur.impressions += r.impressions;
+    cur.weighted += r.position * r.impressions;
+    cur.posSum += r.position;
+    cur.n += 1;
+    acc.set(path, cur);
+    rowCount += 1;
+    impressions += r.impressions;
+    clicks += r.clicks;
+  }
+  const totals = new Map();
+  for (const [path, c] of acc) {
+    totals.set(path, {
+      clicks: c.clicks,
+      impressions: c.impressions,
+      position: c.impressions > 0 ? c.weighted / c.impressions : c.posSum / c.n,
     });
   }
   const range = json.date_range;
@@ -237,7 +261,45 @@ export function fromGscPageExport(json) {
         ? { start: range.start, end: range.end }
         : null,
     totals,
+    rowCount,
+    impressions,
+    clicks,
   };
+}
+
+/**
+ * Splits the page totals into those matching a sitemap path (the table) and
+ * those that do not, so table + unmatched equals the export headline.
+ */
+export function reconcileGscPages(totals, paths) {
+  const inSitemap = new Set(paths);
+  const table = { impressions: 0, clicks: 0 };
+  const unmatched = [];
+  for (const [path, t] of totals) {
+    if (inSitemap.has(path)) {
+      table.impressions += t.impressions;
+      table.clicks += t.clicks;
+    } else {
+      unmatched.push({ path, impressions: t.impressions, clicks: t.clicks });
+    }
+  }
+  return { table, unmatched };
+}
+
+/** Short HEAD sha of the repo at `cwd`, `-dirty` when the tree has changes, `N/D` outside a repo. */
+export function gitCommitLabel(cwd) {
+  try {
+    const run = (...args) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        stdio: "pipe",
+      }).trim();
+    const sha = run("rev-parse", "--short", "HEAD");
+    return run("status", "--porcelain") ? `${sha}-dirty` : sha;
+  } catch {
+    return "N/D";
+  }
 }
 
 /** @returns {Set<string>} paths of the build that are absent from the production sitemap */

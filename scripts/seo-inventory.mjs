@@ -5,7 +5,6 @@
 // Usage: pnpm build && pnpm seo:inventory [--gsc <file>] [--gsc-pages <file>]
 //   [--inspect <file>] [--prod-sitemap <file>] [--json]
 import { readFileSync, existsSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   parseSitemapPaths,
@@ -17,6 +16,8 @@ import {
   fromInspectExport,
   fromGscPageExport,
   notInProduction,
+  reconcileGscPages,
+  gitCommitLabel,
 } from "./lib/seo-inventory.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -64,14 +65,17 @@ const gscPages = gscPagesFile
   : null;
 
 const prodFile = arg("--prod-sitemap");
-const missingInProd = prodFile
-  ? notInProduction(paths, readFileSync(prodFile, "utf8"), origin)
-  : null;
-
-const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
-  cwd: fileURLToPath(root),
-  encoding: "utf8",
-}).trim();
+let missingInProd = null;
+if (prodFile) {
+  const prodXml = readFileSync(prodFile, "utf8");
+  if (parseSitemapPaths(prodXml, origin).length === 0) {
+    console.error(
+      `The production sitemap ${prodFile} has no URLs: refusing to mark every URL as unpublished.`,
+    );
+    process.exit(1);
+  }
+  missingInProd = notInProduction(paths, prodXml, origin);
+}
 
 const rows = paths.map((path) => {
   const p = pages.get(path);
@@ -109,6 +113,10 @@ const rows = paths.map((path) => {
 });
 
 const extra = Boolean(gscPages || prodFile);
+const commit = extra ? gitCommitLabel(fileURLToPath(root)) : null;
+const reconciliation = gscPages
+  ? reconcileGscPages(gscPages.totals, paths)
+  : null;
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify(rows, null, 2));
 } else {
@@ -118,6 +126,21 @@ if (process.argv.includes("--json")) {
       console.log(
         `GSC window: ${gscPages.window.start} to ${gscPages.window.end}`,
       );
+    }
+    if (reconciliation) {
+      console.log(
+        `GSC export: ${gscPages.rowCount} rows, ${gscPages.impressions} impressions, ${gscPages.clicks} clicks`,
+      );
+      console.log(
+        `Table total: ${reconciliation.table.impressions} impressions, ${reconciliation.table.clicks} clicks`,
+      );
+      if (reconciliation.unmatched.length > 0) {
+        console.log(
+          `Not in the sitemap: ${reconciliation.unmatched
+            .map((u) => `${u.path} (${u.impressions} imp, ${u.clicks} clicks)`)
+            .join(", ")}`,
+        );
+      }
     }
     console.log("");
   }

@@ -1,4 +1,8 @@
 import test from "node:test";
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   parseSitemapPaths,
@@ -11,6 +15,8 @@ import {
   fromInspectExport,
   fromGscPageExport,
   notInProduction,
+  reconcileGscPages,
+  gitCommitLabel,
 } from "../scripts/lib/seo-inventory.mjs";
 
 const intents = await import(
@@ -278,4 +284,178 @@ test("notInProduction returns paths missing from the production sitemap (NRD-452
   const xml = `<urlset><url><loc>https://nuriaromero.dev/</loc></url><url><loc>https://nuriaromero.dev/a</loc></url></urlset>`;
   const missing = notInProduction(["/", "/a/", "/new/"], xml);
   assert.deepEqual([...missing], ["/new/"]);
+});
+
+test("SC1: fromGscPageExport sums rows that normalise to the same path and reports the headline", () => {
+  const out = fromGscPageExport({
+    rows: [
+      {
+        page: "https://nuriaromero.dev/x",
+        clicks: 1,
+        impressions: 10,
+        position: 10,
+      },
+      {
+        page: "https://nuriaromero.dev/x/",
+        clicks: 2,
+        impressions: 30,
+        position: 20,
+      },
+      {
+        page: "https://nuriaromero.dev/out/",
+        clicks: 0,
+        impressions: 5,
+        position: 3,
+      },
+    ],
+  });
+  assert.deepEqual(out.totals.get("/x/"), {
+    clicks: 3,
+    impressions: 40,
+    position: 17.5,
+  });
+  assert.equal(out.rowCount, 3);
+  assert.equal(out.impressions, 45);
+  assert.equal(out.clicks, 3);
+});
+
+test("SC1: reconcileGscPages lists export rows matching no sitemap path so table + listed = headline", () => {
+  const out = fromGscPageExport({
+    rows: [
+      {
+        page: "https://nuriaromero.dev/a/",
+        clicks: 1,
+        impressions: 10,
+        position: 2,
+      },
+      {
+        page: "https://nuriaromero.dev/gone/",
+        clicks: 1,
+        impressions: 7,
+        position: 9,
+      },
+    ],
+  });
+  const rec = reconcileGscPages(out.totals, ["/a/", "/b/"]);
+  assert.deepEqual(rec.table, { impressions: 10, clicks: 1 });
+  assert.deepEqual(rec.unmatched, [
+    { path: "/gone/", impressions: 7, clicks: 1 },
+  ]);
+  assert.equal(
+    rec.table.impressions + rec.unmatched[0].impressions,
+    out.impressions,
+  );
+});
+
+test("gitCommitLabel marks a dirty tree and returns N/D outside a repository", () => {
+  const dir = mkdtempSync(join(tmpdir(), "nrd452-git-"));
+  assert.equal(gitCommitLabel(dir), "N/D");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, stdio: "pipe" });
+  git("init", "-q");
+  git(
+    "-c",
+    "user.name=t",
+    "-c",
+    "user.email=t@t",
+    "commit",
+    "-q",
+    "--allow-empty",
+    "-m",
+    "x",
+  );
+  assert.match(gitCommitLabel(dir), /^[0-9a-f]{7,}$/);
+  writeFileSync(join(dir, "f.txt"), "1");
+  assert.match(gitCommitLabel(dir), /^[0-9a-f]{7,}-dirty$/);
+});
+
+function makeCliRoot() {
+  const root = mkdtempSync(join(tmpdir(), "nrd452-cli-"));
+  for (const f of [
+    "scripts/seo-inventory.mjs",
+    "scripts/lib/seo-inventory.mjs",
+    "src/data/seo-intents.ts",
+  ]) {
+    mkdirSync(join(root, f, ".."), { recursive: true });
+    copyFileSync(new URL("../" + f, import.meta.url), join(root, f));
+  }
+  writeFileSync(join(root, "package.json"), '{"type":"module"}');
+  mkdirSync(join(root, "dist/a"), { recursive: true });
+  const sm = (paths) =>
+    "<urlset>" +
+    paths
+      .map((p) => "<url><loc>https://nuriaromero.dev" + p + "</loc></url>")
+      .join("") +
+    "</urlset>";
+  writeFileSync(join(root, "dist/sitemap-0.xml"), sm(["/", "/a/"]));
+  const page = (t) =>
+    "<html><head><title>" +
+    t +
+    '</title><link rel="canonical" href="https://nuriaromero.dev/"></head><body><main><h1>' +
+    t +
+    "</h1><p>hola</p></main></body></html>";
+  writeFileSync(join(root, "dist/index.html"), page("Home"));
+  writeFileSync(join(root, "dist/a/index.html"), page("A"));
+  return { root, sm };
+}
+const run = (root, ...args) =>
+  execFileSync("node", [join(root, "scripts/seo-inventory.mjs"), ...args], {
+    cwd: root,
+    encoding: "utf8",
+    stdio: "pipe",
+  });
+
+test("CLI without the new flags prints no build commit and no new columns", () => {
+  const { root } = makeCliRoot();
+  const out = run(root);
+  assert.doesNotMatch(out, /Build commit/);
+  assert.doesNotMatch(out, /Totals \(imp/);
+  assert.doesNotMatch(out, /\| Prod \|/);
+});
+
+test("SC1: CLI with --gsc-pages and --prod-sitemap prints commit, window, reconciliation and columns", () => {
+  const { root, sm } = makeCliRoot();
+  writeFileSync(
+    join(root, "pages.json"),
+    JSON.stringify({
+      date_range: { start: "2026-11-09", end: "2026-12-06" },
+      rows: [
+        {
+          page: "https://nuriaromero.dev/",
+          clicks: 1,
+          impressions: 10,
+          position: 2,
+        },
+        {
+          page: "https://nuriaromero.dev/gone/",
+          clicks: 1,
+          impressions: 7,
+          position: 9,
+        },
+      ],
+    }),
+  );
+  writeFileSync(join(root, "prod.xml"), sm(["/"]));
+  const out = run(
+    root,
+    "--gsc-pages",
+    join(root, "pages.json"),
+    "--prod-sitemap",
+    join(root, "prod.xml"),
+  );
+  assert.match(out, /Build commit: N\/D/);
+  assert.match(out, /GSC window: 2026-11-09 to 2026-12-06/);
+  assert.match(out, /GSC export: 2 rows, 17 impressions, 2 clicks/);
+  assert.match(out, /Table total: 10 impressions, 1 clicks/);
+  assert.match(out, /Not in the sitemap: \/gone\/ \(7 imp, 1 clicks\)/);
+  assert.match(out, /Totals \(imp \/ clicks \/ pos\)/);
+  assert.match(out, /no publicada/);
+});
+
+test("CLI exits with an error when the production sitemap has no URLs (NRD-452)", () => {
+  const { root } = makeCliRoot();
+  writeFileSync(join(root, "prod.xml"), "<urlset></urlset>");
+  assert.throws(
+    () => run(root, "--prod-sitemap", join(root, "prod.xml")),
+    /production sitemap/,
+  );
 });
