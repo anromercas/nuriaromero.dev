@@ -13,11 +13,13 @@ import SeoLocalRelated from "@/components/seo-local/SeoLocalRelated.astro";
 import SeoLocalClosing from "@/components/seo-local/SeoLocalClosing.astro";
 import SeoLocalNap from "@/components/seo-local/SeoLocalNap.astro";
 import SeoLocalPlans from "@/components/seo-local/SeoLocalPlans.astro";
+import SeoLocalZones from "@/components/seo-local/SeoLocalZones.astro";
 import WebMock from "@/components/diseno-web/WebMock.astro";
 import WebTileArt from "@/components/diseno-web/WebTileArt.astro";
 import { disenoWeb, tierFrom } from "@/data/services";
 import { internalLinksBySource } from "@/data/internal-links";
 import { SITE_PROOF } from "@/data/site";
+import { SERVICE_ZONES } from "@/data/service-zones";
 import { getGoogleReviews } from "@/lib/google-reviews";
 
 const reviewsData = await getGoogleReviews();
@@ -31,6 +33,63 @@ const tiles = [
   { area: "e", kind: "dominio", layout: "stack" },
   { area: "f", kind: "soporte", layout: "row" },
 ] as const;
+
+const startingPoints = [
+  {
+    lead: "Todavía no tienes web.",
+    text: "Tus clientes te buscan en Google y solo encuentran tu ficha o a la competencia. Una landing de una página basta para empezar: qué haces, dónde estás y cómo escribirte.",
+  },
+  {
+    lead: "Tienes web, pero no te llega nadie por ella.",
+    text: "Suele pasar cuando carga lenta en el móvil, no responde a lo que buscan tus clientes o nunca se dio de alta en Google. Antes de proponerte nada, miro por qué no funciona.",
+  },
+  {
+    lead: "Tu web está en una plataforma que no controlas.",
+    text: "Si el dominio o el hosting están a nombre de otra persona, o pagas una cuota por una web que no puedes llevarte, la nueva queda a tu nombre desde el primer día.",
+  },
+];
+
+const programmerItems = [
+  {
+    lead: "Rápida en el móvil.",
+    text: "Cuido el peso de las imágenes y del código para que la web cargue rápido con datos móviles, que es como suelen abrirla tus clientes. Google mide esa experiencia con las Core Web Vitals.",
+  },
+  {
+    lead: "SEO local desde el primer día.",
+    text: "Cada página lleva su título, su descripción y sus encabezados pensados para lo que buscan tus clientes en Sevilla, y los datos de tu negocio marcados para que Google los entienda.",
+  },
+  {
+    lead: "Sin plantillas pesadas.",
+    text: "Una plantilla trae funciones que no usas y que hacen la web más lenta. Programo solo lo que tu negocio necesita, con tu marca y tus textos.",
+  },
+  {
+    lead: "La web es tuya.",
+    text: "Dominio, hosting y accesos quedan a tu nombre. Si un día quieres cambiar de profesional, te llevas tu web.",
+  },
+];
+
+const webTypes = [
+  {
+    lead: "Landing de una página.",
+    text: `Para estar en Google con lo esencial: tus servicios, tu zona, tus datos de contacto y un botón de WhatsApp. Desde ${tierFrom(disenoWeb, "Landing de una página")}.`,
+  },
+  {
+    lead: "Web completa de hasta 5 páginas.",
+    text: `Para negocios con varios servicios: cada uno tiene su propia página y así apareces en más búsquedas. Desde ${tierFrom(disenoWeb, "Web completa (hasta 5 páginas)")}.`,
+  },
+  {
+    lead: "Web con reservas.",
+    text: "Para locales y servicios que trabajan con fechas o citas, como la web de reservas de Arkady Celebraciones. Se presupuesta según lo que necesites gestionar.",
+  },
+  {
+    lead: "Tienda online.",
+    text: "Para vender tus productos por internet, con su propia página, su alcance y su precio.",
+  },
+  {
+    lead: "Rediseño de tu web actual.",
+    text: "Si tu web se ha quedado anticuada, lenta o no te trae contactos, la rehago conservando lo que ya funciona.",
+  },
+];
 
 const agenciaItems = [
   {
@@ -80,6 +139,19 @@ const proofItems = [
     <ProofStrip items={proofItems} />
   </Fragment>
   <Fragment slot="benefits">
+    <SectionContainer>
+      <SeoLocalAgencia
+        id="punto-de-partida"
+        headingId="partida-title"
+        keyword="¿Tu web actual no te trae clientes, o todavía no tienes una?"
+        title={{
+          text: "Tres puntos de partida habituales",
+          accent: "puntos de partida",
+        }}
+        answer="Empiezo desde donde estés: sin web, con una web que no aparece en Google o no se ve bien en el móvil, o con una página en una plataforma que no es tuya."
+        items={startingPoints}
+      />
+    </SectionContainer>
     <SectionContainer id="que-incluye">
       <ReviewBento
         headingId="que-incluye-title"
@@ -102,6 +174,19 @@ const proofItems = [
         ))}
       </ReviewBento>
     </SectionContainer>
+    <SectionContainer>
+      <SeoLocalAgencia
+        id="hecha-por-programadora"
+        headingId="programadora-title"
+        keyword="Diseño web en Sevilla hecho por una programadora, no con plantillas"
+        title={{
+          text: "Lo que no se ve también cuenta",
+          accent: "no se ve",
+        }}
+        answer="Diseño y programo yo cada web, así que cuido lo que Google mide: que cargue rápido en el móvil, que el código esté limpio y que cada página responda a las búsquedas de tu zona."
+        items={programmerItems}
+      />
+    </SectionContainer>
   </Fragment>
   <Fragment slot="process">
     <div class="band">
@@ -118,13 +203,35 @@ const proofItems = [
           steps={disenoWeb.process}
         >
           <Fragment slot="byline">
-            Soy Nuria Romero, <a href="/">desarrolladora web en Sevilla</a>.
+            Soy Nuria Romero, <a href="/">desarrolladora web en Sevilla</a> con
+            más de 10 años de experiencia. Puedes conocer mi trayectoria en
+            <a href="/sobre-mi/">sobre mí</a>.
           </Fragment>
         </SeoLocalProcess>
       </SectionContainer>
     </div>
   </Fragment>
   <Fragment slot="before-pricing">
+    <SectionContainer>
+      <SeoLocalAgencia
+        id="tipos-de-web"
+        headingId="tipos-title"
+        keyword="Tipos de páginas web que diseño en Sevilla"
+        title={{ text: "Qué web necesita tu negocio", accent: "tu negocio" }}
+        answer="Para un negocio local suele bastar una landing o una web completa de hasta 5 páginas; si vendes productos o gestionas reservas, hay opciones con su propio alcance y precio."
+        items={webTypes}
+        link={{
+          label: "Ver la tienda online",
+          href: "/tienda-online-sevilla/",
+        }}
+      />
+    </SectionContainer>
+    {/*
+      OWNER-GAP (2026-12-09): this proof block shows one Google review and two
+      projects. When the Business Profile is verified, collect real reviews; add
+      more projects (problem, what was done, real result, screenshot, client
+      permission) as they exist. Never add invented reviews or results.
+    */}
     <SectionContainer id="trabajo-real">
       <RealProof
         headingId="prueba-title"
@@ -139,7 +246,7 @@ const proofItems = [
       <SeoLocalAgencia
         id="freelance-estudio-o-agencia"
         headingId="freelance-title"
-        keyword="¿Freelance, estudio o agencia?"
+        keyword="¿Diseñador web freelance, estudio o agencia?"
         title={{
           text: "Tres maneras de encargar tu web",
           accent: "encargar tu web",
@@ -147,6 +254,18 @@ const proofItems = [
         answer="Para una web clara y rápida suele bastar una freelance; un estudio o una agencia compensa si además necesitas campañas, redes o vídeo."
         items={agenciaItems}
         link={{ label: "Ver los planes y precios", href: "#precios" }}
+      />
+    </SectionContainer>
+    <SectionContainer id="zonas-sevilla">
+      <SeoLocalZones
+        headingId="zonas-title"
+        keyword="Diseño web en Sevilla capital y alrededores"
+        title={{
+          text: "Webs para negocios cerca de ti",
+          accent: "cerca de ti",
+        }}
+        answer="Diseño webs para negocios de Sevilla capital y de los municipios a unos 20 km de La Rinconada, con las búsquedas que hacen tus clientes en tu zona."
+        zones={SERVICE_ZONES}
       />
     </SectionContainer>
   </Fragment>
