@@ -1,6 +1,6 @@
 ## 1. Preferred source link in the post layout
 
-- [ ] 1.1 [NRD-499 app] Export `preferredSourceUrl` from `src/data/site.ts` and render the marked `data-preferred-source` link inside `<article>` right after `[data-post-body]` in `BlogPostLayout.astro` (new tab, `noopener noreferrer`, `sr-only` notice, `tpl-link`, UI spec styles); tests: `tests/blog-post-template.test.js` link source and built-post assertions and `tests/analytics-consent.test.js` null event first (RED), then `node --test tests/*.test.js`, `pnpm build`
+- [x] 1.1 [NRD-499 app] Export `preferredSourceUrl` from `src/data/site.ts` and render the marked `data-preferred-source` link inside `<article>` right after `[data-post-body]` in `BlogPostLayout.astro` (new tab, `noopener noreferrer`, `sr-only` notice, `tpl-link`, UI spec styles); tests: `tests/blog-post-template.test.js` link source and built-post assertions and `tests/analytics-consent.test.js` null event first (RED), then `node --test tests/*.test.js`, `pnpm build`
 
 ## 2. Build guard
 
