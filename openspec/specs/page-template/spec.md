@@ -322,7 +322,7 @@ Below 768 px the template hero and closing SHALL use one explicit `minmax(0, 1fr
 
 ### Requirement: The update date and the booking button wrap inside the viewport
 
-The update date (`PageUpdated`) SHALL NOT force its label onto one line, and the booking button (`BookingButton`) SHALL be able to wrap its label onto several lines inside a width no larger than its container, keeping its markup, visible label and `aria-label`. At 100 % text, where both fit, they SHALL render as before.
+The update date (`PageUpdated`) SHALL NOT force its label onto one line, and the booking button (`BookingButton`) SHALL be able to wrap its label onto several lines inside a width no larger than its container, keeping its markup, visible label and `aria-label`. Below 768 px the default label SHALL be one box that wraps between its words, so the icon and every word stay inside the button. At 100 % text, where both fit, they SHALL render as before.
 
 #### Scenario: Update date at 320 and 375 px with text at 200 %
 
@@ -337,5 +337,11 @@ The update date (`PageUpdated`) SHALL NOT force its label onto one line, and the
 #### Scenario: Source rules pin the wrapping
 
 - **WHEN** the template reflow test reads `PageUpdated.astro` and `BookingButton.astro`
-- **THEN** `PageUpdated.astro` has no `white-space: nowrap`, the booking button base class contains `inline-flex` and `max-w-full` and contains neither `flex-wrap` nor `text-center`, so at 100 % text the icon and the label share one flex line as before, and the default label markup `Reserva una <span class="booking-first-word">primera </span>sesión` and `aria-label="Reserva una primera sesión"` are unchanged
+- **THEN** `PageUpdated.astro` has no `white-space: nowrap`, the booking button base class contains `inline-flex` and `max-w-full` and contains neither `flex-wrap` nor `text-center`, so at 100 % text the icon and the label share one flex line as before; the default label is wrapped in `<span class="booking-label inline-flex flex-wrap justify-center gap-x-2 md:contents">`, without `min-w-0` or `text-center`, and the default label markup `Reserva una <span class="booking-first-word">primera </span>sesión` and `aria-label="Reserva una primera sesión"` are unchanged
 - **AND** the test fails on the sources before this change
+
+#### Scenario: Booking label stays inside the button with text at 200 %
+
+- **WHEN** QA opens any public page at 375 px with text at 200 % and measures the content rectangles of every "Reserva una primera sesión" button
+- **THEN** the icon and every word of the label lie inside the button and the viewport, on several centred lines if needed, and no word is cut
+- **AND** at 1280 and 375 px with text at 100 % each button keeps its position, width and height from before the change

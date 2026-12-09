@@ -115,6 +115,27 @@ test("SCpage-template-7 AC2 the booking button keeps its default label markup an
   assert.ok(booking.includes('rel="noopener noreferrer"'));
 });
 
+test("SCpage-template-7 SCpage-template-8 AC1 AC2 the default booking label is one wrapping box below 768 px", () => {
+  const m = booking.match(
+    /<span class="([^"]*)">\s*Reserva una <span class="booking-first-word">primera <\/span>sesión\s*<\/span>/,
+  );
+  assert.ok(m, "default label is wrapped in a span");
+  const classes = m[1].split(/\s+/);
+  for (const c of [
+    "booking-label",
+    "inline-flex",
+    "flex-wrap",
+    "justify-center",
+    "gap-x-2",
+    "md:contents",
+  ]) {
+    assert.ok(classes.includes(c), `label span has ${c}`);
+  }
+  assert.ok(!classes.includes("min-w-0"));
+  assert.ok(!classes.includes("text-center"));
+  assert.match(booking, /aria-hidden="true" \/>\s*\{label\}/);
+});
+
 const faq = await read("src/components/seo-local/SeoLocalFaq.astro");
 const plans = await read("src/components/seo-local/SeoLocalPlans.astro");
 
@@ -139,7 +160,10 @@ test("SCpage-template-6 AC1 base .faq and .plan-list are one minmax(0, 1fr) colu
   assert.match(plan, /min-width:\s*0/);
   assert.match(plan, /overflow-wrap:\s*break-word/);
   const narrow = p.media.find((m) => m.query.includes("(max-width: 767px)"));
-  assert.match(ruleBody(narrow.body, ".plan-cta") ?? "", /align-self:\s*stretch/);
+  assert.match(
+    ruleBody(narrow.body, ".plan-cta") ?? "",
+    /align-self:\s*stretch/,
+  );
   assert.doesNotMatch(ruleBody(p.base, ".plan-cta") ?? "", /align-self/);
   const tablet = p.media.find((m) => m.query.includes("(min-width: 768px)"));
   assert.match(
@@ -148,7 +172,8 @@ test("SCpage-template-6 AC1 base .faq and .plan-list are one minmax(0, 1fr) colu
   );
   const desktop = p.media.find((m) => m.query.includes("1024px"));
   assert.match(
-    ruleBody(desktop.body, ".plan-list:has(> .plan:nth-child(3):last-child)") ?? "",
+    ruleBody(desktop.body, ".plan-list:has(> .plan:nth-child(3):last-child)") ??
+      "",
     /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
   );
 });
