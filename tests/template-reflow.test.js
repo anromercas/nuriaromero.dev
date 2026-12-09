@@ -114,3 +114,41 @@ test("SCpage-template-7 AC2 the booking button keeps its default label markup an
   assert.ok(booking.includes('target="_blank"'));
   assert.ok(booking.includes('rel="noopener noreferrer"'));
 });
+
+const faq = await read("src/components/seo-local/SeoLocalFaq.astro");
+const plans = await read("src/components/seo-local/SeoLocalPlans.astro");
+
+test("SCpage-template-6 AC1 base .faq and .plan-list are one minmax(0, 1fr) column, .plan can shrink and break words, and the wider rules keep their tracks", () => {
+  const f = split(style(faq));
+  assert.match(
+    ruleBody(f.base, ".faq") ?? "",
+    /grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+  );
+  const faqWide = f.media.find((m) => m.query.includes("1024px"));
+  assert.match(
+    ruleBody(faqWide.body, ".faq") ?? "",
+    /grid-template-columns:\s*minmax\(0,\s*0\.8fr\)\s+minmax\(0,\s*1\.2fr\)/,
+  );
+
+  const p = split(style(plans));
+  assert.match(
+    ruleBody(p.base, ".plan-list") ?? "",
+    /grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+  );
+  const plan = ruleBody(p.base, ".plan") ?? "";
+  assert.match(plan, /min-width:\s*0/);
+  assert.match(plan, /overflow-wrap:\s*break-word/);
+  const narrow = p.media.find((m) => m.query.includes("(max-width: 767px)"));
+  assert.match(ruleBody(narrow.body, ".plan-cta") ?? "", /align-self:\s*stretch/);
+  assert.doesNotMatch(ruleBody(p.base, ".plan-cta") ?? "", /align-self/);
+  const tablet = p.media.find((m) => m.query.includes("(min-width: 768px)"));
+  assert.match(
+    ruleBody(tablet.body, ".plan-list") ?? "",
+    /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/,
+  );
+  const desktop = p.media.find((m) => m.query.includes("1024px"));
+  assert.match(
+    ruleBody(desktop.body, ".plan-list:has(> .plan:nth-child(3):last-child)") ?? "",
+    /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
+  );
+});
