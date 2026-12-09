@@ -86,6 +86,13 @@
   text-wrap: pretty;
 }
 
+/* A word that cannot fit its line breaks instead of widening the page (text at 200 %). */
+.tpl-kw,
+.tpl-display,
+.tpl-answer {
+  overflow-wrap: break-word;
+}
+
 /* The single serif phrase of a heading. */
 .tpl-accent {
   color: var(--sky-accent);
