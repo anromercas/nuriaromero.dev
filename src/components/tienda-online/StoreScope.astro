@@ -84,6 +84,8 @@ const { includes, quotedSeparately, note } = Astro.props;
 
   .scope-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: break-word;
     gap: 1.5rem 2rem;
   }
 
@@ -97,6 +99,7 @@ const { includes, quotedSeparately, note } = Astro.props;
 
   ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     margin: 0;
     padding: 1rem 0 0;
@@ -110,6 +113,10 @@ const { includes, quotedSeparately, note } = Astro.props;
     color: var(--text-secondary);
     font-size: 0.95rem;
     line-height: 1.5;
+  }
+
+  li > span {
+    min-width: 0;
   }
 
   .mark {

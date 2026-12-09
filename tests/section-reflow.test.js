@@ -11,6 +11,9 @@ const bento = await read("seo-local/ReviewBento.astro");
 const listing = await read("seo-local/ListingMock.astro");
 const related = await read("seo-local/SeoLocalRelated.astro");
 const heading = await read("seo-local/SectionHeading.astro");
+const plans = await read("seo-local/SeoLocalPlans.astro");
+const scope = await read("tienda-online/StoreScope.astro");
+const faq = await read("seo-local/SeoLocalFaq.astro");
 
 // Style block text outside any @media block.
 const baseCss = (src) => {
@@ -163,4 +166,34 @@ test("SCpage-template-8 AC3 the accent phrase stays inside the tpl-display eleme
     heading,
     /<p class:list=\{\["tpl-display", className\]\}>[^\n]*<em class="tpl-accent">[^\n]*<\/em>[^\n]*<\/p>/,
   );
+});
+
+test("SCpage-template-12 AC5 plan head, title, list and item text can shrink inside the card", () => {
+  const base = baseCss(plans);
+  has(rule(base, ".plan-head"), "max-width: 100%");
+  has(rule(base, "h3"), "min-width: 0");
+  has(rule(base, "ul"), "grid-template-columns: minmax(0, 1fr)");
+  has(rule(base, "li > span"), "min-width: 0");
+});
+
+test("SCpage-template-12 AC5 store scope columns and list items can shrink and break", () => {
+  const base = baseCss(scope);
+  const grid = rule(base, ".scope-grid");
+  has(grid, "grid-template-columns: minmax(0, 1fr)");
+  has(grid, "overflow-wrap: break-word");
+  has(rule(base, "ul"), "grid-template-columns: minmax(0, 1fr)");
+  has(rule(base, "li > span"), "min-width: 0");
+});
+
+test("SCpage-template-12 AC5 the 768px store scope keeps its two tracks", () => {
+  has(
+    rule(mediaCss(scope, 768), ".scope-grid"),
+    "grid-template-columns: repeat(2, minmax(0, 1fr))",
+  );
+});
+
+test("SCpage-template-13 AC5 FAQ question shrinks beside the indicator and breaks long words", () => {
+  const q = rule(baseCss(faq), ".question");
+  has(q, "min-width: 0");
+  has(q, "overflow-wrap: break-word");
 });
