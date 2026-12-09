@@ -8,6 +8,9 @@ const read = (p) =>
 const proof = await read("seo-local/RealProof.astro");
 const projects = await read("Projects.astro");
 const bento = await read("seo-local/ReviewBento.astro");
+const listing = await read("seo-local/ListingMock.astro");
+const related = await read("seo-local/SeoLocalRelated.astro");
+const heading = await read("seo-local/SectionHeading.astro");
 
 // Style block text outside any @media block.
 const baseCss = (src) => {
@@ -134,5 +137,30 @@ test("SCpage-template-5 AC2 bento keeps its 768px and 1024px tracks", () => {
   has(
     rule(mediaCss(bento, 1024), ".bento"),
     "grid-template-columns: repeat(6, minmax(0, 1fr))",
+  );
+});
+
+test("SCpage-template-6 AC3 listing body has an explicit column and the rating row wraps", () => {
+  const base = baseCss(listing);
+  has(rule(base, ".body"), "grid-template-columns: minmax(0, 1fr)");
+  has(rule(base, ".rating-row"), "flex-wrap: wrap");
+});
+
+test("SCpage-template-9 AC3 listing name and category break long words", () => {
+  const base = baseCss(listing);
+  has(rule(base, ".name"), "overflow-wrap: break-word");
+  has(rule(base, ".category"), "overflow-wrap: break-word");
+});
+
+test("SCpage-template-7 SCpage-template-9 AC3 related pills are at most the row width and break inside", () => {
+  const a = rule(baseCss(related), "a");
+  has(a, "overflow-wrap: anywhere");
+  has(a, "max-width: 100%");
+});
+
+test("SCpage-template-8 AC3 the accent phrase stays inside the tpl-display element", () => {
+  assert.match(
+    heading,
+    /<p class:list=\{\["tpl-display", className\]\}>[^\n]*<em class="tpl-accent">[^\n]*<\/em>[^\n]*<\/p>/,
   );
 });
