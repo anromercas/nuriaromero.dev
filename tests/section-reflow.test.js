@@ -14,6 +14,7 @@ const heading = await read("seo-local/SectionHeading.astro");
 const plans = await read("seo-local/SeoLocalPlans.astro");
 const scope = await read("tienda-online/StoreScope.astro");
 const faq = await read("seo-local/SeoLocalFaq.astro");
+const hero = await read("seo-local/SeoLocalHero.astro");
 const agencia = await read("seo-local/SeoLocalAgencia.astro");
 const process = await read("seo-local/SeoLocalProcess.astro");
 const tile = await read("seo-local/BentoTile.astro");
@@ -242,4 +243,12 @@ test("SCpage-template-15 AC5 career rows are wrapping flex rows, the role moves 
   has(role, "flex: 1 1 10rem");
   has(role, "min-width: 0");
   has(role, "overflow-wrap: break-word");
+});
+
+test("SCpage-template-16 SCpage-template-17 AC5 hero subtitle breaks a lone long word", () => {
+  has(rule(baseCss(hero), ".hero-subtitle"), "overflow-wrap: break-word");
+});
+
+test("SCpage-template-17 AC5 the base hero keeps its explicit single column", () => {
+  has(rule(baseCss(hero), ".hero"), "grid-template-columns: minmax(0, 1fr)");
 });
