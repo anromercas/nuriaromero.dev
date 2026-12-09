@@ -103,3 +103,18 @@ The comparison (`SeoLocalAgencia`), process (`SeoLocalProcess`), bento tile link
 - **WHEN** the section reflow test reads `SeoLocalAgencia.astro`, `SeoLocalProcess.astro`, `BentoTile.astro` and `src/pages/sobre-mi.astro`
 - **THEN** the base `.agencia` sets `grid-template-columns: minmax(0, 1fr)` and `overflow-wrap: break-word` while the 1024 px rule keeps its two tracks; the base `.process-grid` sets `grid-template-columns: minmax(0, 1fr)` and `overflow-wrap: break-word` and `.steps` sets `grid-template-columns: minmax(0, 1fr)` while the 1024 px rules keep their tracks; `.tile .tile-link` sets `overflow-wrap: break-word`; `.career-list li` sets `flex-wrap: wrap` and `.career-role` sets `min-width: 0` and `overflow-wrap: break-word`
 - **AND** the test fails on the sources before this change
+
+### Requirement: The template hero subtitle stays inside the viewport with text at 200 %
+
+The template hero subtitle (`SeoLocalHero`) SHALL break a word that does not fit its line, so that at 320 and 375 px with text at 200 % it is no wider than the viewport and every word reads in full. At 100 % text the hero SHALL NOT change.
+
+#### Scenario: About page hero subtitle at 320 px
+
+- **WHEN** QA opens `/sobre-mi/` at 320 or 375 px with text at 200 % and runs the reflow sweep
+- **THEN** the page width is no larger than the viewport and the hero subtitle, including the word "automatizaciones", reads in full
+
+#### Scenario: Source rule pins the hero subtitle break
+
+- **WHEN** the section reflow test reads `SeoLocalHero.astro`
+- **THEN** the base `.hero-subtitle` rule sets `overflow-wrap: break-word` (not `anywhere`) and the base `.hero` keeps `grid-template-columns: minmax(0, 1fr)`
+- **AND** the subtitle assertion fails on the sources before this change

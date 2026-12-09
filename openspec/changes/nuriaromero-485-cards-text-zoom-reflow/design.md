@@ -2,7 +2,7 @@
 
 Story [NRD-485](https://nuriaromerodev.atlassian.net/browse/NRD-485), M1 (epic NRD-2), Sprint 33, branch `feat/NRD-485-cards-text-zoom-reflow` cut from `develop` (1f36567). Last of the series NRD-478 → NRD-484 → NRD-485; **blocked by NRD-478 and NRD-484**: development starts after both are merged into `develop` and this branch is updated from it.
 
-**Series and edit surfaces.** This change edits no file of NRD-478 (`template.css`, `SeoLocalHero`, `SeoLocalClosing`, `PageUpdated`, `BookingButton`, `scripts/reflow-sweep.mjs`) or NRD-484 (`LegalLayout`, `contacto.astro`, `BlogPostLayout`). It depends on NRD-478 D1 (break rule on `.tpl-display`, which carries `em.tpl-accent`), NRD-478 D2 (closing grid, the `/404` closing) and the sweep (QA and AC5), and on NRD-484 for the content text that the AC5 whole-page sweep includes.
+**Series and edit surfaces.** This change edits no file of NRD-478 (`template.css`, `SeoLocalHero`, `SeoLocalClosing`, `PageUpdated`, `BookingButton`, `scripts/reflow-sweep.mjs`) or NRD-484 (`LegalLayout`, `contacto.astro`, `BlogPostLayout`), with one exception decided after NRD-478 was merged: the `.hero-subtitle` rule of `SeoLocalHero` (D10). It depends on NRD-478 D1 (break rule on `.tpl-display`, which carries `em.tpl-accent`), NRD-478 D2 (closing grid, the `/404` closing) and the sweep (QA and AC5), and on NRD-484 for the content text that the AC5 whole-page sweep includes.
 
 **Re-measurement note (PO, refinement P4).** The PO asked to re-measure AC3 (`/404`, `/blog/`, `/inteligencia-artificial/`) with NRD-478 done before this design. NRD-478 is not merged yet, so the re-measurement is done by reasoning on NRD-478's design, and repeated in the real browser as the first step of task 1.1: the accent headlines and the `/404` closing are expected to pass with NRD-478 alone (D7), which is why they get no code here. If they pass, the PO may review the points (size note in the tracker summary).
 
@@ -20,13 +20,14 @@ Code as it stands (`develop` 1f36567):
   - `src/components/seo-local/SeoLocalAgencia.astro:41-45` `.agencia`, `src/components/seo-local/SeoLocalProcess.astro:104-107` `.process-grid` and `:135-138` `.steps`: grids with no base columns.
   - `src/components/seo-local/BentoTile.astro:92-94` `.tile .tile-link`: the link "Automatizaciones" does not break inside the tile.
   - `src/pages/sobre-mi.astro:223-228` `.career-list li { grid-template-columns: 6.5rem minmax(0, 1fr) }`: at 200 % the year track takes 208 px and leaves the role track 50-70 px, so a role word overflows its track. The box stays inside, only its text does not, which is why the sweep lists no element; page width = role track start + longest role word = 484 at both widths. The closed `#mobile-menu` (fixed, translated off canvas) does not widen the page; it only fills the sweep's top-5 offender list.
+- **AC5 sweep after tasks 1.4-1.5 (2026-12-09, build of 8622052, developer question on NRD-485).** Every non-parked page fits at 320 and 375 px except `/sobre-mi/` at 320 px (page 327/320). TL probe on the same build (computed widths, text at 200 %): the content area is 32-288 px (`main` `px-4` = 32 px); `.hero`, `.hero-copy`, `.hero-display` and `.hero-actions` are 256 px wide and inside it; `p.hero-subtitle` (`src/components/seo-local/SeoLocalHero.astro:64-70`, 1.125rem = 36 px, `overflow-wrap: normal`) has scrollWidth 295 because its longest word, "automatizaciones" in the `/sobre-mi/` subtitle (`src/pages/sobre-mi.astro:96`), is 295 px wide: 32 + 295 = 327. The parents report the same scrollWidth only because they contain it. `div.hero-visual` (scrollWidth 288) is its sky halo `::before` (`inset: -25% -1rem`, `:103-114`), which ends exactly at the viewport edge and does not widen the page. The same gap is latent on `/seo-local-sevilla/` ("posicionamiento", 275 px in a 256 px line, still inside the 32 px padding, so the page fits). NRD-478 D1 gave `overflow-wrap: break-word` to `.tpl-kw`, `.tpl-display` and `.tpl-answer` but not to the hero subtitle, which carries none of those classes; NRD-478 is merged and closed.
 - Pattern: `tests/footer-reflow.test.js`, `tests/tienda-online-template.test.js:50` (asserting `minmax(0, 1fr)` in a component rule).
 
 ## Goals / Non-Goals
 
-**Goals:** proof section, review quote, project cards, bento tiles, listing mock, related links, pricing plans, store scope, FAQ questions, comparison, process and the about career list fit 320 and 375 px with text at 200 %; nothing moves at 100 %; with NRD-478 and NRD-484, every non-parked public page fits (AC5).
+**Goals:** proof section, review quote, project cards, bento tiles, listing mock, related links, pricing plans, store scope, FAQ questions, comparison, process, the about career list and the template hero subtitle fit 320 and 375 px with text at 200 %; nothing moves at 100 %; with NRD-478 and NRD-484, every non-parked public page fits (AC5).
 
-**Non-Goals:** `BentoTile.astro` beyond its link rule, the reflow sweep tool, the template typography and closing (NRD-478), long content text (NRD-484), parked pages (NRD-486), 768 px (NRD-480), any change to proof content.
+**Non-Goals:** `BentoTile.astro` beyond its link rule, `SeoLocalHero.astro` beyond its subtitle rule, the reflow sweep tool, the template typography and closing (NRD-478), long content text (NRD-484), parked pages (NRD-486), 768 px (NRD-480), any change to proof content.
 
 ## Decisions
 
@@ -66,6 +67,10 @@ The plan cards keep their column flex layout and `flex-start` alignment (the boo
 
 `.agencia` and `.process-grid` get the explicit base column `minmax(0, 1fr)` and `overflow-wrap: break-word` (inherited by headings, list text, step text and the portrait caption); `.steps` gets `minmax(0, 1fr)`; the 1024 px tracks stay. `BentoTile` gets only `overflow-wrap: break-word` on `.tile .tile-link` (D3 still holds for the tile layout). The about career row becomes a wrapping flex row (`display: flex; flex-wrap: wrap; gap: 0.25rem 1rem`), year `flex: 0 0 6.5rem`, role `flex: 1 1 10rem; min-width: 0; overflow-wrap: break-word`: at 100 % the role keeps its place beside the year (about 191 px left at 375 px, more than its 160 px basis), at 200 % it moves below the year at full width. A grid cannot express "move below when it does not fit" without a media query, and text zoom does not trigger one. Edit surface: these files are not NRD-478 or NRD-484 files; `src/pages/sobre-mi.astro` is edited in its `<style>` only.
 
+### D10 The hero subtitle breaks a word that does not fit its line
+
+The base `.hero-subtitle` rule in `SeoLocalHero.astro` gets `overflow-wrap: break-word`, the same declaration NRD-478 D1 gives the other template text classes; nothing else in the hero changes (grid, display, actions and the visual halo already fit). It goes in this story, not in an NRD-478 follow-up: AC5 is this story's criterion ("esta historia y las dos que la bloquean"), D7 sends any offender left in a non-parked page back to this design, NRD-478 is merged so there is no concurrent edit, and a separate story would leave AC5 blocked on new work for a one-line rule. The rule is placed on the component (where the subtitle is styled) rather than in `template.css`, so NRD-478's shared rule and its test stay as they are. `break-word` acts only when a word alone is wider than its line, so at 100 % (the longest subtitle word is about 150 px in a 288 px line at 320 px) nothing moves; it also fixes the latent overflow of the subtitle on `/seo-local-sevilla/` and every other hero page.
+
 **Files** (layer `app`):
 
 | Task | Action | Path | Symbols |
@@ -87,6 +92,8 @@ The plan cards keep their column flex layout and `flex-start` alignment (the boo
 | 1.5 | modify | `src/components/seo-local/BentoTile.astro` | `.tile .tile-link` |
 | 1.5 | modify | `src/pages/sobre-mi.astro` | `.career-list li`, `.career-year`, `.career-role` |
 | 1.5 | modify | `tests/section-reflow.test.js` | comparison, process, tile link and career list tests |
+| 1.6 | modify | `src/components/seo-local/SeoLocalHero.astro` | base `.hero-subtitle` |
+| 1.6 | modify | `tests/section-reflow.test.js` | hero subtitle test (new reader for `SeoLocalHero.astro`) |
 
 **Interfaces:** none (CSS and class lists only).
 
@@ -100,15 +107,16 @@ The plan cards keep their column flex layout and `flex-start` alignment (the boo
 3. Task 1.3 (RED for the first two): `ListingMock` `.body` `minmax(0, 1fr)`, `.rating-row` `flex-wrap: wrap`, `.name` and `.category` `break-word` (SCpage-template-6, SCpage-template-9, AC3); `SeoLocalRelated` link rule `overflow-wrap: anywhere` and `max-width: 100%` (SCpage-template-7, SCpage-template-9, AC3); regression guard, green from NRD-478: `<em class="tpl-accent">` inside the `tpl-display` element in `SectionHeading.astro` (SCpage-template-8, AC3).
 4. Task 1.4 (RED): `SeoLocalPlans` `.plan-head` `max-width: 100%`, `h3` `min-width: 0`, `ul` `minmax(0, 1fr)`, `li > span` `min-width: 0`; `StoreScope` base `.scope-grid` `minmax(0, 1fr)` and `break-word` with the 768 px track unchanged, `ul` `minmax(0, 1fr)`, `li > span` `min-width: 0`; `SeoLocalFaq` `.question` `min-width: 0` and `break-word` (SCpage-template-12, SCpage-template-13, AC5, AC6).
 5. Task 1.5 (RED): `SeoLocalAgencia` base `.agencia` `minmax(0, 1fr)` and `break-word`, 1024 px tracks unchanged; `SeoLocalProcess` base `.process-grid` `minmax(0, 1fr)` and `break-word`, `.steps` `minmax(0, 1fr)`, 1024 px tracks unchanged; `BentoTile` `.tile .tile-link` `break-word`; `sobre-mi.astro` `.career-list li` `flex-wrap: wrap`, `.career-role` `min-width: 0` and `break-word` (SCpage-template-14, SCpage-template-15, AC5, AC6); the test file gains a reader for `src/pages/` next to the components reader. Then the full sweep closes AC5 (SCpage-template-10).
-6. Every task closes with `node --test tests/*.test.js`, `pnpm build` and `pnpm check:seo:dist` (AC6). SCpage-template-10 (AC5) and SCpage-template-11 (AC4) are proven by QA.
+6. Task 1.6 (RED): `tests/section-reflow.test.js` reads `seo-local/SeoLocalHero.astro` and asserts that the base `.hero-subtitle` rule (outside any media query) sets `overflow-wrap: break-word` and not `anywhere`, and that the base `.hero` keeps `grid-template-columns: minmax(0, 1fr)` (SCpage-template-17, AC5, AC6). Then `pnpm build` and the full sweep: `/sobre-mi/` OK at 320 px and every non-parked page OK at 320 and 375 px closes AC5 (SCpage-template-16, SCpage-template-10).
+7. Every task closes with `node --test tests/*.test.js`, `pnpm build` and `pnpm check:seo:dist` (AC6). SCpage-template-10 (AC5) and SCpage-template-11 (AC4) are proven by QA.
 
 **Real-browser / e2e checks** (QA, PR head build, `scripts/reflow-sweep.mjs`):
 
-- Full sweep at the head of task 1.5: every non-parked public page OK at 320 and 375 px; only the four `web-para-*-sevilla` and `/seo-para-clinicas-capilares-sevilla/` may overflow (AC5, SCpage-template-10).
+- Full sweep at the head of task 1.6: every non-parked public page OK at 320 and 375 px; only the four `web-para-*-sevilla` and `/seo-para-clinicas-capilares-sevilla/` may overflow (AC5, SCpage-template-10).
 - Proof section and cards on `/`, `/diseno-web-sevilla/`, `/tienda-online-sevilla/`, `/desarrollo-software-medida/`, `/portfolio/`, `/sobre-mi/` (AC1); bento on its 8 pages (AC2); listing mock on `/seo-local-sevilla/`, related links and accent headlines on `/404.html`, `/blog/`, `/inteligencia-artificial/` (AC3).
 - AC7: isolated production build with the Places stub (`tests/helpers/isolated-build.mjs` with `places-fetch-stub.mjs`, `CONTEXT=production` and fake credentials, output to a temp dir), then `node scripts/reflow-sweep.mjs --dist <tempdir>/dist`: quote, author and link not among the offenders; screenshot at 320 px.
 - Plans, scope and FAQ on `/`, `/automatizaciones/`, `/diseno-web-sevilla/`, `/inteligencia-artificial/`, `/seo-local-sevilla/`, `/tienda-online-sevilla/` (SCpage-template-12); comparison, process, tile link and career list on `/`, `/automatizaciones/`, `/seo-para-ia/`, `/sobre-mi/` (SCpage-template-14). The sweep's offender list is filled by the closed `#mobile-menu`; the page width column is what decides.
-- Screenshots before/after at 1280 and 375 px with text at 100 % of `/`, `/portfolio/`, `/seo-local-sevilla/`, `/automatizaciones/`, `/404.html`, `/tienda-online-sevilla/`, `/seo-para-ia/`, `/sobre-mi/`: identical (AC4); on `/sobre-mi/` every career role stays beside its year. Focus ring visible on the related pills and project links when wrapped.
+- Screenshots before/after at 1280 and 375 px with text at 100 % of `/`, `/portfolio/`, `/seo-local-sevilla/`, `/automatizaciones/`, `/404.html`, `/tienda-online-sevilla/`, `/seo-para-ia/`, `/sobre-mi/`: identical (AC4); on `/sobre-mi/` every career role stays beside its year. Hero subtitle (D10): `/sobre-mi/` at 320 px with text at 200 % reads "automatizaciones" in full inside the content area, broken at the edge (SCpage-template-16); hero screenshots at 100 % unchanged on `/sobre-mi/` and `/seo-local-sevilla/`. Focus ring visible on the related pills and project links when wrapped.
 
 **ADRs relied on:** 0006 (node:test and TDD), 0014 (template section components), 0019 (isolated fixture builds, for AC7).
 
@@ -117,6 +125,7 @@ The plan cards keep their column flex layout and `flex-start` alignment (the boo
 - The AC3 re-measurement the PO asked for is done in task 1.1 step 0, not before this design, because NRD-478 is not merged; if `/404` or the accent headlines still overflow there, the cause is in NRD-478's files and goes back to the TL (`needs-tech-answer`), not into this change's surface.
 - AC5 depends on NRD-478 and NRD-484 being merged and correct; an offender outside the listed components would need a design update. The first such update (D8, D9) came from the sweep after task 1.3.
 - D9 changes the career row from grid to wrapping flex: if a role longer than today's needs more than its 160 px basis at 100 %, it moves below the year at 375 px. Today's roles fit; QA compares `/sobre-mi/` at 375 px.
+- D10 edits `SeoLocalHero.astro`, an NRD-478 file used by 14 pages; the single declaration only acts on a word longer than its line, and QA compares the hero screenshots at 100 %. A future subtitle with a longer word is covered by the same rule.
 - The sweep's top-5 offender list hides real offenders behind the off-canvas `#mobile-menu`; improving the tool (NRD-478's file) is left out of this story and noted for the PO as a possible follow-up.
 - `overflow-wrap: anywhere` on flex items can break a word that would fit after wrapping the row; it only applies once the row has no room, and only at 200 %.
 - The legacy card keeps its other Tailwind classes; only `flex-wrap gap-y-2` and `break-words` are added.
