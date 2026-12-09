@@ -16,7 +16,7 @@ const WEB_FROM = "399 €"
 export const SOFTWARE_FROM = "999 €"
 
 // Precio único del chatbot con IA: `pricing.from` y la respuesta de coste lo toman de aquí.
-const AI_FROM = "399 €"
+export const AI_FROM = "399 €"
 
 // Precio único de automatizaciones: `pricing.from`, el título y la description lo toman de aquí.
 export const AUTOMATION_FROM = "149 €"
@@ -410,7 +410,7 @@ export const inteligenciaArtificial: ServicePageData = {
   slug: "/inteligencia-artificial/",
   breadcrumbName: "Inteligencia artificial",
   seo: {
-    title: "Inteligencia artificial para empresas en Sevilla | Chatbots",
+    title: `Inteligencia artificial para empresas en Sevilla desde ${AI_FROM}`,
     description:
       "Inteligencia artificial para empresas en Sevilla: chatbots que atienden clientes y agentes que reservan o toman pedidos. Más de 10 años de experiencia.",
   },
