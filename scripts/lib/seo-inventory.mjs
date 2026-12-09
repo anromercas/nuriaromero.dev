@@ -207,7 +207,45 @@ export function fromInspectExport(json) {
     map.set(toPath(item.url), {
       coverageState: item.index_status?.coverage_state ?? "N/D",
       lastCrawl: item.index_status?.last_crawl_time?.slice(0, 10) ?? null,
+      googleCanonical: item.canonical?.google_canonical ?? null,
+      userCanonical: item.canonical?.user_canonical ?? null,
     });
   }
   return map;
+}
+
+/**
+ * Adapter for `run.sh gsc_query --dimensions page --json` (NRD-452): totals per
+ * page straight from Search Console, never summed from page-query rows.
+ * @returns {{ window: { start: string, end: string } | null, totals: Map<string, { clicks: number, impressions: number, position: number }> }}
+ */
+export function fromGscPageExport(json) {
+  const totals = new Map();
+  for (const r of json.rows ?? []) {
+    const url = r.page ?? r.keys?.[0];
+    if (!url) continue;
+    totals.set(toPath(url), {
+      clicks: r.clicks,
+      impressions: r.impressions,
+      position: r.position,
+    });
+  }
+  const range = json.date_range;
+  return {
+    window:
+      range?.start && range?.end
+        ? { start: range.start, end: range.end }
+        : null,
+    totals,
+  };
+}
+
+/** @returns {Set<string>} paths of the build that are absent from the production sitemap */
+export function notInProduction(
+  paths,
+  productionSitemapXml,
+  origin = "https://nuriaromero.dev",
+) {
+  const live = new Set(parseSitemapPaths(productionSitemapXml, origin));
+  return new Set(paths.filter((p) => !live.has(p)));
 }

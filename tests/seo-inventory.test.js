@@ -9,6 +9,8 @@ import {
   topQueriesByPage,
   fromGscExport,
   fromInspectExport,
+  fromGscPageExport,
+  notInProduction,
 } from "../scripts/lib/seo-inventory.mjs";
 
 const intents = await import(
@@ -202,10 +204,78 @@ test("fromInspectExport maps coverage state and last crawl by path", () => {
   assert.deepEqual(map.get("/a/"), {
     coverageState: "Submitted and indexed",
     lastCrawl: "2026-11-11",
+    googleCanonical: null,
+    userCanonical: null,
   });
   assert.deepEqual(map.get("/b/"), {
     coverageState: "URL is unknown to Google",
     lastCrawl: null,
+    googleCanonical: null,
+    userCanonical: null,
   });
   assert.equal(map.get("/c/").coverageState, "N/D");
+});
+
+test("fromInspectExport keeps Google and declared canonicals (NRD-452 AC3)", () => {
+  const map = fromInspectExport({
+    results: [
+      {
+        url: "https://nuriaromero.dev/a/",
+        index_status: {
+          coverage_state:
+            "Duplicate, Google chose different canonical than user",
+        },
+        canonical: {
+          google_canonical: "https://nuriaromero.dev/b/",
+          user_canonical: "https://nuriaromero.dev/a/",
+        },
+      },
+    ],
+  });
+  assert.equal(map.get("/a/").googleCanonical, "https://nuriaromero.dev/b/");
+  assert.equal(map.get("/a/").userCanonical, "https://nuriaromero.dev/a/");
+});
+
+test("fromGscPageExport reads page totals and the window without summing queries (NRD-452 AC2)", () => {
+  const out = fromGscPageExport({
+    date_range: { start: "2026-11-10", end: "2026-12-07" },
+    rows: [
+      {
+        page: "https://nuriaromero.dev/x",
+        clicks: 3,
+        impressions: 40,
+        position: 7.25,
+      },
+      {
+        keys: ["https://nuriaromero.dev/y/"],
+        clicks: 0,
+        impressions: 5,
+        position: 22.1,
+      },
+    ],
+  });
+  assert.deepEqual(out.window, { start: "2026-11-10", end: "2026-12-07" });
+  assert.deepEqual(out.totals.get("/x/"), {
+    clicks: 3,
+    impressions: 40,
+    position: 7.25,
+  });
+  assert.deepEqual(out.totals.get("/y/"), {
+    clicks: 0,
+    impressions: 5,
+    position: 22.1,
+  });
+  assert.equal(out.totals.size, 2);
+});
+
+test("fromGscPageExport handles an empty export (NRD-452 AC2)", () => {
+  const out = fromGscPageExport({});
+  assert.equal(out.window, null);
+  assert.equal(out.totals.size, 0);
+});
+
+test("notInProduction returns paths missing from the production sitemap (NRD-452 AC1)", () => {
+  const xml = `<urlset><url><loc>https://nuriaromero.dev/</loc></url><url><loc>https://nuriaromero.dev/a</loc></url></urlset>`;
+  const missing = notInProduction(["/", "/a/", "/new/"], xml);
+  assert.deepEqual([...missing], ["/new/"]);
 });
