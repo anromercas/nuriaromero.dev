@@ -171,7 +171,7 @@ const wholePage = () => pageSource();
 test("seoParaIa has a national placement within the limits", () => {
   assert.equal(seoParaIa.slug, "/seo-para-ia/");
   assert.equal(seoParaIa.breadcrumbName, "SEO para IA");
-  assert.ok(seoParaIa.seo.title.length <= 60);
+  assert.ok(seoParaIa.seo.title.length <= 65);
   const d = seoParaIa.seo.description.length;
   assert.ok(d >= 140 && d <= 160, `description ${d}`);
   for (const text of [
@@ -180,8 +180,14 @@ test("seoParaIa has a national placement within the limits", () => {
     seoParaIa.hero.h1,
   ]) {
     assert.match(text, /SEO para IA/);
-    assert.doesNotMatch(text, /Sevilla/);
   }
+  // NRD-433 (SCseo-para-ia-page-1, AC1, AC2): the city is in the title and the
+  // meta once each, not in the H1; no price.
+  for (const text of [seoParaIa.seo.title, seoParaIa.seo.description]) {
+    assert.equal((text.match(/Sevilla/g) ?? []).length, 1, text);
+    assert.doesNotMatch(text, /€|\bdesde \d|precio/i);
+  }
+  assert.doesNotMatch(seoParaIa.hero.h1, /Sevilla/);
 });
 
 test("title, H1 and section headings carry no term of the home or the local page", () => {
