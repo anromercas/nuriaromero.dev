@@ -25,9 +25,14 @@ const faq = {
 };
 const crumbs = { "@type": "BreadcrumbList", itemListElement: [] };
 
+const OWNED = "SEO para IA en Sevilla";
+
 function page({
-  title = "SEO para IA | Nuria Romero",
-  description = "Que los asistentes de IA entiendan tu negocio.",
+  title = `${OWNED} | Nuria Romero`,
+  description = "SEO para IA desde Sevilla: que los asistentes de IA entiendan tu negocio.",
+  og = OWNED,
+  twitter = OWNED,
+  webPage = { "@type": "WebPage", name: OWNED },
   h1 = "SEO para IA: que ChatGPT, Gemini y Google entiendan tu negocio",
   extraH1 = "",
   canonical = `<link rel="canonical" href="${SEO_PARA_IA_URL}">`,
@@ -37,7 +42,8 @@ function page({
 } = {}) {
   return `<html><head><title>${title}</title>
 <meta name="description" content="${description}">${canonical}
-${entities.map(ld).join("\n")}</head>
+<meta property="og:title" content="${og}"><meta name="twitter:title" content="${twitter}">
+${[...entities, ...(webPage ? [webPage] : [])].map(ld).join("\n")}</head>
 <body><header><a href="/">consultor</a></header>
 <main><h1>${h1}</h1>${extraH1}<p>Por ${byline}.</p>${body}</main></body></html>`;
 }
@@ -50,6 +56,76 @@ const has = (list, re) => list.some((f) => re.test(f));
 
 test("valid fixtures pass", () => {
   assert.deepEqual(seoParaIaFailures(ok()), []);
+});
+
+// NRD-433 head rules (SCseo-para-ia-page-9, SCseo-para-ia-page-10, AC6).
+test("SCseo-para-ia-page-9 valid head with brand, Sevilla and matching titles passes", () => {
+  assert.deepEqual(seoParaIaFailures(ok()), []);
+  const noWebPage = page({ webPage: null });
+  assert.deepEqual(failures({ html: noWebPage }), []);
+});
+
+test("SCseo-para-ia-page-10 title without the brand suffix fails", () => {
+  const f = failures({ html: page({ title: OWNED }) });
+  assert.ok(has(f, /must end with/i), f.join("\n"));
+});
+
+test("SCseo-para-ia-page-10 page-owned title over 65 chars fails", () => {
+  const long = `${OWNED}: ${"x".repeat(65 - OWNED.length - 1)}`;
+  assert.equal(long.length, 66);
+  const f = failures({
+    html: page({
+      title: `${long} | Nuria Romero`,
+      og: long,
+      twitter: long,
+      webPage: { "@type": "WebPage", name: long },
+    }),
+  });
+  assert.ok(has(f, /65/), f.join("\n"));
+});
+
+test("SCseo-para-ia-page-10 title without Sevilla fails", () => {
+  const t = "SEO para IA y GEO";
+  const f = failures({
+    html: page({
+      title: `${t} | Nuria Romero`,
+      og: t,
+      twitter: t,
+      webPage: { "@type": "WebPage", name: t },
+    }),
+  });
+  assert.ok(has(f, /title.*Sevilla/i), f.join("\n"));
+});
+
+test("SCseo-para-ia-page-10 meta description without Sevilla fails", () => {
+  const f = failures({
+    html: page({ description: "Que la IA entienda tu negocio." }),
+  });
+  assert.ok(has(f, /meta description.*Sevilla/i), f.join("\n"));
+});
+
+test("SCseo-para-ia-page-10 meta description over 160 chars fails", () => {
+  const description = `Sevilla ${"x".repeat(153)}`;
+  assert.equal(description.length, 161);
+  const f = failures({ html: page({ description }) });
+  assert.ok(has(f, /160/), f.join("\n"));
+});
+
+for (const [field, label] of [
+  ["og", "og:title"],
+  ["twitter", "twitter:title"],
+]) {
+  test(`SCseo-para-ia-page-10 ${label} different from the title fails`, () => {
+    const f = failures({ html: page({ [field]: "Otro titulo" }) });
+    assert.ok(has(f, new RegExp(label)), f.join("\n"));
+  });
+}
+
+test("SCseo-para-ia-page-10 WebPage name different from the title fails", () => {
+  const f = failures({
+    html: page({ webPage: { "@type": "WebPage", name: "Otro" } }),
+  });
+  assert.ok(has(f, /WebPage/), f.join("\n"));
 });
 
 test("two h1 fail", () => {

@@ -1,6 +1,6 @@
 ---
 title: "¿Cuánto cuesta una página web en Sevilla? Qué influye en el precio"
-description: "Cuánto cuesta una página web en Sevilla: qué factores influyen en el precio, qué partidas comparar en cada presupuesto y qué preguntar antes de contratar."
+description: "Cuánto cuesta una página web en Sevilla: landing desde 149 € y web de hasta 5 páginas desde 399 €. Qué influye en el precio y qué preguntar antes de contratar."
 pubDate: 2026-07-07
 updatedDate: 2026-12-03
 tags: ["diseño web", "precios", "sevilla"]

@@ -94,11 +94,13 @@ const starPoints = "12 3 14.6 9 21 9.6 16.2 13.9 17.6 20.2 12 17 6.4 20.2 7.8 13
 
   .body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
     padding: 1.1rem 1.25rem 1.25rem;
   }
 
   .name {
+    overflow-wrap: break-word;
     margin: 0;
     font-size: 1.25rem;
     font-weight: 650;
@@ -107,6 +109,7 @@ const starPoints = "12 3 14.6 9 21 9.6 16.2 13.9 17.6 20.2 12 17 6.4 20.2 7.8 13
   }
 
   .category {
+    overflow-wrap: break-word;
     margin: -0.55rem 0 0;
     color: var(--text-muted);
     font-size: 0.875rem;
@@ -120,6 +123,7 @@ const starPoints = "12 3 14.6 9 21 9.6 16.2 13.9 17.6 20.2 12 17 6.4 20.2 7.8 13
 
   .rating-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     color: var(--text-secondary);
@@ -151,6 +155,11 @@ const starPoints = "12 3 14.6 9 21 9.6 16.2 13.9 17.6 20.2 12 17 6.4 20.2 7.8 13
     gap: 0.6rem;
     color: var(--text-secondary);
     font-size: 0.9rem;
+  }
+
+  .row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .row svg {
@@ -191,6 +200,7 @@ const starPoints = "12 3 14.6 9 21 9.6 16.2 13.9 17.6 20.2 12 17 6.4 20.2 7.8 13
 
   .checks {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.45rem;
     margin: 0.25rem 0 0;
     padding: 0.9rem 0 0;
@@ -199,6 +209,8 @@ const starPoints = "12 3 14.6 9 21 9.6 16.2 13.9 17.6 20.2 12 17 6.4 20.2 7.8 13
   }
 
   .checks li {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     gap: 0.6rem;

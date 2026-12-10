@@ -172,7 +172,7 @@ test("checkPublishApproval blocks without the label and names path and label", (
   assert.match(ok.message, /approved by the GitHub label "publish-approved"/);
 });
 
-test("checkPublishApproval blocks a revised post without the label", () => {
+test("AC8 SCweb-price-guide-post-5: checkPublishApproval blocks a revised post without the label", () => {
   const changes = [{ path: A, before: removed, after: removed + "more" }];
   const blocked = checkPublishApproval({ changes, labels: [] });
   assert.equal(blocked.ok, false);

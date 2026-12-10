@@ -71,6 +71,9 @@ export const whatsappUrl = `https://wa.me/${SITE.whatsapp}?text=${encodeURICompo
 export const bookingUrl =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3MCaXahzt3LtR0JLmotWCaTlTd2NAYgMsbewkRE-Kd7Zl-AuRcaI9gb8x1u_CGhGgEiTNQ0Xaq?gv=true"
 
+// Google "preferred sources" deeplink (NRD-353): readers opt in from the end of each post.
+export const preferredSourceUrl = `https://www.google.com/preferences/source?q=${new URL(SITE.url).hostname}`
+
 // Verified facts shown in the template proof strip (/seo-local-sevilla/ and
 // the pages composed from the same section components).
 export const SITE_PROOF = [

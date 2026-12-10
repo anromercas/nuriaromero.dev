@@ -38,7 +38,9 @@ export const templatePages = [
   },
   {
     route: "/diseno-web-sevilla/",
-    words: [1000, 1200],
+    // Raised from 1000-1200 on 2026-12-09: after the cut to ~1200 words Google dropped
+    // the page; the landings ranking for "diseño web sevilla" run 2600-3400 words.
+    words: [1850, 2150],
     service: true,
     keySections: [
       "que-incluye-title",

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { mainContent, visibleText } from "../scripts/lib/main-links.mjs";
-import { bookingUrl } from "../src/data/site.ts";
+import { bookingUrl, preferredSourceUrl } from "../src/data/site.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -106,6 +106,68 @@ test("prose rules use template tokens, not hardcoded palettes", () => {
     !/display:\s*block/.test(
       css.match(/:global\(table\)\s*\{[^}]*\}/)?.[0] ?? "",
     ),
+  );
+});
+
+// --- Preferred source link (NRD-353) -----------------------------------------
+
+const preferredLink = article.match(
+  /<p class="post-preferred-source">[\s\S]*?<\/p>/,
+)?.[0];
+
+test("preferredSourceUrl is the Google deeplink for the site domain (AC1, SCblog-post-layout-1)", () => {
+  assert.equal(
+    preferredSourceUrl,
+    "https://www.google.com/preferences/source?q=nuriaromero.dev",
+  );
+});
+
+test("the article holds one marked preferred source link with the exact text (AC1, AC6, SCblog-post-layout-1, SCblog-post-layout-7)", () => {
+  assert.equal(article.split("data-preferred-source").length - 1, 1);
+  assert.ok(preferredLink, "p.post-preferred-source missing");
+  assert.match(preferredLink, /href=\{preferredSourceUrl\}/);
+  assert.match(preferredLink, />Añádenos como fuente preferida en Google<span/);
+});
+
+test("the preferred source link follows the body and sits outside the related block (AC2, SCblog-post-layout-2)", () => {
+  const body = article.indexOf("data-post-body");
+  const bodyClose = article.indexOf("</div>", body);
+  const link = article.indexOf("data-preferred-source");
+  assert.ok(link > bodyClose && bodyClose > body);
+  assert.ok(
+    !markup
+      .slice(0, markup.indexOf("</article>"))
+      .includes("relatedLinks.length"),
+  );
+});
+
+test("the preferred source link opens in a new tab with a screen reader notice (AC3, SCblog-post-layout-3)", () => {
+  assert.match(preferredLink, /target="_blank"/);
+  assert.match(preferredLink, /class="tpl-link"/);
+  assert.match(
+    preferredLink,
+    /<span class="sr-only"> \(se abre en una pestaña nueva\)<\/span>/,
+  );
+});
+
+test("the preferred source link has noopener noreferrer (AC4, SCblog-post-layout-4)", () => {
+  assert.match(preferredLink, /rel="noopener noreferrer"/);
+});
+
+test("the preferred source paragraph loads nothing from Google (AC5, SCblog-post-layout-5)", () => {
+  for (const tag of ["<img", "<script", "<iframe"]) {
+    assert.ok(!preferredLink.includes(tag), `${tag} in the link`);
+  }
+});
+
+test("the preferred source styles use tokens and honour reduced motion (UI spec)", () => {
+  const css = layout.slice(layout.indexOf("<style"));
+  const rule = css.match(/\.post-preferred-source\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.match(rule, /border-top:\s*1px solid var\(--hairline\)/);
+  assert.match(rule, /color:\s*var\(--text-secondary\)/);
+  assert.match(
+    css,
+    /prefers-reduced-motion: reduce\)\s*\{[^]*\.post-preferred-source a\s*\{\s*transition:\s*none/,
   );
 });
 
@@ -275,4 +337,15 @@ test("only paragraphs hyphenate long words (NRD-442)", () => {
   const rule = layout.match(/\.post-prose :global\(p\) \{([^}]*)\}/);
   assert.ok(rule, "paragraph rule missing");
   assert.match(rule[1], /hyphens:\s*auto/);
+});
+
+test("every built post has one preferred source link (AC1, SCblog-post-layout-1)", (t) => {
+  if (!slugs.length) return t.skip("dist/ not built");
+  for (const slug of slugs) {
+    const html = readFileSync(new URL(`${slug}/index.html`, dist), "utf8");
+    if (html.includes("data-draft-badge")) continue;
+    const links = html.match(/<a\b[^>]*data-preferred-source[^>]*>/g) ?? [];
+    assert.equal(links.length, 1, `${slug}: ${links.length} links`);
+    assert.ok(links[0].includes(`href="${preferredSourceUrl}"`), slug);
+  }
 });

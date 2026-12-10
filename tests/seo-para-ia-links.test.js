@@ -96,9 +96,9 @@ test("anchor rules across all sources", () => {
 test("existing rows of touched sources keep their relative order", () => {
   assert.equal(internalLinksBySource["/"][0].path, GEO_POST);
   assert.equal(internalLinksBySource["/"][1].path, PAGE);
-  assert.equal(internalLinksBySource["/"].length, 10);
+  assert.equal(internalLinksBySource["/"].length, 11);
   assert.equal(internalLinksBySource["/inteligencia-artificial/"].length, 6);
-  assert.equal(internalLinksBySource["/seo-local-sevilla/"].length, 10);
+  assert.equal(internalLinksBySource["/seo-local-sevilla/"].length, 11);
   assert.equal(internalLinksBySource[GEO_POST].length, 6);
 });
 
@@ -108,7 +108,7 @@ test("intent row matches the merged page copy", () => {
   assert.deepEqual(row, {
     url: PAGE,
     intent:
-      "Commercial: contract SEO for AI answers (GEO/AEO), national scope; does not target Seville-qualified queries",
+      "Commercial: contract SEO for AI answers (GEO/AEO), national scope from a Seville base; owns no Seville-qualified keyword (those stay with /seo-local-sevilla/)",
     topic: "servicio de SEO para IA y GEO",
     cta: "Book a call",
     titleSignal: "SEO para IA",

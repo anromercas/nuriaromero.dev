@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -42,9 +43,16 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # Live labels, not the event payload snapshot: a rerun of this run
+          # after the owner adds publish-approved must see the new label.
+          # An API failure aborts here (set -e), so the guard fails closed.
+          labels="$(gh api "repos/$REPO/issues/$PR_NUMBER/labels" --paginate --jq '[.[].name]' | jq -sc 'add // []')"
+          export PR_LABELS="$labels"
           if git cat-file -e "$BASE_SHA:scripts/check-publish-approval.mjs" 2>/dev/null; then
             guard="$RUNNER_TEMP/publish-guard"
             mkdir -p "$guard"

@@ -16,7 +16,7 @@ const WEB_FROM = "399 €"
 export const SOFTWARE_FROM = "999 €"
 
 // Precio único del chatbot con IA: `pricing.from` y la respuesta de coste lo toman de aquí.
-const AI_FROM = "399 €"
+export const AI_FROM = "399 €"
 
 // Precio único de automatizaciones: `pricing.from`, el título y la description lo toman de aquí.
 export const AUTOMATION_FROM = "149 €"
@@ -177,6 +177,18 @@ export const disenoWeb: ServicePageData = {
           href: "/blog/cuanto-cuesta-una-pagina-web-en-sevilla/",
         },
       ],
+    },
+    {
+      q: "¿Haces también rediseño de webs?",
+      a: "Sí. Si tu web se ha quedado lenta, anticuada o no te trae contactos, la rehago conservando lo que ya funciona: tus textos, tus fotos y las direcciones que Google ya conoce. Antes te envío una propuesta con precio cerrado.",
+    },
+    {
+      q: "¿Qué pasa cuando termina el mes de soporte?",
+      a: "La web sigue publicada y sigue siendo tuya, porque el dominio y el hosting están a tu nombre. Si más adelante necesitas cambios o una página nueva, te los preparo con presupuesto aparte y precio cerrado.",
+    },
+    {
+      q: "¿Me ayudas con los textos de la web?",
+      a: "Sí. Si no tienes los textos, los escribo contigo a partir de lo que me cuentas de tu negocio, pensando en cómo te buscan tus clientes en Google y en lo que necesitan saber para escribirte.",
     },
   ],
   cta: {
@@ -410,7 +422,7 @@ export const inteligenciaArtificial: ServicePageData = {
   slug: "/inteligencia-artificial/",
   breadcrumbName: "Inteligencia artificial",
   seo: {
-    title: "Inteligencia artificial para empresas en Sevilla | Chatbots",
+    title: `Inteligencia artificial para empresas en Sevilla desde ${AI_FROM}`,
     description:
       "Inteligencia artificial para empresas en Sevilla: chatbots que atienden clientes y agentes que reservan o toman pedidos. Más de 10 años de experiencia.",
   },
@@ -677,9 +689,9 @@ export const seoParaIa: ServicePageData = {
   breadcrumbName: "SEO para IA",
   ownOffer: false,
   seo: {
-    title: "SEO para IA y GEO: que la IA entienda tu negocio",
+    title: "SEO para IA y GEO en Sevilla: que la IA entienda tu negocio",
     description:
-      "SEO para IA (GEO): preparo la información de tu negocio para que ChatGPT, Gemini y los resúmenes con IA de Google la entiendan y puedan citarla. Sin promesas.",
+      "SEO para IA (GEO) desde Sevilla: preparo la información de tu negocio para que ChatGPT, Gemini y los resúmenes con IA de Google la entiendan. Sin promesas.",
   },
   hero: {
     h1: "SEO para IA: que ChatGPT, Gemini y Google entiendan tu negocio",

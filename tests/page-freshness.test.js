@@ -104,7 +104,7 @@ test("PageUpdated renders the build-derived label outside the word budget", asyn
   assert.match(component, /Actualizado:/);
   assert.match(component, /formatMonthYear/);
   assert.match(component, /import "@\/styles\/template\.css"/);
-  assert.match(component, /white-space:\s*nowrap/);
+  assert.doesNotMatch(component, /nowrap/);
   assert.match(component, /\{date &&/);
 });
 

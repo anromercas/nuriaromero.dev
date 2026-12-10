@@ -257,6 +257,18 @@ test("analyticsEventForLink returns null for a booking URL with a different quer
   );
 });
 
+test("analyticsEventForLink returns null for the preferred source link (AC5, SCblog-post-layout-5)", async () => {
+  const { preferredSourceUrl } = await import("../src/data/site.ts");
+  assert.equal(
+    analyticsEventForLink({
+      href: preferredSourceUrl,
+      placement: "main",
+      bookingUrl: BOOKING,
+    }),
+    null,
+  );
+});
+
 test("analyticsEventForLink maps tel: and mailto: without sending the value", () => {
   const phone = analyticsEventForLink({
     href: "tel:+34600000000",
