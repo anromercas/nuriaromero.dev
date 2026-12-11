@@ -311,6 +311,10 @@
       "enabled": true,
       "everyDays": 1
     },
+    "google": { "enabled": true, "launcher": "~/.config/claude-seo/run.sh", "gscProperty": "sc-domain:nuriaromero.dev" },
+    "gsc": { "dir": ".claude/state/seo/gsc" },
+    "pages": { "ledgerDir": "seo/pages", "remeasureDays": 31 },
+    "longTail": { "builtDir": "dist" },
     "rankTracking": {
       "enabled": true,
       "keywords": [

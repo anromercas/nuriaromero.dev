@@ -1,0 +1,25 @@
+{
+  "url": "/diseno-web-sevilla/",
+  "mainKeyword": "diseño web sevilla",
+  "longTail": [],
+  "lastChange": {
+    "date": "2026-12-11",
+    "ref": "NRD-513",
+    "summary": "Rewrite with services, process, FAQ and offer claims (PR 243, merged 2026-12-09)"
+  },
+  "nextMeasure": "2027-01-11",
+  "history": [
+    {
+      "date": "2026-12-11",
+      "type": "init",
+      "keyword": "diseño web sevilla"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "change",
+      "ref": "NRD-513",
+      "summary": "Rewrite with services, process, FAQ and offer claims (PR 243, merged 2026-12-09)",
+      "nextMeasure": "2027-01-11"
+    }
+  ]
+}
