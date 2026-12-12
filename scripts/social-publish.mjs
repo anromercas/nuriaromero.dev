@@ -36,7 +36,8 @@
 //   the comment is a reply billed as a post (about 0.20 USD with a URL, accepted by the owner);
 //   STRIP_LINKS_FROM_X_POSTS must stay unset in Postiz.
 // - Titles: a network's title is the text above the caption block of its own section of the copy file
-//   (e.g. "## TikTok", the title line, then the fenced caption). --youtube-title and --tiktok-title override it.
+//   (e.g. "## TikTok", the title line, then the fenced caption); a "Título:" or "Title:" label before it, bold or
+//   not, is dropped. --youtube-title and --tiktok-title override it.
 //   YouTube (Postiz) needs 2 to 100 characters. TikTok on Metricool needs a title (sent as `title`, which maps to
 //   createScheduledPost tiktokData.title; Metricool refuses TikTok without it), at most 90 characters for a photo
 //   post. A missing or too long title marks that network `error` already in the dry run; the other networks go
@@ -82,6 +83,7 @@ import {
   rateLimitOf,
   resolveApiKey,
   resolveRoutes,
+  titleText,
 } from "./lib/social-publish.mjs";
 
 const say = (line) => process.stderr.write(`${line}\n`);
@@ -160,7 +162,7 @@ async function main(argv) {
   const titles = Object.fromEntries(
     networks.map((n) => [
       n,
-      layoutMod.titleIn(layoutMod.sectionOf(copy, n) ?? ""),
+      titleText(layoutMod.titleIn(layoutMod.sectionOf(copy, n) ?? "")),
     ]),
   );
   // The brief may name the piece's own comment link ("- Enlace: <url>"); --comment-url still wins.
