@@ -5,6 +5,8 @@ import { readFile } from "node:fs/promises";
 const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 
 const plans = await read("src/components/seo-local/SeoLocalPlans.astro");
+const nap = await read("src/components/seo-local/SeoLocalNap.astro");
+const bento = await read("src/components/seo-local/BentoTile.astro");
 
 // Splits CSS into the part outside any @media block and the @media blocks.
 const split = (css) => {
@@ -52,4 +54,17 @@ test("NRD-542 AC2 base .plan-cta stretches at every width and the plan booking l
     ruleBody(base, ".plan-cta :global(.booking-label)") ?? "",
     /display:\s*inline-flex/,
   );
+});
+
+test("NRD-542 AC1 base .nap is one minmax(0, 1fr) column that breaks long words and .lines can shrink", () => {
+  const { base } = split(style(nap));
+  const rule = ruleBody(base, ".nap") ?? "";
+  assert.match(rule, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(rule, /overflow-wrap:\s*break-word/);
+  assert.match(ruleBody(base, ".lines") ?? "", /min-width:\s*0/);
+});
+
+test("NRD-542 AC1 bento tile headings break a word that does not fit", () => {
+  const { base } = split(style(bento));
+  assert.match(ruleBody(base, "h3") ?? "", /overflow-wrap:\s*break-word/);
 });
