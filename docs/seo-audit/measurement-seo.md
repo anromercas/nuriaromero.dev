@@ -271,6 +271,122 @@ Decisión:
 
 Comprobar que `seo.rankTracking.keywords` sigue coincidiendo con `keywordOwners` (lo guarda `tests/rank-tracking-keywords.test.js`). Si una página nueva gana una keyword propietaria, se propone al PO; el PO no edita la configuración, la cambia una historia.
 
+## Línea base 2026-12-14 (revisión de iteración)
+
+Fuente: instantánea de Search Console del 2026-12-14 (propiedad `sc-domain:nuriaromero.dev`, búsqueda web, todos los países y dispositivos, cuenta de servicio de solo lectura, tres ventanas de 28 días; el fichero es estado local no versionado); histórico de posiciones `seo/ranks/history.jsonl` (DataForSEO `serp_organic_live_advanced`, Sevilla, móvil); líneas base de NRD-17 de este documento; fusiones de primer padre de `origin/main` (`git log origin/main --first-parent`) para las promociones.
+Fecha de captura: 2026-12-14
+
+Primera revisión de iteración (NRD-78) con la rutina «Revisión de iteración». La primera promoción de la fase 5 llegó a producción el 2026-11-16, así que el 2026-12-14 se cumplen los 28 días de AC1.
+
+**Ventana de Search Console:** 2026-11-14 a 2026-12-11. Ventana pedida: 28 días. Días con datos devueltos: Hueco, la instantánea guarda solo agregados por ventana y no el recuento de días con datos; el fin 2026-12-11 lo fija el lanzador de solo lectura (3 días antes de la captura) y no se ha comprobado que sea el último día consolidado. No se estima.
+
+**Con qué se compara:** la línea base de NRD-17 «Línea base 2026-11-15 (Search Console, 28 días)» (2026-10-18 a 2026-11-12, 26 días con datos) y, para la página del post de GEO, «Línea base 2026-11-14 (Search Console)» (2026-10-17 a 2026-11-11, 26 días con datos). Como contraste con el mismo método y 28 días completos, la misma instantánea trae la ventana previa 2026-10-17 a 2026-11-13. Las ventanas no se reescalan: tienen 26 y 28 días. CTR en porcentaje; las posiciones medias son medias de la ventana, no puestos de la SERP.
+
+Capturas de posiciones usadas: 2026-11-13, 2026-11-27, 2026-12-04 y 2026-12-11, todas versionadas en `seo/ranks/history.jsonl` (50 filas).
+
+La captura programada del 2026-12-18 aún no existe y no se usa.
+
+En las cuatro capturas, las palabras clave medidas devuelven estado correcto y ninguna posición orgánica de nuriaromero.dev en los resultados consultados (la profundidad no consta en el fichero, así que no se afirma «fuera del top 100»). La palabra clave «que es geo» no figura en ninguna de las cuatro capturas.
+
+**Huecos de toda la revisión:**
+
+- **Clics de reserva de GA4** (`contact_click` con `contact_method=booking`): Hueco. Esta ejecución no tiene credenciales de la API de GA4 ni sesión de navegador; no se estima. Línea base de NRD-17: N/D (evento sin ventana en producción el 2026-11-15).
+- **Citas en el AI Overview (DataForSEO):** Hueco. No se han hecho llamadas nuevas en esta ejecución. Última lectura, «Línea base 2026-11-15 (citación en IA)»: nuriaromero.dev no aparece en ninguna de las 12 consultas.
+- **Citas en ChatGPT y Perplexity:** Hueco, sin sesión atendida de la dueña. Siguen pendientes en «Pendientes de la usuaria».
+- **Días con datos devueltos de Search Console:** Hueco, ver arriba.
+
+### `/`
+
+- **Search Console, 28 días:** línea base 29 impresiones, 0 clics, CTR 0 %, posición 27,8; ventana previa 36 impresiones, 0 clics, CTR 0 %, posición 23,6; revisión 41 impresiones, 2 clics, CTR 4,88 %, posición 16,0.
+- **Posiciones seguidas:** «consultor seo sevilla», sin posición orgánica en las cuatro capturas.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-09 (e94d19d, preguntas frecuentes de `src/data/page-faqs.ts`, que pinta la página); 5 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-06.
+
+### `/seo-local-sevilla/`
+
+- **Search Console, 28 días:** línea base 457 impresiones, 0 clics, CTR 0 %, posición 47,2; ventana previa 494 impresiones, 0 clics, CTR 0 %, posición 47,5; revisión 515 impresiones, 0 clics, CTR 0 %, posición 49,2. Consulta con más impresiones en la revisión: «seo local sevilla» (85, posición 45,6; en la línea base 85, posición 30,8).
+- **Posiciones seguidas:** «seo local sevilla», «agencia seo sevilla» y «posicionamiento web sevilla», sin posición orgánica en las cuatro capturas; local pack ausente en las cuatro.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-10 (fb91103, componentes de `src/components/seo-local/`); antes, 2026-12-09 (e94d19d, la página y los datos de servicios). Esta revisión usa la del 2026-12-10, que es posterior a la del 2026-12-09 anotada en el refinamiento de NRD-78; 4 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
+
+### `/tienda-online-sevilla/`
+
+- **Search Console, 28 días:** línea base sin impresiones en la ventana; ventana previa y revisión sin impresiones devueltas por la instantánea. Es línea base sin impresiones, no ausencia de línea base.
+- **Posiciones seguidas:** «diseño tienda online sevilla». N/D: sin línea base (no estaba en la captura del 2026-11-13); su primera captura, 2026-11-27, queda como referencia: sin posición orgánica en 2026-11-27, 2026-12-04 y 2026-12-11. «tienda online sevilla» (referencia navegacional), sin posición orgánica en las cuatro.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-10 (fb91103, `src/components/tienda-online/StoreScope.astro`); 4 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
+
+### `/diseno-web-sevilla/`
+
+- **Search Console, 28 días:** línea base 574 impresiones, 1 clic, CTR 0,17 %, posición 61,0; ventana previa 608 impresiones, 1 clic, CTR 0,16 %, posición 61,1; revisión 195 impresiones, 0 clics, CTR 0 %, posición 63,8. Caen las impresiones un 68 % entre la ventana previa y la revisión (608 a 195, cálculo sobre estas dos cifras). Consulta con más impresiones en la revisión: «diseño web sevilla» (58, posición 67,0).
+- **Posiciones seguidas:** «diseño web sevilla», sin posición orgánica en las cuatro capturas; local pack ausente en las cuatro.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-10 (fb91103, la página y las preguntas frecuentes del servicio en `src/data/services.ts`); 4 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07. Evidencia para esa revisión: la causa de la caída no está medida. NRD-521 la sitúa desde el 2026-11-21 y deja pendiente repetir la inspección de URL tras un rastreo posterior al 2026-12-10 y medir la semana 2026-12-11 a 2026-12-17 con datos finales (desde el 2026-12-20); si sigue sin impresiones, decide el PO si abre una historia de cambio.
+
+### `/desarrollo-software-medida/`
+
+- **Search Console, 28 días:** línea base 15 impresiones, 0 clics, CTR 0 %, posición 27,1; ventana previa 16 impresiones, 0 clics, CTR 0 %, posición 28,8; revisión 214 impresiones, 0 clics, CTR 0 %, posición 42,0. Consultas con más impresiones en la revisión: «desarrollo app sevilla» (50, posición 48,7), «apps a medida sevilla» (23, posición 31,8), «desarrollo apps sevilla» (23, posición 49,6), «aplicaciones web a medida sevilla» (22, posición 25,9), «software a medida sevilla» (22, posición 40,8).
+- **Posiciones seguidas:** «desarrollo de software a medida sevilla», sin posición orgánica en las cuatro capturas; local pack ausente en las cuatro.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-09 (e94d19d, título y descripción de la página en `src/data/services.ts`); 5 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-06. Propuesta para esa revisión, no una historia: valorar si «apps» entra en el título o en un H2 de la página, con la evidencia de las consultas de arriba; una sola ventana con ese salto no es tendencia.
+
+### `/inteligencia-artificial/`
+
+- **Search Console, 28 días:** línea base sin impresiones en la ventana; ventana previa sin impresiones devueltas; revisión 35 impresiones, 0 clics, CTR 0 %, posición 33,7. Consulta con más impresiones: «chatbot inteligente con ia sevilla» (26, posición 38,8). Es línea base sin impresiones, no ausencia de línea base.
+- **Posiciones seguidas:** «inteligencia artificial para empresas sevilla», sin posición orgánica en las cuatro capturas.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-10 (fb91103, entrada del servicio en `src/data/services.ts`); 4 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
+
+### `/seo-para-ia/`
+
+- **Search Console, 28 días:** N/D: sin línea base. Su primera captura queda como referencia para la revisión siguiente: ventana 2026-11-14 a 2026-12-11, 15 impresiones, 0 clics, CTR 0 %, posición 62,9; sin impresiones en la ventana previa. Consulta con más impresiones: «seo para empresa de desarrollo de software de ia» (9, posición 80,7).
+- **Posiciones seguidas:** «posicionamiento en ia», sin posición orgánica en las cuatro capturas. «seo para ia»: N/D: sin línea base (no estaba en la captura del 2026-11-13); su primera captura, 2026-11-27, queda como referencia: sin posición orgánica en 2026-11-27, 2026-12-04 y 2026-12-11.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-10 (fb91103, entrada `seoParaIa` en `src/data/services.ts`); 4 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
+
+### `/blog/como-aparecer-en-google-maps-negocio-sevilla/`
+
+- **Search Console, 28 días:** N/D: sin línea base en Search Console (el post no figura en las líneas base de NRD-17). Primera captura como referencia: ventana 2026-11-14 a 2026-12-11, 68 impresiones, 0 clics, CTR 0 %, posición 14,2; ventana previa 0 impresiones devueltas. Consulta con más impresiones: «posicionamiento google maps sevilla» (26, posición 13,1).
+- **Posiciones seguidas:** «como aparecer en google maps», sin posición orgánica en las cuatro capturas (línea base de la captura del 2026-11-13).
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-08 (09c3fb6, el post); 6 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-05.
+
+### `/blog/cuanto-cuesta-una-pagina-web-en-sevilla/`
+
+- **Search Console, 28 días:** N/D: sin línea base en Search Console. Primera captura como referencia: ventana 2026-11-14 a 2026-12-11, 8 impresiones, 0 clics, CTR 0 %, posición 27,6; ventana previa 0 impresiones devueltas.
+- **Posiciones seguidas:** «cuanto cuesta una pagina web en sevilla», sin posición orgánica en las cuatro capturas (línea base de la captura del 2026-11-13).
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-10 (fb91103, el post); 4 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
+
+### `/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/`
+
+- **Search Console, 28 días:** línea base («Línea base 2026-11-14 (Search Console)») 13 impresiones, 1 clic, CTR 7,69 %, posición 12,5; ventana previa 15 impresiones, 1 clic, CTR 6,67 %, posición 12,0; revisión 17 impresiones, 0 clics, CTR 0 %, posición 35,9.
+- **Posiciones seguidas:** «que es geo»: N/D: sin línea base ni captura; no figura en ninguna de las cuatro capturas del histórico. Su primera captura queda como referencia para la revisión siguiente.
+- **Reservas GA4:** Hueco, ver huecos de la revisión.
+- **Citas en IA:** Hueco, ver huecos de la revisión.
+- **Promoción que mide la ventana:** 2026-12-08 (09c3fb6, el post); 6 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-05.
+
+**Lectura de conjunto:** las diez páginas propietarias cambiaron en una promoción de los últimos 28 días, así que ninguna admite hoy una decisión de ajustar o escalar (AC5); es el resultado de la regla, no un fallo de la revisión. Las promociones del 2026-12-12 y del 2026-12-13 no tocan el código propio de ninguna de las diez. Ninguna nota de esta sección promete posiciones: las cifras son observaciones de una ventana y no prueban causa.
+
 ## Validación reproducible
 
 1. Ejecutar `npm run check:seo-14` para comprobar la política local, el allowlist de eventos, la ausencia de GTM no autorizado y el CSP.
