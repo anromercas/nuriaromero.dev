@@ -1,6 +1,6 @@
 ## 1. Topic (stop: Aprobación 1)
 
-- [ ] 1.1 [NRD-525 app] After Step 0 (orchestrator, `team-harness:seo-strategist`, at most 6 DataForSEO calls), run `blog-shortlist.mjs` read-only on the exports and write `seo/contenido/precio-seo-local-sevilla/tema.md` with `Estado: pendiente de aprobación`, the main query chosen by D2 and every volume sourced or "sin dato"; tests: none (pipeline artifact; SCseo-local-price-post-1 by commit order)
+- [x] 1.1 [NRD-525 app] After Step 0 (orchestrator, `team-harness:seo-strategist`, at most 6 DataForSEO calls), run `blog-shortlist.mjs` read-only on the exports and write `seo/contenido/precio-seo-local-sevilla/tema.md` with `Estado: pendiente de aprobación`, the main query chosen by D2 and every volume sourced or "sin dato"; tests: none (pipeline artifact; SCseo-local-price-post-1 by commit order)
 
 ## 2. Outline (stop: Aprobación 2)
 
