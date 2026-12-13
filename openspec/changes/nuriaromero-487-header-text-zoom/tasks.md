@@ -4,7 +4,7 @@
 
 ## 2. Text-relative header switch
 
-- [ ] 2.1 [NRD-531 app] In `src/components/Header.astro`, show the desktop list and bar CTA and hide the menu button inside `@media (min-width: 768px)` + `@container site-header (min-width: 42rem)`, drop the `md:` display utilities from the switched elements, overlay and drawer, keep the drawer CTA label wrapping; tests: `tests/header-text-zoom.test.js` first (RED) for SCsite-header-1, SCsite-header-2, SCsite-header-3, SCsite-header-4, SCsite-header-5, AC1, AC2, AC3, AC4, AC5, update `tests/header-booking-cta.test.js`, then the full suite, `pnpm build`, `pnpm check:seo:dist`, sweep `--header` (both `--font`) exit 0
+- [x] 2.1 [NRD-531 app] In `src/components/Header.astro`, show the desktop list and bar CTA and hide the menu button inside `@media (min-width: 768px)` + `@container site-header (min-width: 42rem)`, drop the `md:` display utilities from the switched elements, overlay and drawer, keep the drawer CTA label wrapping; tests: `tests/header-text-zoom.test.js` first (RED) for SCsite-header-1, SCsite-header-2, SCsite-header-3, SCsite-header-4, SCsite-header-5, AC1, AC2, AC3, AC4, AC5, update `tests/header-booking-cta.test.js`, then the full suite, `pnpm build`, `pnpm check:seo:dist`, sweep `--header` (both `--font`) exit 0
 
 ## 3. Drawer follows the switch
 

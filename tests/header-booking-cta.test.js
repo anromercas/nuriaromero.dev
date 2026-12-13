@@ -13,13 +13,13 @@ test("header has exactly two BookingButton usages: bar and drawer", async () => 
   assert.equal((header.match(/<BookingButton/g) ?? []).length, 2);
 });
 
-test("desktop bar CTA is hidden below md with the short label", async () => {
+test("desktop bar CTA is switched by the header container with the short label", async () => {
   const header = await readSource("src/components/Header.astro");
   const nav = header.slice(header.indexOf("<nav"), header.indexOf("</nav>"));
   const [barCta] = bookingTags(nav);
   assert.ok(barCta, "bar has a BookingButton");
   const classValue = barCta.match(/class="([^"]*)"/)?.[1] ?? "";
-  for (const token of ["hidden", "md:inline-flex", "whitespace-nowrap"]) {
+  for (const token of ["header-bar-cta", "whitespace-nowrap"]) {
     assert.ok(
       classValue.split(/\s+/).includes(token),
       `bar CTA class has ${token}`,
