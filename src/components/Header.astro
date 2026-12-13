@@ -46,7 +46,7 @@ const navLinkClass =
   "relative flex min-h-12 items-center whitespace-nowrap px-2.5 lg:px-3.5 transition hover:text-blue-500";
 ---
 
-<header class="fixed top-0 z-10 flex items-center [justify-content:safe_center] justify-center w-full mx-auto mt-2 px-3">
+<header class="site-header fixed top-0 z-10 flex items-center [justify-content:safe_center] justify-center w-full mx-auto mt-2 px-3">
   <nav class="relative flex min-w-0 max-w-full px-3 text-base font-medium rounded-full text-gray-200 [justify-content:safe_center] justify-center items-center">
     <a href="/" class="flex min-h-12 min-w-0 shrink items-center px-2 md:shrink-0">
       <Image
@@ -57,7 +57,7 @@ const navLinkClass =
       />
     </a>
 
-    <ul class="hidden md:flex items-center">
+    <ul class="header-desktop-nav items-center">
       {navItems.map((link) =>
         link.label === "servicios" ? (
           <li class="relative" data-services-menu>
@@ -125,7 +125,7 @@ const navLinkClass =
     </ul>
 
     <BookingButton
-      class="hidden md:inline-flex ml-2 shrink-0 whitespace-nowrap"
+      class="header-bar-cta ml-2 shrink-0 whitespace-nowrap"
       label="Reservar"
       ariaLabel="Reservar una primera sesión"
     />
@@ -133,7 +133,7 @@ const navLinkClass =
     <button
       id="mobile-menu-btn"
       type="button"
-      class="md:hidden relative flex min-h-11 min-w-11 shrink-0 items-center justify-center"
+      class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Abrir menú de navegación"
@@ -146,13 +146,13 @@ const navLinkClass =
 
 <div
   id="mobile-menu-overlay"
-  class="fixed inset-0 z-40 bg-black/50 md:hidden"
+  class="fixed inset-0 z-40 bg-black/50"
   aria-hidden="true"
 ></div>
 
 <div
   id="mobile-menu"
-  class="fixed top-0 right-0 z-50 flex w-[min(340px,85vw)] flex-col overflow-y-auto overscroll-contain border-l border-gray-700 bg-gray-800/95 py-3 shadow-lg backdrop-blur md:hidden"
+  class="fixed top-0 right-0 z-50 flex w-[min(340px,85vw)] flex-col overflow-y-auto overscroll-contain border-l border-gray-700 bg-gray-800/95 py-3 shadow-lg backdrop-blur"
   role="dialog"
   aria-modal="true"
   aria-label="Menú de navegación"
@@ -264,6 +264,56 @@ const navLinkClass =
 </script>
 
 <style>
+  /* Desktop menu or menu button, decided by the room the header really has.
+     A media query in rem follows only the browser font setting; the rem of a
+     container query follows the root font size, so it also follows
+     html { font-size: 200% }. The 768px media query stays as the outer gate so
+     100 % text is unchanged at every width. 42rem (672px) sits above the
+     measured need (the bar fits a 1280px window at 200 %, at most 38.5rem of
+     content box) and below the 727px content box of a 768px window with a
+     classic scrollbar and the header padding (768 - 17 - 24). */
+  .site-header {
+    container: site-header / inline-size;
+  }
+
+  .header-desktop-nav {
+    display: none;
+  }
+
+  nav :global(.header-bar-cta) {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    @container site-header (min-width: 42rem) {
+      .header-desktop-nav {
+        display: flex;
+      }
+
+      nav :global(.header-bar-cta) {
+        display: inline-flex;
+      }
+
+      #mobile-menu-btn {
+        display: none;
+      }
+    }
+  }
+
+  /* Opening the drawer locks the page scroll, which removes a classic
+     scrollbar and would widen the header by its width; near the 42rem
+     threshold that would flip the header to the desktop menu and close the
+     drawer at once. Keep the gutter only while the scroll is locked. */
+  :global(html.overflow-hidden) {
+    scrollbar-gutter: stable;
+  }
+
+  /* The drawer is also reachable from 768px at enlarged text: keep its
+     booking label wrapping (BookingButton uses md:contents). */
+  #mobile-menu :global(.booking-label) {
+    display: inline-flex;
+  }
+
   nav {
     animation: nav-shadown 1s linear both;
     animation-timeline: scroll();
