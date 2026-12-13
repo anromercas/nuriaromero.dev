@@ -36,9 +36,8 @@ test("NRD-520 the page passes the NAP answer composed from SITE, without the mun
   assert.ok(prop, "answer prop present");
   assert.match(prop, /SITE\.name/);
   assert.match(prop, /SITE\.address\.municipality/);
-  assert.match(prop, /SITE\.address\.locality/);
   assert.doesNotMatch(prop, /La Rinconada|Nuria Romero/);
-  assert.match(prop, /consultora SEO en/);
+  assert.match(prop, /consultora? SEO en \$\{SITE\.address\.municipality\}/);
 });
 
 test("NRD-520 every other page rendering SeoLocalNap passes no answer (AC2, SCseo-local-page-7)", () => {

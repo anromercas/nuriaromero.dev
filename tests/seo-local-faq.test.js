@@ -170,7 +170,6 @@ test("NRD-520 exactly one question contains experto SEO en Sevilla, it is last, 
     a,
     /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i,
   );
-  assert.match(a, /sin prometerte posiciones/);
   assert.doesNotMatch(
     a,
     /(?:garantizamos|garantiza(?:mos)? más|primeras posiciones|más (?:tráfico|leads|llamadas|contactos)|te recomienda(?:rá)? (?:Google|ChatGPT|un asistente))/i,

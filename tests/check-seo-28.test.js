@@ -83,7 +83,7 @@ test("pricing H2 without plan SEO fails AC1 (AC1, AC6, SCseo-local-page-2)", () 
   assert.match(f[0], /plan SEO/);
 });
 
-test("pricing section missing a tier price or item fails AC1 (AC1, AC6, SCseo-local-page-12)", () => {
+test("pricing section missing a tier price or item fails AC1 (AC1, AC6, SCseo-local-page-2, SCseo-local-page-12)", () => {
   const changed = TIERS.map((t, i) =>
     i === 0 ? { ...t, from: "250 €/mes + IVA" } : t,
   );
@@ -124,7 +124,7 @@ test("NAP accepts the masculine consultor SEO en La Rinconada (AC2, SCseo-local-
   );
 });
 
-test("zero or two experto questions fail AC3 (AC3, AC6, SCseo-local-page-14)", () => {
+test("zero or two experto questions fail AC3 (AC3, AC6, SCseo-local-page-9, SCseo-local-page-14)", () => {
   assert.equal(
     only(
       run(page({ questions: [["¿Qué es el SEO local?", "Es trabajo."]] })),
@@ -139,7 +139,7 @@ test("zero or two experto questions fail AC3 (AC3, AC6, SCseo-local-page-14)", (
   assert.ok(only(run(page({ questions: two })), "AC3").length >= 1);
 });
 
-test("answer over 60 words or with consultor SEO en Sevilla fails AC3 (AC3, AC6, SCseo-local-page-14)", () => {
+test("answer over 60 words or with consultor SEO en Sevilla fails AC3 (AC3, AC6, SCseo-local-page-9, SCseo-local-page-14)", () => {
   const long = Array.from({ length: 61 }, () => "palabra").join(" ");
   assert.ok(
     only(run(page({ questions: [[EXPERT_Q, long]] })), "AC3").length >= 1,
@@ -155,7 +155,7 @@ test("answer over 60 words or with consultor SEO en Sevilla fails AC3 (AC3, AC6,
   );
 });
 
-test("question missing from FAQPage JSON-LD fails AC3 (AC3, AC6, SCseo-local-page-14)", () => {
+test("question missing from FAQPage JSON-LD fails AC3 (AC3, AC6, SCseo-local-page-9, SCseo-local-page-14)", () => {
   const f = run(
     page({ jsonLdQuestions: [["¿Qué es el SEO local?", "Es trabajo."]] }),
   );
@@ -176,4 +176,14 @@ test("NAP answer that promises a position fails AC2 (AC2, SCseo-local-page-5)", 
   const promise =
     "Soy Nuria Romero, consultora SEO en La Rinconada: te garantizo la primera posición.";
   assert.ok(only(run(page({ napAnswer: promise })), "AC2").length >= 1);
+});
+
+test("visible answer differing from the FAQPage JSON-LD answer fails AC3 (AC3, SCseo-local-page-9, SCseo-local-page-14)", () => {
+  const f = run(
+    page({
+      questions: [[EXPERT_Q, EXPERT_A]],
+      jsonLdQuestions: [[EXPERT_Q, "Otra respuesta distinta."]],
+    }),
+  );
+  assert.ok(only(f, "AC3").some((m) => /differs from the visible/.test(m)));
 });

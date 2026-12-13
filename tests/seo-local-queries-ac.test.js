@@ -24,7 +24,11 @@ test("NRD-520 AC7 SCseo-local-page-15 the term ledger holds the 2026-12-13 assig
     "plan seo sevilla",
     "experto seo sevilla",
   ];
-  assert.deepEqual(ledger.longTail.slice(2, 5), terms);
+  assert.deepEqual(ledger.longTail.slice(0, 2), [
+    "agencia seo sevilla",
+    "posicionamiento web sevilla",
+  ]);
+  assert.deepEqual(ledger.longTail.slice(2), terms);
   const dated = ledger.history.filter((h) => h.date === "2026-12-13");
   assert.deepEqual(
     dated.filter((h) => h.type === "assign").map((h) => h.term),
