@@ -300,6 +300,14 @@ const navLinkClass =
     }
   }
 
+  /* Opening the drawer locks the page scroll, which removes a classic
+     scrollbar and would widen the header by its width; near the 42rem
+     threshold that would flip the header to the desktop menu and close the
+     drawer at once. Keep the gutter only while the scroll is locked. */
+  :global(html.overflow-hidden) {
+    scrollbar-gutter: stable;
+  }
+
   /* The drawer is also reachable from 768px at enlarged text: keep its
      booking label wrapping (BookingButton uses md:contents). */
   #mobile-menu :global(.booking-label) {

@@ -45,6 +45,7 @@ test("SCsite-header-4 AC4 the header is a named inline-size container and the sw
     /\.site-header\s*\{[^}]*container:\s*site-header\s*\/\s*inline-size/,
   );
   assert.ok(threshold >= 40 && threshold <= 46, `threshold ${threshold}rem`);
+  assert.equal(threshold, 42);
 });
 
 test("SCsite-header-4 AC4 switched elements carry no md display utilities and nothing new is installed", async () => {
@@ -106,6 +107,11 @@ test("SCsite-header-3 AC1 inside the condition the list is flex and the bar CTA 
 
 test("SCsite-header-5 AC5 the drawer booking label keeps wrapping from 768px", async () => {
   const style = await css();
+  assert.doesNotMatch(
+    block(style, /@media \(min-width: 768px\)\s*\{/),
+    /booking-label/,
+    "rule has no width condition",
+  );
   assert.match(
     style,
     /#mobile-menu :global\(\.booking-label\)\s*\{\s*display:\s*inline-flex;?\s*\}/,
@@ -131,6 +137,7 @@ test("SCsite-header-7 AC6 the drawer closes through a ResizeObserver on the menu
     /getComputedStyle\(\s*btn\s*\)\.display\s*===\s*["']none["']/,
   );
   assert.match(callback, /setMobileMenu\(false\)/);
+  assert.match(callback, /if \(!btn \|\| !menu\) return;/);
 });
 
 test("SCsite-header-8 AC6 the observation is redone on astro:page-load after disconnecting the previous one", async () => {
@@ -143,6 +150,9 @@ test("SCsite-header-8 AC6 the observation is redone on astro:page-load after dis
     /addEventListener\(\s*["']astro:page-load["']\s*,\s*observeMenuButton\s*\)/,
   );
   assert.match(src, /observeMenuButton\(\);/);
+  // One observer created at module level, outside any function.
+  assert.equal((src.match(/new ResizeObserver\(/g) ?? []).length, 1);
+  assert.doesNotMatch(fn, /new ResizeObserver\(/);
 });
 
 test("SCsite-header-6 AC5 focus trap, Escape and the navigation close are untouched", async () => {
@@ -164,4 +174,12 @@ test("SCsite-header-9 AC6 focus moves to the logo link only when it was inside t
   assert.ok(captured >= 0 && captured < closed, "captured before closing");
   assert.ok(focused > closed, "logo focused after closing");
   assert.match(callback, /if \(hadFocus\)/);
+});
+
+test("SCsite-header-6 AC5 AC6 the scroll lock keeps the scrollbar gutter so the header width does not change when the drawer opens", async () => {
+  const style = await css();
+  assert.match(
+    style,
+    /:global\(html\.overflow-hidden\)\s*\{\s*scrollbar-gutter:\s*stable;?\s*\}/,
+  );
 });

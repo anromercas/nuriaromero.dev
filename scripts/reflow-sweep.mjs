@@ -37,9 +37,10 @@ const MIME = {
   ".txt": "text/plain",
 };
 
+// Setup errors are thrown so the `finally` in main() still closes Chrome and
+// the local server; the top-level handler prints the reason and exits 2.
 function fail(msg) {
-  process.stderr.write(`reflow-sweep: ${msg}\n`);
-  process.exit(2);
+  throw new Error(msg);
 }
 
 function serve(root) {
@@ -285,4 +286,7 @@ async function main() {
   process.exitCode = exitCode;
 }
 
-main().catch((e) => fail(e.message));
+main().catch((e) => {
+  process.stderr.write(`reflow-sweep: ${e.message}\n`);
+  process.exit(2);
+});
