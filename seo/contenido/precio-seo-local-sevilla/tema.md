@@ -7,7 +7,7 @@
 - Volumen: 50 búsquedas al mes en España (fuente: Google Ads vía DataForSEO, último mes 2026-11, llamada del 2026-12-13); con picos de 140 en 2025-12 y 2026-03
 - Pilar: seo
 - Página destino: /seo-local-sevilla/
-- Fuentes: .claude/state/seo/2026-12-13-NRD-438-calls.md (consultado 2026-12-13); .claude/state/seo/raw/2026-12-13-NRD-438/ (consultado 2026-12-13); src/data/services.ts (`seoLocal.pricing.tiers`, fuente única de los precios de mis planes); src/data/seo-intents.ts (fila de /seo-local-sevilla/ y `keywordOwners`)
+- Fuentes: historia NRD-438, sección Evidencia (2026-12-05); .claude/state/seo/2026-12-13-NRD-438-calls.md (consultado 2026-12-13); .claude/state/seo/raw/2026-12-13-NRD-438/ (consultado 2026-12-13); src/data/services.ts (`seoLocal.pricing.tiers`, fuente única de los precios de mis planes); src/data/seo-intents.ts (fila de /seo-local-sevilla/ y `keywordOwners`)
 - Estado: pendiente de aprobación
 
 ## Elección de la consulta principal (D2)
@@ -16,7 +16,9 @@ Regla: la variante de precio en español con mayor volumen medido que (a) no con
 
 Resultado: `precio seo mensual` (50). Es la de mayor volumen medido y pasa (a) y (b).
 
-## Volúmenes medidos (Google Ads, Spain / es, último mes 2026-11, llamada del 2026-12-13)
+## Variantes medidas
+
+Volúmenes mensuales (Google Ads, Spain / es, último mes 2026-11, llamada del 2026-12-13):
 
 | Keyword                                            | Volumen  | Regla D2                                                                                                                                    |
 | -------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,6 +36,15 @@ Resultado: `precio seo mensual` (50). Es la de mayor volumen medido y pasa (a) y
 Keywords relacionadas (Labs, Spain / es, 2026-12-13, semilla `precio seo local`): solo devolvió la propia semilla (volumen 10, CPC 6,19, intención commercial); relacionadas: sin dato.
 
 `blog-shortlist.mjs` (solo lectura, con los exportes 01 y 02, fecha 2026-12-13) no cifra el volumen de estas keywords y descarta «¿Cuanto cuesta el seo local en sevilla?» por «Intención con página propietaria: /seo-local-sevilla/ («seo local sevilla»)»; las variantes `precio ...` quedan «Fuera por intención» (sin forma de pregunta). Los volúmenes de esta ficha salen del fichero de llamadas, no del shortlist.
+
+## Evidencia de la historia NRD-438 (ChatGPT, 2026-12-05)
+
+Datos tomados de la sección «Evidencia» de la historia NRD-438; no se han medido de nuevo.
+
+- ChatGPT (`ai_optimization_chat_gpt_scraper`, España, es, búsqueda web forzada, 2026-12-05), con el prompt de comprador «quiero salir en Google Maps con mi negocio en Sevilla, qué consultor de SEO local me recomiendas y cuánto cuesta»: contesta con una tabla de rangos de precio y nombra tres proveedores de Sevilla (uno es gfpublicidad.es, competidor configurado). nuriaromero.dev no aparece.
+- Fuentes que cita esa respuesta: un post de precios de docseo.es (2026-05-28) y un listado de ip10.es (2026-09-25), además de las páginas de oferta de mirainess.com, localseoads.com y guillermosuils.com. El mismo patrón se vio en los informes SEO del 2026-12-01, 2026-12-02 y 2026-12-04.
+- El precio ya publicado («desde 300 €/mes + IVA» y, para ficha y web, «desde 500 €/mes + IVA») está en el title y la meta de /seo-local-sevilla/ (curl, 2026-12-05) y se lee de `seoLocal` en `src/data/services.ts`.
+- Demanda no medida en Labs el 2026-12-05: el valor esperado del post viene de las respuestas de IA, no del volumen.
 
 ## Qué ve Google hoy (SERP medido el 2026-12-13, Sevilla, móvil)
 
