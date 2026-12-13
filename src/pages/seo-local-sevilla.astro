@@ -19,7 +19,7 @@ import ListingMock from "@/components/seo-local/ListingMock.astro"
 import { seoLocal, tierFrom } from "@/data/services"
 import { internalLinksBySource } from "@/data/internal-links"
 import { SERVICE_ZONES } from "@/data/service-zones"
-import { SITE_PROOF } from "@/data/site"
+import { SITE, SITE_PROOF } from "@/data/site"
 import { getGoogleReviews } from "@/lib/google-reviews"
 
 const reviewsData = await getGoogleReviews()
@@ -297,6 +297,7 @@ const proofItems = [
       <SeoLocalNap
         headingId="nap-title"
         keyword="SEO local desde La Rinconada, Sevilla"
+        answer={`Soy ${SITE.name}, consultora SEO en ${SITE.address.municipality}: desde aquí llevo el SEO local de negocios de ${SITE.address.locality} y de los municipios cercanos.`}
       />
     </SectionContainer>
   </Fragment>
