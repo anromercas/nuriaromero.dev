@@ -362,7 +362,7 @@ test("T7: every section has a small keyword heading above its display title, one
   routeKeyword("proceso-title", "Cómo trabajamos el SEO local en Sevilla")
   routeKeyword("prueba-title", "Webs de negocios locales en Sevilla")
   for (const section of [bento, proc, proof, plans, faq]) assert.match(section, /<SectionHeading[\s\S]*?id=\{headingId\}[\s\S]*?keyword=\{keyword\}/)
-  routeKeyword("planes-title", "Cuánto cuesta el SEO local en Sevilla")
+  routeKeyword("planes-title", "Cuánto cuesta un plan SEO local en Sevilla")
   routeKeyword("faq-title", "Preguntas frecuentes sobre SEO local en Sevilla")
   assert.match(route, /headingId="cierre-title"\s+keyword="Reserva una llamada sobre SEO local en Sevilla"/)
   assert.match(closing, /<SectionHeading\s+id=\{headingId\}\s+keyword=\{keyword\}/)
