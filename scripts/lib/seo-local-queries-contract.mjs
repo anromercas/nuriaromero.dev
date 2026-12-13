@@ -13,6 +13,8 @@ import { decodeEntities } from "./seo-inventory.mjs";
 export const PLAN_PHRASE = /plan seo/i;
 export const RINCONADA_PHRASE = /consultora? SEO en La Rinconada/i;
 export const EXPERT_PHRASE = /experto SEO en Sevilla/i;
+export const PROMISE =
+  /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i;
 const HOME_TERM = /consultor SEO en Sevilla/i;
 const MAX_ANSWER_WORDS = 60;
 
@@ -74,6 +76,11 @@ function napFailures(html, main, site) {
   if (!answer || !RINCONADA_PHRASE.test(answer.text)) {
     failures.push(
       `AC2 NAP section (nap-title) must open with a direct answer containing "consultora SEO en La Rinconada" (found: ${answer ? JSON.stringify(answer.text) : "no direct answer"})`,
+    );
+  }
+  if (answer && PROMISE.test(answer.text)) {
+    failures.push(
+      `AC2 NAP section (nap-title) direct answer must not promise a position, result or citation: ${JSON.stringify(answer.text)}`,
     );
   }
   const nap = section(

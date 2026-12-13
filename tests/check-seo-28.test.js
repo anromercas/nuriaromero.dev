@@ -171,3 +171,9 @@ test("the experto question must be the last visible one (AC3, SCseo-local-page-8
     only(run(page({ questions: qs })), "AC3").some((m) => /last/.test(m)),
   );
 });
+
+test("NAP answer that promises a position fails AC2 (AC2, SCseo-local-page-5)", () => {
+  const promise =
+    "Soy Nuria Romero, consultora SEO en La Rinconada: te garantizo la primera posición.";
+  assert.ok(only(run(page({ napAnswer: promise })), "AC2").length >= 1);
+});
