@@ -230,6 +230,14 @@ export const TIKTOK_PHOTO_TITLE_MAX = 90;
 const isVideo = (rel) => /\.(mp4|mov|webm)$/i.test(rel);
 
 /**
+ * A network title as the copy writes it ("**Título:** text", "Title: text") without its label; any other text is kept.
+ */
+export function titleText(raw) {
+  const t = typeof raw === "string" ? raw.trim() : "";
+  return t.replace(/^(?:\*\*)?(?:T[ií]tulo|Title)\s*:\s*(?:\*\*)?\s*/i, "").trim();
+}
+
+/**
  * The title a Metricool-routed TikTok post carries, or throws with the message for the owner. Required (Metricool
  * refuses TikTok without tiktokData.title); a photo post title is at most TIKTOK_PHOTO_TITLE_MAX characters.
  */

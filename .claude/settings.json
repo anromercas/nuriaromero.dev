@@ -380,7 +380,22 @@
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/seo-drops.mjs check *)",
       "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/seo-drops.mjs\" check *)",
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/seo-longtail.mjs find *)",
-      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/seo-longtail.mjs\" find *)"
+      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/seo-longtail.mjs\" find *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs open *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/task-worktree.mjs open *)",
+      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs\" open *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs close *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/task-worktree.mjs close *)",
+      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs\" close *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs rename *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/task-worktree.mjs rename *)",
+      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs\" rename *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs prune *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/task-worktree.mjs prune *)",
+      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs\" prune *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs list *)",
+      "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos\\ internos\\ nuriaromero.dev/team-harness/scripts/task-worktree.mjs list *)",
+      "Bash(node \"/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/task-worktree.mjs\" list *)"
     ],
     "deny": [
       "Bash(* --plugin*)",
