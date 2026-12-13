@@ -159,12 +159,7 @@ test("SCpage-template-6 AC1 base .faq and .plan-list are one minmax(0, 1fr) colu
   const plan = ruleBody(p.base, ".plan") ?? "";
   assert.match(plan, /min-width:\s*0/);
   assert.match(plan, /overflow-wrap:\s*break-word/);
-  const narrow = p.media.find((m) => m.query.includes("(max-width: 767px)"));
-  assert.match(
-    ruleBody(narrow.body, ".plan-cta") ?? "",
-    /align-self:\s*stretch/,
-  );
-  assert.doesNotMatch(ruleBody(p.base, ".plan-cta") ?? "", /align-self/);
+  assert.match(ruleBody(p.base, ".plan-cta") ?? "", /align-self:\s*stretch/);
   const tablet = p.media.find((m) => m.query.includes("(min-width: 768px)"));
   assert.match(
     ruleBody(tablet.body, ".plan-list") ?? "",
