@@ -2,7 +2,7 @@
 
 ### Requirement: QA measures page width against viewport width with text at 200 %
 
-`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with `html { font-size: 200% }` and report, for each page at 320 and 375 px by default, the page width (`scrollWidth`) against the viewport width and up to five elements that pass the viewport. With `--header` it SHALL also measure every rendered header control (links, buttons and the logo) and, after opening the «Servicios» dropdown when its button is rendered, every dropdown link, against the viewport, at 768, 1024 and 1280 px by default; a row with any of them outside the viewport is an overflow. With `--font browser` it SHALL double the text through the browser's default font size instead of the `html` font size (`--font root`, the default). It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
+`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % (`html { font-size: 200% }` unless `--font` says otherwise) and report, for each page at 320 and 375 px by default, the page width (`scrollWidth`) against the viewport width and up to five elements that pass the viewport. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
 
 #### Scenario: Sweep of a build
 
@@ -29,11 +29,21 @@
 - **WHEN** QA runs the sweep with `--json`
 - **THEN** it prints one JSON array of `{ path, width, pageWidth, viewportWidth, overflow, offenders }` objects and the same exit code
 
+## ADDED Requirements
+
+### Requirement: QA checks header controls against the viewport with `--header`
+
+With `--header` the sweep SHALL also measure every rendered header control (links, buttons and the logo) and, after opening the «Servicios» dropdown when its button is rendered, every dropdown link, against the viewport, at 768, 1024 and 1280 px by default. A row with any of them outside the viewport SHALL be an overflow.
+
 #### Scenario: Header controls outside the viewport fail the sweep
 
 - **WHEN** QA runs `node scripts/reflow-sweep.mjs --header` on a build whose header puts the «Reservar» bar button past the right edge at 1024 px with the text at 200 %
 - **THEN** the sweep runs at 768, 1024 and 1280 px unless `--widths` is given, marks that row as an overflow, lists the header controls outside the viewport with their right edge, and exits 1
 - **AND** on a build where every rendered header control and every opened «Servicios» link is inside the viewport at those widths, it exits 0, and each JSON row also carries `headerOffenders`
+
+### Requirement: QA chooses how the text is doubled with `--font`
+
+With `--font browser` the sweep SHALL double the text through the browser's default font size instead of the `html` font size; `--font root` SHALL be the default.
 
 #### Scenario: Text doubled through the browser font size
 
