@@ -1,6 +1,6 @@
 ## 1. QA sweep header check
 
-- [ ] 1.1 [NRD-530 app] Add `--header` (rendered header controls and opened «Servicios» links against the viewport, default widths 768, 1024, 1280) and `--font root|browser` to `scripts/lib/reflow-sweep.mjs` and `scripts/reflow-sweep.mjs`; tests: `tests/reflow-sweep.test.js` first (RED) for SCreflow-sweep-6, SCreflow-sweep-7, AC4, AC1 (defaults of SCreflow-sweep-2 and SCreflow-sweep-5 updated), then show the sweep exits 1 on the unchanged header, `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`
+- [x] 1.1 [NRD-530 app] Add `--header` (rendered header controls and opened «Servicios» links against the viewport, default widths 768, 1024, 1280) and `--font root|browser` to `scripts/lib/reflow-sweep.mjs` and `scripts/reflow-sweep.mjs`; tests: `tests/reflow-sweep.test.js` first (RED) for SCreflow-sweep-6, SCreflow-sweep-7, AC4, AC1 (defaults of SCreflow-sweep-2 and SCreflow-sweep-5 updated), then show the sweep exits 1 on the unchanged header, `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`
 
 ## 2. Text-relative header switch
 
