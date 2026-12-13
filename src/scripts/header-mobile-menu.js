@@ -99,13 +99,33 @@ if (!window.__mobileMenuInit) {
 
   document.addEventListener("astro:after-swap", () => setMobileMenu(false));
 
-  // Past md the drawer is display:none; close it so the Tab trap and the
-  // scroll lock do not outlive it.
-  window
-    .matchMedia("(min-width: 768px)")
-    .addEventListener("change", (event) => {
-      const menu = document.getElementById("mobile-menu");
-      const open = !!menu?.classList.contains("open");
-      if (shouldCloseDrawerOnResize(open, event.matches)) setMobileMenu(false);
-    });
+  // The header hides the menu button (display: none) when it switches to the
+  // desktop menu, whether the window widened or the text size changed. A
+  // button without a box reports a zero size, which fires this observer for
+  // both causes (a media query would miss the text-size one). Close the
+  // drawer so the Tab trap and the scroll lock do not outlive it.
+  const menuButtonObserver = new ResizeObserver(() => {
+    const btn = document.getElementById("mobile-menu-btn");
+    const menu = document.getElementById("mobile-menu");
+    if (!btn || !menu) return;
+    const open = menu.classList.contains("open");
+    const desktopShown = getComputedStyle(btn).display === "none";
+    if (!shouldCloseDrawerOnResize(open, desktopShown)) return;
+    // The button is hidden and the drawer is about to turn invisible, so focus
+    // inside it would fall to <body>: hand it to the logo link (WCAG 2.4.3).
+    const hadFocus = menu.contains(document.activeElement);
+    setMobileMenu(false);
+    if (hadFocus) document.querySelector('header a[href="/"]')?.focus();
+  });
+
+  // View Transitions replaces the header, so observe the current button again
+  // after every navigation.
+  function observeMenuButton() {
+    menuButtonObserver.disconnect();
+    const btn = document.getElementById("mobile-menu-btn");
+    if (btn) menuButtonObserver.observe(btn);
+  }
+
+  observeMenuButton();
+  document.addEventListener("astro:page-load", observeMenuButton);
 }

@@ -23,7 +23,11 @@ export function shouldCloseOnOutsidePointer(isOpen, insideItem) {
   return isOpen && !insideItem;
 }
 
-/** Close the mobile drawer when the viewport grows to the desktop layout. */
-export function shouldCloseDrawerOnResize(isDrawerOpen, matchesDesktop) {
-  return isDrawerOpen && matchesDesktop;
+/**
+ * Close the mobile drawer when the header switches to the desktop menu, i.e.
+ * when the menu button stops being rendered (`desktopShown`), whether the
+ * window widened or the text size changed.
+ */
+export function shouldCloseDrawerOnResize(isDrawerOpen, desktopShown) {
+  return isDrawerOpen && desktopShown;
 }

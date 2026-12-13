@@ -111,3 +111,57 @@ test("SCsite-header-5 AC5 the drawer booking label keeps wrapping from 768px", a
     /#mobile-menu :global\(\.booking-label\)\s*\{\s*display:\s*inline-flex;?\s*\}/,
   );
 });
+
+const script = () => read("src/scripts/header-mobile-menu.js");
+
+test("SCsite-header-7 AC6 the drawer closes through a ResizeObserver on the menu button, not a 768px matchMedia", async () => {
+  const src = await script();
+  assert.doesNotMatch(src, /matchMedia\(\s*["']\(min-width: 768px\)["']\s*\)/);
+  assert.match(src, /new ResizeObserver\(/);
+  const observe = block(src, /function observeMenuButton\(/);
+  assert.match(observe, /getElementById\(["']mobile-menu-btn["']\)/);
+  assert.match(observe, /\.observe\(\s*btn\s*\)/);
+  const callback = block(src, /new ResizeObserver\(/);
+  assert.match(
+    callback,
+    /shouldCloseDrawerOnResize\(\s*open\s*,\s*desktopShown\s*\)/,
+  );
+  assert.match(
+    callback,
+    /getComputedStyle\(\s*btn\s*\)\.display\s*===\s*["']none["']/,
+  );
+  assert.match(callback, /setMobileMenu\(false\)/);
+});
+
+test("SCsite-header-8 AC6 the observation is redone on astro:page-load after disconnecting the previous one", async () => {
+  const src = await script();
+  const fn = block(src, /function observeMenuButton\(/);
+  assert.ok(fn.indexOf(".disconnect()") >= 0);
+  assert.ok(fn.indexOf(".disconnect()") < fn.indexOf(".observe("));
+  assert.match(
+    src,
+    /addEventListener\(\s*["']astro:page-load["']\s*,\s*observeMenuButton\s*\)/,
+  );
+  assert.match(src, /observeMenuButton\(\);/);
+});
+
+test("SCsite-header-6 AC5 focus trap, Escape and the navigation close are untouched", async () => {
+  const src = await script();
+  assert.match(src, /event\.key === "Escape"\) setMobileMenu\(false, true\)/);
+  assert.match(src, /event\.key === "Tab"\) trapTab\(event, menu\)/);
+  assert.match(
+    src,
+    /astro:after-swap["']\s*,\s*\(\)\s*=>\s*setMobileMenu\(false\)/,
+  );
+});
+
+test("SCsite-header-9 AC6 focus moves to the logo link only when it was inside the drawer", async () => {
+  const src = await script();
+  const callback = block(src, /new ResizeObserver\(/);
+  const captured = callback.indexOf("menu.contains(document.activeElement)");
+  const closed = callback.indexOf("setMobileMenu(false)");
+  const focused = callback.indexOf('header a[href="/"]');
+  assert.ok(captured >= 0 && captured < closed, "captured before closing");
+  assert.ok(focused > closed, "logo focused after closing");
+  assert.match(callback, /if \(hadFocus\)/);
+});

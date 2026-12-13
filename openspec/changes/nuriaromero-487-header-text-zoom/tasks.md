@@ -8,4 +8,4 @@
 
 ## 3. Drawer follows the switch
 
-- [ ] 3.1 [NRD-532 app] Replace the 768 px `matchMedia` close in `src/scripts/header-mobile-menu.js` with a `ResizeObserver` on `#mobile-menu-btn` re-attached on `astro:page-load`, moving focus to the logo link when it was inside the drawer; tests: `tests/header-text-zoom.test.js` cases first (RED) for SCsite-header-6, SCsite-header-7, SCsite-header-8, SCsite-header-9, AC5, AC6, then the full suite, `pnpm build`, `pnpm check:seo:dist`
+- [x] 3.1 [NRD-532 app] Replace the 768 px `matchMedia` close in `src/scripts/header-mobile-menu.js` with a `ResizeObserver` on `#mobile-menu-btn` re-attached on `astro:page-load`, moving focus to the logo link when it was inside the drawer; tests: `tests/header-text-zoom.test.js` cases first (RED) for SCsite-header-6, SCsite-header-7, SCsite-header-8, SCsite-header-9, AC5, AC6, then the full suite, `pnpm build`, `pnpm check:seo:dist`
