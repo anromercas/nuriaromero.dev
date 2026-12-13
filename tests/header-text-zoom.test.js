@@ -22,30 +22,47 @@ function block(source, open) {
   assert.fail(`unclosed ${open}`);
 }
 
-const condition = async () => {
-  const style = await css();
-  const media = block(style, /@media \(min-width: 768px\)\s*\{/);
+const BANDS = {
+  tablet: /@media \(min-width: 768px\) and \(max-width: 1023\.98px\)\s*\{/,
+  desktop: /@media \(min-width: 1024px\)\s*\{/,
+};
+
+const bandOf = (style, name) => {
+  const media = block(style, BANDS[name]);
   return {
-    style,
     threshold: Number(
       media.match(
         /@container site-header \(min-width: (\d+(?:\.\d+)?)rem\)/,
       )?.[1],
     ),
     inner: block(media, /@container site-header/),
+    outer: media.replace(block(media, /@container site-header/), ""),
   };
 };
 
-test("SCsite-header-4 AC4 the header is a named inline-size container and the switch sits in a nested container query between 40rem and 46rem", async () => {
+// One threshold per viewport band; both hold the same three rules.
+const condition = async () => {
+  const style = await css();
+  const tablet = bandOf(style, "tablet");
+  const desktop = bandOf(style, "desktop");
+  return { style, tablet, desktop, inner: tablet.inner };
+};
+
+test("SCsite-header-4 AC4 the header is a named inline-size container and the switch sits in two nested container queries, 42.5rem from 768px and 46rem from 1024px", async () => {
   const header = await read("src/components/Header.astro");
   assert.match(header, /<header class="site-header /);
-  const { style, threshold } = await condition();
+  const { style, tablet, desktop } = await condition();
   assert.match(
     style,
     /\.site-header\s*\{[^}]*container:\s*site-header\s*\/\s*inline-size/,
   );
-  assert.ok(threshold >= 40 && threshold <= 46, `threshold ${threshold}rem`);
-  assert.equal(threshold, 42);
+  assert.equal(tablet.threshold, 42.5);
+  assert.equal(desktop.threshold, 46);
+  assert.equal(
+    (style.match(/@container site-header/g) ?? []).length,
+    2,
+    "exactly one container query per band",
+  );
 });
 
 test("SCsite-header-4 AC4 switched elements carry no md display utilities and nothing new is installed", async () => {
@@ -76,30 +93,61 @@ test("SCsite-header-4 AC4 switched elements carry no md display utilities and no
 });
 
 test("SCsite-header-1 AC1 AC2 the desktop list and bar CTA are display none by default and the menu button hides only inside the condition", async () => {
-  const { style, inner } = await condition();
+  const { style, tablet, desktop } = await condition();
   assert.match(style, /\.header-desktop-nav\s*\{\s*display:\s*none;?\s*\}/);
   assert.match(
     style,
     /nav :global\(\.header-bar-cta\)\s*\{\s*display:\s*none;?\s*\}/,
   );
-  const outside = style.replace(inner, "");
+  const outside = style.replace(tablet.inner, "").replace(desktop.inner, "");
   assert.doesNotMatch(outside, /#mobile-menu-btn\s*\{[^}]*display:\s*none/);
-  assert.match(inner, /#mobile-menu-btn\s*\{\s*display:\s*none;?\s*\}/);
+  for (const { inner } of [tablet, desktop]) {
+    assert.match(inner, /#mobile-menu-btn\s*\{\s*display:\s*none;?\s*\}/);
+  }
 });
 
-test("SCsite-header-2 AC3 the condition keeps the 768px gate and fits a classic-scrollbar 768px window", async () => {
-  const { threshold } = await condition();
-  // 768 - 17 (scrollbar) - 24 (header padding) = 727 px content box.
-  assert.ok(threshold * 16 <= 727, `${threshold}rem fits 727px`);
-});
-
-test("SCsite-header-3 AC1 inside the condition the list is flex and the bar CTA inline-flex", async () => {
-  const { inner } = await condition();
-  assert.match(inner, /\.header-desktop-nav\s*\{\s*display:\s*flex;?\s*\}/);
-  assert.match(
-    inner,
-    /nav :global\(\.header-bar-cta\)\s*\{\s*display:\s*inline-flex;?\s*\}/,
+test("SCsite-header-2 AC3 the 768px band keeps the desktop menu in a classic-scrollbar 768px window at 100 % text", async () => {
+  const { tablet } = await condition();
+  const layout = await read("src/layouts/Layout.astro");
+  const rootPercent = Number(
+    layout.match(/font-size:\s*(\d+(?:\.\d+)?)%/)?.[1],
   );
+  assert.equal(rootPercent, 106.25);
+  const rootPx = (16 * rootPercent) / 100;
+  // 768 - 17 (scrollbar) - 25.5 (header padding at 17px root) = 725.5 px.
+  assert.ok(
+    tablet.threshold * rootPx <= 768 - 17 - 25.5,
+    `${tablet.threshold}rem fits 725.5px`,
+  );
+});
+
+test("SCsite-header-3 AC1 AC2 each threshold covers the bar width measured in its band, padding included", async () => {
+  const { tablet, desktop } = await condition();
+  // Measured 2026-12-13 on the develop build (headless Chrome, desktop menu
+  // forced, root at 100/125/150/200 % and browser font 32px): the bar needs a
+  // fixed width in root rem, below 1024px and from 1024px (lg:px-3.5 links).
+  const NEED_BELOW_1024 = 43.07;
+  const NEED_FROM_1024 = 45.07;
+  const NAV_END_PADDING = 0.75;
+  assert.ok(tablet.threshold >= NEED_BELOW_1024 - NAV_END_PADDING);
+  assert.ok(desktop.threshold >= NEED_FROM_1024);
+});
+
+test("SCsite-header-3 AC1 inside each band the list is flex, the bar CTA inline-flex and the menu button none, with nothing outside", async () => {
+  const { tablet, desktop } = await condition();
+  for (const { inner, outer } of [tablet, desktop]) {
+    assert.match(inner, /\.header-desktop-nav\s*\{\s*display:\s*flex;?\s*\}/);
+    assert.match(
+      inner,
+      /nav :global\(\.header-bar-cta\)\s*\{\s*display:\s*inline-flex;?\s*\}/,
+    );
+    assert.match(inner, /#mobile-menu-btn\s*\{\s*display:\s*none;?\s*\}/);
+    assert.equal(
+      outer.replace(/@container[^{]*\{\s*\}/, "").trim(),
+      "",
+      "nothing outside the query",
+    );
+  }
   const header = await read("src/components/Header.astro");
   assert.match(header, /<ul class="header-desktop-nav /);
   assert.match(header, /class="header-bar-cta /);
@@ -107,11 +155,13 @@ test("SCsite-header-3 AC1 inside the condition the list is flex and the bar CTA 
 
 test("SCsite-header-5 AC5 the drawer booking label keeps wrapping from 768px", async () => {
   const style = await css();
-  assert.doesNotMatch(
-    block(style, /@media \(min-width: 768px\)\s*\{/),
-    /booking-label/,
-    "rule has no width condition",
-  );
+  for (const band of Object.values(BANDS)) {
+    assert.doesNotMatch(
+      block(style, band),
+      /booking-label/,
+      "rule has no width condition",
+    );
+  }
   assert.match(
     style,
     /#mobile-menu :global\(\.booking-label\)\s*\{\s*display:\s*inline-flex;?\s*\}/,
