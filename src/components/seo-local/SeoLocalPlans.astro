@@ -108,16 +108,15 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
     background: var(--card-surface);
   }
 
+  /* A definite width at every size lets the booking button wrap its label inside the card at 200 % text. */
   .plan-cta {
+    align-self: stretch;
     margin-top: auto;
     padding-top: 0.5rem;
   }
 
-  /* One column: a definite width lets the booking button wrap its label inside the card at 200 % text. */
-  @media (max-width: 767px) {
-    .plan-cta {
-      align-self: stretch;
-    }
+  .plan-cta :global(.booking-label) {
+    display: inline-flex;
   }
 
   .plan.recommended {
