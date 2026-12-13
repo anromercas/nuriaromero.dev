@@ -15,6 +15,8 @@ export const templatePages = [
   {
     route: "/seo-local-sevilla/",
     service: true,
+    // NRD-520: B = 1704 words measured on the unchanged build (no reviews key), up to B + 180.
+    words: [1704, 1884],
     keySections: [
       "revision-title",
       "zonas-title",

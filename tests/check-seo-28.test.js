@@ -1,0 +1,189 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { seoLocalQueryFailures } from "../scripts/lib/seo-local-queries-contract.mjs";
+
+const SITE = {
+  name: "Nuria Romero",
+  phone: "611 812 431",
+  whatsapp: "34611812431",
+  address: { full: "Camino Andalucía, 426, 41309 La Rinconada, Sevilla" },
+};
+const TIERS = [
+  {
+    name: "Local",
+    from: "300 €/mes + IVA",
+    includes: ["Ficha de Google completa", "Vídeo-informe mensual"],
+    note: "Para negocios que necesitan poner en orden su ficha.",
+  },
+  {
+    name: "Local Pro",
+    from: "500 €/mes + IVA",
+    includes: ["Todo lo incluido en Local", "Páginas por servicio y zona"],
+    note: "Para trabajar ficha y web como un mismo sistema.",
+  },
+];
+const EXPERT_Q = "¿Qué hace un experto SEO en Sevilla por mi negocio?";
+const EXPERT_A =
+  "Revisa y mantiene tu ficha de Google, tus reseñas y, si hace falta, tu web. En mi caso lo hago yo misma cada mes, sin prometerte posiciones.";
+const NAP_ANSWER =
+  "Soy Nuria Romero, consultora SEO en La Rinconada: desde aquí llevo el SEO local de negocios de Sevilla.";
+
+function page({
+  h2 = "Cuánto cuesta un plan SEO local en Sevilla",
+  tiers = TIERS,
+  napAnswer = NAP_ANSWER,
+  napName = SITE.name,
+  napAddress = SITE.address.full,
+  napPhone = SITE.phone,
+  napTel = `tel:+${SITE.whatsapp}`,
+  questions = [[EXPERT_Q, EXPERT_A]],
+  jsonLdQuestions = questions,
+} = {}) {
+  const plans = tiers
+    .map(
+      (t) =>
+        `<article><h3>${t.name}</h3><p class="price">${t.from}</p><ul>${t.includes.map((i) => `<li><span>${i}</span></li>`).join("")}</ul>${t.note ? `<p>${t.note}</p>` : ""}</article>`,
+    )
+    .join("");
+  const details = questions
+    .map(
+      ([q, a]) =>
+        `<details><summary><span class="question">${q}</span></summary><div class="answer"><p><strong>${a}</strong></p></div></details>`,
+    )
+    .join("");
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        mainEntity: jsonLdQuestions.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      },
+    ],
+  };
+  return `<html><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body><main>
+<section id="precios" aria-labelledby="planes-title"><h2 id="planes-title">${h2}</h2><p data-direct-answer>El SEO local tiene dos planes.</p>${plans}</section>
+<section>${details}</section>
+<section class="nap" aria-labelledby="nap-title"><h2 id="nap-title">SEO local desde La Rinconada, Sevilla</h2>${napAnswer ? `<p class="tpl-answer nap-answer" data-direct-answer>${napAnswer}</p>` : ""}<address><div><p class="name">${napName}</p><p>${napAddress}</p><p><a href="${napTel}">${napPhone}</a></p></div></address></section>
+</main></body></html>`;
+}
+const run = (html) => seoLocalQueryFailures({ html, tiers: TIERS, site: SITE });
+const only = (list, prefix) => list.filter((m) => m.startsWith(prefix));
+
+test("valid page returns no failures (AC1, AC2, AC3, AC6, SCseo-local-page-1, SCseo-local-page-5, SCseo-local-page-8, SCseo-local-page-9)", () => {
+  assert.deepEqual(run(page()), []);
+});
+
+test("pricing H2 without plan SEO fails AC1 (AC1, AC6, SCseo-local-page-2)", () => {
+  const f = run(page({ h2: "Cuánto cuesta el SEO local en Sevilla" }));
+  assert.equal(only(f, "AC1").length, 1);
+  assert.match(f[0], /plan SEO/);
+});
+
+test("pricing section missing a tier price or item fails AC1 (AC1, AC6, SCseo-local-page-2, SCseo-local-page-12)", () => {
+  const changed = TIERS.map((t, i) =>
+    i === 0 ? { ...t, from: "250 €/mes + IVA" } : t,
+  );
+  const f = run(page({ tiers: changed }));
+  assert.ok(only(f, "AC1").some((m) => m.includes("300 €/mes + IVA")));
+  const noItem = TIERS.map((t, i) =>
+    i === 1 ? { ...t, includes: t.includes.slice(0, 1) } : t,
+  );
+  assert.ok(
+    only(run(page({ tiers: noItem })), "AC1").some((m) =>
+      m.includes("Páginas por servicio y zona"),
+    ),
+  );
+});
+
+test("NAP without the direct answer fails AC2 (AC2, AC6, SCseo-local-page-6)", () => {
+  assert.equal(only(run(page({ napAnswer: "" })), "AC2").length, 1);
+  assert.equal(
+    only(run(page({ napAnswer: "Soy Nuria Romero, de Sevilla." })), "AC2")
+      .length,
+    1,
+  );
+});
+
+test("NAP with another phone or address fails AC2 (AC2, AC6, SCseo-local-page-13)", () => {
+  assert.ok(only(run(page({ napPhone: "600 000 000" })), "AC2").length >= 1);
+  assert.ok(only(run(page({ napTel: "tel:+34600000000" })), "AC2").length >= 1);
+  assert.ok(only(run(page({ napAddress: "Otra calle 1" })), "AC2").length >= 1);
+  assert.ok(only(run(page({ napName: "Otra Persona" })), "AC2").length >= 1);
+});
+
+test("NAP accepts the masculine consultor SEO en La Rinconada (AC2, SCseo-local-page-5)", () => {
+  assert.deepEqual(
+    run(
+      page({ napAnswer: "Soy consultor SEO en La Rinconada, Nuria Romero." }),
+    ),
+    [],
+  );
+});
+
+test("zero or two experto questions fail AC3 (AC3, AC6, SCseo-local-page-9, SCseo-local-page-14)", () => {
+  assert.equal(
+    only(
+      run(page({ questions: [["¿Qué es el SEO local?", "Es trabajo."]] })),
+      "AC3",
+    ).length >= 1,
+    true,
+  );
+  const two = [
+    [EXPERT_Q, EXPERT_A],
+    ["¿Y un experto SEO en Sevilla cobra más?", "Depende."],
+  ];
+  assert.ok(only(run(page({ questions: two })), "AC3").length >= 1);
+});
+
+test("answer over 60 words or with consultor SEO en Sevilla fails AC3 (AC3, AC6, SCseo-local-page-9, SCseo-local-page-14)", () => {
+  const long = Array.from({ length: 61 }, () => "palabra").join(" ");
+  assert.ok(
+    only(run(page({ questions: [[EXPERT_Q, long]] })), "AC3").length >= 1,
+  );
+  const home = "Soy consultor SEO en Sevilla y lo hago yo.";
+  assert.ok(
+    only(run(page({ questions: [[EXPERT_Q, home]] })), "AC3").length >= 1,
+  );
+  const sixty = Array.from({ length: 60 }, () => "palabra").join(" ");
+  assert.deepEqual(
+    only(run(page({ questions: [[EXPERT_Q, sixty]] })), "AC3"),
+    [],
+  );
+});
+
+test("question missing from FAQPage JSON-LD fails AC3 (AC3, AC6, SCseo-local-page-9, SCseo-local-page-14)", () => {
+  const f = run(
+    page({ jsonLdQuestions: [["¿Qué es el SEO local?", "Es trabajo."]] }),
+  );
+  assert.ok(only(f, "AC3").some((m) => /JSON-LD/.test(m)));
+});
+
+test("the experto question must be the last visible one (AC3, SCseo-local-page-8)", () => {
+  const qs = [
+    [EXPERT_Q, EXPERT_A],
+    ["¿Qué es el SEO local?", "Es trabajo."],
+  ];
+  assert.ok(
+    only(run(page({ questions: qs })), "AC3").some((m) => /last/.test(m)),
+  );
+});
+
+test("NAP answer that promises a position fails AC2 (AC2, SCseo-local-page-5)", () => {
+  const promise =
+    "Soy Nuria Romero, consultora SEO en La Rinconada: te garantizo la primera posición.";
+  assert.ok(only(run(page({ napAnswer: promise })), "AC2").length >= 1);
+});
+
+test("visible answer differing from the FAQPage JSON-LD answer fails AC3 (AC3, SCseo-local-page-9, SCseo-local-page-14)", () => {
+  const f = run(
+    page({
+      questions: [[EXPERT_Q, EXPERT_A]],
+      jsonLdQuestions: [[EXPERT_Q, "Otra respuesta distinta."]],
+    }),
+  );
+  assert.ok(only(f, "AC3").some((m) => /differs from the visible/.test(m)));
+});

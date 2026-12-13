@@ -146,7 +146,7 @@ test("the /seo-local-sevilla/ intent row is unchanged", () => {
         "Posicionamiento web en Sevilla: Google y Google Maps",
         "Cómo trabajamos el SEO local en Sevilla",
         "¿Agencia SEO en Sevilla o consultora?",
-        "Cuánto cuesta el SEO local en Sevilla",
+        "Cuánto cuesta un plan SEO local en Sevilla",
       ],
     },
   );

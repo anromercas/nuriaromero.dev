@@ -24,13 +24,14 @@ const QUESTIONS = [
   "¿Hay una puesta en marcha separada o una permanencia?",
   "¿Qué papel tienen los sistemas de IA?",
   "¿Eres una agencia de SEO local?",
+  "¿Qué hace un experto SEO en Sevilla por mi negocio?",
 ];
 
 const answerOf = (q) => seoLocal.faqs.find((f) => f.q === q).a;
 const PRICE_Q = "¿Cuánto cuesta el SEO local?";
 const MAPS_Q = "¿Cómo puede aparecer mi negocio en Google Maps?";
 
-test("seoLocal.faqs lists the 11 questions in the designed order", () => {
+test("seoLocal.faqs lists the 12 questions in the designed order", () => {
   assert.deepEqual(
     seoLocal.faqs.map((f) => f.q),
     QUESTIONS,
@@ -77,13 +78,13 @@ test("the price entry source types no price", () => {
   assert.ok(!slice.includes("€"));
 });
 
-test("serialization and faqSchema keep the prices and the 11 questions", () => {
+test("serialization and faqSchema keep the prices and the 12 questions", () => {
   const copy = JSON.parse(JSON.stringify(seoLocal.faqs));
   const priced = copy.find((f) => f.q === PRICE_Q);
   assert.ok(priced.a.includes("300 €/mes + IVA"));
   assert.ok(priced.a.includes("500 €/mes + IVA"));
   const schema = faqSchema(seoLocal.faqs);
-  assert.equal(schema.mainEntity.length, 11);
+  assert.equal(schema.mainEntity.length, 12);
   schema.mainEntity.forEach((entity, i) => {
     assert.equal(entity.name, seoLocal.faqs[i].q);
     assert.equal(entity.acceptedAnswer.text, faqAnswerText(seoLocal.faqs[i].a));
@@ -122,7 +123,7 @@ test("the new and changed answers promise nothing", () => {
   }
 });
 
-test("the check-seo-16 baseline lists the same 11 FAQPage questions", () => {
+test("the check-seo-16 baseline lists the same 12 FAQPage questions", () => {
   const baseline = JSON.parse(
     read("tests/fixtures/seo-local-sevilla.baseline.json"),
   );
@@ -153,4 +154,24 @@ test("SCseo-local-page-1 AC2: the permanence answer is reworded and has no 'esta
 test("SCseo-local-page-2 AC2: seoLocal.faqs holds SETUP_AND_TERM_FAQ by reference", () => {
   assert.ok(SETUP_AND_TERM_FAQ, "SETUP_AND_TERM_FAQ is exported");
   assert.ok(seoLocal.faqs.includes(SETUP_AND_TERM_FAQ));
+});
+
+test("NRD-520 exactly one question contains experto SEO en Sevilla, it is last, short, without home term, agencia or promise (AC3, SCseo-local-page-8, SCseo-local-page-16, SCseo-local-page-19)", () => {
+  const matches = seoLocal.faqs.filter((f) =>
+    /experto SEO en Sevilla/i.test(f.q),
+  );
+  assert.equal(matches.length, 1);
+  assert.equal(seoLocal.faqs[seoLocal.faqs.length - 1], matches[0]);
+  const a = matches[0].a;
+  assert.ok(a.split(/\s+/).length <= 60, "at most 60 words");
+  assert.doesNotMatch(a, /consultor SEO en Sevilla/i);
+  assert.doesNotMatch(a, /agencia/i);
+  assert.doesNotMatch(
+    a,
+    /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i,
+  );
+  assert.doesNotMatch(
+    a,
+    /(?:garantizamos|garantiza(?:mos)? más|primeras posiciones|más (?:tráfico|leads|llamadas|contactos)|te recomienda(?:rá)? (?:Google|ChatGPT|un asistente))/i,
+  );
 });
