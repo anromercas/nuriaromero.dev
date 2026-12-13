@@ -673,6 +673,10 @@ export const seoLocal: ServicePageData = {
       q: "¿Eres una agencia de SEO local?",
       a: "No, soy consultora SEO y desarrolladora web freelance. El posicionamiento web en Sevilla de tu negocio lo hago yo misma: hablas directamente con la persona que hace el trabajo.",
     },
+    {
+      q: "¿Qué hace un experto SEO en Sevilla por mi negocio?",
+      a: "Revisa y mantiene tu ficha de Google, tus reseñas y, si hace falta, tu web, para que quien busca cerca de ti entienda qué haces y dónde. En mi caso, ese trabajo lo hago yo misma cada mes y te lo cuento en un vídeo-informe, sin prometerte posiciones.",
+    },
   ],
   cta: {
     title: "Aclaremos qué está frenando tu presencia local",
