@@ -33,6 +33,14 @@
       "volume": 70,
       "difficulty": 20,
       "intent": null
+    },
+    {
+      "kind": "client-question",
+      "keyword": "como elegir hosting web",
+      "question": "¿Cómo elegir un hosting para mi web?",
+      "volume": 60,
+      "difficulty": 20,
+      "intent": null
     }
   ]
 }

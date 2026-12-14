@@ -220,6 +220,36 @@ test("a seed with measured volume becomes a proposal carrying its reference", ()
   assert.match(result.stdout, /añadida como seo-para-restaurantes-en-sevilla/);
 });
 
+test("a draft keeps a measured candidate and a seed out of the queue (AC5, SCblog-topic-dedup-3)", () => {
+  const ws = workspace();
+  writeFileSync(
+    join(ws.posts, "borrador.md"),
+    "---\ntitle: SEO para restaurantes en Sevilla\ndraft: true\n---\n\nCuerpo.\n",
+  );
+  writeFileSync(
+    join(ws.posts, "tienda.md"),
+    "---\ntitle: Cuánto cuesta una tienda online\ndraft: true\n---\n\nCuerpo.\n",
+  );
+  const result = refresh(ws, [
+    ...seedArgs(ws, "seo para restaurantes en sevilla"),
+    fixture("export-week1.json"),
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  const ideas = parseIdeaQueue(
+    JSON.parse(readFileSync(ws.queue, "utf8")),
+  ).ideas;
+  assert.ok(
+    !ideas.some((i) => i.keyword === "seo para restaurantes en sevilla"),
+  );
+  assert.ok(
+    !ideas.some((i) => i.question === "¿Cuánto cuesta una tienda online?"),
+  );
+  assert.match(
+    result.stdout,
+    /descartada: Ya tiene un borrador en [^\n]*borrador\.md/,
+  );
+});
+
 test("a seed without volume adds nothing and is reported as pending", () => {
   const ws = workspace();
   const before = readFileSync(ws.queue, "utf8");

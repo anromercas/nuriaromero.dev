@@ -53,6 +53,10 @@ function firstReason(
         detail: post.title,
       };
   }
+  for (const post of posts) {
+    if (post.draft && covers(candidate, post.title))
+      return { kind: "draft-post", ref: post.source, detail: post.title };
+  }
   for (const idea of queue?.ideas ?? []) {
     if (
       blockingStatuses.includes(idea.status) &&
@@ -68,6 +72,8 @@ export function describeReason(reason) {
     return `Intención con página propietaria: ${reason.ref} («${reason.detail}»)`;
   if (reason.kind === "published-post")
     return `Ya respondida por el post publicado ${reason.ref}`;
+  if (reason.kind === "draft-post")
+    return `Ya tiene un borrador en ${reason.ref}`;
   return `Ya en la cola como «${reason.detail}» (${reason.ref})`;
 }
 
