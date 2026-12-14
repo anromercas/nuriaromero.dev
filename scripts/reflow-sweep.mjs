@@ -209,11 +209,12 @@ const PILL_MEASURE = `(async () => {
     (el.classList.length ? "." + el.classList[0] : "");
   const nav = document.querySelector("header nav");
   if (!nav) return { pill: null, controls: [] };
+  const site = nav.closest("header");
   const box = (el) => {
     const r = el.getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
   };
-  const trigger = [...document.querySelectorAll("header button")].find(
+  const trigger = [...site.querySelectorAll("button")].find(
     (b) => /servicios/i.test(b.textContent || "") && rendered(b),
   );
   if (trigger) {
@@ -221,7 +222,7 @@ const PILL_MEASURE = `(async () => {
     await frames();
   }
   const pill = box(nav);
-  const controls = [...document.querySelectorAll("header a, header button, header img")]
+  const controls = [...site.querySelectorAll("a, button, img")]
     .filter(rendered)
     .map((el) => ({
       selector: label(el),

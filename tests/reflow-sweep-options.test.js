@@ -307,3 +307,20 @@ test("AC3 SCreflow-sweep-23 the pill measure labels controls with the same label
   };
   assert.equal(rule("PILL_MEASURE"), rule("HEADER_MEASURE"));
 });
+
+test("NRD-589 SCreflow-sweep-24 the pill measure scopes its controls to the site header, HEADER_MEASURE keeps its selector", async () => {
+  const src = await readFile(script, "utf8");
+  const block = (name) => {
+    const rest = src.slice(src.indexOf(`const ${name} = `));
+    return rest.slice(0, rest.indexOf("})()`;"));
+  };
+  const pillBlock = block("PILL_MEASURE");
+  assert.match(pillBlock, /const site = nav\.closest\("header"\)/);
+  assert.match(pillBlock, /site\.querySelectorAll\("a, button, img"\)/);
+  assert.match(pillBlock, /site\.querySelectorAll\("button"\)/);
+  assert.doesNotMatch(pillBlock, /document\.querySelectorAll/);
+  assert.match(
+    block("HEADER_MEASURE"),
+    /document\.querySelectorAll\("header a, header button, header img"\)/,
+  );
+});
