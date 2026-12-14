@@ -4,7 +4,7 @@
 - Palabra clave: precio seo mensual
 - Pregunta: ¿Cuánto cuesta el SEO local y de qué depende el precio?
 - Objetivo de palabras: 1100
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-12-14)
 - Portada:
 
 ## Respuesta directa
