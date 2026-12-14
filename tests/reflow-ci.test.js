@@ -148,7 +148,7 @@ test("NRD-553 SCreflow-sweep-8 chromeArgs adds --no-sandbox only when CI is true
   assert.deepEqual(chromeArgs("/p", { CI: "false" }), base);
 });
 
-test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 startupFailure reports the exit code and the last stderr line", () => {
+test("NRD-553 AC8 SCreflow-sweep-7 SCreflow-sweep-13 SCci-verify-12 startupFailure reports the exit code and the last stderr line", () => {
   assert.equal(
     startupFailure({
       code: 1,
@@ -159,7 +159,15 @@ test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 startupFailure reports the exi
   );
   assert.equal(
     startupFailure({ code: null, signal: "SIGKILL", stderr: "" }),
-    "killed by SIGKILL",
+    "killed by SIGKILL: (no output)",
+  );
+  assert.equal(
+    startupFailure({
+      code: null,
+      signal: "SIGTRAP",
+      stderr: "FATAL: No usable sandbox!\n",
+    }),
+    "killed by SIGTRAP: FATAL: No usable sandbox!",
   );
   assert.equal(
     startupFailure({ code: 1, signal: null, stderr: "" }),
@@ -177,11 +185,11 @@ function fakeBuild() {
   return dir;
 }
 
-function sweepWith(chrome, dir) {
+function sweepWith(chrome, dir, extra = []) {
   const t = Date.now();
   const r = spawnSync(
     process.execPath,
-    ["scripts/reflow-sweep.mjs", "--dist", dir],
+    ["scripts/reflow-sweep.mjs", "--dist", dir, ...extra],
     {
       cwd: new URL("..", import.meta.url).pathname,
       env: { ...process.env, CHROME_PATH: chrome },
@@ -249,4 +257,34 @@ test("NRD-553 AC1 AC2 AC5 SCreflow-sweep-9 SCreflow-sweep-6 SCreflow-sweep-11 th
     src,
     /process\.stderr\.write\([^)]*overflowSummary\(|overflowSummary\([^)]*\)[\s\S]{0,120}process\.stderr\.write/,
   );
+});
+
+test("NRD-553 SCreflow-sweep-13 a Chrome stopped by a signal at start-up exits 2 naming the signal and its last stderr line", () => {
+  const dir = fakeBuild();
+  try {
+    const trap = path.join(dir, "trap-chrome.sh");
+    writeFileSync(
+      trap,
+      "#!/bin/sh\necho 'FATAL: No usable sandbox!' >&2\nkill -TRAP $$\n",
+    );
+    chmodSync(trap, 0o755);
+    const a = sweepWith(trap, dir);
+    assert.equal(a.status, 2);
+    assert.equal(a.stdout, "");
+    assert.match(
+      a.stderr,
+      /cannot start Chrome at .*: killed by SIGTRAP: FATAL: No usable sandbox!/,
+    );
+    const kill = path.join(dir, "kill-chrome.sh");
+    writeFileSync(kill, "#!/bin/sh\nkill -KILL $$\n");
+    chmodSync(kill, 0o755);
+    const b = sweepWith(kill, dir);
+    assert.equal(b.status, 2);
+    assert.match(
+      b.stderr,
+      /cannot start Chrome at .*: killed by SIGKILL: \(no output\)/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

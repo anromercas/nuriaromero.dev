@@ -264,11 +264,13 @@ export function chromeArgs(profile, env) {
 }
 
 export function startupFailure({ code, signal, stderr }) {
-  if (signal) return `killed by ${signal}`;
-  const last = stderr
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .pop();
-  return `exited with code ${code}: ${last ?? "(no output)"}`;
+  const last =
+    stderr
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .pop() ?? "(no output)";
+  return signal
+    ? `killed by ${signal}: ${last}`
+    : `exited with code ${code}: ${last}`;
 }
