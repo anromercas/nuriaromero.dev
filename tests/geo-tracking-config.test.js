@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, access } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import {
+  geoBatteryFailures,
+  readBlogSources,
+} from "../scripts/lib/geo-battery.mjs";
 
 const config = JSON.parse(
   await readFile(new URL("../.claude/harness.json", import.meta.url), "utf8"),
@@ -69,12 +74,6 @@ const EXPECTED = [
   },
 ];
 
-const exists = (path) =>
-  access(new URL(path, import.meta.url)).then(
-    () => true,
-    () => false,
-  );
-
 test("AC1: the question battery holds the 9 accepted questions in order", () => {
   assert.deepEqual(geo.questions, EXPECTED);
 });
@@ -85,17 +84,95 @@ test("AC4: the battery leaves out the two discarded national-ranking questions",
   assert.ok(!texts.includes("¿Cuál es la mejor agencia SEO de España?"));
 });
 
-test("AC1: every battery page resolves to a real page", async () => {
-  for (const { page } of geo.questions) {
-    if (page === undefined) continue;
-    assert.ok(page.endsWith("/"), `${page} sin barra final`);
-    const slug = page.replace(/^\/|\/$/g, "");
-    const found = page.startsWith("/blog/")
-      ? (await exists(`../src/content/blog/${slug.slice(5)}.md`)) ||
-        (await exists(`../src/content/blog/${slug.slice(5)}.mdx`))
-      : await exists(`../src/pages/${slug}.astro`);
-    assert.ok(found, `${page} no existe en el sitio`);
+const blogSources = (entries) =>
+  new Map(
+    Object.entries(entries).map(([slug, files]) => [
+      slug,
+      files.map(([file, text]) => ({ file, text })),
+    ]),
+  );
+const post = (draftLine) => [
+  "x.md",
+  `---\ntitle: X\n${draftLine === null ? "" : draftLine + "\n"}---\nbody\n`,
+];
+const pageExists = (name) => name === "index.astro" || name === "real.astro";
+const q = (page) => [{ question: "¿Pregunta X?", page }];
+const run = (page, sources = {}) =>
+  geoBatteryFailures(q(page), {
+    blogSources: blogSources(sources),
+    pageExists,
+  });
+
+test("AC1: a battery page that is a draft post fails naming question and page", () => {
+  const failures = run("/blog/x/", { x: [post("draft: true")] });
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /¿Pregunta X\?/);
+  assert.match(failures[0], /\/blog\/x\//);
+  assert.match(failures[0], /borrador/);
+});
+
+test("AC2: published posts, no draft key and existing pages pass; the real battery passes unchanged", async () => {
+  assert.deepEqual(run("/blog/x/", { x: [post("draft: false")] }), []);
+  assert.deepEqual(run("/blog/x/", { x: [post(null)] }), []);
+  assert.deepEqual(run("/real/"), []);
+  assert.deepEqual(run("/"), []);
+  assert.deepEqual(
+    geoBatteryFailures([{ question: "sin página" }], {
+      blogSources: blogSources({}),
+      pageExists,
+    }),
+    [],
+  );
+  const failures = geoBatteryFailures(geo.questions, {
+    blogSources: await readBlogSources(
+      new URL("../src/content/blog", import.meta.url).pathname,
+    ),
+    pageExists: (name) =>
+      existsSync(new URL(`../src/pages/${name}`, import.meta.url)),
+  });
+  assert.deepEqual(failures, []);
+});
+
+test("AC3: a page that does not exist fails naming question and page", () => {
+  for (const page of ["/blog/no-existe/", "/no-existe/"]) {
+    const failures = run(page);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /¿Pregunta X\?/);
+    assert.ok(failures[0].includes(page));
+    assert.match(failures[0], /no existe en el sitio/);
   }
+});
+
+test("AC3: a page without trailing slash fails naming question and page", () => {
+  const failures = run("/real");
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /¿Pregunta X\?/);
+  assert.match(failures[0], /sin barra final/);
+});
+
+test("AC4: ambiguous draft markings fail like a draft", () => {
+  for (const sources of [
+    { x: [post('draft: "true"')] },
+    { x: [post("draft: True")] },
+    {
+      x: [["x.md", "---\ntitle: X\ndraft: false\ndraft: false\n---\nb\n"]],
+    },
+  ]) {
+    const failures = run("/blog/x/", sources);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /¿Pregunta X\?/);
+    assert.match(failures[0], /borrador o sin marcar claramente/);
+  }
+});
+
+test("AC5: a post in two source files fails naming question and page", () => {
+  const failures = run("/blog/x/", {
+    x: [post("draft: false"), ["x.mdx", post("draft: false")[1]]],
+  });
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /¿Pregunta X\?/);
+  assert.match(failures[0], /\/blog\/x\//);
+  assert.match(failures[0], /existe en dos ficheros fuente \(x\.md, x\.mdx\)/);
 });
 
 test("AC3: a full run fits under the call cap", () => {
