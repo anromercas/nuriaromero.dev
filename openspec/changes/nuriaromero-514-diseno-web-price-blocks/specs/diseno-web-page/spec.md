@@ -2,12 +2,13 @@
 
 ### Requirement: The page follows the template section order
 
-The page SHALL render, in this order: hero with a drawn web illustration, the booking button and a secondary link to the prices; proof strip; starting points; bento of what the website includes with one sentence per tile; the programmer section; process timeline with the byline; web types; real client sites; the "freelance, studio or agency" comparison; zones; plans; FAQ; related links; closing band and NAP. No two consecutive sections SHALL present their content with the same list form (bullets, numbered steps, cards or zone chips).
+The page SHALL render, in this order: hero; proof strip; starting points; bento of what the website includes; the programmer section; process timeline with the byline; web types; real client sites; the "freelance, studio or agency" comparison; zones; plans; FAQ; related links; closing band and NAP. No two consecutive sections SHALL present their content with the same list form.
 
 #### Scenario: Sections in reference order
 
 - **WHEN** the built page `<main>` is read top to bottom
 - **THEN** the sections appear in the order above, each opening with a sentence-case keyword heading followed by a display title with one serif accent phrase
+- **AND** the hero holds a drawn web illustration, the booking button and a secondary link to the prices, and every bento tile has one sentence
 
 #### Scenario: Legacy blocks removed
 
@@ -16,7 +17,7 @@ The page SHALL render, in this order: hero with a drawn web illustration, the bo
 
 #### Scenario: No two consecutive sections share a list form
 
-- **WHEN** the sections are read top to bottom and each is classed by its list form (bullet rows for starting points, programmer section, web types and comparison; cards for the bento, the real client sites and the plans; numbered steps for the process; zone chips for the zones)
+- **WHEN** the sections are read top to bottom and each is classed by its list form (bullets, numbered steps, cards or zone chips: bullet rows for starting points, programmer section, web types and comparison; cards for the bento, the real client sites and the plans; numbered steps for the process; zone chips for the zones)
 - **THEN** no section has the same list form as the one before it, including process to web types and comparison to zones to plans
 
 ### Requirement: The page stays within its text budget
@@ -30,12 +31,12 @@ The visible words in the page `<main>` SHALL be between 1,850 and 2,150, measure
 
 ### Requirement: Plans show only already-published prices
 
-The plans SHALL be the landing and the full website with the prices already published in site data ("desde 149 €" and "desde 399 €"), the full website marked as recommended, and the page MUST NOT publish any new price, price range or competitor figure while decision S-2026-11-13-1 is open. The only other price the page MAY show is the online store starting price, read from the store offer source, in the full-website note that points to the store page and in the «Tienda online» web type, where it SHALL be a «desde» price followed by the store's final-price note.
+The plans SHALL be the landing and the full website with the prices already published in site data, the full website marked as recommended. The page MUST NOT publish any new price, price range or competitor figure while decision S-2026-11-13-1 is open. The only other price it MAY show is the online store starting price from the store offer source, always as a «desde» price followed by the store's final-price note.
 
 #### Scenario: Plan prices from data
 
 - **WHEN** the plans section renders
-- **THEN** it shows exactly two plans with the prices from site data and the full website carries the "Recomendado" badge
+- **THEN** it shows exactly two plans with the prices from site data ("desde 149 €" and "desde 399 €") and the full website carries the "Recomendado" badge
 
 #### Scenario: No market or competitor figures
 
@@ -46,6 +47,7 @@ The plans SHALL be the landing and the full website with the prices already publ
 
 - **WHEN** the full-website plan note is rendered
 - **THEN** it gives the store starting price from the store offer source, mentions the store page, and does not mention a panel
+- **AND** this note and the «Tienda online» web type are the only places that show the store price
 
 #### Scenario: Store web type shows its starting price
 
