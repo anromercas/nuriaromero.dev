@@ -2,7 +2,7 @@
 
 ### Requirement: QA measures page width against viewport width with text at 200 %
 
-`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % unless `--text` gives another size (`html { font-size: 200% }` at the default size unless `--font` says otherwise) and report, for each page at 320, 375 and 768 px by default, the page width (`scrollWidth`) against the viewport width and up to five elements that pass the viewport. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
+`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % (or the `--text` size, enlarged as `--font` says) and report, per page and width (320, 375 and 768 px by default), the page width (`scrollWidth`) against the viewport width and up to five elements past the viewport. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
 
 #### Scenario: Sweep of a build
 
