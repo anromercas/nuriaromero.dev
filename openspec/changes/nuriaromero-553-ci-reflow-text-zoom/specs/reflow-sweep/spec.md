@@ -69,3 +69,27 @@ When at least one row overflows, the sweep SHALL write to stderr, after the tabl
 - **WHEN** a sweep with `--header` finds `/recursos/` at 320 px with a page width of 337 and `/` at 1024 px with «Reservar» ending at 1050 px
 - **THEN** stderr holds `reflow-sweep: OVERFLOW /recursos/ at 320 px: page 337/320` and the line `reflow-sweep: OVERFLOW / at 1024 px: header a.header-bar-cta "Reservar" left=990 right=1050`, and the exit code is 1
 - **AND** when no row overflows, no `OVERFLOW` line is written and the exit code is 0
+
+#### Scenario: Pill overflows in the summary
+
+- **WHEN** a sweep with `--header --pill` finds `/` at 1280 px with «Reservar» (`a.header-bar-cta`) ending at 510 px past a header pill that ends at 500 px, inside the window
+- **THEN** stderr holds `reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510`, with the same prefix as the page and header lines, and the exit code is 1
+- **AND** a sweep without `--pill` (such as `check:reflow:dist`) writes no `pill` line
+
+### Requirement: The sweep names the signal that stopped Chrome at start-up
+
+When Chrome is stopped by a signal before exposing its debugging port, the sweep SHALL exit 2 and its stderr line SHALL name the signal and the last non-empty line Chrome wrote to stderr, or `(no output)` when it wrote none.
+
+#### Scenario: Chrome killed by a signal at start-up
+
+- **WHEN** Chrome writes `FATAL: No usable sandbox!` to stderr and is then stopped by `SIGTRAP` before exposing its port, or is stopped by `SIGKILL` without writing anything
+- **THEN** the sweep exits 2, prints no table, and its stderr line is `reflow-sweep: cannot start Chrome at <path>: killed by SIGTRAP: FATAL: No usable sandbox!`, or `reflow-sweep: cannot start Chrome at <path>: killed by SIGKILL: (no output)`
+
+### Requirement: The sweep always states the parked skip it applied
+
+With `--skip-parked` the sweep SHALL write the skipped-pages line to stderr on every run, also when no page of the build is parked, so the log shows that the skip was applied.
+
+#### Scenario: No parked page in the build
+
+- **WHEN** QA runs the sweep with `--skip-parked` on a build whose sitemap names only `/` and `/contacto/`
+- **THEN** stderr holds a line that starts with `reflow-sweep: skipped 0 parked page(s):` and names no path, and `/`, `/contacto/` and `/404.html` are swept as without the flag
