@@ -81,7 +81,7 @@ export const disenoWeb: ServicePageData = {
     },
     {
       title: "Dominio y hosting a tu nombre",
-      text: "Los configuro yo y quedan a tu nombre: la web es tuya.",
+      text: "Los dejo configurados el día que publicamos tu web.",
     },
     {
       title: "Un mes de soporte",
@@ -131,14 +131,14 @@ export const disenoWeb: ServicePageData = {
           "Alta en Google Search Console y en Google Business Profile",
           "Un mes de soporte tras el lanzamiento",
         ],
-        note: `¿Necesitas una tienda online? Desde ${STORE_FROM}: en su página.`,
+        note: `¿Necesitas una tienda online? Desde ${STORE_FROM}. ${STORE_FINAL_PRICE_NOTE} Está en su página.`,
       },
     ],
   },
   faqs: [
     {
       q: "¿Cuánto cuesta hacer una página web?",
-      a: `Una landing de una página cuesta desde ${LANDING_FROM} y una web completa de hasta 5 páginas, desde ${WEB_FROM}. El dominio y el hosting los pagas tú directamente, a tu nombre.`,
+      a: `Una landing de una página cuesta desde ${LANDING_FROM} y una web completa de hasta 5 páginas, desde ${WEB_FROM}. El dominio y el hosting los pagas tú directamente.`,
       links: [
         {
           label: "Guía para entender el precio de una web",
@@ -184,7 +184,7 @@ export const disenoWeb: ServicePageData = {
     },
     {
       q: "¿Qué pasa cuando termina el mes de soporte?",
-      a: "La web sigue publicada y sigue siendo tuya, porque el dominio y el hosting están a tu nombre. Si más adelante necesitas cambios o una página nueva, te los preparo con presupuesto aparte y precio cerrado.",
+      a: "La web sigue publicada y sigue siendo tuya: no depende de que sigas conmigo. Si más adelante necesitas cambios o una página nueva, te los preparo con presupuesto aparte y precio cerrado.",
     },
     {
       q: "¿Me ayudas con los textos de la web?",

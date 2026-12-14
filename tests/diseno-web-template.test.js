@@ -173,7 +173,7 @@ const SELF_EDIT =
   /\b(t[uú] mism[oa]|por tu cuenta|te enseño a (editar|cambiar)|editarla t[uú]|cambias (t[uú] )?(un|los) (texto|precio)|sin depender de m[ií])\b/i;
 const SUPPORT = "Un mes de soporte tras el lanzamiento";
 
-test("page uses the template variant and drops the legacy blocks", () => {
+test("SCdiseno-web-page-2: page uses the template variant and drops the legacy blocks", () => {
   const page = pageSource();
   assert.match(
     page,
@@ -184,7 +184,7 @@ test("page uses the template variant and drops the legacy blocks", () => {
   assert.doesNotMatch(page, /text-gray-|bg-gray-/);
 });
 
-test("page composes the template components in reference slot order", () => {
+test("SCdiseno-web-page-1: page composes the template components in reference slot order", () => {
   const page = pageSource();
   const order = [
     'slot="hero"',
@@ -237,7 +237,7 @@ test("keyword headings are bound to disenoWeb.sectionTitles and CTA to prices", 
   assert.match(page, /internalLinksBySource\[disenoWeb\.slug\]/);
 });
 
-test("disenoWeb keeps its published identity", () => {
+test("SCdiseno-web-page-5: disenoWeb keeps its published identity, two plans with the published prices and the full website recommended", () => {
   assert.equal(
     disenoWeb.seo.title,
     "Diseño web Sevilla | Diseñadora web, precio cerrado desde 149 €",
@@ -362,7 +362,8 @@ test("FAQ keeps the six sourced questions first, then the added ones", () => {
 
 test("the after-support answer keeps the web with the client and quotes changes apart", () => {
   const faq = disenoWeb.faqs.find((f) => norm(f.q) === ADDED[1]);
-  assert.match(faq.a, /a tu nombre/i);
+  assert.doesNotMatch(faq.a, /a tu nombre/i);
+  assert.match(faq.a, /sigue siendo tuya/i);
   assert.match(faq.a, /presupuesto aparte/i);
 });
 
@@ -396,7 +397,7 @@ test("page lists the web types with the store link and the served zones", () => 
   );
   assert.match(before, /keyword="Tipos de páginas web que diseño en Sevilla"/);
   assert.match(before, /href:\s*"\/tienda-online-sevilla\/"/);
-  assert.match(before, /<SeoLocalZones[\s\S]*zones=\{SERVICE_ZONES\}/);
+  assert.match(before, /<SeoLocalZones[\s\S]*zones=\{DISENO_WEB_ZONES\}/);
   assert.match(
     before,
     /keyword="¿Diseñador web freelance, estudio o agencia\?"/,
@@ -412,6 +413,152 @@ test("web type prices come from the plans, never as literals", () => {
 
 test("the byline links the about page", () => {
   assert.match(pageSource(), /href="\/sobre-mi\/"/);
+});
+
+// --- NRD-514: store price, ownership said once, byline ------------------------------
+
+const { STORE_FROM, STORE_FINAL_PRICE_NOTE } =
+  await import("../src/data/store-offer.ts");
+const frontmatter = () => {
+  const page = pageSource();
+  return page.slice(0, page.indexOf("---", 3));
+};
+const literals = (source) =>
+  [...source.matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map(
+    (m) => m[1] ?? m[2],
+  );
+
+test("NRD-514 AC1 SCdiseno-web-page-8: the Tienda online type shows the store price and its note", () => {
+  const types = frontmatter();
+  const start = types.indexOf('lead: "Tienda online."');
+  assert.ok(start > -1, "Tienda online item");
+  const item = types.slice(start, types.indexOf("},", start));
+  assert.ok(item.includes("${STORE_FROM}"), "interpolates STORE_FROM");
+  assert.ok(
+    item.includes("${STORE_FINAL_PRICE_NOTE}"),
+    "interpolates the note",
+  );
+  assert.doesNotMatch(item, /su alcance y su precio/);
+  assert.doesNotMatch(item, /\d+ €/);
+  assert.match(
+    frontmatter(),
+    /import \{[^}]*STORE_FROM[^}]*STORE_FINAL_PRICE_NOTE[^}]*\} from "@\/data\/store-offer"/,
+  );
+});
+
+test("NRD-514 AC7 SCdiseno-web-page-9: the store price never appears without its note and is never called closed", () => {
+  const strings = [
+    ...literals(frontmatter()),
+    ...allStrings(disenoWeb),
+    ...literals(disenoWebBlock()),
+  ];
+  const priced = strings.filter((t) => t.includes("STORE_FROM"));
+  assert.ok(priced.length >= 2, "web type and plan note");
+  for (const t of priced) {
+    assert.ok(t.includes("STORE_FINAL_PRICE_NOTE"), `note with price: ${t}`);
+  }
+  for (const t of strings) {
+    for (const sentence of sentences(t)) {
+      if (/tienda/i.test(sentence)) {
+        assert.doesNotMatch(sentence, /cerrad/i, sentence);
+      }
+    }
+  }
+  const tier = disenoWeb.pricing.tiers.find((x) => x.recommended);
+  assert.ok(tier.note.includes(STORE_FROM));
+  assert.ok(tier.note.includes(STORE_FINAL_PRICE_NOTE));
+});
+
+test("NRD-514 AC6 SCdiseno-web-page-10: published prices do not change", () => {
+  assert.equal(STORE_FROM, "499 €");
+  assert.deepEqual(
+    disenoWeb.pricing.tiers.map((t) => t.from),
+    ["149 €", "399 €"],
+  );
+});
+
+const OWNERSHIP_A = /dominio|hosting/i;
+const OWNERSHIP_B = /a tu nombre|a nombre de|tuya|te llevas/i;
+const ownership = (texts) =>
+  texts.flatMap((t) =>
+    sentences(t).filter((s) => OWNERSHIP_A.test(s) && OWNERSHIP_B.test(s)),
+  );
+
+test("NRD-514 AC3 SCdiseno-web-page-11: domain and hosting ownership is developed in one place only", () => {
+  const markup = pageSource().slice(pageSource().indexOf("---", 3) + 3);
+  const markupTexts = [
+    ...[...markup.matchAll(/="([^"]*)"/g)].map((m) => m[1]),
+    ...markup
+      .replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, " ")
+      .replace(/\{[^{}]*\}/g, " ")
+      .split(/<[^>]+>/)
+      .map((t) => t.replace(/\s+/g, " ").trim())
+      .filter(Boolean),
+  ];
+  const found = ownership([
+    ...literals(frontmatter()),
+    ...allStrings(disenoWeb),
+    ...markupTexts,
+  ]);
+  assert.equal(found.length, 3, found.join(" | "));
+  const developed = found.filter((x) =>
+    /^Configuro el dominio y el hosting a tu nombre/.test(x),
+  );
+  assert.equal(developed.length, 1, "one developed mention");
+  const rest = found.filter((x) => !developed.includes(x));
+  assert.equal(rest.length, 2, rest.join(" | "));
+  assert.ok(rest.includes("Dominio y hosting a tu nombre"), "tile title");
+  assert.ok(
+    rest.some((x) =>
+      /a nombre de qui[eé]n quedan el dominio y el hosting/.test(x),
+    ),
+    "written-quote advice",
+  );
+});
+
+test("NRD-514 AC3 SCdiseno-web-page-11: the built page and its FAQPage hold the same three mentions", (t) => {
+  const file = new URL("dist/diseno-web-sevilla/index.html", root);
+  if (!existsSync(file)) return t.skip("dist not built");
+  const html = readFileSync(file, "utf8");
+  const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? "";
+  const text = main
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  assert.equal(ownership([text]).length, 3, ownership([text]).join(" | "));
+  const ld = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+    ),
+  ]
+    .map((m) => m[1])
+    .filter((j) => j.includes("FAQPage"));
+  assert.equal(
+    ownership(ld.flatMap((j) => allStrings(JSON.parse(j)))).length,
+    0,
+  );
+});
+
+test("NRD-514 AC3 SCdiseno-web-page-12: the written-quote advice, the delivery time and the tile title stay", () => {
+  const page = pageSource();
+  assert.match(
+    page,
+    /pide por escrito qué incluye, cuánto cuesta y a nombre de quién quedan el dominio y el hosting/,
+  );
+  assert.ok(
+    disenoWeb.faqs.some((f) => f.a.includes("2 a 4 semanas")),
+    "delivery time",
+  );
+  assert.ok(page.includes("2 a 4 semanas"));
+  assert.ok(disenoWeb.benefits.some((b) => /dominio y hosting/i.test(b.title)));
+});
+
+test("NRD-514 AC5 SCdiseno-web-page-15: the byline links /sobre-mi/ with its own sentence", () => {
+  const page = pageSource();
+  const flat = page.replace(/\s+/g, " ");
+  assert.ok(flat.includes('<a href="/sobre-mi/">mi trayectoria</a>'));
+  assert.doesNotMatch(flat, /Puedes conocer mi trayectoria en/);
+  assert.ok(flat.includes('<a href="/">desarrolladora web en Sevilla</a> con'));
 });
 
 test("price and budget answers use the published prices and link to the guide", () => {
@@ -432,7 +579,7 @@ test("price and budget answers use the published prices and link to the guide", 
   }
 });
 
-test("FAQ data holds no market range and no price literal", () => {
+test("SCdiseno-web-page-6: FAQ data holds no market range and no price literal", () => {
   const block = disenoWebBlock();
   const faqSource = block.slice(
     block.indexOf("faqs: ["),
@@ -549,4 +696,100 @@ test("the guide link label follows the design", () => {
       }
     }
   }
+});
+
+// --- NRD-514: own zones list, list-form rhythm, word budget -------------------------
+
+const { SERVICE_ZONES, ZONES_NOT_SERVED, DISENO_WEB_ZONES, pickZones } =
+  await import("../src/data/service-zones.ts");
+
+test("NRD-514 AC4 SCdiseno-web-page-13: the page has its own shorter zones list with its own sentence", () => {
+  const all = [
+    ...SERVICE_ZONES.municipalities,
+    ...SERVICE_ZONES.neighbourhoods,
+  ];
+  const own = [
+    ...DISENO_WEB_ZONES.municipalities,
+    ...DISENO_WEB_ZONES.neighbourhoods,
+  ];
+  assert.ok(own.length > 0 && own.length < all.length);
+  for (const zone of own) {
+    assert.ok(all.includes(zone), `${zone} is a published zone`);
+    assert.ok(!ZONES_NOT_SERVED.includes(zone), `${zone} is not excluded`);
+  }
+  assert.deepEqual(pickZones(["Triana", "Camas"]), ["Triana", "Camas"]);
+  assert.throws(() => pickZones(["Utrera"]));
+  const page = pageSource();
+  assert.match(page, /zones=\{DISENO_WEB_ZONES\}/);
+  assert.doesNotMatch(page, /SERVICE_ZONES/);
+  assert.match(page, /answer="Diseño webs para negocios de Sevilla capital/);
+});
+
+test("NRD-514 AC8 SCdiseno-web-page-14: /seo-local-sevilla/ keeps the full shared zones list", () => {
+  assert.match(
+    read("src/pages/seo-local-sevilla.astro"),
+    /zones=\{SERVICE_ZONES\}/,
+  );
+  assert.equal(SERVICE_ZONES.municipalities.length, 17);
+  assert.equal(SERVICE_ZONES.neighbourhoods.length, 9);
+});
+
+test("NRD-514 AC2 SCdiseno-web-page-3: no two consecutive sections share a list form", () => {
+  const page = pageSource();
+  const body = page.slice(page.indexOf("<ServiceLayout"));
+  const FORM = {
+    SeoLocalAgencia: "bullets",
+    ReviewBento: "cards",
+    RealProof: "cards",
+    SeoLocalPlans: "cards",
+    SeoLocalProcess: "steps",
+    SeoLocalZones: "chips",
+    SeoLocalFaq: "questions",
+  };
+  const NOT_A_LIST = new Set([
+    "SeoLocalHero",
+    "SeoLocalRelated",
+    "SeoLocalClosing",
+    "SeoLocalNap",
+  ]);
+  const names = [...body.matchAll(/<(SeoLocal\w+|ReviewBento|RealProof)\b/g)]
+    .map((m) => m[1])
+    .filter((name) => !NOT_A_LIST.has(name));
+  for (const name of names) {
+    assert.ok(FORM[name], `${name} has no list form mapped in this test`);
+  }
+  const forms = names.map((name) => [name, FORM[name]]);
+  assert.ok(forms.length >= 10, "all sections found");
+  for (let i = 1; i < forms.length; i++) {
+    assert.notEqual(
+      forms[i][1],
+      forms[i - 1][1],
+      `${forms[i - 1][0]} then ${forms[i][0]} share ${forms[i][1]}`,
+    );
+  }
+});
+
+test("NRD-514 AC6 SCdiseno-web-page-4: the built page stays inside the template word budget", (t) => {
+  const file = new URL("dist/diseno-web-sevilla/index.html", root);
+  if (!existsSync(file)) return t.skip("dist not built");
+  const html = readFileSync(file, "utf8");
+  const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? "";
+  const words = main
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  assert.ok(words >= 1850 && words <= 2150, `${words} words`);
+});
+
+test("SCdiseno-web-page-7: the full-website plan note reads the store offer source, points to the store page and mentions no panel", () => {
+  const tier = disenoWeb.pricing.tiers.find((x) => x.recommended);
+  assert.ok(tier.note.includes(STORE_FROM));
+  assert.match(tier.note, /en su p[aá]gina/i);
+  assert.doesNotMatch(tier.note, /panel/i);
+  assert.ok(
+    disenoWebBlock().includes("${STORE_FROM}"),
+    "interpolated from store-offer, no literal",
+  );
+  assert.doesNotMatch(tier.note, /\d+ €(?<!499 €)/);
 });
