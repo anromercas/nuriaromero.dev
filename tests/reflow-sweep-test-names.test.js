@@ -7,7 +7,7 @@ const source = readFileSync(
   "utf8",
 );
 
-test("NRD-562 AC1 AC2 reflow-sweep test titles name other stories and criteria in words, with no loose AC id", () => {
+test("NRD-562 criteria 1 and 2 reflow-sweep test titles name other stories and criteria in words, with no loose AC id", () => {
   const loose = source.match(/\bAC\d+\b/g) ?? [];
   assert.deepEqual(loose, []);
   const count = (re) => (source.match(re) ?? []).length;
