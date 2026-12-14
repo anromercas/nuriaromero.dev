@@ -2,7 +2,7 @@
 
 ### Requirement: Seed files hold only titles and URLs of listed blogs
 
-A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) and `posts[]` whose entries hold only `title`, `url` and an optional `keyword`. Every `url` MUST be an absolute `https://` URL on the same site as the listed blog's `url` (same host, a leading `www.` ignored), whatever its path. A post that breaks a post rule SHALL be skipped and listed in the report with its URL and reason, while the other posts of the file still enter as seeds. An unlisted blog, a bad `version` or `date`, or `posts` that is not an array SHALL fail naming the file.
+A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) and `posts[]` whose entries hold only `title`, `url` and an optional `keyword`. Every `url` MUST be an absolute `https://` URL on the listed blog's site, whatever its path. A post that breaks a post rule SHALL be skipped and reported with its reason, while the other posts still enter as seeds. A file-level problem SHALL fail naming the file.
 
 #### Scenario: Seed carries its source
 
@@ -31,7 +31,7 @@ A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) an
 
 #### Scenario: File-level problems still fail
 
-- **WHEN** a seed file names a blog that is not listed, or has a `version` other than 1
+- **WHEN** a seed file names a blog that is not listed, has a `version` other than 1, has a `date` that is not YYYY-MM-DD, or has `posts` that is not an array
 - **THEN** the refresh exits 1 naming the file and leaves the queue untouched
 
 #### Scenario: No new dependency or paid call
