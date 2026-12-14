@@ -173,7 +173,7 @@ const SELF_EDIT =
   /\b(t[uú] mism[oa]|por tu cuenta|te enseño a (editar|cambiar)|editarla t[uú]|cambias (t[uú] )?(un|los) (texto|precio)|sin depender de m[ií])\b/i;
 const SUPPORT = "Un mes de soporte tras el lanzamiento";
 
-test("page uses the template variant and drops the legacy blocks", () => {
+test("SCdiseno-web-page-2: page uses the template variant and drops the legacy blocks", () => {
   const page = pageSource();
   assert.match(
     page,
@@ -184,7 +184,7 @@ test("page uses the template variant and drops the legacy blocks", () => {
   assert.doesNotMatch(page, /text-gray-|bg-gray-/);
 });
 
-test("page composes the template components in reference slot order", () => {
+test("SCdiseno-web-page-1: page composes the template components in reference slot order", () => {
   const page = pageSource();
   const order = [
     'slot="hero"',
@@ -237,7 +237,7 @@ test("keyword headings are bound to disenoWeb.sectionTitles and CTA to prices", 
   assert.match(page, /internalLinksBySource\[disenoWeb\.slug\]/);
 });
 
-test("disenoWeb keeps its published identity", () => {
+test("SCdiseno-web-page-5: disenoWeb keeps its published identity, two plans with the published prices and the full website recommended", () => {
   assert.equal(
     disenoWeb.seo.title,
     "Diseño web Sevilla | Diseñadora web, precio cerrado desde 149 €",
@@ -485,9 +485,20 @@ const ownership = (texts) =>
   );
 
 test("NRD-514 AC3 SCdiseno-web-page-11: domain and hosting ownership is developed in one place only", () => {
+  const markup = pageSource().slice(pageSource().indexOf("---", 3) + 3);
+  const markupTexts = [
+    ...[...markup.matchAll(/="([^"]*)"/g)].map((m) => m[1]),
+    ...markup
+      .replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, " ")
+      .replace(/\{[^{}]*\}/g, " ")
+      .split(/<[^>]+>/)
+      .map((t) => t.replace(/\s+/g, " ").trim())
+      .filter(Boolean),
+  ];
   const found = ownership([
     ...literals(frontmatter()),
     ...allStrings(disenoWeb),
+    ...markupTexts,
   ]);
   assert.equal(found.length, 3, found.join(" | "));
   const developed = found.filter((x) =>
@@ -568,7 +579,7 @@ test("price and budget answers use the published prices and link to the guide", 
   }
 });
 
-test("FAQ data holds no market range and no price literal", () => {
+test("SCdiseno-web-page-6: FAQ data holds no market range and no price literal", () => {
   const block = disenoWebBlock();
   const faqSource = block.slice(
     block.indexOf("faqs: ["),
@@ -735,10 +746,19 @@ test("NRD-514 AC2 SCdiseno-web-page-3: no two consecutive sections share a list 
     SeoLocalZones: "chips",
     SeoLocalFaq: "questions",
   };
-  const forms = [...body.matchAll(/<(SeoLocal\w+|ReviewBento|RealProof)\b/g)]
+  const NOT_A_LIST = new Set([
+    "SeoLocalHero",
+    "SeoLocalRelated",
+    "SeoLocalClosing",
+    "SeoLocalNap",
+  ]);
+  const names = [...body.matchAll(/<(SeoLocal\w+|ReviewBento|RealProof)\b/g)]
     .map((m) => m[1])
-    .filter((name) => FORM[name])
-    .map((name) => [name, FORM[name]]);
+    .filter((name) => !NOT_A_LIST.has(name));
+  for (const name of names) {
+    assert.ok(FORM[name], `${name} has no list form mapped in this test`);
+  }
+  const forms = names.map((name) => [name, FORM[name]]);
   assert.ok(forms.length >= 10, "all sections found");
   for (let i = 1; i < forms.length; i++) {
     assert.notEqual(
@@ -760,4 +780,16 @@ test("NRD-514 AC6 SCdiseno-web-page-4: the built page stays inside the template 
     .split(/\s+/)
     .filter(Boolean).length;
   assert.ok(words >= 1850 && words <= 2150, `${words} words`);
+});
+
+test("SCdiseno-web-page-7: the full-website plan note reads the store offer source, points to the store page and mentions no panel", () => {
+  const tier = disenoWeb.pricing.tiers.find((x) => x.recommended);
+  assert.ok(tier.note.includes(STORE_FROM));
+  assert.match(tier.note, /en su p[aá]gina/i);
+  assert.doesNotMatch(tier.note, /panel/i);
+  assert.ok(
+    disenoWebBlock().includes("${STORE_FROM}"),
+    "interpolated from store-offer, no literal",
+  );
+  assert.doesNotMatch(tier.note, /\d+ €(?<!499 €)/);
 });
