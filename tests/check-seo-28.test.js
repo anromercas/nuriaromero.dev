@@ -204,6 +204,14 @@ test("NAP answer with consultora SEO en Sevilla fails AC2 naming the NAP section
   assert.match(f[0], /must not contain/);
 });
 
+test("published NAP answer passes unchanged (AC2, SCseo-local-page-3)", () => {
+  const html = page({
+    napAnswer:
+      "Soy Nuria Romero, consultora SEO en La Rinconada: desde aquí llevo el SEO local de negocios de Sevilla y de los municipios cercanos.",
+  });
+  assert.deepEqual(run(html), []);
+});
+
 test("home term outside the NAP answer does not fail (AC5, SCseo-local-page-4)", () => {
   const html = page().replace(
     '<section class="nap"',
