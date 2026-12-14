@@ -97,6 +97,7 @@ Task 1.2, RED first:
 9. AC1, SCreflow-sweep-18: spawn `process.execPath scripts/reflow-sweep.mjs --help` and `-h` with `cwd` a `mktemp` directory with no `dist/` and `CHROME_PATH=/nonexistent`: exit 0, empty stderr, stdout equals `helpText()`.
 10. AC1, SCreflow-sweep-19: spawn with `--nope`: exit 2 and stderr contains `usageLine()`; the source of `scripts/reflow-sweep.mjs` has no `Usage:` literal.
 11. AC2, AC4, SCreflow-sweep-10, SCreflow-sweep-4: source checks that `scripts/reflow-sweep.mjs` builds the measure from `rootFontStatement(fontPlan(args))`, passes `standardPx` to `Page.setFontSizes`, evaluates `PILL_MEASURE` only when `args.pill`, and still imports only `node:` and relative modules.
+12. AC3, SCreflow-sweep-20, SCreflow-sweep-21, SCreflow-sweep-22, SCreflow-sweep-23 (added after implementation for decisions the tests made): `pillOffenders` rounds fractional edges, a control 0.5 px past the pill is not returned and one 1 px past is, the `pill` line shape of `formatTable`, and a source check that the pill measure labels controls with the same `label` rule as `HEADER_MEASURE`.
 
 Then `node --test tests/*.test.js` and the real-browser checks below.
 
@@ -106,7 +107,7 @@ Then `node --test tests/*.test.js` and the real-browser checks below.
 - `node scripts/reflow-sweep.mjs --only /` and `node scripts/reflow-sweep.mjs --header --only /` give the same rows and exit code as on `origin/develop` (AC4); compare the `--json` outputs of both builds.
 - `node scripts/reflow-sweep.mjs --header --text 125` (150, 175), with `--font root` and `--font browser`, report every width (AC2); in DevTools, the root font is 21.25/25.5/29.75 px with the root method.
 - `node scripts/reflow-sweep.mjs --header --pill --widths 320,375,768,1024,1280 --text 150 --only /` lists no «Servicios» link as a pill offender (AC5), and at 320/375 px measures the logo and the menu button (AC6).
-- Force an offender: run with `--header --pill` on a scratch build where `.header-bar-cta` gets `margin-left: 400px` at 1280 px; the row is marked and names `a.header-bar-cta` (AC3). Do not commit the scratch change.
+- Force an offender: run with `--header --pill` on a scratch build where `.header-bar-cta` gets `margin-left: 400px` at 1280 px; the row is marked and names the button as `a.inline-flex "Reservar"`, the label rule of SCreflow-sweep-23 (AC3). Do not commit the scratch change.
 
 ## ADRs
 

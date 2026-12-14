@@ -121,3 +121,27 @@ With `--help` or `-h` anywhere in its arguments the sweep SHALL print to stdout 
 
 - **WHEN** QA runs the sweep with an unknown flag
 - **THEN** it exits 2 and the usage line on stderr is the same usage line the help prints, naming every option
+
+### Requirement: QA reads pill offenders in the header sweep's format
+
+With `--header --pill` each pill offender SHALL be reported with the same label rule, sub-pixel tolerance, rounding and line shape as the header offenders of `--header`, so both lists read alike.
+
+#### Scenario: Pill offender edges are whole pixels
+
+- **WHEN** a control passes an edge of the pill and its measured left and right edges have fractions
+- **THEN** its `left` and `right` in `pillOffenders` and in the printed line are those edges rounded to the nearest whole CSS pixel, while the offender test itself uses the unrounded edges
+
+#### Scenario: Half a pixel of sub-pixel rounding is tolerated
+
+- **WHEN** a control passes an edge of the pill by 0.5 px or less
+- **THEN** it is not a pill offender, and a control that passes an edge by more than 0.5 px is one
+
+#### Scenario: Printed pill offender line
+
+- **WHEN** a row with pill offenders is printed without `--json`
+- **THEN** each offender is a line under its row of the form `    pill <selector> "<text>"  left=<l> right=<r>` (four spaces, two spaces before `left=`), after the row's viewport and header offender lines
+
+#### Scenario: Pill offender label
+
+- **WHEN** a pill offender is named
+- **THEN** its selector is the tag name, then `#id` when it has one, then `.` and its first class, as the header offenders are named (on today's header the «Reservar» bar button is `a.inline-flex`, told apart by its text)
