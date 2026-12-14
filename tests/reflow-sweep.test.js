@@ -175,7 +175,7 @@ test("SCreflow-sweep-4 chromePath honours CHROME_PATH and falls back per platfor
   assert.match(chromePath({}, "win32"), /chrome\.exe$/);
 });
 
-test("SCreflow-sweep-4 (NRD-478 criterion 4) sweep sources import only node: modules and nothing new is installed or run in CI", async () => {
+test("SCreflow-sweep-4 (NRD-478 criterion 4) sweep sources import only node: modules and nothing new is installed; CI runs it only through check:reflow:dist", async () => {
   for (const file of [
     "scripts/reflow-sweep.mjs",
     "scripts/lib/reflow-sweep.mjs",
@@ -203,7 +203,12 @@ test("SCreflow-sweep-4 (NRD-478 criterion 4) sweep sources import only node: mod
     assert.ok(!deps.includes(d), `${d} must not be a dependency`);
   }
   assert.doesNotMatch(await read(".github/workflows/ci.yml"), /reflow-sweep/);
-  assert.ok(!JSON.stringify(pkg.scripts).includes("reflow-sweep"));
+  assert.deepEqual(
+    Object.entries(pkg.scripts)
+      .filter(([, v]) => v.includes("reflow-sweep"))
+      .map(([k]) => k),
+    ["check:reflow:dist"],
+  );
 });
 
 test("SCreflow-sweep-6 (NRD-487 criterion 4) parseArgs --header defaults the widths to 768, 1024, 1280 and --widths wins", () => {

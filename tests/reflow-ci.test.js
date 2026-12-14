@@ -1,9 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import {
+  readFileSync,
+  mkdtempSync,
+  writeFileSync,
+  chmodSync,
+  rmSync,
+} from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { classifyPath } from "../scripts/lib/seo-inventory.mjs";
 import {
   parseArgs,
+  fontPlan,
   helpText,
   skipParkedPages,
   isOffender,
@@ -154,5 +164,89 @@ test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 startupFailure reports the exi
   assert.equal(
     startupFailure({ code: 1, signal: null, stderr: "" }),
     "exited with code 1: (no output)",
+  );
+});
+
+function fakeBuild() {
+  const dir = mkdtempSync(path.join(tmpdir(), "reflow-ci-"));
+  writeFileSync(
+    path.join(dir, "sitemap-0.xml"),
+    "<urlset><url><loc>https://x.test/</loc></url></urlset>",
+  );
+  writeFileSync(path.join(dir, "index.html"), "<html><body>x</body></html>");
+  return dir;
+}
+
+function sweepWith(chrome, dir) {
+  const t = Date.now();
+  const r = spawnSync(
+    process.execPath,
+    ["scripts/reflow-sweep.mjs", "--dist", dir],
+    {
+      cwd: new URL("..", import.meta.url).pathname,
+      env: { ...process.env, CHROME_PATH: chrome },
+      encoding: "utf8",
+    },
+  );
+  return { ...r, ms: Date.now() - t };
+}
+
+test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 a Chrome that exits at start-up or is missing exits 2 with its reason", () => {
+  const dir = fakeBuild();
+  try {
+    const fake = path.join(dir, "fake-chrome.sh");
+    writeFileSync(
+      fake,
+      "#!/bin/sh\necho 'FATAL: No usable sandbox!' >&2\nexit 1\n",
+    );
+    chmodSync(fake, 0o755);
+    const r = sweepWith(fake, dir);
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, "");
+    assert.ok(r.ms < 5000, `took ${r.ms} ms`);
+    assert.match(
+      r.stderr,
+      /cannot start Chrome at .*: exited with code 1: FATAL: No usable sandbox!/,
+    );
+    const missing = sweepWith("/nonexistent-chrome", dir);
+    assert.equal(missing.status, 2);
+    assert.match(
+      missing.stderr,
+      /cannot start Chrome at \/nonexistent-chrome: .*ENOENT/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("NRD-553 AC6 SCci-verify-10 check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const script = pkg.scripts["check:reflow:dist"];
+  assert.match(script, /^node scripts\/reflow-sweep\.mjs /);
+  const args = parseArgs(script.split(/\s+/).slice(2));
+  assert.equal(args.header, true);
+  assert.deepEqual(args.widths, [320, 375, 768, 1024, 1280]);
+  assert.equal(args.font, "browser");
+  assert.equal(args.text, 200);
+  assert.equal(args.skipParked, true);
+  const plan = fontPlan(args);
+  assert.equal(plan.standardPx, 32);
+  const root = read("src/layouts/Layout.astro").match(/font-size:\s*([\d.]+)%/);
+  assert.ok(root, "root font percent not found in Layout.astro");
+  assert.equal((plan.standardPx * Number(root[1])) / 100, 34);
+});
+
+test("NRD-553 AC1 AC2 AC5 SCreflow-sweep-9 SCreflow-sweep-6 SCreflow-sweep-11 the sweep script wires the parked skip, visible offenders, chromeArgs and the stderr summary", () => {
+  const src = read("scripts/reflow-sweep.mjs");
+  assert.match(
+    src,
+    /import \{[^}]*parkedRoutes[^}]*\} from "\.\.\/src\/data\/seo-intents\.ts"/,
+  );
+  assert.match(src, /if \(args\.skipParked\)[\s\S]{0,200}skipParkedPages\(/);
+  assert.match(src, /\$\{isOffender\.toString\(\)\}/);
+  assert.match(src, /chromeArgs\(profile, process\.env\)/);
+  assert.match(
+    src,
+    /process\.stderr\.write\([^)]*overflowSummary\(|overflowSummary\([^)]*\)[\s\S]{0,120}process\.stderr\.write/,
   );
 });
