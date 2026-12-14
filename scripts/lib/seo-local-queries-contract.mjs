@@ -31,12 +31,27 @@ const plainText = (fragment) =>
 const mainInner = (html) =>
   html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
 
-/** Inner HTML of the first <section> whose opening tag matches openTag. */
-function section(main, openTag) {
-  const start = main.search(openTag);
-  if (start < 0) return null;
-  const end = main.indexOf("</section>", start);
-  return main.slice(start, end < 0 ? undefined : end);
+/**
+ * Section of main from the opening tag matched by openTag to its matching
+ * </section>, counting nested sections.
+ * @param {string} main inner HTML of <main>
+ * @param {RegExp} openTag non-global regex for the section's opening tag
+ * @returns {null | { closed: false } | { closed: true, html: string }}
+ */
+function readSection(main, openTag) {
+  const open = openTag.exec(main);
+  if (!open) return null;
+  const bodyStart = open.index + open[0].length;
+  const tags = /<section\b[^>]*>|<\/section\s*>/gi;
+  tags.lastIndex = bodyStart;
+  let depth = 1;
+  for (let tag = tags.exec(main); tag; tag = tags.exec(main)) {
+    depth += tag[0][1] === "/" ? -1 : 1;
+    if (depth === 0) {
+      return { closed: true, html: main.slice(open.index, tag.index) };
+    }
+  }
+  return { closed: false };
 }
 
 function pricingFailures(main, tiers) {
@@ -49,9 +64,12 @@ function pricingFailures(main, tiers) {
       `AC1 pricing H2 #planes-title must contain "plan SEO" (found: ${heading ? JSON.stringify(plainText(heading[1])) : "no heading"})`,
     );
   }
-  const text = plainText(
-    section(main, /<section\b[^>]*\sid="precios"[^>]*>/i) ?? "",
-  );
+  const pricing = readSection(main, /<section\b[^>]*\sid="precios"[^>]*>/i);
+  if (pricing?.closed === false) {
+    failures.push("AC1 pricing section #precios has no closing </section>");
+    return failures;
+  }
+  const text = plainText(pricing?.html ?? "");
   for (const tier of tiers) {
     const expected = [
       ["name", tier.name],
@@ -83,11 +101,15 @@ function napFailures(html, main, site) {
       `AC2 NAP section (nap-title) direct answer must not promise a position, result or citation: ${JSON.stringify(answer.text)}`,
     );
   }
-  const nap = section(
+  const nap = readSection(
     main,
     /<section\b[^>]*aria-labelledby="nap-title"[^>]*>/i,
   );
-  const address = nap?.match(/<address\b[\s\S]*?<\/address>/i)?.[0] ?? "";
+  if (nap?.closed === false) {
+    failures.push("AC2 NAP section (nap-title) has no closing </section>");
+    return failures;
+  }
+  const address = nap?.html.match(/<address\b[\s\S]*?<\/address>/i)?.[0] ?? "";
   const text = plainText(address);
   for (const [label, value] of [
     ["name", site.name],

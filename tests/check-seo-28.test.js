@@ -187,3 +187,75 @@ test("visible answer differing from the FAQPage JSON-LD answer fails AC3 (AC3, S
   );
   assert.ok(only(f, "AC3").some((m) => /differs from the visible/.test(m)));
 });
+
+test("nested section inside the pricing section is read whole (AC3, SCseo-local-page-1)", () => {
+  const html = page().replace(
+    "<p data-direct-answer>El SEO local tiene dos planes.</p>",
+    "<p data-direct-answer>El SEO local tiene dos planes.</p><section><p>Detalle</p></section>",
+  );
+  assert.notEqual(html, page());
+  assert.deepEqual(run(html), []);
+});
+
+test("nested section inside the NAP section is read whole (AC3, SCseo-local-page-1)", () => {
+  const html = page().replace(
+    "<address>",
+    "<section><p>Nota</p></section><address>",
+  );
+  assert.notEqual(html, page());
+  assert.deepEqual(run(html), []);
+});
+
+test("unclosed pricing section fails naming it (AC5, SCseo-local-page-2)", () => {
+  const html = page().replace(
+    "</section>\n<section><details>",
+    "\n<section><details>",
+  );
+  assert.notEqual(html, page());
+  const f = only(run(html), "AC1");
+  assert.equal(f.length, 1);
+  assert.match(f[0], /#precios has no closing <\/section>/);
+});
+
+test("unclosed NAP section fails naming it (AC5, SCseo-local-page-2)", () => {
+  const html = page().replace("</address></section>", "</address>");
+  assert.notEqual(html, page());
+  const f = only(run(html), "AC2");
+  assert.equal(f.length, 1);
+  assert.match(f[0], /nap-title\) has no closing <\/section>/);
+});
+
+test("pricing section inside a container section reads only the pricing section (AC6, SCseo-local-page-3)", () => {
+  const tiers = TIERS.map((t, i) =>
+    i === 1 ? { ...t, includes: t.includes.slice(0, 1) } : t,
+  );
+  const html = page({ tiers })
+    .replace(
+      '<section id="precios"',
+      '<section class="band"><section id="precios"',
+    )
+    .replace(
+      "</section>\n<section><details>",
+      "</section><p>Páginas por servicio y zona</p></section>\n<section><details>",
+    );
+  assert.notEqual(html, page({ tiers }));
+  assert.ok(
+    only(run(html), "AC1").some((m) =>
+      m.includes("Páginas por servicio y zona"),
+    ),
+  );
+});
+
+test("NAP section inside a container section reads only the NAP section (AC6, SCseo-local-page-3)", () => {
+  const base = page();
+  const address = base.match(/<address>[\s\S]*?<\/address>/)[0];
+  const html = base
+    .replace(address, "")
+    .replace(
+      '<section class="nap"',
+      '<section class="section"><section class="nap"',
+    )
+    .replace("</section>\n</main>", `</section>${address}</section>\n</main>`);
+  assert.notEqual(html, base);
+  assert.ok(only(run(html), "AC2").some((m) => /address block misses/.test(m)));
+});
