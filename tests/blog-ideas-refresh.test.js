@@ -345,6 +345,37 @@ test("a mixed seed file keeps the valid post and lists the rejected ones (NRD-56
   assert.deepEqual(ids(readFileSync(ws.queue, "utf8")), ids(before));
 });
 
+test("a rejected post without title prints an empty title cell, its URL and descartada (NRD-565 AC2, SCblog-idea-queue-9)", () => {
+  const ws = workspace();
+  const file = join(ws.dir, "untitled.json");
+  writeFileSync(
+    file,
+    JSON.stringify({
+      version: 1,
+      blog: "danillamazares",
+      date: "2026-11-30",
+      posts: [
+        { url: "https://danillamazares.com/sin-titulo/" },
+        { title: "Sin url" },
+      ],
+    }),
+  );
+  const result = refresh(ws, [
+    "--date",
+    "2026-11-30",
+    "--references",
+    refFixture("referencias.json"),
+    "--seeds",
+    file,
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /^\|  \| https:\/\/danillamazares\.com\/sin-titulo\/ \| descartada: sin título \|$/m,
+  );
+  assert.match(result.stdout, /^\| Sin url \| sin dirección \| descartada: /m);
+});
+
 test("a brand seed is not added and is reported as discarded with its reason", () => {
   const ws = workspace();
   const before = readFileSync(ws.queue, "utf8");

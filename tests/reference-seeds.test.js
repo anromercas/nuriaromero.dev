@@ -105,6 +105,45 @@ test("an extra field is rejected naming it and never copying its text (NRD-565 A
   assert.doesNotMatch(JSON.stringify(rejected), /texto copiado/);
 });
 
+test("an empty, blank or non-text keyword rejects the post, the rest enter (NRD-565 AC2, SCblog-idea-queue-8)", () => {
+  const url = "https://danillamazares.com/x/";
+  const { seeds, rejected } = parseSeedFile(
+    {
+      ...load("seeds-ok.json"),
+      posts: [
+        { title: "Bien", url, keyword: "seo local" },
+        { title: "Vacía", url, keyword: "" },
+        { title: "Blanca", url, keyword: "   " },
+        { title: "Número", url, keyword: 5 },
+      ],
+    },
+    references(),
+    "s.json",
+  );
+  assert.equal(seeds.length, 1);
+  assert.deepEqual(
+    rejected.map((r) => r.index),
+    [1, 2, 3],
+  );
+  for (const r of rejected) assert.equal(r.reason, "palabra clave vacía");
+});
+
+test("only a leading www. is ignored, a subdomain is another site (NRD-565 AC2, SCblog-idea-queue-10)", () => {
+  const blog = "https://danillamazares.com/blog/";
+  assert.equal(sameSite("https://www.danillamazares.com/x/", blog), true);
+  assert.equal(sameSite("https://blog.danillamazares.com/x/", blog), false);
+  const { seeds, rejected } = parseSeedFile(
+    {
+      ...load("seeds-ok.json"),
+      posts: [{ title: "Sub", url: "https://blog.danillamazares.com/x/" }],
+    },
+    references(),
+    "s.json",
+  );
+  assert.equal(seeds.length, 0);
+  assert.match(rejected[0].reason, /otro sitio/);
+});
+
 test("file-level problems still throw naming the file (NRD-565 AC2, SCblog-idea-queue-6)", () => {
   assert.throws(
     () =>
