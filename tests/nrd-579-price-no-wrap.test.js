@@ -169,3 +169,35 @@ test(
     assert.doesNotMatch(text, /\d €/);
   },
 );
+
+// --- Task 1.3: plan card price scales with its card ---
+
+const plansSrc = () => read("src/components/seo-local/SeoLocalPlans.astro");
+const ruleBody = (src, selector) => {
+  const at = src.search(
+    new RegExp(`^\\s*${selector.replace(".", "\\.")}\\s*\\{`, "m"),
+  );
+  assert.ok(at >= 0, `${selector} rule exists`);
+  return src.slice(src.indexOf("{", at) + 1, src.indexOf("}", at));
+};
+
+test("NRD-579 AC1 AC4 SCprice-display-7 the plan is a size container and the price scales with it", () => {
+  const src = plansSrc();
+  const plan = ruleBody(src, ".plan");
+  assert.match(plan, /container-type:\s*inline-size;/);
+  assert.match(plan, /min-width:\s*0;/);
+  assert.match(plan, /overflow-wrap:\s*break-word;/);
+  assert.match(
+    ruleBody(src, ".price"),
+    /font-size:\s*min\(1\.75rem,\s*max\(0\.8em,\s*16cqi\)\);/,
+  );
+});
+
+test("NRD-579 SCprice-display-8 the price size is capped at its former 1.75rem and no breakpoint changes it", () => {
+  const src = plansSrc();
+  const price = ruleBody(src, ".price");
+  assert.equal(price.match(/font-size:/g).length, 1);
+  assert.ok(price.includes("min(1.75rem,"));
+  const media = src.slice(src.indexOf("@media"));
+  assert.doesNotMatch(media, /\.price\b/);
+});
