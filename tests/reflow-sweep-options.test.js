@@ -69,7 +69,7 @@ test("AC7 SCreflow-sweep-8 parseArgs reads --text 125|150|175|200", () => {
     assert.equal(parseArgs(["--text", String(t)]).text, t);
 });
 
-test("AC7 SCreflow-sweep-8 fontPlan scales the root by 1.25, 1.5 and 1.75 and the browser size by 16 px", () => {
+test("AC7 SCreflow-sweep-8 SCreflow-sweep-9 fontPlan scales the root by 1.25, 1.5 and 1.75 and the browser size by 16 px", () => {
   assert.deepEqual(fontPlan({ font: "root", text: 125 }), {
     kind: "root-scaled",
     factor: 1.25,
@@ -94,7 +94,7 @@ test("AC7 SCreflow-sweep-8 fontPlan scales the root by 1.25, 1.5 and 1.75 and th
     });
 });
 
-test("AC7 SCreflow-sweep-9 rootFontStatement multiplies the computed root of the page", () => {
+test("AC7 SCreflow-sweep-8 SCreflow-sweep-9 rootFontStatement multiplies the computed root of the page", () => {
   for (const [t, px] of [
     [125, "21.25px"],
     [150, "25.5px"],
@@ -130,7 +130,7 @@ test("AC4 SCreflow-sweep-12 --text outside 125/150/175/200 or without value is a
   assert.throws(() => parseArgs(["--text"]), UsageError);
 });
 
-test("AC3 SCreflow-sweep-13 pillOffenders names a control past the pill and the row overflows", () => {
+test("AC3 SCreflow-sweep-13 SCreflow-sweep-22 pillOffenders names a control past the pill, the row overflows and the pill line prints last", () => {
   const off = pillOffenders(pill, [
     ctl({
       selector: "a.header-bar-cta",
@@ -259,4 +259,51 @@ test("AC2 AC4 SCreflow-sweep-10 SCreflow-sweep-4 the sweep script builds its mea
   assert.match(src, /pillOffenders\(/);
   for (const m of src.matchAll(/^import .* from "([^"]+)";$/gm))
     assert.match(m[1], /^(node:|\.\/)/);
+});
+
+test("AC3 SCreflow-sweep-22 the pill line prints after the viewport and header offender lines", () => {
+  const row = {
+    path: "/",
+    width: 1280,
+    pageWidth: 1400,
+    viewportWidth: 1280,
+    offenders: [{ selector: "div.a", right: 1400, width: 10 }],
+    headerOffenders: [{ selector: "a.h", text: "H", left: 1, right: 1300 }],
+    pillOffenders: [{ selector: "a.p", text: "P", left: 2, right: 600 }],
+  };
+  const { rows } = summarize([row]);
+  const out = formatTable(rows).split("\n");
+  assert.match(out[1], /^ {4}div\.a/);
+  assert.match(out[2], /^ {4}header a\.h/);
+  assert.equal(out[3], '    pill a.p "P"  left=2 right=600');
+});
+
+test("AC3 SCreflow-sweep-20 pillOffenders rounds fractional edges but tests the unrounded ones", () => {
+  const off = pillOffenders(pill, [
+    ctl({ left: 400.4, right: 500.6 }),
+    ctl({ selector: "a.in", left: 120.4, right: 499.9 }),
+  ]);
+  assert.deepEqual(off, [
+    { selector: "a.x", text: "x", left: 400, right: 501 },
+  ]);
+});
+
+test("AC3 SCreflow-sweep-21 pillOffenders tolerates 0.5 px past a pill edge and flags 1 px", () => {
+  assert.deepEqual(pillOffenders(pill, [ctl({ right: 500.5 })]), []);
+  assert.deepEqual(pillOffenders(pill, [ctl({ left: 99.5 })]), []);
+  assert.deepEqual(pillOffenders(pill, [ctl({ top: 9.5 })]), []);
+  assert.deepEqual(pillOffenders(pill, [ctl({ bottom: 70.5 })]), []);
+  assert.equal(pillOffenders(pill, [ctl({ right: 501 })]).length, 1);
+  assert.equal(pillOffenders(pill, [ctl({ left: 99 })]).length, 1);
+  assert.equal(pillOffenders(pill, [ctl({ top: 9 })]).length, 1);
+  assert.equal(pillOffenders(pill, [ctl({ bottom: 71 })]).length, 1);
+});
+
+test("AC3 SCreflow-sweep-23 the pill measure labels controls with the same label rule as HEADER_MEASURE", async () => {
+  const src = await readFile(script, "utf8");
+  const rule = (name) => {
+    const body = src.slice(src.indexOf(`const ${name} = `));
+    return body.match(/const label = \(el\) =>[^;]+;/)[0];
+  };
+  assert.equal(rule("PILL_MEASURE"), rule("HEADER_MEASURE"));
 });
