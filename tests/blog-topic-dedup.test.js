@@ -8,6 +8,7 @@ import {
   topicTokens,
   coveredBy,
   dedupeCandidates,
+  describeReason,
 } from "../scripts/lib/topic-dedup.mjs";
 import { readPosts } from "../scripts/lib/blog-posts.mjs";
 
@@ -227,9 +228,18 @@ test("quoted draft key or BOM reads as draft with the right title and drops the 
   }
   assert.equal(bySlug.ok.draft, false);
   assert.equal(bySlug.ok.title, "Tercer tema aparte");
-  const { dropped } = dedupeCandidates(
-    [candidate(hosting)],
-    context({ posts }),
-  );
-  assert.equal(dropped[0].reason.kind, "draft-post");
+  // One run per post so each one shows its own outcome, not just the first by slug.
+  for (const name of ["double", "single", "bom"]) {
+    const { dropped } = dedupeCandidates(
+      [candidate(hosting)],
+      context({ posts: [bySlug[name]] }),
+    );
+    assert.equal(dropped[0].reason.kind, "draft-post", name);
+    assert.equal(dropped[0].reason.ref, `${name}.md`, name);
+    assert.equal(
+      describeReason(dropped[0].reason),
+      `Ya tiene un borrador en ${name}.md`,
+      name,
+    );
+  }
 });
