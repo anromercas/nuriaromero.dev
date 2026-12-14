@@ -2,7 +2,7 @@
 
 ### Requirement: QA measures page width against viewport width with text at 200 %
 
-`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % unless `--text` gives another size (`html { font-size: 200% }` at the default size unless `--font` says otherwise) and report, for each page at 320, 375 and 768 px by default, the page width (`scrollWidth`) against the viewport width and up to five rendered elements (computed `visibility: visible`) that pass the viewport. When Chrome cannot start or exits before exposing its debugging port, the sweep SHALL exit 2 with a reason that names the start-up failure. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL run in CI only through the `check:reflow:dist` package script (capability `ci-verify`).
+`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % unless `--text` or `--font` say otherwise, and report per page and width (320, 375 and 768 px by default) the page width (`scrollWidth`) against the viewport width and up to five visible elements past it. It SHALL exit 2 naming the cause when Chrome cannot start, add no dependency, and run in CI only through `check:reflow:dist`.
 
 #### Scenario: Sweep of a build
 
