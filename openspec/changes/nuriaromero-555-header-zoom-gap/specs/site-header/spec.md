@@ -2,7 +2,7 @@
 
 ### Requirement: The header switches to the menu button when its text needs more room than the window has
 
-The header SHALL show the desktop menu list and the «Reservar» bar button, and hide the menu button, only when the `<header>` content box, measured by a `@container` query in root `rem`, is at least `43.1rem` wide at viewports from 768 px and narrower than 1024 px, or at least `46rem` wide from 1024 px. The two viewport ranges MUST meet at 1024 px so that every viewport width from 768 px, fractional or not, falls in exactly one of them. From 768 px and below 1024 px the `<header>` SHALL keep `0.25rem` of side padding, and `0.75rem` at other widths, so a 768 px window with a classic scrollbar up to 20 px wide still shows the desktop menu at 100 % text. Otherwise it SHALL show only the logo and the menu button. At 100 % text the header MUST look and behave as before.
+The header SHALL show the desktop menu list and the «Reservar» bar button, and hide the menu button, only when the `<header>` content box, measured by a `@container` query in root `rem`, is at least `43.1rem` wide at viewports from 768 px and below 1024 px, or at least `46rem` wide from 1024 px. Otherwise it SHALL show only the logo and the menu button. At 100 % text the header MUST look and behave as before.
 
 #### Scenario: Text at 200 % between 768 and 1280 px
 
@@ -25,7 +25,8 @@ The header SHALL show the desktop menu list and the «Reservar» bar button, and
 #### Scenario: The switch mechanism is text-relative and dependency-free
 
 - **WHEN** the header source and `package.json` are read
-- **THEN** the `<header>` is a named inline-size container, and the rules that show the desktop list and bar button and hide the menu button sit inside two `@container site-header` queries: `min-width: 43.1rem` nested in `@media (width >= 768px) and (width < 1024px)`, and `min-width: 46rem` nested in `@media (min-width: 1024px)`
+- **THEN** the `<header>` is a named inline-size container, and the rules that show the desktop list and bar button and hide the menu button sit inside two `@container site-header` queries: `min-width: 43.1rem` nested in `@media (width >= 768px) and (width < 1024px)`, and `min-width: 46rem` nested in `@media (min-width: 1024px)`, so every viewport width from 768 px, fractional or not, matches exactly one of the two bands
+- **AND** the `<header>` has `0.25rem` of side padding (`md:px-1`) from 768 px and below 1024 px and `0.75rem` (`px-3`, `lg:px-3`) at other widths, so a 768 px window with a classic scrollbar up to 20 px wide still has a content box of at least `43.1rem`
 - **AND** none of the switched elements carries `md:hidden`, `md:flex` or `md:inline-flex`, and `package.json` has no new dependency
 
 #### Scenario: The drawer's booking button fits the drawer at tablet widths
