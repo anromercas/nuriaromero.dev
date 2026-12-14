@@ -68,12 +68,15 @@ All RED first, before touching `reference-seeds.mjs` or the refresh:
    - SCblog-idea-queue-6: the former "invalid seed file exits 1" test uses an unlisted blog and still asserts exit 1, the file name and the untouched queue.
 3. `tests/blog-ideas-weekly.test.js`:
    - AC1, SCblog-idea-queue-3: a `ref-danillamazares.json` whose post URL is `https://danillamazares.com/palabras-clave-locales/` exits 0 and lists it as «pendiente de medir».
-   - AC3, SCblog-idea-queue-5: `SEO_EXPORTS_DIR` = the 2026-12-14 fixture folder, `SEO_RUN_DATE=2026-12-14`, `--dry-run`: exit 0, five seed rows, all «pendiente de medir», no «descartada» row.
+   - AC3, SCblog-idea-queue-5: `SEO_EXPORTS_DIR` = the 2026-12-14 fixture folder, `SEO_RUN_DATE=2026-12-14`, `--dry-run`: exit 0, five seed rows, four «pendiente de medir», «¿Cómo aparecer primero en Google Maps?» as «descartada: Intención con página propietaria» (existing owned-page rule), and no row discarded for its URL.
+   - SCblog-idea-queue-8 (`tests/reference-seeds.test.js`): `keyword` `""`, `"  "` and `3` each give a rejection with reason «palabra clave vacía»; the other posts still parse.
+   - SCblog-idea-queue-9 (`tests/blog-ideas-refresh.test.js`): a rejected post with no title prints an empty title cell, its URL or «sin dirección», and its «descartada:» status.
+   - SCblog-idea-queue-10 (`tests/reference-seeds.test.js`): `https://www.danillamazares.com/x/` is a seed; `https://blog.danillamazares.com/x/` is rejected as «dirección de otro sitio».
 4. Implement D1-D3, update the README, then `node --test tests/*.test.js` and `pnpm build`.
 
 ## Real-browser / e2e checks
 
-None in a browser (no page changes). Manual check for QA: from the story branch, `SEO_RUN_DATE=2026-12-14 SEO_EXPORTS_DIR=.claude/state/seo/exports/2026-12-14 node scripts/blog-ideas-weekly.mjs --dry-run` exits 0 and lists the five seeds as «pendiente de medir».
+None in a browser (no page changes). Manual check for QA: from the story branch, `SEO_RUN_DATE=2026-12-14 SEO_EXPORTS_DIR=.claude/state/seo/exports/2026-12-14 node scripts/blog-ideas-weekly.mjs --dry-run` exits 0 and lists the five seeds: four «pendiente de medir» and «¿Cómo aparecer primero en Google Maps?» as «descartada: Intención con página propietaria», none discarded for its URL.
 
 ## ADRs
 

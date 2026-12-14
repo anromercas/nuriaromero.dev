@@ -27,7 +27,7 @@ A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) an
 #### Scenario: Reference files of 2026-12-14
 
 - **WHEN** the weekly refresh runs on the reference files saved by the 2026-12-14 SEO run (`ref-danillamazares.json` with five posts at the root of `https://danillamazares.com/`, and `client-questions.json`) with no volume export
-- **THEN** it exits 0 and lists the five posts under «Semillas de blogs de referencia» as «pendiente de medir»
+- **THEN** it exits 0 and lists the five posts under «Semillas de blogs de referencia», none discarded for its URL: «¿Cómo aparecer primero en Google Maps?» as «descartada: Intención con página propietaria» (the existing owned-page rule, which already covers «como aparecer en google maps»), and the other four as «pendiente de medir»
 
 #### Scenario: File-level problems still fail
 
@@ -38,3 +38,18 @@ A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) an
 
 - **WHEN** `package.json` and the imports of `scripts/lib/reference-seeds.mjs` are read after the change
 - **THEN** the dependencies are unchanged and the module imports only `node:` built-ins and relative modules, so parsing seeds makes no network call
+
+#### Scenario: Empty or non-text keyword
+
+- **WHEN** a seed entry has a `keyword` that is an empty string, only whitespace, or not a string
+- **THEN** that entry is not a seed and is returned as rejected with the reason «palabra clave vacía», while the other posts of the file still enter as seeds
+
+#### Scenario: Rejected post without a title
+
+- **WHEN** the weekly refresh lists a rejected post that has no title (or a title that is not a non-empty string)
+- **THEN** its row in «Semillas de blogs de referencia» has an empty title cell, its URL (or «sin dirección») and its «descartada:» status
+
+#### Scenario: Only a leading www is ignored
+
+- **WHEN** a seed entry for `danillamazares` (index `https://danillamazares.com/blog/`) has the URL `https://www.danillamazares.com/x/`, and another has `https://blog.danillamazares.com/x/`
+- **THEN** the `www.` post enters as a seed, and the other subdomain post is rejected as «dirección de otro sitio»
