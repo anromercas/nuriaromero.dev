@@ -52,7 +52,7 @@ test("idea queue constants", () => {
 });
 
 test("parseIdeaQueue accepts the fixture", () => {
-  assert.equal(parseIdeaQueue(queue).ideas.length, 2);
+  assert.equal(parseIdeaQueue(queue).ideas.length, 3);
 });
 
 test("parseIdeaQueue rejects bad version and bad status with the entry index", () => {
@@ -105,7 +105,7 @@ test("blockingStatuses override lets NRD-350 block every status", () => {
   assert.equal(dropped[0].reason.kind, "queued-idea");
 });
 
-test("describeReason is Spanish for the three kinds", () => {
+test("describeReason is Spanish for the four kinds", () => {
   assert.equal(
     describeReason({
       kind: "owned-intent",
@@ -117,6 +117,14 @@ test("describeReason is Spanish for the three kinds", () => {
   assert.equal(
     describeReason({ kind: "published-post", ref: "/blog/x/", detail: "T" }),
     "Ya respondida por el post publicado /blog/x/",
+  );
+  assert.equal(
+    describeReason({
+      kind: "draft-post",
+      ref: "src/content/blog/x.md",
+      detail: "T",
+    }),
+    "Ya tiene un borrador en src/content/blog/x.md",
   );
   assert.equal(
     describeReason({ kind: "queued-idea", ref: "i-1", detail: "rechazada" }),
@@ -139,7 +147,7 @@ const run = (...extra) =>
     { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
   );
 
-test("CLI keeps the free idea and prints one reason per rule", () => {
+test("CLI keeps the free idea and prints one reason per rule (AC1, AC2, AC3, AC4, SCblog-topic-dedup-1, SCblog-topic-dedup-2, SCblog-topic-dedup-5, SCblog-topic-dedup-7)", () => {
   const out = run();
   assert.equal(out.status, 0, out.stderr);
   const [table, dropped] = out.stdout.split("### Descartadas");
@@ -158,15 +166,22 @@ test("CLI keeps the free idea and prints one reason per rule", () => {
     dropped,
     /¿Cuánto cobra un SEO al mes\? \| Ya en la cola como «rechazada» \(idea-001\)/,
   );
+  assert.match(
+    dropped,
+    /¿Cómo elegir un hosting para mi web\? \| Ya tiene un borrador en tests\/fixtures\/blog-pipeline\/dedup\/posts\/borrador\.md/,
+  );
+  assert.doesNotMatch(dropped, /\/blog\/borrador\//);
+  assert.doesNotMatch(dropped, /en la cola como «en curso»/);
   assert.doesNotMatch(dropped, /chatbot/);
 });
 
-test("CLI --json includes the three dropped entries", () => {
+test("CLI --json includes the four dropped entries (SCblog-topic-dedup-8)", () => {
   const out = run("--json");
   assert.equal(out.status, 0, out.stderr);
   const result = JSON.parse(out.stdout);
-  assert.equal(result.dropped.length, 3);
+  assert.equal(result.dropped.length, 4);
   assert.deepEqual(result.dropped.map((d) => d.reason.kind).sort(), [
+    "draft-post",
     "owned-intent",
     "published-post",
     "queued-idea",
@@ -196,7 +211,7 @@ test("CLI applies --limit after de-duplication", () => {
   const out = run("--json", "--limit", "1");
   assert.equal(out.status, 0, out.stderr);
   const result = JSON.parse(out.stdout);
-  assert.equal(result.dropped.length, 3);
+  assert.equal(result.dropped.length, 4);
   assert.deepEqual(
     result.candidates.map((c) => c.question),
     ["¿Qué es un chatbot para una clínica?"],

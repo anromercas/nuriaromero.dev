@@ -1,6 +1,6 @@
 // Reads the title and draft flag of every blog post (src/content/blog/*.md|mdx).
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
@@ -36,14 +36,19 @@ export function wasDraft(source) {
   );
 }
 
-export async function readPosts(dir) {
+/**
+ * Reads every post of `dir`. `draft` follows the lenient `wasDraft` (anything
+ * not clearly published counts as draft) and `source` is the file path
+ * relative to `root` (the repository root by default).
+ */
+export async function readPosts(dir, { root = process.cwd() } = {}) {
   const names = (await readdir(dir))
     .filter((name) => /\.mdx?$/.test(name))
     .sort();
   const posts = [];
   for (const name of names) {
-    const source = await readFile(join(dir, name), "utf8");
-    const frontmatter = FRONTMATTER.exec(source)?.[1] ?? "";
+    const text = await readFile(join(dir, name), "utf8");
+    const frontmatter = FRONTMATTER.exec(text)?.[1] ?? "";
     const title = /^title:\s*(.+)$/m
       .exec(frontmatter)?.[1]
       .trim()
@@ -51,7 +56,8 @@ export async function readPosts(dir) {
     posts.push({
       slug: name.replace(/\.mdx?$/, ""),
       title: title ?? "",
-      draft: isDraft(source),
+      draft: wasDraft(text),
+      source: relative(root, resolve(dir, name)),
     });
   }
   return posts.sort((a, b) => a.slug.localeCompare(b.slug));

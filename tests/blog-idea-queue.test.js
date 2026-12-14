@@ -167,6 +167,32 @@ test("mergeIdeas skips ideas covered by any queued status, owners and posts, and
   assert.equal(reasonOf("¿Cuántos días tiene un mes?"), "no-pillar");
 });
 
+test("mergeIdeas drops a candidate covered by a draft with draft-post (AC5, SCblog-topic-dedup-3)", () => {
+  const source = "src/content/blog/tienda.md";
+  const { added, dropped } = mergeIdeas(queue, pool, {
+    ...context,
+    posts: [
+      {
+        slug: "tienda",
+        title: "Cuánto cuesta una tienda online",
+        draft: true,
+        source,
+      },
+    ],
+  });
+  assert.ok(
+    !added.some((i) => i.question === "¿Cuánto cuesta una tienda online?"),
+  );
+  const drop = dropped.find(
+    (d) => d.candidate.question === "¿Cuánto cuesta una tienda online?",
+  );
+  assert.deepEqual(drop.reason, {
+    kind: "draft-post",
+    ref: source,
+    detail: "Cuánto cuesta una tienda online",
+  });
+});
+
 test("mergeIdeas blocks on a propuesta idea too and never modifies existing ideas", () => {
   const { added, queue: merged } = mergeIdeas(queue, pool, context);
   assert.ok(!added.some((i) => /chatbot/.test(i.keyword)));
