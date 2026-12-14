@@ -596,7 +596,7 @@ test("SectionHeading renders the direct answer only when set, after the display 
   const src = component("SectionHeading");
   assert.match(src, /answer\??:\s*string/);
   assert.match(src, /answer\?\.trim\(\)/);
-  assert.match(src, /\\u00a0/);
+  assert.match(src, /keepPricesTogether\(answerText\)/);
   const display = src.indexOf("tpl-display");
   const answer = src.indexOf("data-direct-answer");
   assert.ok(display >= 0 && answer > display, "answer after tpl-display");

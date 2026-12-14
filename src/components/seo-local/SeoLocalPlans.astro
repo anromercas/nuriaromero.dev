@@ -99,6 +99,7 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
     display: flex;
     flex-direction: column;
     min-width: 0;
+    container-type: inline-size;
     overflow-wrap: break-word;
     align-items: flex-start;
     gap: 1rem;
@@ -152,7 +153,7 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
   .price {
     margin: 0;
     color: var(--text-strong);
-    font-size: 1.75rem;
+    font-size: min(1.75rem, max(0.8em, 16cqi));
     font-weight: 700;
     letter-spacing: -0.02em;
   }

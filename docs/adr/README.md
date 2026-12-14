@@ -57,3 +57,4 @@ Paths and symbols in the repository that show or enforce the decision.
 | [0020](0020-blog-content-pipeline.md)              | Blog content pipeline: tracked working folder, deterministic scripts, project skill, owner gates | Accepted               |
 | [0021](0021-publish-approval-label-guard.md)       | Owner-only `publish-approved` label gates publishing a blog post          | Accepted (amended by 0022) |
 | [0022](0022-revising-published-posts.md)           | Revising a published post: revise script, same owner stops, guard on revisions | Accepted               |
+| [0023](0023-build-time-body-text-pass.md)          | Build-time text pass over the page body for typographic rules             | Accepted               |
