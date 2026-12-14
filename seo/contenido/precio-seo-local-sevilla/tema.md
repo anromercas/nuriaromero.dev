@@ -8,7 +8,7 @@
 - Pilar: seo
 - Página destino: /seo-local-sevilla/
 - Fuentes: historia NRD-438, sección Evidencia (2026-12-05); .claude/state/seo/2026-12-13-NRD-438-calls.md (consultado 2026-12-13); .claude/state/seo/raw/2026-12-13-NRD-438/ (consultado 2026-12-13); src/data/services.ts (`seoLocal.pricing.tiers`, fuente única de los precios de mis planes); src/data/seo-intents.ts (fila de /seo-local-sevilla/ y `keywordOwners`)
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-12-14)
 
 ## Elección de la consulta principal (D2)
 
