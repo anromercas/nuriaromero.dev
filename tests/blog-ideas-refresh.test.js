@@ -291,7 +291,33 @@ test("a run without --seeds prints no seeds section and stores no reference", ()
   assert.ok(!readFileSync(ws.queue, "utf8").includes('"reference"'));
 });
 
-test("an invalid seed file exits 1 naming the file and leaves the queue untouched", () => {
+test("a seed file for an unlisted blog exits 1 naming the file and leaves the queue untouched (NRD-565 AC2, SCblog-idea-queue-6)", () => {
+  const ws = workspace();
+  const before = readFileSync(ws.queue, "utf8");
+  const unlisted = join(ws.dir, "unlisted.json");
+  writeFileSync(
+    unlisted,
+    JSON.stringify({
+      version: 1,
+      blog: "nadie",
+      date: "2026-11-30",
+      posts: [],
+    }),
+  );
+  const result = refresh(ws, [
+    "--date",
+    "2026-11-30",
+    "--references",
+    refFixture("referencias.json"),
+    "--seeds",
+    unlisted,
+  ]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /blog-ideas-refresh: .*unlisted\.json: blog/);
+  assert.equal(readFileSync(ws.queue, "utf8"), before);
+});
+
+test("a mixed seed file keeps the valid post and lists the rejected ones (NRD-565 AC2, SCblog-idea-queue-4)", () => {
   const ws = workspace();
   const before = readFileSync(ws.queue, "utf8");
   const result = refresh(ws, [
@@ -300,14 +326,54 @@ test("an invalid seed file exits 1 naming the file and leaves the queue untouche
     "--references",
     refFixture("referencias.json"),
     "--seeds",
-    refFixture("seeds-foreign-url.json"),
+    refFixture("seeds-mixed.json"),
   ]);
-  assert.equal(result.status, 1);
+  assert.equal(result.status, 0, result.stderr);
   assert.match(
-    result.stderr,
-    /blog-ideas-refresh: .*seeds-foreign-url\.json: post 1/,
+    result.stdout,
+    /\| Bien \| https:\/\/danillamazares\.com\/como-hacer-seo\/ \| pendiente de medir \|/,
   );
-  assert.equal(readFileSync(ws.queue, "utf8"), before);
+  assert.match(
+    result.stdout,
+    /\| https:\/\/otro\.example\/blog\/b\/ \| descartada: dirección de otro sitio/,
+  );
+  assert.match(result.stdout, /\| sin dirección \| descartada:/);
+  const ids = (text) =>
+    JSON.parse(text)
+      .ideas.map((i) => i.id)
+      .sort();
+  assert.deepEqual(ids(readFileSync(ws.queue, "utf8")), ids(before));
+});
+
+test("a rejected post without title prints an empty title cell, its URL and descartada (NRD-565 AC2, SCblog-idea-queue-9)", () => {
+  const ws = workspace();
+  const file = join(ws.dir, "untitled.json");
+  writeFileSync(
+    file,
+    JSON.stringify({
+      version: 1,
+      blog: "danillamazares",
+      date: "2026-11-30",
+      posts: [
+        { url: "https://danillamazares.com/sin-titulo/" },
+        { title: "Sin url" },
+      ],
+    }),
+  );
+  const result = refresh(ws, [
+    "--date",
+    "2026-11-30",
+    "--references",
+    refFixture("referencias.json"),
+    "--seeds",
+    file,
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /^\|  \| https:\/\/danillamazares\.com\/sin-titulo\/ \| descartada: sin título \|$/m,
+  );
+  assert.match(result.stdout, /^\| Sin url \| sin dirección \| descartada: /m);
 });
 
 test("a brand seed is not added and is reported as discarded with its reason", () => {

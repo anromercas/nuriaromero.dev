@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "blog": "danillamazares",
+  "date": "2026-11-30",
+  "posts": [
+    { "title": "Bien", "url": "https://danillamazares.com/como-hacer-seo/" },
+    { "title": "Mal", "url": "https://otro.example/blog/b/" },
+    { "title": "Sin dirección" },
+    { "title": "Dirección rota", "url": "not a url" }
+  ]
+}
