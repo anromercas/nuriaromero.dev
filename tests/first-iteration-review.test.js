@@ -20,7 +20,11 @@ const HEADING =
   /^## Línea base (\d{4}-\d{2}-\d{2}) \(revisión de iteración\)\s*$/m;
 
 function reviewSection() {
-  const match = HEADING.exec(doc);
+  // The latest dated review section, wherever it sits in the document.
+  const headings = [...doc.matchAll(new RegExp(HEADING.source, "gm"))].sort(
+    (x, y) => y[1].localeCompare(x[1]),
+  );
+  const match = headings[0];
   if (!match) return null;
   const rest = doc.slice(match.index + 1);
   const next = rest.search(/^## /m);
@@ -101,4 +105,37 @@ test("AC8: every position capture named by the review is in the versioned histor
       `la captura ${date} no está en seo/ranks/history.jsonl`,
     );
   }
+});
+
+test("AC7: the window line gives the real count of days, ending on the last final day and 27 days long", () => {
+  const section = reviewSection();
+  assert.ok(section, "falta la sección");
+  const line = section.body.match(
+    /^\*\*Ventana de Search Console:\*\* (\d{4}-\d{2}-\d{2}) a (\d{4}-\d{2}-\d{2}) \(último día con datos finales: (\d{4}-\d{2}-\d{2})\)\. Ventana pedida: 28 días\. Días con datos devueltos: (\d+)\./m,
+  );
+  assert.ok(
+    line,
+    "la línea de la ventana no tiene la forma exigida o el número de días",
+  );
+  const [, from, to, lastFinal, days] = line;
+  assert.equal(to, lastFinal);
+  const span =
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) /
+    86400000;
+  assert.equal(span, 27);
+  assert.ok(
+    Number(days) >= 1 && Number(days) <= 28,
+    `días devueltos fuera de 1..28: ${days}`,
+  );
+  assert.doesNotMatch(section.body, /Días con datos devueltos: Hueco/);
+});
+
+test("AC2: the booking-click gap names ga4_report and the attended action, with no claim about missing credentials", () => {
+  const section = reviewSection();
+  assert.ok(section, "falta la sección");
+  const global = section.body.match(/^- \*\*Clics de reserva de GA4\*\*.*$/m);
+  assert.ok(global, "falta la línea global de reservas GA4");
+  assert.match(global[0], /Hueco:.*`ga4_report`/);
+  assert.match(global[0], /NRD-78-20261214-1/);
+  assert.doesNotMatch(section.body, /credenciales/i);
 });
