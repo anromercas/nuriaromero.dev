@@ -77,6 +77,36 @@ export function describeReason(reason) {
   return `Ya en la cola como «${reason.detail}» (${reason.ref})`;
 }
 
+/**
+ * Queued `propuesta` ideas whose question or keyword a post title covers: a
+ * clearly published post first, else a draft. Derived on each run, never stored.
+ */
+export function coveredProposals(ideas, posts) {
+  const covered = [];
+  for (const idea of ideas) {
+    if (idea.status !== "propuesta") continue;
+    const published = posts.find((p) => !p.draft && covers(idea, p.title));
+    if (published) {
+      covered.push({
+        idea,
+        reason: {
+          kind: "published-post",
+          ref: `/blog/${published.slug}/`,
+          detail: published.title,
+        },
+      });
+      continue;
+    }
+    const draft = posts.find((p) => p.draft && covers(idea, p.title));
+    if (draft)
+      covered.push({
+        idea,
+        reason: { kind: "draft-post", ref: draft.source, detail: draft.title },
+      });
+  }
+  return covered;
+}
+
 export function dedupeCandidates(candidates, context) {
   const kept = [];
   const dropped = [];
