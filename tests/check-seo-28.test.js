@@ -262,24 +262,33 @@ test("NAP section inside a container section reads only the NAP section (AC6, SC
 
 // Inside a container the inner close and the container close are the same
 // text: one </section> for two opens. Only the unbalanced count tells.
-test("unclosed pricing section inside a container section fails naming it (AC5, SCseo-local-page-2)", () => {
+const UNCLOSED_PRICING =
+  "AC1 pricing section #precios has no closing </section>";
+const UNCLOSED_NAP = "AC2 NAP section (nap-title) has no closing </section>";
+
+test("unclosed section inside a container fails both sections (AC5, SCseo-local-page-2, SCseo-local-page-7)", () => {
   const base = page();
-  const html = base.replace(
+  const pricingInContainer = base.replace(
     '<section id="precios"',
     '<section class="band"><section id="precios"',
   );
-  assert.notEqual(html, base);
-  const f = only(run(html), "AC1");
-  assert.ok(f.some((m) => /#precios has no closing <\/section>/.test(m)));
-});
-
-test("unclosed NAP section inside a container section fails naming it (AC5, SCseo-local-page-2)", () => {
-  const base = page();
-  const html = base.replace(
+  const napInContainer = base.replace(
     '<section class="nap"',
     '<section class="section"><section class="nap"',
   );
+  for (const html of [pricingInContainer, napInContainer]) {
+    assert.notEqual(html, base);
+    const f = run(html);
+    assert.ok(f.includes(UNCLOSED_PRICING), f.join("\n"));
+    assert.ok(f.includes(UNCLOSED_NAP), f.join("\n"));
+  }
+});
+
+test("surplus section close fails both sections (AC5, SCseo-local-page-8)", () => {
+  const base = page();
+  const html = base.replace("\n</main>", "</section>\n</main>");
   assert.notEqual(html, base);
-  const f = only(run(html), "AC2");
-  assert.ok(f.some((m) => /nap-title\) has no closing <\/section>/.test(m)));
+  const f = run(html);
+  assert.ok(f.includes(UNCLOSED_PRICING), f.join("\n"));
+  assert.ok(f.includes(UNCLOSED_NAP), f.join("\n"));
 });
