@@ -7,7 +7,7 @@ export class UsageError extends Error {}
 export function parseArgs(argv) {
   const out = {
     dist: "dist",
-    widths: [320, 375],
+    widths: [320, 375, 768],
     json: false,
     only: [],
     header: false,

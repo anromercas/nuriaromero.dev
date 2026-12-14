@@ -17,12 +17,17 @@ const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 test("SCreflow-sweep-2 parseArgs returns the defaults", () => {
   assert.deepEqual(parseArgs([]), {
     dist: "dist",
-    widths: [320, 375],
+    widths: [320, 375, 768],
     json: false,
     only: [],
     header: false,
     font: "root",
   });
+});
+
+test("AC3 SCreflow-sweep-1 the default sweep covers 320, 375 and 768 px", () => {
+  assert.deepEqual(parseArgs([]).widths, [320, 375, 768]);
+  assert.deepEqual(parseArgs(["--json"]).widths, [320, 375, 768]);
 });
 
 test("SCreflow-sweep-5 parseArgs reads --dist, --widths, --only and --json", () => {
