@@ -1,0 +1,15 @@
+{
+  "source": "client-questions",
+  "date": "2026-12-14",
+  "items": [
+    { "kind": "client-question", "question": "¿Cuánto cuesta el SEO local?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Qué es el SEO local?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Cómo influye la ficha de Google en el SEO local?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Necesito SEO local o SEO nacional?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Se puede trabajar el SEO por barrios o pueblos (Aljarafe, Dos Hermanas)?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Cuánto se tarda en montar una tienda online?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Qué procesos conviene automatizar primero y cuáles no?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Cuáles son los 4 tipos de automatización?", "volume": null, "difficulty": null, "intent": null },
+    { "kind": "client-question", "question": "¿Qué IA es buena para marketing?", "volume": null, "difficulty": null, "intent": null }
+  ]
+}

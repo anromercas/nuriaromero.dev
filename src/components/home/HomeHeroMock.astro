@@ -128,6 +128,7 @@ const rows = [
   .mock {
     margin: 0;
     overflow: hidden;
+    container-type: inline-size;
     border: 1px solid var(--hairline);
     border-radius: 1.25rem;
     color: var(--text-body);
@@ -153,6 +154,7 @@ const rows = [
 
   .query {
     min-width: 0;
+    overflow-wrap: break-word;
     color: var(--text-strong);
     font-size: 0.95rem;
     line-height: 1.3;
@@ -197,12 +199,14 @@ const rows = [
   }
 
   .label {
+    overflow-wrap: break-word;
     color: var(--text-muted);
     font-size: 0.8rem;
     line-height: 1.3;
   }
 
   .name {
+    overflow-wrap: break-word;
     color: var(--text-strong);
     font-size: 1rem;
     font-weight: 650;
@@ -220,6 +224,32 @@ const rows = [
     border-top: 1px solid var(--hairline-quiet);
     color: var(--text-muted);
     font-size: 0.8rem;
+  }
+
+  /* With text at 200% on a 320 px screen the card is about 8rem wide: the fixed
+     parts of a row leave no room for text. Below 14rem (never reached at 100%)
+     the query wraps under the magnifier and each row stacks its text. */
+  @container (max-width: 14rem) {
+    .strip {
+      flex-wrap: wrap;
+    }
+
+    .rows li {
+      grid-template-columns: minmax(0, 1fr) 1.25rem;
+      grid-template-areas: "art check" "text text";
+    }
+
+    .art {
+      grid-area: art;
+    }
+
+    .text {
+      grid-area: text;
+    }
+
+    .check {
+      grid-area: check;
+    }
   }
 
   /* Completed state is the default. Rows only build up where a scroll

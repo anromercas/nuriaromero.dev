@@ -3,10 +3,17 @@
   "mainKeyword": "seo local sevilla",
   "longTail": [
     "agencia seo sevilla",
-    "posicionamiento web sevilla"
+    "posicionamiento web sevilla",
+    "consultor seo en la rinconada",
+    "plan seo sevilla",
+    "experto seo sevilla"
   ],
-  "lastChange": null,
-  "nextMeasure": "2026-12-11",
+  "lastChange": {
+    "date": "2026-12-13",
+    "ref": "NRD-520",
+    "summary": "Pricing H2 names a plan SEO, NAP answer for consultora SEO en La Rinconada and experto SEO en Sevilla FAQ entry"
+  },
+  "nextMeasure": "2027-01-13",
   "history": [
     {
       "date": "2026-12-11",
@@ -22,6 +29,33 @@
       "date": "2026-12-11",
       "type": "assign",
       "term": "posicionamiento web sevilla"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "assign",
+      "term": "consultor seo en la rinconada"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "assign",
+      "term": "plan seo sevilla"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "assign",
+      "term": "experto seo sevilla"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "cycle-open",
+      "task": "NRD-520"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "change",
+      "ref": "NRD-520",
+      "summary": "Pricing H2 names a plan SEO, NAP answer for consultora SEO en La Rinconada and experto SEO en Sevilla FAQ entry",
+      "nextMeasure": "2027-01-13"
     }
   ]
 }

@@ -1,11 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   STOPWORDS,
   topicTokens,
   coveredBy,
   dedupeCandidates,
+  describeReason,
 } from "../scripts/lib/topic-dedup.mjs";
 import { readPosts } from "../scripts/lib/blog-posts.mjs";
 
@@ -77,7 +80,7 @@ test("intentMatrix topic is dropped with owned-intent", () => {
   );
 });
 
-test("published post drops a candidate (real titles)", async () => {
+test("published post drops a candidate, real titles (AC2, SCblog-topic-dedup-5)", async () => {
   const posts = await readPosts(
     new URL("../src/content/blog", import.meta.url).pathname,
   );
@@ -91,26 +94,152 @@ test("published post drops a candidate (real titles)", async () => {
   );
 });
 
-test("readPosts reads title and draft flag, sorted by slug", async () => {
+test("readPosts reads title, draft flag and repo-relative source, sorted by slug (AC1, SCblog-topic-dedup-1)", async () => {
   const posts = await readPosts(new URL("posts", dir).pathname);
   assert.deepEqual(posts, [
     {
       slug: "borrador",
-      title: "Qué es un chatbot para una clínica",
+      title: "Cómo elegir hosting para una web pequeña",
       draft: true,
+      source: "tests/fixtures/blog-pipeline/dedup/posts/borrador.md",
     },
     {
       slug: "publicado",
       title: "¿Cuánto cuesta mantener una web al año?",
       draft: false,
+      source: "tests/fixtures/blog-pipeline/dedup/posts/publicado.md",
     },
   ]);
 });
 
-test("draft post does not block; free idea is kept", async () => {
+const hosting = "¿Cómo elegir un hosting para mi web?";
+
+test("draft post drops with draft-post and its file (AC1, SCblog-topic-dedup-1)", async () => {
+  const posts = await readPosts(new URL("posts", dir).pathname);
+  const c = candidate(hosting);
+  const { kept, dropped } = dedupeCandidates([c], context({ posts }));
+  assert.equal(kept.length, 0);
+  assert.deepEqual(dropped[0].reason, {
+    kind: "draft-post",
+    ref: "tests/fixtures/blog-pipeline/dedup/posts/borrador.md",
+    detail: "Cómo elegir hosting para una web pequeña",
+  });
+});
+
+test("free idea is kept when no post covers it (AC3, SCblog-topic-dedup-7)", async () => {
   const posts = await readPosts(new URL("posts", dir).pathname);
   const c = candidate("¿Qué es un chatbot para una clínica?");
   const { kept, dropped } = dedupeCandidates([c], context({ posts }));
   assert.equal(dropped.length, 0);
   assert.deepEqual(kept, [c]);
+});
+
+test("draft wins over a settled queued idea (AC4, SCblog-topic-dedup-2)", async () => {
+  const posts = await readPosts(new URL("posts", dir).pathname);
+  const queue = {
+    ideas: [
+      { id: "i-9", question: hosting, keyword: "hosting", status: "en curso" },
+    ],
+  };
+  const { dropped } = dedupeCandidates(
+    [candidate(hosting)],
+    context({ posts, queue }),
+  );
+  assert.equal(dropped[0].reason.kind, "draft-post");
+  assert.equal(
+    dropped[0].reason.ref,
+    "tests/fixtures/blog-pipeline/dedup/posts/borrador.md",
+  );
+});
+
+test("published post wins over a draft covering the same candidate (AC2, SCblog-topic-dedup-6)", () => {
+  const posts = [
+    {
+      slug: "a-draft",
+      title: "Cómo elegir hosting web",
+      draft: true,
+      source: "src/content/blog/a-draft.md",
+    },
+    {
+      slug: "zeta",
+      title: "Cómo elegir hosting web",
+      draft: false,
+      source: "src/content/blog/zeta.md",
+    },
+  ];
+  const { dropped } = dedupeCandidates(
+    [candidate(hosting)],
+    context({ posts }),
+  );
+  assert.equal(dropped[0].reason.kind, "published-post");
+  assert.equal(dropped[0].reason.ref, "/blog/zeta/");
+});
+
+test("ambiguous draft flags read through readPosts drop with draft-post, never published-post (AC6, SCblog-topic-dedup-4)", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "dedup-posts-"));
+  const flags = {
+    quoted: 'draft: "true"',
+    capital: "draft: True",
+    twice: "draft: false\ndraft: false",
+  };
+  for (const [name, line] of Object.entries(flags))
+    writeFileSync(
+      join(folder, `${name}.md`),
+      `---\ntitle: Cómo elegir hosting web\n${line}\n---\n\nCuerpo.\n`,
+    );
+  writeFileSync(
+    join(folder, "none.md"),
+    "---\ntitle: Otra cosa distinta\n---\n\nCuerpo.\n",
+  );
+  writeFileSync(
+    join(folder, "off.md"),
+    "---\ntitle: Tercer tema aparte\ndraft: false\n---\n\nCuerpo.\n",
+  );
+  const posts = await readPosts(folder, { root: folder });
+  const bySlug = Object.fromEntries(posts.map((p) => [p.slug, p]));
+  for (const name of Object.keys(flags)) assert.equal(bySlug[name].draft, true);
+  assert.equal(bySlug.none.draft, false);
+  assert.equal(bySlug.off.draft, false);
+  assert.equal(bySlug.none.source, "none.md");
+  const { dropped } = dedupeCandidates(
+    [candidate(hosting)],
+    context({ posts }),
+  );
+  assert.equal(dropped[0].reason.kind, "draft-post");
+});
+
+test("quoted draft key or BOM reads as draft with the right title and drops the idea with draft-post (NRD-566 AC3)", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "dedup-posts-"));
+  const body = (line) =>
+    `---\ntitle: Cómo elegir hosting web\n${line}\n---\n\nCuerpo.\n`;
+  writeFileSync(join(folder, "double.md"), body('"draft": true'));
+  writeFileSync(join(folder, "single.md"), body("'draft': true"));
+  writeFileSync(join(folder, "bom.md"), `﻿${body("draft: true")}`);
+  writeFileSync(
+    join(folder, "ok.md"),
+    `﻿---\ntitle: Tercer tema aparte\ndraft: false\n---\n\nCuerpo.\n`,
+  );
+  const posts = await readPosts(folder, { root: folder });
+  const bySlug = Object.fromEntries(posts.map((p) => [p.slug, p]));
+  for (const name of ["double", "single", "bom"]) {
+    assert.equal(bySlug[name].draft, true, name);
+    assert.equal(bySlug[name].title, "Cómo elegir hosting web", name);
+    assert.equal(bySlug[name].source, `${name}.md`);
+  }
+  assert.equal(bySlug.ok.draft, false);
+  assert.equal(bySlug.ok.title, "Tercer tema aparte");
+  // One run per post so each one shows its own outcome, not just the first by slug.
+  for (const name of ["double", "single", "bom"]) {
+    const { dropped } = dedupeCandidates(
+      [candidate(hosting)],
+      context({ posts: [bySlug[name]] }),
+    );
+    assert.equal(dropped[0].reason.kind, "draft-post", name);
+    assert.equal(dropped[0].reason.ref, `${name}.md`, name);
+    assert.equal(
+      describeReason(dropped[0].reason),
+      `Ya tiene un borrador en ${name}.md`,
+      name,
+    );
+  }
 });

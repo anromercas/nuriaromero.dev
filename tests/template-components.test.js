@@ -398,7 +398,7 @@ test("the reference page passes plans, FAQ and related content", () => {
   const src = page();
   assert.match(
     src,
-    /<SeoLocalPlans[\s\S]*?headingId="planes-title"[\s\S]*?keyword="Cuánto cuesta el SEO local en Sevilla"/,
+    /<SeoLocalPlans[\s\S]*?headingId="planes-title"[\s\S]*?keyword="Cuánto cuesta un plan SEO local en Sevilla"/,
   );
   assert.match(src, /tiers=\{seoLocal\.pricing\.tiers \?\? \[\]\}/);
   assert.match(src, /note=\{seoLocal\.pricing\.note\}/);

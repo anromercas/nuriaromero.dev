@@ -1,0 +1,3 @@
+## 1. Header threshold per viewport band
+
+- [x] 1.1 [NRD-545 app] In `src/components/Header.astro`, switch with `@container site-header (min-width: 42.5rem)` inside `@media (min-width: 768px) and (max-width: 1023.98px)` and `@container site-header (min-width: 46rem)` inside `@media (min-width: 1024px)`, and rewrite the threshold comments with the measured needs; tests: `tests/header-text-zoom.test.js` first (RED) for SCsite-header-1, SCsite-header-2, SCsite-header-3, SCsite-header-4, SCsite-header-5, then `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`, sweep `--header` (both `--font`) exit 0

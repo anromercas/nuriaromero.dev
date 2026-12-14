@@ -13,7 +13,7 @@ Defines the FAQ of `/seo-local-sevilla/`: it answers what local SEO is, what it 
 #### Scenario: New entries in place
 
 - **WHEN** the questions of `seoLocal.faqs` are listed in order
-- **THEN** there are 11, the first is "¿Qué es el SEO local?" and "¿Cuánto cuesta el SEO local?" comes immediately after "¿Qué diferencia hay entre Local y Local Pro?", with the other 9 existing questions unchanged and in their current relative order
+- **THEN** there are 12, the first is "¿Qué es el SEO local?", "¿Cuánto cuesta el SEO local?" comes immediately after "¿Qué diferencia hay entre Local y Local Pro?", the last is the question that contains "experto SEO en Sevilla", and the other 9 existing questions are unchanged and in their current relative order
 
 ### Requirement: The local SEO FAQ states the price from the pricing source
 
@@ -32,7 +32,7 @@ Defines the FAQ of `/seo-local-sevilla/`: it answers what local SEO is, what it 
 #### Scenario: Structured data and AI files stay equal to the visible FAQ
 
 - **WHEN** the site is built and `pnpm check:seo:dist` and `node --test tests/*.test.js` run
-- **THEN** the FAQPage JSON-LD of `/seo-local-sevilla/` and its page in `/ai/faq.json` list the same 11 questions and answers as the visible FAQ, and `check-seo-16` matches the regenerated baseline fixture
+- **THEN** the FAQPage JSON-LD of `/seo-local-sevilla/` and its page in `/ai/faq.json` list the same 12 questions and answers as the visible FAQ, and `check-seo-16` matches the regenerated baseline fixture
 
 ### Requirement: The Google Maps entry explains the Google Business Profile and the plans
 
@@ -118,3 +118,182 @@ After the zones section is added, `/seo-local-sevilla/` SHALL keep one H1, its c
 
 - **WHEN** the permanence entries of `seoLocal.faqs` and of the home FAQ are compared
 - **THEN** they are the same object read from one exported constant, and the FAQPage JSON-LD and `/ai/faq.json` of both pages carry the reworded answer
+
+### Requirement: The pricing section heading names a plan SEO and keeps the plans
+
+The keyword H2 of the pricing section of `/seo-local-sevilla/` (the heading labelled `planes-title`, not its display line) SHALL contain "plan SEO" (case-insensitive). The plans, their names, prices, included items and notes SHALL stay identical, character for character, to the ones published before the change, and SHALL keep being read from `seoLocal.pricing.tiers`.
+
+#### Scenario: Pricing H2 names a plan SEO
+
+- **WHEN** the built `/seo-local-sevilla/` is read
+- **THEN** the visible text of `h2#planes-title` contains "plan SEO" (case-insensitive) and the display line after it is still "Dos planes, con un alcance claro"
+
+#### Scenario: Plans and prices unchanged
+
+- **WHEN** the pricing section of the built page is compared with `seoLocal.pricing.tiers` and with the page published before the change
+- **THEN** every tier name, `from` price, included item and note appears in the section exactly as in the data, the data is unchanged by this story ("Local" at "300 €/mes + IVA", "Local Pro" at "500 €/mes + IVA"), and the JSON-LD offers in the check-seo-16 baseline are unchanged
+
+### Requirement: Title, H1 and the assigned terms stay where they are
+
+The change SHALL NOT alter the `<title>` or the H1 of `/seo-local-sevilla/`. "agencia SEO en Sevilla" SHALL stay in the comparison H2, and "posicionamiento web en Sevilla" SHALL stay in the review H2 and in the hero subtitle.
+
+#### Scenario: Title, H1 and terms kept
+
+- **WHEN** the built page is read after the change
+- **THEN** the title is "SEO local Sevilla y posicionamiento web | Desde 300 €/mes + IVA", the H1 is "SEO local Sevilla y posicionamiento web", `h2#agencia-title` contains "Agencia SEO en Sevilla", `h2#revision-title` contains "Posicionamiento web en Sevilla" and the hero subtitle contains "posicionamiento web en Sevilla"
+
+#### Scenario: Build checks pass
+
+- **WHEN** `pnpm build` and `pnpm check:seo:dist` run on the branch
+- **THEN** every check passes, including check-seo-07 with the page's content signals and check-seo-16 against the regenerated baseline
+
+### Requirement: The La Rinconada NAP section opens with a direct answer
+
+The NAP section "SEO local desde La Rinconada, Sevilla" of `/seo-local-sevilla/` SHALL contain, right after its H2, one direct-answer sentence that contains "consultora SEO en La Rinconada" (or "consultor SEO en La Rinconada"). The municipality and the name in that sentence SHALL be read from the site data source, and the name, address and phone of the block SHALL keep coming from that source. Every other page that renders the NAP block, without an answer, SHALL render exactly as before.
+
+#### Scenario: Direct answer names the consultora SEO en La Rinconada
+
+- **WHEN** the section labelled `nap-title` of the built page is read
+- **THEN** it holds one paragraph marked as a direct answer, placed before the address, whose text contains "consultora SEO en La Rinconada" or "consultor SEO en La Rinconada" and promises no position or result
+
+#### Scenario: NAP comes from the site data source
+
+- **WHEN** the address block of the section is read
+- **THEN** it shows `SITE.name`, `SITE.address.full` and `SITE.phone` with the `tel:+${SITE.whatsapp}` link, and neither the page nor the component types the address, the phone or "La Rinconada" as a literal for the answer
+
+#### Scenario: Other NAP blocks unchanged
+
+- **WHEN** every page other than `/seo-local-sevilla/` that renders the NAP block is built (today `/`, `/contacto/`, `/automatizaciones/`, `/inteligencia-artificial/`, `/desarrollo-software-medida/`, `/diseno-web-sevilla/`, `/seo-para-ia/` and `/tienda-online-sevilla/`)
+- **THEN** their NAP sections hold no direct-answer paragraph and their markup is unchanged
+
+### Requirement: The FAQ answers what an experto SEO en Sevilla does
+
+`seoLocal.faqs` SHALL contain exactly one question that contains "experto SEO en Sevilla" (case-insensitive), added as the last entry. Its answer SHALL open with a sentence that answers the question directly, SHALL have at most 60 words, SHALL NOT contain "consultor SEO en Sevilla" nor "agencia", and SHALL NOT promise a position, a result, a timeline or a citation by an AI assistant. The question and answer SHALL appear in the FAQPage JSON-LD of the page.
+
+#### Scenario: One question, short answer, no home term
+
+- **WHEN** the visible FAQ of the built page is read
+- **THEN** exactly one question contains "experto SEO en Sevilla", it is the last one, and its answer has at most 60 words and contains neither "consultor SEO en Sevilla" nor "agencia"
+
+#### Scenario: The question is in the FAQPage structured data
+
+- **WHEN** the FAQPage JSON-LD of the built page is read
+- **THEN** it holds the same question with the same answer text as the visible FAQ
+
+### Requirement: The change adds between 0 and 180 words
+
+Measured with `mainWordCount` (`scripts/lib/page-contract.mjs`, the counter of check-seo-17) on a build without the Google reviews key, the visible `<main>` text of `/seo-local-sevilla/` after the change SHALL be between the count of the build before the change (B) and B + 180 words.
+
+#### Scenario: Word delta against the base build
+
+- **WHEN** `mainWordCount` is run on `dist/seo-local-sevilla/index.html` built from the branch point and from the branch, both without a Google reviews key
+- **THEN** the branch count minus the base count is between 0 and 180
+
+#### Scenario: Word range enforced by the build check
+
+- **WHEN** check-seo-17 runs on the built site
+- **THEN** it enforces the `/seo-local-sevilla/` word range `[B, B + 180]` registered in `scripts/lib/template-pages.mjs`, and fails outside it
+
+### Requirement: A build check guards the three answers
+
+A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a message naming the missing item when `/seo-local-sevilla/` loses the "plan SEO" pricing H2, the La Rinconada direct answer with the site NAP, or the single "experto SEO en Sevilla" FAQ entry with its at-most-60-word answer in the visible FAQ and the FAQPage JSON-LD.
+
+#### Scenario: Missing plan SEO heading fails
+
+- **WHEN** the check runs on a page whose `h2#planes-title` does not contain "plan SEO", or whose pricing section misses a tier name, price or included item from `seoLocal.pricing.tiers`
+- **THEN** it exits non-zero naming the pricing heading or the missing tier text
+
+#### Scenario: Missing La Rinconada answer fails
+
+- **WHEN** the check runs on a page whose NAP section has no direct answer with "consultora SEO en La Rinconada" or "consultor SEO en La Rinconada", or whose address block differs from `SITE`
+- **THEN** it exits non-zero naming the NAP section
+
+#### Scenario: Missing or invalid experto question fails
+
+- **WHEN** the check runs on a page with zero or two visible questions containing "experto SEO en Sevilla", or whose answer has more than 60 words or contains "consultor SEO en Sevilla", or whose question is absent from the FAQPage JSON-LD
+- **THEN** it exits non-zero naming the FAQ rule that failed
+
+### Requirement: The page term ledger is versioned with the change
+
+The term ledger `seo/pages/seo-local-sevilla.json` SHALL be committed with the change and SHALL hold the long-tail assignments of 2026-12-13 (`consultor seo en la rinconada`, `plan seo sevilla`, `experto seo sevilla`) as `assign` history entries dated 2026-12-13, the `cycle-open` entry of task NRD-520 dated 2026-12-13, and a `lastChange` with ref NRD-520 whose date is the change date and whose `nextMeasure` is that date plus `seo.pages.remeasureDays` (31).
+
+#### Scenario: Ledger holds assignments, change date and next measure
+
+- **WHEN** the owner reads `seo/pages/seo-local-sevilla.json` on the merged branch
+- **THEN** its `longTail` contains the three 2026-12-13 terms after the existing two, its history keeps the 2026-12-11 entries first and then holds the three `assign` entries and the `cycle-open` of NRD-520 dated 2026-12-13 and a `change` entry with ref NRD-520, `lastChange.date` is the change date, `nextMeasure` is that date plus 31 days, and `seo-ledger.mjs check` passes
+
+### Requirement: The NAP direct answer leaves consultor SEO en Sevilla to the home
+
+check-seo-28 SHALL fail, naming the NAP section (`nap-title`), when the NAP direct answer of `/seo-local-sevilla/` contains "consultor SEO en Sevilla" or "consultora SEO en Sevilla" (case-insensitive), a term the home owns. The rule SHALL read only that direct answer.
+
+#### Scenario: Masculine home term in the NAP answer fails
+
+- **WHEN** the check runs on a page whose NAP direct answer contains "consultor SEO en Sevilla"
+- **THEN** it exits non-zero with a message that names the NAP section (`nap-title`) and the home term
+
+#### Scenario: Feminine home term in the NAP answer fails
+
+- **WHEN** the check runs on a page whose NAP direct answer contains "consultora SEO en Sevilla"
+- **THEN** it exits non-zero with a message that names the NAP section (`nap-title`) and the home term
+
+#### Scenario: Published page passes unchanged
+
+- **WHEN** the unit tests, `pnpm build` and `pnpm check:seo:dist` run on the branch, whose diff touches only `scripts/`, `tests/` and `openspec/`
+- **THEN** every test and check passes, including a new test that failed before the change, and the built `/seo-local-sevilla/` is identical to the build of the branch point
+
+#### Scenario: Home term outside the NAP answer does not fail
+
+- **WHEN** the check runs on a page that links to the home with the text "consultor SEO en Sevilla" outside the NAP direct answer, and whose NAP direct answer does not contain the term
+- **THEN** the NAP rule reports no failure
+
+### Requirement: check-seo-28 reads the pricing section and the NAP block whole
+
+check-seo-28 SHALL read the pricing section (`#precios`) and the NAP section (labelled `nap-title`) of `/seo-local-sevilla/` from their opening tag to their matching `</section>`, counting nested sections. It SHALL fail, naming the section, when that matching close is missing.
+
+#### Scenario: Nested section is read whole
+
+- **WHEN** the check runs on a page whose pricing section or NAP section holds a nested `<section>` before the tier texts or the address block
+- **THEN** it reads the whole outer section and reports no pricing or NAP failure for a page that is otherwise valid
+
+#### Scenario: Unclosed section fails
+
+- **WHEN** the check runs on a page whose pricing section or NAP section has no matching `</section>` inside `<main>`
+- **THEN** it exits non-zero with a message that names that section and its missing close, instead of reading the text that follows it
+
+#### Scenario: Enclosing container is not read
+
+- **WHEN** the pricing section or the NAP section sits inside a container that is also a `<section>`, and a tier text or the address block appears only in the container after the inner section closes
+- **THEN** the check reads only the inner section and reports the missing tier text or address block
+
+#### Scenario: Published page passes unchanged
+
+- **WHEN** the unit tests, `pnpm build` and `pnpm check:seo:dist` run on the branch, whose diff touches only `scripts/`, `tests/` and `openspec/`
+- **THEN** every test and check passes and the built `/seo-local-sevilla/` is identical to the build of the branch point
+
+### Requirement: The /seo-local-sevilla/ guards read each rule from one source
+
+The word range of `/seo-local-sevilla/` SHALL exist only in `scripts/lib/template-pages.mjs`, and the "no promises" pattern only as `PROMISE` in `scripts/lib/seo-local-queries-contract.mjs`; tests SHALL read both from there.
+
+#### Scenario: Word range read from the template contract
+
+- **WHEN** the `/seo-local-sevilla/` range in `scripts/lib/template-pages.mjs` is changed to another `[B, B + 180]` and the tests run
+- **THEN** the range test and check-seo-17 use the new value, no other file needs an edit, and a structural test fails if any test file types the range numbers
+
+#### Scenario: Promise pattern shared by the FAQ test and the build check
+
+- **WHEN** an expression is added to `PROMISE` and an answer containing it is checked
+- **THEN** both the FAQ test of `tests/seo-local-faq.test.js` and the NAP rule of check-seo-28 reject it, and a structural test fails if the FAQ test re-types the pattern instead of importing it
+
+### Requirement: check-seo-28 fails when the sections of `<main>` do not balance
+
+When the `<section>` opening tags and `</section>` closes inside `<main>` of `/seo-local-sevilla/` do not balance, check-seo-28 SHALL report both the pricing section and the NAP section as unclosed, because an unbalanced `<main>` cannot tell which section lost its close.
+
+#### Scenario: Missing close inside a container fails both sections
+
+- **WHEN** the check runs on a page whose `<main>` has more `<section>` opening tags than `</section>` closes, for example a pricing or NAP section inside a container `<section>` with only one close left for both
+- **THEN** it exits non-zero with an `AC1` message that `#precios` has no closing `</section>` and an `AC2` message that the NAP section (`nap-title`) has no closing `</section>`
+
+#### Scenario: Surplus close fails both sections
+
+- **WHEN** the check runs on a page whose `<main>` has more `</section>` closes than `<section>` opening tags
+- **THEN** it exits non-zero with the same `AC1` and `AC2` unclosed-section messages

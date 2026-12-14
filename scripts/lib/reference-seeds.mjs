@@ -47,6 +47,28 @@ export async function readReferences(path) {
   return parseReferences(JSON.parse(await readFile(path, "utf8")));
 }
 
+const hostOf = (url) => {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:"
+      ? parsed.hostname.replace(/^www\./, "")
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+/** True when `url` is an absolute https URL on the same host as `blogUrl` (a leading www. ignored). */
+export function sameSite(url, blogUrl) {
+  const host = hostOf(url);
+  return host !== null && host === hostOf(blogUrl);
+}
+
+/**
+ * File-level problems throw naming the file; post-level problems become
+ * entries of `rejected` ({ index, title, url, reason }). The value of a field
+ * that is not allowed is never copied.
+ */
 export function parseSeedFile(json, references, file) {
   const fail = (message) => {
     throw new Error(`${file}: ${message}`);
@@ -57,24 +79,37 @@ export function parseSeedFile(json, references, file) {
   if (!isText(json.date) || !DATE.test(json.date))
     fail("date: must be YYYY-MM-DD");
   if (!Array.isArray(json.posts)) fail("posts must be an array");
-  return json.posts.map((post, index) => {
-    const bad = (problem) => fail(`post ${index}: ${problem}`);
-    if (!isObject(post)) bad("must be an object");
-    for (const field of Object.keys(post))
-      if (!POST_FIELDS.includes(field)) bad(`field "${field}" is not allowed`);
-    if (!isText(post.title)) bad("title: required");
-    if (!isText(post.url) || !post.url.startsWith(blog.url))
-      bad(`url: must start with ${blog.url}`);
+  const seeds = [];
+  const rejected = [];
+  json.posts.forEach((post, index) => {
+    const reject = (reason) =>
+      rejected.push({
+        index,
+        title: isObject(post) && isText(post.title) ? post.title : null,
+        url: isObject(post) && isText(post.url) ? post.url : null,
+        reason,
+      });
+    if (!isObject(post)) return reject("entrada no válida");
+    const extra = Object.keys(post).find((f) => !POST_FIELDS.includes(f));
+    if (extra !== undefined) return reject(`campo «${extra}» no permitido`);
+    if (!isText(post.title)) return reject("sin título");
+    if (!isText(post.url) || hostOf(post.url) === null)
+      return reject("dirección no válida");
+    if (!sameSite(post.url, blog.url))
+      return reject(
+        `dirección de otro sitio (se esperaba ${hostOf(blog.url)})`,
+      );
     if (post.keyword !== undefined && !isText(post.keyword))
-      bad("keyword: must be a non-empty string");
-    return {
+      return reject("palabra clave vacía");
+    seeds.push({
       blog: blog.id,
       date: json.date,
       title: post.title,
       url: post.url,
       keyword: post.keyword,
-    };
+    });
   });
+  return { seeds, rejected };
 }
 
 /**

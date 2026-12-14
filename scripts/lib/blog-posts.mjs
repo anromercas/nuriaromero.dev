@@ -1,8 +1,14 @@
 // Reads the title and draft flag of every blog post (src/content/blog/*.md|mdx).
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
+
+// Frontmatter body of a post; a leading BOM does not hide it (YAML and Astro
+// read such files normally).
+function frontmatterOf(source) {
+  return FRONTMATTER.exec(source.replace(/^\uFEFF/, ""))?.[1];
+}
 
 /**
  * True only when the frontmatter has exactly one `draft` key and it is the
@@ -25,25 +31,31 @@ export function isDraft(source) {
  * owner's label. No `draft` key or no frontmatter reads as published.
  */
 export function wasDraft(source) {
-  const frontmatter = FRONTMATTER.exec(source)?.[1];
+  const frontmatter = frontmatterOf(source);
   if (frontmatter === undefined) return false;
+  // A quoted key ("draft": true) is the same key for YAML, so it counts too.
   const lines = frontmatter
     .split(/\r?\n/)
-    .filter((line) => /^draft\s*:/.test(line));
+    .filter((line) => /^(["']?)draft\1\s*:/.test(line));
   if (lines.length === 0) return false;
   return !(
     lines.length === 1 && /^draft:[ \t]*false[ \t]*(#.*)?$/.test(lines[0])
   );
 }
 
-export async function readPosts(dir) {
+/**
+ * Reads every post of `dir`. `draft` follows the lenient `wasDraft` (anything
+ * not clearly published counts as draft) and `source` is the file path
+ * relative to `root` (the repository root by default).
+ */
+export async function readPosts(dir, { root = process.cwd() } = {}) {
   const names = (await readdir(dir))
     .filter((name) => /\.mdx?$/.test(name))
     .sort();
   const posts = [];
   for (const name of names) {
-    const source = await readFile(join(dir, name), "utf8");
-    const frontmatter = FRONTMATTER.exec(source)?.[1] ?? "";
+    const text = await readFile(join(dir, name), "utf8");
+    const frontmatter = frontmatterOf(text) ?? "";
     const title = /^title:\s*(.+)$/m
       .exec(frontmatter)?.[1]
       .trim()
@@ -51,7 +63,8 @@ export async function readPosts(dir) {
     posts.push({
       slug: name.replace(/\.mdx?$/, ""),
       title: title ?? "",
-      draft: isDraft(source),
+      draft: wasDraft(text),
+      source: relative(root, resolve(dir, name)),
     });
   }
   return posts.sort((a, b) => a.slug.localeCompare(b.slug));

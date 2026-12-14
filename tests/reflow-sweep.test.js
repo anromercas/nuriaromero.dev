@@ -17,10 +17,17 @@ const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 test("SCreflow-sweep-2 parseArgs returns the defaults", () => {
   assert.deepEqual(parseArgs([]), {
     dist: "dist",
-    widths: [320, 375],
+    widths: [320, 375, 768],
     json: false,
     only: [],
+    header: false,
+    font: "root",
   });
+});
+
+test("(NRD-480 criterion 3) SCreflow-sweep-1 the default sweep covers 320, 375 and 768 px", () => {
+  assert.deepEqual(parseArgs([]).widths, [320, 375, 768]);
+  assert.deepEqual(parseArgs(["--json"]).widths, [320, 375, 768]);
 });
 
 test("SCreflow-sweep-5 parseArgs reads --dist, --widths, --only and --json", () => {
@@ -34,7 +41,14 @@ test("SCreflow-sweep-5 parseArgs reads --dist, --widths, --only and --json", () 
       "/a/,/b/",
       "--json",
     ]),
-    { dist: "build", widths: [320, 414], json: true, only: ["/a/", "/b/"] },
+    {
+      dist: "build",
+      widths: [320, 414],
+      json: true,
+      only: ["/a/", "/b/"],
+      header: false,
+      font: "root",
+    },
   );
 });
 
@@ -44,7 +58,7 @@ test("SCreflow-sweep-2 parseArgs throws UsageError on an unknown flag or a non-n
   assert.throws(() => parseArgs(["--dist"]), UsageError);
 });
 
-test("SCreflow-sweep-3 AC4 listPages reads the sitemap, skips the index and adds /404.html", async () => {
+test("SCreflow-sweep-3 (NRD-478 criterion 4) listPages reads the sitemap, skips the index and adds /404.html", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "sweep-"));
   try {
     await writeFile(
@@ -102,7 +116,7 @@ test("SCreflow-sweep-2 summarize flags overflow and exits 1, exits 0 when all fi
   assert.equal(bad.rows[1].overflow, true);
 });
 
-test("SCreflow-sweep-1 AC4 formatTable prints path, width, both widths, status and offenders", () => {
+test("SCreflow-sweep-1 (NRD-478 criterion 4) formatTable prints path, width, both widths, status and offenders", () => {
   const { rows } = summarize([
     {
       path: "/",
@@ -153,7 +167,7 @@ test("SCreflow-sweep-4 chromePath honours CHROME_PATH and falls back per platfor
   assert.match(chromePath({}, "win32"), /chrome\.exe$/);
 });
 
-test("SCreflow-sweep-4 AC4 sweep sources import only node: modules and nothing new is installed or run in CI", async () => {
+test("SCreflow-sweep-4 (NRD-478 criterion 4) sweep sources import only node: modules and nothing new is installed or run in CI", async () => {
   for (const file of [
     "scripts/reflow-sweep.mjs",
     "scripts/lib/reflow-sweep.mjs",
@@ -182,4 +196,70 @@ test("SCreflow-sweep-4 AC4 sweep sources import only node: modules and nothing n
   }
   assert.doesNotMatch(await read(".github/workflows/ci.yml"), /reflow-sweep/);
   assert.ok(!JSON.stringify(pkg.scripts).includes("reflow-sweep"));
+});
+
+test("SCreflow-sweep-6 (NRD-487 criterion 4) parseArgs --header defaults the widths to 768, 1024, 1280 and --widths wins", () => {
+  const a = parseArgs(["--header"]);
+  assert.equal(a.header, true);
+  assert.deepEqual(a.widths, [768, 1024, 1280]);
+  assert.deepEqual(parseArgs(["--header", "--widths", "1440"]).widths, [1440]);
+  assert.deepEqual(parseArgs(["--widths", "1440", "--header"]).widths, [1440]);
+});
+
+test("SCreflow-sweep-6 (NRD-487 criterion 4) summarize flags headerOffenders as overflow and exits 1 on a fitting page", () => {
+  const row = {
+    path: "/",
+    width: 1024,
+    pageWidth: 1024,
+    viewportWidth: 1024,
+    offenders: [],
+    headerOffenders: [
+      {
+        selector: "a.header-bar-cta",
+        text: "Reservar",
+        left: 980,
+        right: 1110,
+      },
+    ],
+  };
+  const bad = summarize([row]);
+  assert.equal(bad.exitCode, 1);
+  assert.equal(bad.rows[0].overflow, true);
+  assert.equal(bad.rows[0].headerOffenders.length, 1);
+  const ok = summarize([{ ...row, headerOffenders: [] }]);
+  assert.equal(ok.exitCode, 0);
+  assert.equal(ok.rows[0].overflow, false);
+});
+
+test("SCreflow-sweep-6 (NRD-487 criterion 4) formatTable lists each header offender with its edges", () => {
+  const { rows } = summarize([
+    {
+      path: "/",
+      width: 1024,
+      pageWidth: 1024,
+      viewportWidth: 1024,
+      offenders: [],
+      headerOffenders: [
+        {
+          selector: "a.header-bar-cta",
+          text: "Reservar",
+          left: 980,
+          right: 1110,
+        },
+      ],
+    },
+  ]);
+  const lines = formatTable(rows).split("\n");
+  assert.match(lines[0], /OVERFLOW$/);
+  assert.match(lines[1], /header/);
+  assert.match(lines[1], /a\.header-bar-cta/);
+  assert.match(lines[1], /Reservar/);
+  assert.match(lines[1], /1110/);
+});
+
+test("SCreflow-sweep-7 (NRD-487 criterion 1) parseArgs reads --font root|browser and rejects any other value", () => {
+  assert.equal(parseArgs(["--font", "browser"]).font, "browser");
+  assert.equal(parseArgs(["--font", "root"]).font, "root");
+  assert.throws(() => parseArgs(["--font", "x"]), UsageError);
+  assert.throws(() => parseArgs(["--font"]), UsageError);
 });

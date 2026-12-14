@@ -37,9 +37,10 @@ const MIME = {
   ".txt": "text/plain",
 };
 
+// Setup errors are thrown so the `finally` in main() still closes Chrome and
+// the local server; the top-level handler prints the reason and exits 2.
 function fail(msg) {
-  process.stderr.write(`reflow-sweep: ${msg}\n`);
-  process.exit(2);
+  throw new Error(msg);
 }
 
 function serve(root) {
@@ -138,8 +139,8 @@ function cdp(wsUrl) {
   };
 }
 
-const MEASURE = `(async () => {
-  document.documentElement.style.fontSize = "200%";
+const measureScript = (rootFont) => `(async () => {
+  ${rootFont ? 'document.documentElement.style.fontSize = "200%";' : ""}
   await document.fonts.ready;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const vw = window.innerWidth;
@@ -154,6 +155,44 @@ const MEASURE = `(async () => {
   return { pageWidth: document.documentElement.scrollWidth, viewportWidth: vw, offenders };
 })()`;
 
+// Header controls (NRD-487): rendered links, buttons and images of the fixed
+// header, plus the opened «Servicios» dropdown links, against the viewport.
+const HEADER_MEASURE = `(async () => {
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const vw = window.innerWidth;
+  const rendered = (el) =>
+    el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+  const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+    (el.classList.length ? "." + el.classList[0] : "");
+  const seen = new Set();
+  const out = [];
+  const collect = (els) => {
+    for (const el of els) {
+      if (seen.has(el) || !rendered(el)) continue;
+      seen.add(el);
+      const r = el.getBoundingClientRect();
+      if (r.left < -0.5 || r.right > vw + 0.5)
+        out.push({
+          selector: label(el),
+          text: (el.textContent || el.getAttribute("alt") || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 40),
+          left: Math.round(r.left),
+          right: Math.round(r.right),
+        });
+    }
+  };
+  collect(document.querySelectorAll("header a, header button, header img"));
+  const trigger = [...document.querySelectorAll("header button")].find(
+    (b) => /servicios/i.test(b.textContent || "") && rendered(b),
+  );
+  if (trigger) {
+    trigger.click();
+    await frames();
+    collect(document.querySelectorAll("#servicios-menu a"));
+    trigger.click();
+  }
+  return out;
+})()`;
+
 async function main() {
   let args;
   try {
@@ -161,7 +200,7 @@ async function main() {
   } catch (e) {
     if (e instanceof UsageError)
       fail(
-        `${e.message}. Usage: node scripts/reflow-sweep.mjs [--dist dir] [--widths 320,375] [--only /a/,/b/] [--json]`,
+        `${e.message}. Usage: node scripts/reflow-sweep.mjs [--dist dir] [--widths 320,375,768] [--only /a/,/b/] [--json] [--header] [--font root|browser]`,
       );
     throw e;
   }
@@ -193,6 +232,14 @@ async function main() {
     client = cdp(page.webSocketDebuggerUrl);
     await client.ready;
     await client.send("Page.enable");
+    if (args.font === "browser") {
+      try {
+        await client.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+      } catch (e) {
+        fail(`cannot set the browser font size over CDP: ${e.message}`);
+      }
+    }
+    const measure = measureScript(args.font === "root");
     for (const width of args.widths) {
       await client.send("Emulation.setDeviceMetricsOverride", {
         width,
@@ -207,13 +254,24 @@ async function main() {
         const { result, exceptionDetails } = await client.send(
           "Runtime.evaluate",
           {
-            expression: MEASURE,
+            expression: measure,
             awaitPromise: true,
             returnByValue: true,
           },
         );
         if (exceptionDetails) throw new Error(`measure failed on ${p}`);
-        rows.push({ path: p, width, ...result.value });
+        const row = { path: p, width, ...result.value };
+        if (args.header) {
+          const h = await client.send("Runtime.evaluate", {
+            expression: HEADER_MEASURE,
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          if (h.exceptionDetails)
+            throw new Error(`header measure failed on ${p}`);
+          row.headerOffenders = h.result.value;
+        }
+        rows.push(row);
       }
     }
   } finally {
@@ -228,4 +286,7 @@ async function main() {
   process.exitCode = exitCode;
 }
 
-main().catch((e) => fail(e.message));
+main().catch((e) => {
+  process.stderr.write(`reflow-sweep: ${e.message}\n`);
+  process.exit(2);
+});

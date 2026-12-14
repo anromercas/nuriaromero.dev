@@ -122,7 +122,7 @@ test("without an exports folder for the day nothing changes", () => {
   assert.equal(readFileSync(ws.queue, "utf8"), before);
 });
 
-test("reference seed files are passed as seeds", () => {
+test("reference seed files are passed as seeds, a post at the site root included (NRD-565 AC1, SCblog-idea-queue-3)", () => {
   const ws = workspace();
   writeFileSync(
     join(ws.exports, "ref-danillamazares.json"),
@@ -133,7 +133,7 @@ test("reference seed files are passed as seeds", () => {
       posts: [
         {
           title: "Cómo elegir palabras clave locales",
-          url: "https://danillamazares.com/blog/palabras-clave-locales/",
+          url: "https://danillamazares.com/palabras-clave-locales/",
           keyword: "palabras clave locales sin medir",
         },
       ],
@@ -145,8 +145,31 @@ test("reference seed files are passed as seeds", () => {
   assert.match(result.stdout, /Semillas de blogs de referencia/);
   assert.match(
     result.stdout,
-    /\| Cómo elegir palabras clave locales \| https:\/\/danillamazares\.com\/blog\/palabras-clave-locales\/ \| pendiente de medir \|/,
+    /\| Cómo elegir palabras clave locales \| https:\/\/danillamazares\.com\/palabras-clave-locales\/ \| pendiente de medir \|/,
   );
+});
+
+test("the 2026-12-14 reference files run clean with five pending seeds (NRD-565 AC3, SCblog-idea-queue-5)", () => {
+  const ws = workspace();
+  const result = weekly(ws, {
+    env: {
+      SEO_RUN_DATE: "2026-12-14",
+      SEO_EXPORTS_DIR: fixture("references/2026-12-14"),
+    },
+    args: ["--dry-run"],
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const rows = result.stdout
+    .split("\n")
+    .filter((l) => l.includes("https://danillamazares.com/"));
+  assert.equal(rows.length, 5);
+  // The repository's own page already owns «como aparecer en google maps»,
+  // so that one seed is discarded by the owner rule, never for its URL.
+  const pending = rows.filter((row) => /\| pendiente de medir \|$/.test(row));
+  assert.equal(pending.length, 4);
+  for (const row of rows.filter((r) => !pending.includes(r)))
+    assert.match(row, /descartada: Intención con página propietaria/);
+  assert.doesNotMatch(result.stdout, /dirección/);
 });
 
 test("it runs from a folder whose path has spaces", () => {

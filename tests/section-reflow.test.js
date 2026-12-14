@@ -251,9 +251,33 @@ test("SCpage-template-15 AC5 career rows are wrapping flex rows, the role moves 
   has(li, "gap: 0.25rem 1rem");
   has(rule(base, ".career-year"), "flex: 0 0 6.5rem");
   const role = rule(base, ".career-role");
-  has(role, "flex: 1 1 10rem");
+  has(role, "flex: 1 1 9rem");
   has(role, "min-width: 0");
   has(role, "overflow-wrap: break-word");
+});
+
+test("SCpage-template-15 NRD-511 AC5 the career role base fits beside the year at 320 px and 100 % text", () => {
+  const role = rule(baseCss(about), ".career-role");
+  const base = Number(role.match(/flex:\s*1 1 ([\d.]+)rem/)[1]) * 16;
+  // Row 278.5 px minus year 6.5rem (104) minus gap 1rem (16) leaves 158.5 px.
+  assert.ok(base <= 158.5, `role base ${base}px does not fit in 158.5px`);
+});
+
+test("SCpage-template-6 NRD-511 AC3 the review text stays beside the stars at 320 px and 100 % text and keeps wrapping", () => {
+  const base = baseCss(listing);
+  has(rule(base, ".rating-row"), "flex-wrap: wrap");
+  const span = rule(base, ".rating-row span");
+  has(span, "min-width: 0");
+  has(span, "max-width: max-content");
+  has(span, "overflow-wrap: break-word");
+  const spanBase = Number(span.match(/flex:\s*1 1 ([\d.]+)rem/)[1]) * 16;
+  const stars = (5 * 1.1 + 4 * 0.2) * 16;
+  const gap = 0.75 * 16;
+  // Rating row measures 234.6 px at 320 px and 100 % text.
+  assert.ok(
+    stars + gap + spanBase <= 234.6,
+    `stars + gap + base ${stars + gap + spanBase}px does not fit in 234.6px`,
+  );
 });
 
 test("SCpage-template-16 SCpage-template-17 AC5 hero subtitle breaks a lone long word", () => {

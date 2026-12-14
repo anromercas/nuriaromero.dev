@@ -5,15 +5,17 @@ import { SITE } from "@/data/site";
 interface Props {
   headingId: string;
   keyword: string;
+  answer?: string;
 }
 
-const { headingId, keyword } = Astro.props;
+const { headingId, keyword, answer } = Astro.props;
 ---
 
 <section class="nap" aria-labelledby={headingId}>
   <h2 id={headingId} class="tpl-kw nap-kw">
     {keyword}
   </h2>
+  {answer?.trim() && <p class="tpl-answer nap-answer" data-direct-answer>{answer}</p>}
   <address>
     <svg
       viewBox="0 0 24 24"
@@ -44,6 +46,8 @@ const { headingId, keyword } = Astro.props;
 <style>
   .nap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: break-word;
     gap: 1rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--hairline);
@@ -51,6 +55,10 @@ const { headingId, keyword } = Astro.props;
   }
 
   .nap-kw {
+    margin: 0;
+  }
+
+  .nap-answer {
     margin: 0;
   }
 
@@ -66,6 +74,10 @@ const { headingId, keyword } = Astro.props;
     height: 1.5rem;
     margin-top: 0.15rem;
     color: var(--sky-signal);
+  }
+
+  .lines {
+    min-width: 0;
   }
 
   .lines p {
