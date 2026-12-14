@@ -1,0 +1,3 @@
+## 1. Gap-free header switch
+
+- [ ] 1.1 [NRD-593 app] In `src/components/Header.astro`, make the tablet band `@media (width >= 768px) and (width < 1024px)` with `@container site-header (min-width: 43.1rem)`, give the `<header>` `px-3 md:px-1 lg:px-3`, and rewrite the switch comment with the new arithmetic; tests: `tests/header-zoom-gap.test.js` first (RED) for SCsite-header-6, SCsite-header-7, SCsite-header-8 and AC4, and `tests/header-text-zoom.test.js` updated for SCsite-header-1 to SCsite-header-5, then `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`, sweep `--header` (both `--font`) exit 0
