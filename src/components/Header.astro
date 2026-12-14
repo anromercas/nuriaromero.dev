@@ -46,7 +46,7 @@ const navLinkClass =
   "relative flex min-h-12 items-center whitespace-nowrap px-2.5 lg:px-3.5 transition hover:text-blue-500";
 ---
 
-<header class="site-header fixed top-0 z-10 flex items-center [justify-content:safe_center] justify-center w-full mx-auto mt-2 px-3">
+<header class="site-header fixed top-0 z-10 flex items-center [justify-content:safe_center] justify-center w-full mx-auto mt-2 px-3 md:px-1 lg:px-3">
   <nav class="relative flex min-w-0 max-w-full px-3 text-base font-medium rounded-full text-gray-200 [justify-content:safe_center] justify-center items-center">
     <a href="/" class="flex min-h-12 min-w-0 shrink items-center px-2 md:shrink-0">
       <Image
@@ -273,12 +273,18 @@ const navLinkClass =
      The bar needs a fixed width in root rem, measured on the built page with
      the desktop menu forced (same at 100-200 % and for both ways of
      enlarging): 43.07rem below 1024px and 45.07rem from 1024px, where
-     lg:px-3.5 widens four links by 0.5rem each. The bar has 0.75rem of end
-     padding of its own, so below 1024px 42.5rem (>= 43.07 - 0.75) keeps every
-     control inside the window and the bar; it stays under 42.68rem, the
-     content box of a 768px window with a classic scrollbar at 100 % text
-     (768 - 17 - 25.5 = 725.5px at 17px root). From 1024px, 46rem clears the
-     45.07rem need; at 100 % the box is 57.7rem or more, so nothing changes. */
+     lg:px-3.5 widens four links by 0.5rem each. The two media bands meet at
+     1024px ((width >= 768px) and (width < 1024px), then min-width: 1024px), so
+     a fractional zoomed width falls in exactly one. Below 1024px the threshold
+     is 43.1rem, above the 43.07rem need, so a shown bar never uses its own
+     0.75rem end padding. From 768 to 1023px the header keeps 0.25rem of side
+     padding (md:px-1, 4.25px at the 17px root; px-3 below and lg:px-3 from
+     1024px): a 768px window with a 20px classic scrollbar has
+     768 - 20 - 8.5 = 739.5px = 43.5rem of content box, so it shows the desktop
+     menu (up to a 26px scrollbar). The bar is centered and narrower than that
+     box whenever shown, so it does not move at 100 % text. From 1024px, 46rem
+     clears the 45.07rem need; at 100 % the box is 57.7rem or more, so nothing
+     changes. */
   .site-header {
     container: site-header / inline-size;
   }
@@ -291,8 +297,8 @@ const navLinkClass =
     display: none;
   }
 
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    @container site-header (min-width: 42.5rem) {
+  @media (width >= 768px) and (width < 1024px) {
+    @container site-header (min-width: 43.1rem) {
       .header-desktop-nav {
         display: flex;
       }
