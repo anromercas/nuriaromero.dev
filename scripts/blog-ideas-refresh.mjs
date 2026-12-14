@@ -16,7 +16,11 @@ import {
   readReferences,
 } from "./lib/reference-seeds.mjs";
 import { describeExclusion } from "./lib/topic-intent.mjs";
-import { dedupeCandidates, describeReason } from "./lib/topic-dedup.mjs";
+import {
+  coveredProposals,
+  dedupeCandidates,
+  describeReason,
+} from "./lib/topic-dedup.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
 import {
@@ -79,6 +83,7 @@ for (const file of files) {
 }
 
 let result;
+let queuedCovered = [];
 let seedRows = [];
 const rejectedRows = [];
 try {
@@ -113,6 +118,7 @@ try {
     else pool.push(candidate);
   }
   result = mergeIdeas(queue, pool, context);
+  queuedCovered = coveredProposals(result.queue.ideas, posts);
   if (seedFiles.length > 0) {
     const covered = dedupeCandidates(
       pending.map(({ seed }) => ({
@@ -165,7 +171,11 @@ if (!dryRun) await writeFile(queuePath, serializeQueue(result.queue));
 
 const label = Object.fromEntries(PILLARS.map((p) => [p.id, p.label]));
 const cell = (text) => String(text).replace(/\|/g, "\\|");
-const picked = pickProposals(result.queue.ideas, TOP);
+const coveredIds = new Set(queuedCovered.map(({ idea }) => idea.id));
+const picked = pickProposals(
+  result.queue.ideas.filter((i) => !coveredIds.has(i.id)),
+  TOP,
+);
 const lines = [`## Ideas para el blog (${date})`, ""];
 if (picked.length === 0) {
   lines.push("Sin ideas propuestas con datos: no hay nada que aprobar.");
@@ -191,6 +201,31 @@ if (picked.length === 0) {
       "",
       `Solo hay ${picked.length} ideas con datos; no se inventa ninguna.`,
     );
+}
+if (queuedCovered.length > 0) {
+  lines.push(
+    "",
+    "### Ideas de la cola que salen de pendientes",
+    "",
+    "| Pregunta | Motivo |",
+    "| --- | --- |",
+  );
+  for (const { idea, reason } of queuedCovered)
+    lines.push(
+      `| ${cell(idea.question)} (\`${idea.id}\`) | ${cell(describeReason(reason))} |`,
+    );
+  if (picked.length < TOP) {
+    const k = queuedCovered.length;
+    const left =
+      picked.length === 1
+        ? "Queda 1 propuesta"
+        : `Quedan ${picked.length} propuestas`;
+    const gone =
+      k === 1
+        ? "1 idea de la cola sale de pendientes porque ya la cubre"
+        : `${k} ideas de la cola salen de pendientes porque ya las cubre`;
+    lines.push("", `${left}; ${gone} un borrador o un post publicado.`);
+  }
 }
 if (seedFiles.length > 0) {
   lines.push("", "### Semillas de blogs de referencia", "");

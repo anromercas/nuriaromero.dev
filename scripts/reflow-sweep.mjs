@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// QA reflow sweep (NRD-478): page width vs viewport width with text at 200 %.
+// QA reflow sweep (NRD-478): page width vs viewport width with the text enlarged
+// (200 % by default; --text 125|150|175|200).
 // Serves a build over node:http and drives the installed Chrome over CDP.
 // Node built-ins only; not part of CI. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
 import http from "node:http";
@@ -15,6 +16,11 @@ import {
   summarize,
   formatTable,
   UsageError,
+  usageLine,
+  helpText,
+  fontPlan,
+  rootFontStatement,
+  pillOffenders,
 } from "./lib/reflow-sweep.mjs";
 
 const MIME = {
@@ -139,8 +145,8 @@ function cdp(wsUrl) {
   };
 }
 
-const measureScript = (rootFont) => `(async () => {
-  ${rootFont ? 'document.documentElement.style.fontSize = "200%";' : ""}
+const measureScript = (plan) => `(async () => {
+  ${rootFontStatement(plan)}
   await document.fonts.ready;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const vw = window.innerWidth;
@@ -193,17 +199,54 @@ const HEADER_MEASURE = `(async () => {
   return out;
 })()`;
 
+// Header pill (NRD-554): border box of `header nav` and every rendered header
+// control, with the «Servicios» dropdown links flagged so they are not judged.
+const PILL_MEASURE = `(async () => {
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const rendered = (el) =>
+    el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+  const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+    (el.classList.length ? "." + el.classList[0] : "");
+  const nav = document.querySelector("header nav");
+  if (!nav) return { pill: null, controls: [] };
+  const site = nav.closest("header");
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  };
+  const trigger = [...site.querySelectorAll("button")].find(
+    (b) => /servicios/i.test(b.textContent || "") && rendered(b),
+  );
+  if (trigger) {
+    trigger.click();
+    await frames();
+  }
+  const pill = box(nav);
+  const controls = [...site.querySelectorAll("a, button, img")]
+    .filter(rendered)
+    .map((el) => ({
+      selector: label(el),
+      text: (el.textContent || el.getAttribute("alt") || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 40),
+      ...box(el),
+      inDropdown: !!el.closest("#servicios-menu"),
+    }));
+  if (trigger) trigger.click();
+  return { pill, controls };
+})()`;
+
 async function main() {
   let args;
   try {
     args = parseArgs(process.argv.slice(2));
   } catch (e) {
-    if (e instanceof UsageError)
-      fail(
-        `${e.message}. Usage: node scripts/reflow-sweep.mjs [--dist dir] [--widths 320,375,768] [--only /a/,/b/] [--json] [--header] [--font root|browser]`,
-      );
+    if (e instanceof UsageError) fail(`${e.message}. ${usageLine()}`);
     throw e;
   }
+  if (args.help) {
+    console.log(helpText());
+    return;
+  }
+  const plan = fontPlan(args);
   if (!existsSync(args.dist)) fail(`build directory not found: ${args.dist}`);
   let pages;
   try {
@@ -232,14 +275,16 @@ async function main() {
     client = cdp(page.webSocketDebuggerUrl);
     await client.ready;
     await client.send("Page.enable");
-    if (args.font === "browser") {
+    if (plan.kind === "browser") {
       try {
-        await client.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+        await client.send("Page.setFontSizes", {
+          fontSizes: { standard: plan.standardPx },
+        });
       } catch (e) {
         fail(`cannot set the browser font size over CDP: ${e.message}`);
       }
     }
-    const measure = measureScript(args.font === "root");
+    const measure = measureScript(plan);
     for (const width of args.widths) {
       await client.send("Emulation.setDeviceMetricsOverride", {
         width,
@@ -270,6 +315,18 @@ async function main() {
           if (h.exceptionDetails)
             throw new Error(`header measure failed on ${p}`);
           row.headerOffenders = h.result.value;
+        }
+        if (args.pill) {
+          const q = await client.send("Runtime.evaluate", {
+            expression: PILL_MEASURE,
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          if (q.exceptionDetails)
+            throw new Error(`pill measure failed on ${p}`);
+          const { pill, controls } = q.result.value;
+          if (!pill) throw new Error(`header pill not found on ${p}`);
+          row.pillOffenders = pillOffenders(pill, controls);
         }
         rows.push(row);
       }
