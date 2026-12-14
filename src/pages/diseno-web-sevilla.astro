@@ -19,6 +19,7 @@ import WebTileArt from "@/components/diseno-web/WebTileArt.astro";
 import { disenoWeb, tierFrom } from "@/data/services";
 import { internalLinksBySource } from "@/data/internal-links";
 import { SITE_PROOF } from "@/data/site";
+import { STORE_FROM, STORE_FINAL_PRICE_NOTE } from "@/data/store-offer";
 import { SERVICE_ZONES } from "@/data/service-zones";
 import { getGoogleReviews } from "@/lib/google-reviews";
 
@@ -45,7 +46,7 @@ const startingPoints = [
   },
   {
     lead: "Tu web está en una plataforma que no controlas.",
-    text: "Si el dominio o el hosting están a nombre de otra persona, o pagas una cuota por una web que no puedes llevarte, la nueva queda a tu nombre desde el primer día.",
+    text: "Si pagas una cuota por una web que no puedes llevarte ni cambiar sin pedir permiso, te hago una web propia y paso a ella lo que ya te funciona.",
   },
 ];
 
@@ -64,7 +65,7 @@ const programmerItems = [
   },
   {
     lead: "La web es tuya.",
-    text: "Dominio, hosting y accesos quedan a tu nombre. Si un día quieres cambiar de profesional, te llevas tu web.",
+    text: "Configuro el dominio y el hosting a tu nombre, los pagas tú directamente y te doy todos los accesos. Si un día quieres cambiar de profesional, te llevas tu web sin pedir permiso a nadie.",
   },
 ];
 
@@ -83,7 +84,7 @@ const webTypes = [
   },
   {
     lead: "Tienda online.",
-    text: "Para vender tus productos por internet, con su propia página, su alcance y su precio.",
+    text: `Para vender por internet, con pago con tarjeta, envíos sencillos y formación para gestionar tus pedidos. Desde ${STORE_FROM}. ${STORE_FINAL_PRICE_NOTE}`,
   },
   {
     lead: "Rediseño de tu web actual.",
@@ -160,7 +161,7 @@ const proofItems = [
           text: "Lo que lleva tu web desde el primer día",
           accent: "desde el primer día",
         }}
-        answer="Tu web incluye WhatsApp y formulario, diseño para móvil, SEO local básico, dominio y hosting a tu nombre y un mes de soporte; la web completa suma el alta en Google."
+        answer="Tu web incluye WhatsApp y formulario, diseño para móvil, SEO local básico, dominio y hosting configurados y un mes de soporte; la web completa suma el alta en Google."
       >
         {disenoWeb.benefits.map((benefit, i) => (
           <BentoTile
@@ -204,8 +205,8 @@ const proofItems = [
         >
           <Fragment slot="byline">
             Soy Nuria Romero, <a href="/">desarrolladora web en Sevilla</a> con
-            más de 10 años de experiencia. Puedes conocer mi trayectoria en
-            <a href="/sobre-mi/">sobre mí</a>.
+            más de 10 años de experiencia. Si quieres saber quién hará tu web,
+            te cuento <a href="/sobre-mi/">mi trayectoria</a>.
           </Fragment>
         </SeoLocalProcess>
       </SectionContainer>
