@@ -178,6 +178,48 @@ test("NAP answer that promises a position fails AC2 (AC2, SCseo-local-page-5)", 
   assert.ok(only(run(page({ napAnswer: promise })), "AC2").length >= 1);
 });
 
+test("NAP answer with consultor SEO en Sevilla fails AC2 naming the NAP section (AC1, AC3, SCseo-local-page-1)", () => {
+  const f = run(
+    page({
+      napAnswer:
+        "Soy Nuria Romero, consultora SEO en La Rinconada y consultor SEO en Sevilla.",
+    }),
+  );
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^AC2/);
+  assert.match(f[0], /NAP section \(nap-title\)/);
+  assert.match(f[0], /must not contain/);
+});
+
+test("NAP answer with consultora SEO en Sevilla fails AC2 naming the NAP section (AC4, AC3, SCseo-local-page-2)", () => {
+  const f = run(
+    page({
+      napAnswer:
+        "Soy Nuria Romero, consultora SEO en La Rinconada y consultora SEO en Sevilla.",
+    }),
+  );
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^AC2/);
+  assert.match(f[0], /NAP section \(nap-title\)/);
+  assert.match(f[0], /must not contain/);
+});
+
+test("published NAP answer passes unchanged (AC2, SCseo-local-page-3)", () => {
+  const html = page({
+    napAnswer:
+      "Soy Nuria Romero, consultora SEO en La Rinconada: desde aquí llevo el SEO local de negocios de Sevilla y de los municipios cercanos.",
+  });
+  assert.deepEqual(run(html), []);
+});
+
+test("home term outside the NAP answer does not fail (AC5, SCseo-local-page-4)", () => {
+  const html = page().replace(
+    '<section class="nap"',
+    '<section><p>Soy Nuria Romero, <a href="/">consultor SEO en Sevilla</a>, y llevo tu SEO local mes a mes.</p></section><section class="nap"',
+  );
+  assert.deepEqual(run(html), []);
+});
+
 test("visible answer differing from the FAQPage JSON-LD answer fails AC3 (AC3, SCseo-local-page-9, SCseo-local-page-14)", () => {
   const f = run(
     page({

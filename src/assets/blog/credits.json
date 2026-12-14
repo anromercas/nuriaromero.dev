@@ -102,6 +102,23 @@
         },
         "licence": "Imagen generada con IA para nuriaromero.dev"
       }
+    ],
+    "precio-seo-local-sevilla.jpg": [
+      {
+        "origin": "Imagen generada con Google Flow (Nano Banana 2.1) para la mediateca de nuriaromero.dev, recortada a 16:9",
+        "libraryId": "negocio-local-mapa-calle-h-20261205-03",
+        "libraryFile": "social/mediateca/negocio-local/negocio-local-mapa-calle-h-20261205-03.jpg",
+        "source": "flow",
+        "model": "Nano Banana 2.1",
+        "generatedAt": "2026-12-05",
+        "crop": {
+          "left": 10,
+          "top": 0,
+          "width": 2731,
+          "height": 1536
+        },
+        "licence": "Imagen generada con IA para nuriaromero.dev"
+      }
     ]
   }
 }

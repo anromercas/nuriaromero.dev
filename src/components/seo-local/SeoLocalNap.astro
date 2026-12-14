@@ -46,6 +46,8 @@ const { headingId, keyword, answer } = Astro.props;
 <style>
   .nap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: break-word;
     gap: 1rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--hairline);
@@ -72,6 +74,10 @@ const { headingId, keyword, answer } = Astro.props;
     height: 1.5rem;
     margin-top: 0.15rem;
     color: var(--sky-signal);
+  }
+
+  .lines {
+    min-width: 0;
   }
 
   .lines p {

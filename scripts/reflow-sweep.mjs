@@ -200,7 +200,7 @@ async function main() {
   } catch (e) {
     if (e instanceof UsageError)
       fail(
-        `${e.message}. Usage: node scripts/reflow-sweep.mjs [--dist dir] [--widths 320,375] [--only /a/,/b/] [--json] [--header] [--font root|browser]`,
+        `${e.message}. Usage: node scripts/reflow-sweep.mjs [--dist dir] [--widths 320,375,768] [--only /a/,/b/] [--json] [--header] [--font root|browser]`,
       );
     throw e;
   }

@@ -267,11 +267,18 @@ const navLinkClass =
   /* Desktop menu or menu button, decided by the room the header really has.
      A media query in rem follows only the browser font setting; the rem of a
      container query follows the root font size, so it also follows
-     html { font-size: 200% }. The 768px media query stays as the outer gate so
-     100 % text is unchanged at every width. 42rem (672px) sits above the
-     measured need (the bar fits a 1280px window at 200 %, at most 38.5rem of
-     content box) and below the 727px content box of a 768px window with a
-     classic scrollbar and the header padding (768 - 17 - 24). */
+     html { font-size: 200% }. The media queries stay as the outer gate so 100 %
+     text is unchanged at every width. The site root is 17px
+     (html { font-size: 106.25% }, Layout.astro).
+     The bar needs a fixed width in root rem, measured on the built page with
+     the desktop menu forced (same at 100-200 % and for both ways of
+     enlarging): 43.07rem below 1024px and 45.07rem from 1024px, where
+     lg:px-3.5 widens four links by 0.5rem each. The bar has 0.75rem of end
+     padding of its own, so below 1024px 42.5rem (>= 43.07 - 0.75) keeps every
+     control inside the window and the bar; it stays under 42.68rem, the
+     content box of a 768px window with a classic scrollbar at 100 % text
+     (768 - 17 - 25.5 = 725.5px at 17px root). From 1024px, 46rem clears the
+     45.07rem need; at 100 % the box is 57.7rem or more, so nothing changes. */
   .site-header {
     container: site-header / inline-size;
   }
@@ -284,8 +291,24 @@ const navLinkClass =
     display: none;
   }
 
-  @media (min-width: 768px) {
-    @container site-header (min-width: 42rem) {
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    @container site-header (min-width: 42.5rem) {
+      .header-desktop-nav {
+        display: flex;
+      }
+
+      nav :global(.header-bar-cta) {
+        display: inline-flex;
+      }
+
+      #mobile-menu-btn {
+        display: none;
+      }
+    }
+  }
+
+  @media (min-width: 1024px) {
+    @container site-header (min-width: 46rem) {
       .header-desktop-nav {
         display: flex;
       }
@@ -301,8 +324,8 @@ const navLinkClass =
   }
 
   /* Opening the drawer locks the page scroll, which removes a classic
-     scrollbar and would widen the header by its width; near the 42rem
-     threshold that would flip the header to the desktop menu and close the
+     scrollbar and would widen the header by its width; near the switch
+     thresholds that would flip the header to the desktop menu and close the
      drawer at once. Keep the gutter only while the scroll is locked. */
   :global(html.overflow-hidden) {
     scrollbar-gutter: stable;

@@ -36,6 +36,7 @@
       "Bash(git worktree list:*)",
       "Bash(git worktree remove:*)",
       "Bash(node --test tests/*)",
+      "Bash(node scripts/seo-review-window.mjs:*)",
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/doctor.mjs:*)",
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/jira-agile.mjs:*)",
       "Bash(node /Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/scripts/rank-report.mjs:*)",

@@ -7,12 +7,12 @@ A QA tool measures, on a built site, whether each public page fits the viewport 
 
 ### Requirement: QA measures page width against viewport width with text at 200 %
 
-`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % (`html { font-size: 200% }` unless `--font` says otherwise) and report, for each page at 320 and 375 px by default, the page width (`scrollWidth`) against the viewport width and up to five elements that pass the viewport. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
+`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % (`html { font-size: 200% }` unless `--font` says otherwise) and report, for each page at 320, 375 and 768 px by default, the page width (`scrollWidth`) against the viewport width and up to five elements that pass the viewport. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
 
 #### Scenario: Sweep of a build
 
 - **WHEN** QA runs `node scripts/reflow-sweep.mjs` after `pnpm build`
-- **THEN** it prints one row per public page and width with the path, the width, the page width and the viewport width, marks every row whose page width exceeds the viewport width, and lists its overflowing elements
+- **THEN** it prints one row per public page and width, at 320, 375 and 768 px unless `--widths` or `--header` is given, with the path, the width, the page width and the viewport width, marks every row whose page width exceeds the viewport width, and lists its overflowing elements
 
 #### Scenario: Exit code reflects the result
 
