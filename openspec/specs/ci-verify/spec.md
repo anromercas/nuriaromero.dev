@@ -76,19 +76,14 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 - **WHEN** `verify` runs on a push to `develop` or `main`
 - **THEN** the guard step is skipped and the other steps run as before
 
-### Requirement: Verify measures reflow with the text at 200 % on the build
+### Requirement: Verify measures reflow at 200 % and the header pill at 150 % on the build
 
-The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --widths 320,375,768,1024,1280 --font browser --skip-parked` once. Any overflow or start-up failure SHALL fail the required `verify` check.
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --widths 320,375,768,1024,1280 --font browser --skip-parked` once and then `scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked` once. Any overflow, pill offender or start-up failure SHALL fail the required `verify` check.
 
 #### Scenario: A non-parked page that widens the window fails the check
 
 - **WHEN** a pull request makes `/recursos/` wider than the window at 320 px with the text at 200 %
 - **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `/recursos/` and `320 px`
-
-#### Scenario: A header that pushes «Reservar» out of the window fails the check
-
-- **WHEN** a pull request lengthens the header so that the «Reservar» bar button ends past the right edge of the window at 1024 px with the text at 200 %, while the source-CSS tests in `tests/header-text-zoom.test.js` still pass
-- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `1024 px` and the «Reservar» control
 
 #### Scenario: A pull request that keeps the reflow passes
 
@@ -102,13 +97,13 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 #### Scenario: The measured text size is the one a 200 % visitor sees
 
-- **WHEN** the check measures a page of a build whose root font is `106.25%`
+- **WHEN** the first pass measures a page of a build whose root font is `106.25%`
 - **THEN** Chrome's default font size is 32 px (16 px at 200 %), the `html` font size is left to the site and computes to 34 px, and rem-based media and container queries see the same sizes as in a browser whose text size is set to 200 %
 
 #### Scenario: Time budget
 
 - **WHEN** `verify` runs
-- **THEN** the job has `timeout-minutes: 15` and the reflow step has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
+- **THEN** the job has `timeout-minutes: 15` and the reflow step, with both passes, has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
 
 #### Scenario: Chrome that does not start fails the check with its reason
 
@@ -119,3 +114,13 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 - **WHEN** the change is complete
 - **THEN** `package.json` `dependencies` and `devDependencies` are unchanged, and `ci.yml` installs no browser or driver (no `apt-get`, no browser setup action, no `npx` download): Chrome comes from the `ubuntu-latest` runner image
+
+#### Scenario: A header that pushes the logo or the menu button out of the window fails the check
+
+- **WHEN** a pull request lengthens the header so that the logo or the menu button ends past an edge of the window at 320, 375, 768, 1024 or 1280 px with the text at 200 %
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width and the control (`header` line with its selector and text)
+
+#### Scenario: A control that leaves the header pill at 150 % fails the check
+
+- **WHEN** a pull request makes a header control, «Reservar» included, end past an edge of the header pill at 1280 px with the text at 150 %, while still inside the window
+- **THEN** the second pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `1280 px` and the control (`pill` line with its selector and text)
