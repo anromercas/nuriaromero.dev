@@ -32,9 +32,9 @@ const { from, includes, note, initial, tiers } = Astro.props
   tiers ? (
     <div>
       {initial && (
-        <div class="mb-8 rounded-xl border border-gray-700 bg-gray-800/50 p-6 md:max-w-lg">
+        <div class="price-card mb-8 rounded-xl border border-gray-700 bg-gray-800/50 p-6 md:max-w-lg">
           <p class="text-gray-300">Proyecto inicial</p>
-          <p class="mb-4 text-3xl font-bold text-white">
+          <p class="price mb-4 font-bold text-white">
             {initial.from}
           </p>
           {initial.includes && (
@@ -67,7 +67,7 @@ const { from, includes, note, initial, tiers } = Astro.props
       {tiers.map((tier) => (
         <div
           class:list={[
-            "rounded-xl border p-6",
+            "price-card rounded-xl border p-6",
             tier.recommended
               ? "border-2 border-yellow-200 bg-gray-800/50"
               : "border-gray-700 bg-gray-800/50",
@@ -79,7 +79,7 @@ const { from, includes, note, initial, tiers } = Astro.props
             </p>
           )}
           <p class="text-gray-300">{tier.name}</p>
-          <p class="mb-4 text-3xl font-bold text-white">
+          <p class="price mb-4 font-bold text-white">
             Desde {tier.from}
           </p>
           <ul class="mb-6 space-y-2 text-gray-300">
@@ -106,9 +106,9 @@ const { from, includes, note, initial, tiers } = Astro.props
       </div>
     </div>
   ) : (
-    <div class="rounded-xl border border-gray-700 bg-gray-800/50 p-6 md:max-w-lg">
+    <div class="price-card rounded-xl border border-gray-700 bg-gray-800/50 p-6 md:max-w-lg">
       <p class="text-gray-300">Desde</p>
-      <p class="mb-4 text-4xl font-bold text-white">
+      <p class="price price--lg mb-4 font-bold text-white">
         {from}
       </p>
       <ul class="mb-6 space-y-2 text-gray-300">
@@ -131,3 +131,20 @@ const { from, includes, note, initial, tiers } = Astro.props
     </div>
   )
 }
+
+<style>
+  .price-card {
+    container-type: inline-size;
+  }
+
+  /* text-3xl and text-4xl as caps; joined prices scale down with their card. */
+  .price {
+    font-size: min(1.875rem, max(0.75em, 17cqi));
+    line-height: 1.2;
+  }
+
+  .price--lg {
+    font-size: min(2.25rem, max(0.75em, 17cqi));
+    line-height: 1.1111;
+  }
+</style>

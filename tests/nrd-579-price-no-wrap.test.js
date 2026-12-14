@@ -201,3 +201,53 @@ test("NRD-579 SCprice-display-8 the price size is capped at its former 1.75rem a
   const media = src.slice(src.indexOf("@media"));
   assert.doesNotMatch(media, /\.price\b/);
 });
+
+// --- NRD-613: PricingCard prices scale with their card ---
+
+const cardSrc = () => read("src/components/services/PricingCard.astro");
+
+test("NRD-613 AC1 SCprice-display-1 each PricingCard price container is a size container", () => {
+  const src = cardSrc();
+  const cards = [...src.matchAll(/rounded-xl border\b/g)];
+  assert.equal(cards.length, 3, "initial, tier and single card");
+  assert.equal(src.match(/\bprice-card\b(?![^{}\n]*\{)/g)?.length, 3);
+  assert.match(ruleBody(src, ".price-card"), /container-type:\s*inline-size;/);
+});
+
+test("NRD-613 AC1 SCprice-display-1 no PricingCard price has a fixed text size", () => {
+  const src = cardSrc();
+  const prices = [...src.matchAll(/<p class="([^"]*)">([\s\S]*?)<\/p>/g)]
+    .map(([, classes, body]) => ({
+      classes: classes.split(/\s+/),
+      body: body.trim(),
+    }))
+    .filter(({ body }) => /\{(initial\.from|tier\.from|from)\}/.test(body));
+  assert.deepEqual(
+    prices.map((p) => p.body),
+    ["{initial.from}", "Desde {tier.from}", "{from}"],
+  );
+  for (const { classes, body } of prices) {
+    assert.ok(classes.includes("price"), body);
+    assert.equal(classes.includes("price--lg"), body === "{from}", body);
+    assert.ok(!classes.includes("text-3xl"), body);
+    assert.ok(!classes.includes("text-4xl"), body);
+  }
+});
+
+test("NRD-613 AC1 SCprice-display-1 PricingCard prices are capped at their former size and line height", () => {
+  const src = cardSrc();
+  for (const [selector, size, height] of [
+    [".price", "1.875rem", "1.2"],
+    [".price--lg", "2.25rem", "1.1111"],
+  ]) {
+    const rule = ruleBody(src, selector);
+    assert.equal(rule.match(/font-size:/g).length, 1, selector);
+    assert.ok(
+      rule.includes(`font-size: min(${size}, max(0.75em, 17cqi));`),
+      selector,
+    );
+    assert.ok(rule.includes(`line-height: ${height};`), selector);
+  }
+  const media = src.indexOf("@media");
+  if (media >= 0) assert.doesNotMatch(src.slice(media), /\.price\b/);
+});
