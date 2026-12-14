@@ -5,7 +5,7 @@
 - Pregunta: ¿Cuánto cuesta el SEO local y de qué depende el precio?
 - Objetivo de palabras: 1100
 - Estado: aprobado (2026-12-14)
-- Portada:
+- Portada: precio-seo-local-sevilla.jpg | alt: Mano con un móvil que muestra un mapa con una chincheta frente a una tienda de barrio en Sevilla
 
 ## Respuesta directa
 
