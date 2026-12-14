@@ -100,3 +100,21 @@ test("keywords are unique and within maxCallsPerRun", () => {
     `${names.length} > ${maxCallsPerRun}`,
   );
 });
+
+const unmeasured = (list, cap) => list.slice(cap).map((k) => k.keyword);
+
+test("every configured keyword fits within maxCallsPerRun (AC1, AC2)", () => {
+  const missing = unmeasured(keywords, maxCallsPerRun);
+  assert.deepEqual(
+    missing,
+    [],
+    `${keywords.length} keywords con maxCallsPerRun ${maxCallsPerRun}: no se medirían: ${missing.join(", ")}`,
+  );
+});
+
+test("a config over maxCallsPerRun names the keywords left unmeasured (AC2)", () => {
+  const simulated = Array.from({ length: 21 }, (_, i) => ({
+    keyword: `keyword ${i + 1}`,
+  }));
+  assert.deepEqual(unmeasured(simulated, 20), ["keyword 21"]);
+});
