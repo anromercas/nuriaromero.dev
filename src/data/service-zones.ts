@@ -37,6 +37,48 @@ export const SERVICE_ZONES = {
 } as const;
 
 /**
+ * Picks zones of SERVICE_ZONES by exact label, keeping the order given. Throws
+ * on a label that is not a published zone, so a subset can never name a zone the
+ * site does not publish.
+ */
+export function pickZones(labels: readonly string[]): string[] {
+  const published: readonly string[] = [
+    ...SERVICE_ZONES.municipalities,
+    ...SERVICE_ZONES.neighbourhoods,
+  ]
+  for (const label of labels) {
+    if (!published.includes(label)) {
+      throw new Error(`pickZones: "${label}" is not in SERVICE_ZONES`)
+    }
+  }
+  return [...labels]
+}
+
+/** Shorter subset of SERVICE_ZONES for /diseno-web-sevilla/ (13 of 26 zones). */
+export const DISENO_WEB_ZONES: {
+  municipalities: readonly string[]
+  neighbourhoods: readonly string[]
+} = {
+  municipalities: pickZones([
+    "Sevilla capital",
+    "La Rinconada",
+    "Dos Hermanas",
+    "Alcalá de Guadaíra",
+    "Mairena del Alcor",
+    "Carmona",
+    "Tomares",
+    "Camas",
+  ]),
+  neighbourhoods: pickZones([
+    "Nervión",
+    "Triana",
+    "Los Remedios",
+    "Macarena",
+    "Sevilla Este",
+  ]),
+}
+
+/**
  * Zones the owner does not serve. Never rendered: only tests and build checks
  * use it to guard that none of them appears as a zone on the page.
  */

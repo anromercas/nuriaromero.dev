@@ -20,7 +20,7 @@ import { disenoWeb, tierFrom } from "@/data/services";
 import { internalLinksBySource } from "@/data/internal-links";
 import { SITE_PROOF } from "@/data/site";
 import { STORE_FROM, STORE_FINAL_PRICE_NOTE } from "@/data/store-offer";
-import { SERVICE_ZONES } from "@/data/service-zones";
+import { DISENO_WEB_ZONES } from "@/data/service-zones";
 import { getGoogleReviews } from "@/lib/google-reviews";
 
 const reviewsData = await getGoogleReviews();
@@ -265,8 +265,8 @@ const proofItems = [
           text: "Webs para negocios cerca de ti",
           accent: "cerca de ti",
         }}
-        answer="Diseño webs para negocios de Sevilla capital y de los municipios a unos 20 km de La Rinconada, con las búsquedas que hacen tus clientes en tu zona."
-        zones={SERVICE_ZONES}
+        answer="Diseño webs para negocios de Sevilla capital y de los pueblos a unos 20 km de La Rinconada. Aquí tienes algunas de esas zonas; si tu negocio está en ese radio, también trabajo contigo."
+        zones={DISENO_WEB_ZONES}
       />
     </SectionContainer>
   </Fragment>

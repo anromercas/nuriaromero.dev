@@ -397,7 +397,7 @@ test("page lists the web types with the store link and the served zones", () => 
   );
   assert.match(before, /keyword="Tipos de páginas web que diseño en Sevilla"/);
   assert.match(before, /href:\s*"\/tienda-online-sevilla\/"/);
-  assert.match(before, /<SeoLocalZones[\s\S]*zones=\{SERVICE_ZONES\}/);
+  assert.match(before, /<SeoLocalZones[\s\S]*zones=\{DISENO_WEB_ZONES\}/);
   assert.match(
     before,
     /keyword="¿Diseñador web freelance, estudio o agencia\?"/,
@@ -685,4 +685,79 @@ test("the guide link label follows the design", () => {
       }
     }
   }
+});
+
+// --- NRD-514: own zones list, list-form rhythm, word budget -------------------------
+
+const { SERVICE_ZONES, ZONES_NOT_SERVED, DISENO_WEB_ZONES, pickZones } =
+  await import("../src/data/service-zones.ts");
+
+test("NRD-514 AC4 SCdiseno-web-page-13: the page has its own shorter zones list with its own sentence", () => {
+  const all = [
+    ...SERVICE_ZONES.municipalities,
+    ...SERVICE_ZONES.neighbourhoods,
+  ];
+  const own = [
+    ...DISENO_WEB_ZONES.municipalities,
+    ...DISENO_WEB_ZONES.neighbourhoods,
+  ];
+  assert.ok(own.length > 0 && own.length < all.length);
+  for (const zone of own) {
+    assert.ok(all.includes(zone), `${zone} is a published zone`);
+    assert.ok(!ZONES_NOT_SERVED.includes(zone), `${zone} is not excluded`);
+  }
+  assert.deepEqual(pickZones(["Triana", "Camas"]), ["Triana", "Camas"]);
+  assert.throws(() => pickZones(["Utrera"]));
+  const page = pageSource();
+  assert.match(page, /zones=\{DISENO_WEB_ZONES\}/);
+  assert.doesNotMatch(page, /SERVICE_ZONES/);
+  assert.match(page, /answer="Diseño webs para negocios de Sevilla capital/);
+});
+
+test("NRD-514 AC8 SCdiseno-web-page-14: /seo-local-sevilla/ keeps the full shared zones list", () => {
+  assert.match(
+    read("src/pages/seo-local-sevilla.astro"),
+    /zones=\{SERVICE_ZONES\}/,
+  );
+  assert.equal(SERVICE_ZONES.municipalities.length, 17);
+  assert.equal(SERVICE_ZONES.neighbourhoods.length, 9);
+});
+
+test("NRD-514 AC2 SCdiseno-web-page-3: no two consecutive sections share a list form", () => {
+  const page = pageSource();
+  const body = page.slice(page.indexOf("<ServiceLayout"));
+  const FORM = {
+    SeoLocalAgencia: "bullets",
+    ReviewBento: "cards",
+    RealProof: "cards",
+    SeoLocalPlans: "cards",
+    SeoLocalProcess: "steps",
+    SeoLocalZones: "chips",
+    SeoLocalFaq: "questions",
+  };
+  const forms = [...body.matchAll(/<(SeoLocal\w+|ReviewBento|RealProof)\b/g)]
+    .map((m) => m[1])
+    .filter((name) => FORM[name])
+    .map((name) => [name, FORM[name]]);
+  assert.ok(forms.length >= 10, "all sections found");
+  for (let i = 1; i < forms.length; i++) {
+    assert.notEqual(
+      forms[i][1],
+      forms[i - 1][1],
+      `${forms[i - 1][0]} then ${forms[i][0]} share ${forms[i][1]}`,
+    );
+  }
+});
+
+test("NRD-514 AC6 SCdiseno-web-page-4: the built page stays inside the template word budget", (t) => {
+  const file = new URL("dist/diseno-web-sevilla/index.html", root);
+  if (!existsSync(file)) return t.skip("dist not built");
+  const html = readFileSync(file, "utf8");
+  const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? "";
+  const words = main
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  assert.ok(words >= 1850 && words <= 2150, `${words} words`);
 });
