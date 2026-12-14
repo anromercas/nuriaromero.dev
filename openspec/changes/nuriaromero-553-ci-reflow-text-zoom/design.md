@@ -48,7 +48,7 @@ ADR 0011 puts new checks in `verify` as steps. The step `Reflow at 200 % text` r
 
 ### D7 Start-up failures carry Chrome's own reason
 
-`launchChrome` spawns with `stdio: ["ignore", "ignore", "pipe"]`, keeps the last 8 KB of stderr (draining it for the whole run so the pipe never blocks), and races the port wait against the child's `exit` event. A pure `startupFailure({ code, signal, stderr })` returns `exited with code <n>: <last non-empty stderr line>` (or `killed by <signal>`); a spawn `error` keeps its message (`spawn <path> ENOENT`). `main()` reports `cannot start Chrome at <path>: <reason>` and exits 2 (AC8).
+`launchChrome` spawns with `stdio: ["ignore", "ignore", "pipe"]`, keeps the last 8 KB of stderr (draining it for the whole run so the pipe never blocks), and races the port wait against the child's `exit` event. A pure `startupFailure({ code, signal, stderr })` returns `exited with code <n>: <last non-empty stderr line>` (or, when a signal stopped it, `killed by <signal>: <last non-empty stderr line>` / `killed by <signal>: (no output)`, SCreflow-sweep-13); a spawn `error` keeps its message (`spawn <path> ENOENT`). `main()` reports `cannot start Chrome at <path>: <reason>` and exits 2 (AC8).
 
 ### D8 Offenders are rendered elements only; overflows are summarized
 
@@ -109,7 +109,7 @@ Task 1.2 (RED first, `tests/reflow-ci.test.js`, pure helpers, no Chrome):
 4. AC1, AC2, SCreflow-sweep-11, SCci-verify-6, SCci-verify-7: `overflowSummary(summarize(rows).rows)` for a `/recursos/` row at 320 (337/320) and a `/` row at 1024 with a `headerOffenders` entry `a.header-bar-cta "Reservar" left=990 right=1050` returns the two lines of the spec scenario.
 5. AC3, SCci-verify-8, SCreflow-sweep-2: rows that all fit give `exitCode` 0 and `overflowSummary` `[]`.
 6. SCreflow-sweep-8: `chromeArgs("/p", {})` equals today's flag list; `chromeArgs("/p", { CI: "true" })` adds `--no-sandbox` only; `CI: "false"` adds nothing.
-7. AC8, SCreflow-sweep-7, SCci-verify-12: `startupFailure({ code: 1, signal: null, stderr: "a\nFATAL: No usable sandbox!\n\n" })` → `exited with code 1: FATAL: No usable sandbox!`; signal case → `killed by SIGKILL`; empty stderr → `exited with code 1: (no output)`.
+7. AC8, SCreflow-sweep-7, SCreflow-sweep-13, SCci-verify-12: `startupFailure({ code: 1, signal: null, stderr: "a\nFATAL: No usable sandbox!\n\n" })` → `exited with code 1: FATAL: No usable sandbox!`; signal cases → `killed by SIGTRAP: FATAL: No usable sandbox!` (stderr `"FATAL: No usable sandbox!\n"`) and `killed by SIGKILL: (no output)` (empty stderr); empty stderr → `exited with code 1: (no output)`.
 8. Update the default `parseArgs` shapes in `tests/reflow-sweep.test.js` (and NRD-554's `tests/reflow-sweep-options.test.js` if it compares the whole object) with `skipParked: false`; every existing case stays green.
 
 Task 1.3 (RED first, `tests/reflow-ci.test.js`):
