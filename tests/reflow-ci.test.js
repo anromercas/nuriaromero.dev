@@ -230,8 +230,9 @@ test("NRD-553 criterion 8 reflow-sweep scenario «Chrome that exits at start-up 
 test("NRD-553 criterion 6 ci-verify scenario «The measured text size is the one a 200 % visitor sees» check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
   const pkg = JSON.parse(read("package.json"));
   const script = pkg.scripts["check:reflow:dist"];
-  assert.match(script, /^node scripts\/reflow-sweep\.mjs /);
-  const args = parseArgs(script.split(/\s+/).slice(2));
+  const [first] = script.split(" && ");
+  assert.match(first, /^node scripts\/reflow-sweep\.mjs /);
+  const args = parseArgs(first.split(/\s+/).slice(2));
   assert.equal(args.header, true);
   assert.deepEqual(args.widths, [320, 375, 768, 1024, 1280]);
   assert.equal(args.font, "browser");
