@@ -41,6 +41,11 @@ export const OPTIONS = [
     value: "125|150|175|200",
     help: "text size in percent (default 200)",
   },
+  {
+    flag: "--skip-parked",
+    value: null,
+    help: "leave out the parked pages (PRD section 5) and list them on stderr",
+  },
   { flag: "--help", value: null, help: "print this help and exit 0 (also -h)" },
 ];
 
@@ -104,6 +109,7 @@ export function parseArgs(argv) {
     font: "root",
     text: 200,
     pill: false,
+    skipParked: false,
     help: false,
   };
   let widthsGiven = false;
@@ -125,6 +131,7 @@ export function parseArgs(argv) {
       out.widths = widths;
       widthsGiven = true;
     } else if (flag === "--header") out.header = true;
+    else if (flag === "--skip-parked") out.skipParked = true;
     else if (flag === "--font") {
       const font = value();
       if (font !== "root" && font !== "browser")
@@ -211,4 +218,59 @@ export function formatTable(rows) {
         );
   }
   return lines.join("\n");
+}
+
+export function skipParkedPages(pages, parked) {
+  return {
+    pages: pages.filter((p) => !parked.includes(p)),
+    skipped: pages.filter((p) => parked.includes(p)),
+  };
+}
+
+// Injected into the page with toString(): keep it free of outer references.
+export function isOffender(rect, visibility, vw) {
+  return visibility === "visible" && rect.width > 0 && rect.right > vw + 0.5;
+}
+
+export function overflowSummary(rows) {
+  const lines = [];
+  for (const r of rows) {
+    if (!r.overflow) continue;
+    const at = `reflow-sweep: OVERFLOW ${r.path} at ${r.width} px:`;
+    if (r.pageWidth > r.viewportWidth)
+      lines.push(`${at} page ${r.pageWidth}/${r.viewportWidth}`);
+    for (const h of r.headerOffenders ?? [])
+      lines.push(
+        `${at} header ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
+      );
+    for (const h of r.pillOffenders ?? [])
+      lines.push(
+        `${at} pill ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
+      );
+  }
+  return lines;
+}
+
+export function chromeArgs(profile, env) {
+  return [
+    "--headless=new",
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "--no-first-run",
+    "--disable-gpu",
+    ...(env.CI === "true" ? ["--no-sandbox"] : []),
+    "about:blank",
+  ];
+}
+
+export function startupFailure({ code, signal, stderr }) {
+  const last =
+    stderr
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .pop() ?? "(no output)";
+  return signal
+    ? `killed by ${signal}: ${last}`
+    : `exited with code ${code}: ${last}`;
 }

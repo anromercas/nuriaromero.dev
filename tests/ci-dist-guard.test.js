@@ -11,7 +11,7 @@ const hasBuild =
 const inCI = process.env.CI === "true";
 
 test(
-  "in CI the unit tests run on a built dist/ (NRD-311)",
+  "SCci-verify-1 in CI the unit tests run on a built dist/ (NRD-311)",
   { skip: !inCI && "not in CI" },
   () => {
     assert.ok(

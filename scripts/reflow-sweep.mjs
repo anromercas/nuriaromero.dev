@@ -2,7 +2,7 @@
 // QA reflow sweep (NRD-478): page width vs viewport width with the text enlarged
 // (200 % by default; --text 125|150|175|200).
 // Serves a build over node:http and drives the installed Chrome over CDP.
-// Node built-ins only; not part of CI. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
+// Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
@@ -21,7 +21,13 @@ import {
   fontPlan,
   rootFontStatement,
   pillOffenders,
+  skipParkedPages,
+  isOffender,
+  overflowSummary,
+  chromeArgs,
+  startupFailure,
 } from "./lib/reflow-sweep.mjs";
+import { parkedRoutes } from "../src/data/seo-intents.ts";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -75,19 +81,21 @@ function serve(root) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function launchChrome(bin, profile) {
-  const child = spawn(
-    bin,
-    [
-      "--headless=new",
-      "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`,
-      "--no-first-run",
-      "--disable-gpu",
-      "about:blank",
-    ],
-    { stdio: "ignore" },
-  );
-  const failed = new Promise((_, rej) => child.once("error", rej));
+  const child = spawn(bin, chromeArgs(profile, process.env), {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  // Keep the last 8 KB of stderr and drain it for the whole run.
+  let stderr = "";
+  child.stderr.on("data", (d) => {
+    stderr = (stderr + d).slice(-8192);
+  });
+  const failed = new Promise((_, rej) => {
+    child.once("error", rej);
+    child.once("exit", (code, signal) =>
+      rej(new Error(startupFailure({ code, signal, stderr }))),
+    );
+  });
+  failed.catch(() => {});
   const portFile = path.join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100; i++) {
     if (existsSync(portFile)) {
@@ -146,6 +154,7 @@ function cdp(wsUrl) {
 }
 
 const measureScript = (plan) => `(async () => {
+  const isOffender = ${isOffender.toString()};
   ${rootFontStatement(plan)}
   await document.fonts.ready;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -153,8 +162,8 @@ const measureScript = (plan) => `(async () => {
   const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
     (el.classList.length ? "." + el.classList[0] : "");
   const offenders = [...document.querySelectorAll("body *")]
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
-    .filter(({ r }) => r.width > 0 && r.right > vw + 0.5)
+    .map((el) => ({ el, r: el.getBoundingClientRect(), v: getComputedStyle(el).visibility }))
+    .filter(({ r, v }) => isOffender(r, v, vw))
     .sort((a, b) => b.r.right - a.r.right)
     .slice(0, 5)
     .map(({ el, r }) => ({ selector: label(el), right: Math.round(r.right), width: Math.round(r.width) }));
@@ -255,6 +264,13 @@ async function main() {
     fail(e.message);
   }
   if (args.only.length) pages = pages.filter((p) => args.only.includes(p));
+  if (args.skipParked) {
+    const r = skipParkedPages(pages, parkedRoutes);
+    pages = r.pages;
+    process.stderr.write(
+      `reflow-sweep: skipped ${r.skipped.length} parked page(s): ${r.skipped.join(", ")}\n`,
+    );
+  }
 
   const bin = chromePath(process.env, process.platform);
   const profile = await mkdtemp(path.join(tmpdir(), "reflow-sweep-"));
@@ -340,6 +356,7 @@ async function main() {
   }
   const { rows: out, exitCode } = summarize(rows);
   console.log(args.json ? JSON.stringify(out, null, 2) : formatTable(out));
+  for (const line of overflowSummary(out)) process.stderr.write(`${line}\n`);
   process.exitCode = exitCode;
 }
 

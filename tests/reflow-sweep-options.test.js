@@ -258,7 +258,7 @@ test("AC2 AC4 SCreflow-sweep-10 SCreflow-sweep-4 the sweep script builds its mea
   assert.match(src, /PILL_MEASURE/);
   assert.match(src, /pillOffenders\(/);
   for (const m of src.matchAll(/^import .* from "([^"]+)";$/gm))
-    assert.match(m[1], /^(node:|\.\/)/);
+    assert.match(m[1], /^(node:|\.{1,2}\/)/);
 });
 
 test("AC3 SCreflow-sweep-22 the pill line prints after the viewport and header offender lines", () => {

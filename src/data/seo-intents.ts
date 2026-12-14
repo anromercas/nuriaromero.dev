@@ -204,6 +204,13 @@ export const nicheRoutes = [
   "/web-para-abogados-gestorias-sevilla/",
 ]
 
+// Pages parked by PRD section 5 ("Out of focus for now"): the niche pages and
+// CAPILAR LOCAL. Single source for the SEO inventory and the CI reflow check.
+export const parkedRoutes = [
+  ...nicheRoutes,
+  "/seo-para-clinicas-capilares-sevilla/",
+]
+
 // Service routes rendered from src/data/services.ts. Used to catch near-duplicate
 // FAQ questions between a niche page and a service page (e.g. comercios vs.
 // tienda-online-sevilla), not just niche-vs-niche.
