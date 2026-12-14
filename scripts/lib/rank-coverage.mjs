@@ -1,5 +1,5 @@
-// Compara las keywords configuradas con las filas de la fecha más reciente
-// del historial de posiciones (NRD-564).
+// Compares the configured keywords with the rows of the latest date in the
+// rank history (NRD-564).
 export function rankCoverage(keywords, lines) {
   const rows = lines
     .map((line) => line.trim())

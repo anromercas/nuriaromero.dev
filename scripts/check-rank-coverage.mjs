@@ -1,6 +1,6 @@
-// Comprueba que la última captura de posiciones midió todas las keywords
-// configuradas. No va a CI: una keyword añadida entre dos capturas lo pondría
-// en rojo hasta la siguiente (NRD-564).
+// Checks that the latest rank capture measured every configured keyword.
+// Not in CI: a keyword added between two captures would turn it red until
+// the next one (NRD-564).
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { rankCoverage } from "./lib/rank-coverage.mjs";
