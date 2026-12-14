@@ -83,6 +83,15 @@ test("NRD-580 AC1 a scenario id in a title, a comment and an assert message each
   );
   assert.ok(findings.every((f) => f.test?.startsWith("SCreflow-sweep-97")));
 
+  const odd = lines(
+    'test("SCCiVerify-95 and SC2fa-96 name capabilities that start with a capital or a digit", () => {',
+    "});",
+  );
+  assert.deepEqual(
+    looseIdFindings("tests/reflow-sweep.test.js", odd).map((f) => f.id),
+    ["SCCiVerify-95", "SC2fa-96"],
+  );
+
   const real = SHARED_SWEEP_TEST_FILES.flatMap((file) =>
     looseIdFindings(file, read(file)),
   );

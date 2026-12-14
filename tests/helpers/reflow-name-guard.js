@@ -24,7 +24,8 @@ export const WORDED_CRITERIA = [
   "NRD-487 criterion 1",
 ];
 
-const LOOSE_ID = /(?<![A-Za-z0-9])(?:AC|SC(?:[a-z][a-z0-9-]*-)?)\d+(?![0-9])/g;
+const LOOSE_ID =
+  /(?<![A-Za-z0-9])(?:AC|SC(?:[A-Za-z0-9][A-Za-z0-9-]*-)?)\d+(?![0-9])/g;
 const TEST_START = /^test\((["'`])(.*)\1\s*,/;
 const TEST_END = /^\}\);/;
 
