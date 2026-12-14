@@ -99,3 +99,85 @@ test(
     assert.ok(mainWordCount(html) <= 250);
   },
 );
+
+// --- /recursos/ reflow with large text (NRD-556) -----------------------------
+
+// Style block text outside any @media block.
+const baseCss = (src) => {
+  const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+  let out = "";
+  let inMedia = false;
+  let depth = 0;
+  let i = 0;
+  while (i < css.length) {
+    if (!inMedia && css.startsWith("@media", i)) {
+      inMedia = true;
+      while (css[i] !== "{") i++;
+      depth = 1;
+      i++;
+      continue;
+    }
+    if (inMedia) {
+      if (css[i] === "{") depth++;
+      if (css[i] === "}" && --depth === 0) inMedia = false;
+      i++;
+      continue;
+    }
+    out += css[i++];
+  }
+  return out;
+};
+
+const mediaCss = (src, min) => {
+  const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+  const i = css.indexOf(`@media (min-width: ${min}px)`);
+  assert.ok(i >= 0, `no ${min}px media block`);
+  let j = css.indexOf("{", i) + 1;
+  const start = j;
+  let depth = 1;
+  while (depth > 0) {
+    if (css[j] === "{") depth++;
+    if (css[j] === "}") depth--;
+    j++;
+  }
+  return css.slice(start, j - 1);
+};
+
+const cssRule = (css, selector) => {
+  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = css.match(new RegExp(`(?:^|[}\\s])${esc}\\s*\\{([^}]*)\\}`));
+  assert.ok(m, `no rule ${selector}`);
+  return m[1].replace(/\s+/g, " ");
+};
+
+test("NRD-556 AC1 AC2 resource rows have an explicit single shrinkable column", () => {
+  assert.ok(
+    cssRule(baseCss(page), ".resource-row").includes(
+      "grid-template-columns: minmax(0, 1fr)",
+    ),
+  );
+});
+
+test("NRD-556 AC1 AC2 row kind, title and text break long words; the link breaks anywhere", () => {
+  const base = baseCss(page);
+  for (const sel of [".row-kind", ".row-title", ".row-text"]) {
+    assert.ok(
+      cssRule(base, sel).includes("overflow-wrap: break-word"),
+      `${sel} breaks long words`,
+    );
+  }
+  assert.ok(
+    cssRule(base, ".resource-row .tpl-link").includes(
+      "overflow-wrap: anywhere",
+    ),
+  );
+});
+
+test("NRD-556 AC3 the 768px row keeps its two tracks", () => {
+  const media = mediaCss(page, 768);
+  assert.ok(
+    cssRule(media, ".resource-row").includes(
+      "grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr)",
+    ),
+  );
+});

@@ -135,6 +135,8 @@ const resources: Resource[] = [
 
   .resource-row {
     display: grid;
+    /* Single shrinkable track so long words cannot widen the row at large text sizes. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     padding-block: 1.5rem;
     border-top: 1px solid var(--hairline);
@@ -150,6 +152,7 @@ const resources: Resource[] = [
     color: var(--text-muted);
     font-size: 0.875rem;
     font-weight: 500;
+    overflow-wrap: break-word;
   }
 
   .featured .row-kind {
@@ -163,6 +166,7 @@ const resources: Resource[] = [
     font-weight: 600;
     line-height: 1.25;
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   .row-text {
@@ -171,6 +175,11 @@ const resources: Resource[] = [
     color: var(--text-secondary);
     font-size: 1rem;
     line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+
+  .resource-row .tpl-link {
+    overflow-wrap: anywhere;
   }
 
   .resource-note {
