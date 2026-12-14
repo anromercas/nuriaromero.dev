@@ -87,8 +87,8 @@ export function pillOffenders(pill, controls) {
     .map(({ selector, text, left, right }) => ({
       selector,
       text,
-      left,
-      right,
+      left: Math.round(left),
+      right: Math.round(right),
     }));
 }
 

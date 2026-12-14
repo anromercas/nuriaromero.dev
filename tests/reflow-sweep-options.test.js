@@ -1,4 +1,8 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import assert from "node:assert/strict";
 import {
   OPTIONS,
@@ -210,4 +214,49 @@ test("AC4 SCreflow-sweep-17 --pill needs --header", () => {
   assert.equal(a.pill, true);
   assert.equal(a.header, true);
   assert.equal(parseArgs(["--pill", "--header"]).pill, true);
+});
+
+const script = new URL("../scripts/reflow-sweep.mjs", import.meta.url).pathname;
+const run = async (args) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), "sweep-opt-"));
+  try {
+    return spawnSync(process.execPath, [script, ...args], {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, CHROME_PATH: "/nonexistent" },
+    });
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+};
+
+test("AC1 SCreflow-sweep-18 --help and -h print helpText with exit 0, no build and no Chrome", async () => {
+  for (const flag of ["--help", "-h"]) {
+    const r = await run([flag]);
+    assert.equal(r.status, 0);
+    assert.equal(r.stderr, "");
+    assert.equal(r.stdout, helpText() + "\n");
+  }
+});
+
+test("AC1 SCreflow-sweep-19 an unknown flag exits 2 with usageLine and the script has no Usage literal", async () => {
+  const r = await run(["--nope"]);
+  assert.equal(r.status, 2);
+  assert.ok(r.stderr.includes(usageLine()));
+  assert.doesNotMatch(await readFile(script, "utf8"), /Usage:/);
+});
+
+test("AC2 AC4 SCreflow-sweep-10 SCreflow-sweep-4 the sweep script builds its measure from fontPlan and runs the pill measure only with --pill", async () => {
+  const src = await readFile(script, "utf8");
+  assert.match(
+    src,
+    /rootFontStatement\(\s*plan\s*\)|rootFontStatement\(fontPlan\(args\)\)/,
+  );
+  assert.match(src, /fontPlan\(args\)/);
+  assert.match(src, /standard:\s*plan\.standardPx/);
+  assert.match(src, /if \(args\.pill\)/);
+  assert.match(src, /PILL_MEASURE/);
+  assert.match(src, /pillOffenders\(/);
+  for (const m of src.matchAll(/^import .* from "([^"]+)";$/gm))
+    assert.match(m[1], /^(node:|\.\/)/);
 });
