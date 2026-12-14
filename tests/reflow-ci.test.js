@@ -288,3 +288,61 @@ test("NRD-553 SCreflow-sweep-13 a Chrome stopped by a signal at start-up exits 2
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("NRD-553 SCreflow-sweep-12 overflowSummary prefixes pill lines like the others and writes none without --pill", () => {
+  const base = {
+    path: "/",
+    width: 1280,
+    pageWidth: 1280,
+    viewportWidth: 1280,
+    offenders: [],
+  };
+  const withPill = summarize([
+    {
+      ...base,
+      pillOffenders: [
+        {
+          selector: "a.header-bar-cta",
+          text: "Reservar",
+          left: 400,
+          right: 510,
+        },
+      ],
+    },
+  ]);
+  assert.equal(withPill.exitCode, 1);
+  assert.deepEqual(overflowSummary(withPill.rows), [
+    'reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510',
+  ]);
+  const without = summarize([
+    {
+      ...base,
+      headerOffenders: [
+        {
+          selector: "a.header-bar-cta",
+          text: "Reservar",
+          left: 990,
+          right: 1050,
+        },
+      ],
+    },
+  ]);
+  assert.ok(overflowSummary(without.rows).every((l) => !l.includes(" pill ")));
+});
+
+test("NRD-553 SCreflow-sweep-14 --skip-parked states the skip even when no page of the build is parked", () => {
+  const dir = fakeBuild();
+  try {
+    const fake = path.join(dir, "fail-chrome.sh");
+    writeFileSync(fake, "#!/bin/sh\nexit 1\n");
+    chmodSync(fake, 0o755);
+    const r = sweepWith(fake, dir, ["--skip-parked"]);
+    const line = r.stderr
+      .split("\n")
+      .find((l) => l.startsWith("reflow-sweep: skipped 0 parked page(s):"));
+    assert.ok(line, r.stderr);
+    assert.doesNotMatch(line, /\//);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

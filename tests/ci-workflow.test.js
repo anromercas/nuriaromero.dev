@@ -25,7 +25,7 @@ test("defines the verify job on ubuntu-latest", async () => {
   assert.match(yml, /^\s+runs-on: ubuntu-latest$/m);
 });
 
-test("verify steps run in the required order", async () => {
+test("SCci-verify-4 verify steps run in the required order", async () => {
   const yml = await readSource(workflowPath);
   const markers = [
     "actions/checkout@v4",
@@ -49,7 +49,7 @@ test("verify steps run in the required order", async () => {
   assert.deepEqual(positions, sorted, "steps are out of order");
 });
 
-test("runs the unit tests once, after the single build", async () => {
+test("SCci-verify-1 SCci-verify-3 runs the unit tests once, after the single build", async () => {
   const yml = await readSource(workflowPath);
   const builds = yml.match(/^\s+(?:- )?run: pnpm build$/gm) ?? [];
   const tests = yml.match(/^\s+(?:- )?run: node --test\b.*$/gm) ?? [];
@@ -62,7 +62,7 @@ test("runs the unit tests once, after the single build", async () => {
   );
 });
 
-test("runs the SEO build checks once, right after the build", async () => {
+test("SCci-verify-2 runs the SEO build checks once, right after the build", async () => {
   const yml = await readSource(workflowPath);
   const checks = yml.match(/^\s+run: pnpm check:seo:dist$/gm) ?? [];
   assert.equal(
