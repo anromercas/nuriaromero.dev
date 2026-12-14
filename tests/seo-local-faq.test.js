@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { PROMISE } from "../scripts/lib/seo-local-queries-contract.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -108,8 +109,6 @@ test("the Google Maps answer merges the plan sentence and keeps no digit", () =>
 });
 
 test("the new and changed answers promise nothing", () => {
-  const promise =
-    /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i;
   const maps = answerOf(MAPS_Q).replace(
     "nadie puede prometer la primera posición",
     "",
@@ -119,7 +118,7 @@ test("the new and changed answers promise nothing", () => {
     answerOf(PRICE_Q),
     maps,
   ]) {
-    assert.doesNotMatch(a, promise);
+    assert.doesNotMatch(a, PROMISE);
   }
 });
 
@@ -166,10 +165,7 @@ test("NRD-520 exactly one question contains experto SEO en Sevilla, it is last, 
   assert.ok(a.split(/\s+/).length <= 60, "at most 60 words");
   assert.doesNotMatch(a, /consultor SEO en Sevilla/i);
   assert.doesNotMatch(a, /agencia/i);
-  assert.doesNotMatch(
-    a,
-    /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i,
-  );
+  assert.doesNotMatch(a, PROMISE);
   assert.doesNotMatch(
     a,
     /(?:garantizamos|garantiza(?:mos)? más|primeras posiciones|más (?:tráfico|leads|llamadas|contactos)|te recomienda(?:rá)? (?:Google|ChatGPT|un asistente))/i,
