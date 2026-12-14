@@ -24,6 +24,7 @@ test("SCreflow-sweep-2 parseArgs returns the defaults", () => {
     font: "root",
     text: 200,
     pill: false,
+    skipParked: false,
     help: false,
   });
 });
@@ -53,6 +54,7 @@ test("SCreflow-sweep-5 parseArgs reads --dist, --widths, --only and --json", () 
       font: "root",
       text: 200,
       pill: false,
+      skipParked: false,
       help: false,
     },
   );
