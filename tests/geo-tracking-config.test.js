@@ -6,6 +6,7 @@ import {
   geoBatteryFailures,
   readBlogSources,
 } from "../scripts/lib/geo-battery.mjs";
+import { wasDraft } from "../scripts/lib/blog-posts.mjs";
 
 const config = JSON.parse(
   await readFile(new URL("../.claude/harness.json", import.meta.url), "utf8"),
@@ -186,4 +187,31 @@ test("every audited page has its exact pinned allow rule", () => {
     const rule = `Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev${page}' --format json)`;
     assert.ok(settings.permissions.allow.includes(rule), `${page} sin regla`);
   }
+});
+
+test("NRD-566 AC1: a post whose draft key is quoted fails naming question and page", () => {
+  for (const line of ['"draft": true', "'draft': true", '"draft": false']) {
+    const failures = run("/blog/x/", { x: [post(line)] });
+    assert.equal(failures.length, 1, line);
+    assert.match(failures[0], /¿Pregunta X\?/);
+    assert.match(failures[0], /\/blog\/x\//);
+    assert.match(failures[0], /borrador/);
+  }
+});
+
+test("NRD-566 AC2: a draft post that starts with a BOM fails naming question and page", () => {
+  const [file, text] = post("draft: true");
+  const failures = run("/blog/x/", { x: [[file, `﻿${text}`]] });
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /¿Pregunta X\?/);
+  assert.match(failures[0], /\/blog\/x\//);
+  assert.match(failures[0], /borrador/);
+});
+
+test("NRD-566 AC4: wasDraft keeps reading published posts as published", () => {
+  assert.equal(wasDraft("---\ntitle: X\ndraft: false\n---\nb\n"), false);
+  assert.equal(wasDraft("---\ntitle: X\n---\nb\n"), false);
+  assert.equal(wasDraft("no frontmatter"), false);
+  assert.equal(wasDraft("﻿---\ntitle: X\ndraft: false\n---\nb\n"), false);
+  assert.equal(wasDraft("﻿---\ntitle: X\n---\nb\n"), false);
 });
