@@ -237,7 +237,7 @@ test("intentCore drops frame words and stopwords and sorts", () => {
   assert.deepEqual(intentCore("que es el seo"), ["seo"]);
 });
 
-test("owner's example: the two SEO/SEM questions become one group", () => {
+test("owner's example: the two SEO/SEM questions become one group (SCblog-topic-dedup-1)", () => {
   const out = groupNearDuplicates([
     row("¿Diferencia entre seo y sem?", 590),
     row("¿Que es el seo y el sem?", 90),
@@ -267,7 +267,7 @@ test("the highest volume is the primary, unknown last, ties keep the earlier one
   assert.equal(b.question, "¿Diferencia entre seo y sem?");
 });
 
-test("single-token cores and different intents stay apart", () => {
+test("single-token cores and different intents stay apart (SCblog-topic-dedup-2, SCblog-topic-dedup-3)", () => {
   const single = groupNearDuplicates([
     row("¿Que es el seo?", 100),
     row("¿Que es el sem?", 90),
@@ -318,7 +318,7 @@ const runSaved = (...extra) =>
     { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
   );
 
-test("CLI prints one candidate for the pair and lists it under Variantes agrupadas", () => {
+test("CLI prints one candidate for the pair and lists it under Variantes agrupadas (SCblog-topic-dedup-1)", () => {
   const out = runSaved();
   assert.equal(out.status, 0, out.stderr);
   const [table, rest] = out.stdout.split("### Variantes agrupadas");

@@ -77,7 +77,7 @@ test("SCblog-topic-dedup-4: a member covered by a draft is not kept as a variant
     volume,
     sources: [],
   });
-  const { kept } = dedupeCandidates(
+  const { kept, dropped } = dedupeCandidates(
     [
       cand("diferencia entre seo y sem", 590),
       cand("que es el seo y el sem", 90),
@@ -88,13 +88,17 @@ test("SCblog-topic-dedup-4: a member covered by a draft is not kept as a variant
       posts: [{ ...draftPost, title: "que es el seo y el sem" }],
     },
   );
+  assert.equal(dropped.length, 1);
+  assert.equal(dropped[0].candidate.question, "que es el seo y el sem");
+  assert.equal(dropped[0].reason.kind, "draft-post");
   const groups = groupNearDuplicates(kept);
   assert.equal(groups.length, 1);
   assert.deepEqual(groups[0].variants ?? [], []);
 });
 
-function workspace(ideas) {
+function workspace(t, ideas) {
   const dir = mkdtempSync(join(tmpdir(), "covered-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const posts = join(dir, "posts");
   mkdirSync(posts);
   const queue = join(dir, "ideas.json");
@@ -123,8 +127,8 @@ const writeDraft = (ws, name = "borrador.md", draft = "draft: true\n") => {
 const SECTION = "### Ideas de la cola que salen de pendientes";
 const rows = (out) => out.split("\n").filter((l) => /^\| \d+ \|/.test(l));
 
-test("AC1, SCblog-topic-dedup-5: refresh lists the covered idea with the draft path and stores nothing", () => {
-  const ws = workspace([hosting]);
+test("AC1, SCblog-topic-dedup-5: refresh lists the covered idea with the draft path and stores nothing", (t) => {
+  const ws = workspace(t, [hosting]);
   const file = writeDraft(ws);
   const before = readFileSync(ws.queue, "utf8");
   const result = refresh(ws);
@@ -140,11 +144,10 @@ test("AC1, SCblog-topic-dedup-5: refresh lists the covered idea with the draft p
     JSON.stringify(saved.ideas),
     JSON.stringify(JSON.parse(before).ideas),
   );
-  rmSync(ws.dir, { recursive: true });
 });
 
-test("AC4, SCblog-topic-dedup-8: the idea returns when the draft is gone", () => {
-  const ws = workspace([hosting]);
+test("AC4, SCblog-topic-dedup-8: the idea returns when the draft is gone", (t) => {
+  const ws = workspace(t, [hosting]);
   const file = writeDraft(ws);
   assert.ok(refresh(ws).stdout.includes(SECTION));
   rmSync(file);
@@ -152,20 +155,18 @@ test("AC4, SCblog-topic-dedup-8: the idea returns when the draft is gone", () =>
   assert.ok(!again.stdout.includes(SECTION));
   assert.equal(rows(again.stdout).length, 1);
   assert.ok(again.stdout.includes("elegir-hosting"));
-  rmSync(ws.dir, { recursive: true });
 });
 
-test("AC5, SCblog-topic-dedup-9: a published post gives the published reason in the report", () => {
-  const ws = workspace([hosting]);
+test("AC5, SCblog-topic-dedup-9: a published post gives the published reason in the report", (t) => {
+  const ws = workspace(t, [hosting]);
   writeDraft(ws, "hosting.md", "");
   const out = refresh(ws).stdout;
   assert.ok(out.includes(SECTION));
   assert.ok(out.includes("Ya respondida por el post publicado /blog/hosting/"));
-  rmSync(ws.dir, { recursive: true });
 });
 
-test("AC6, SCblog-topic-dedup-10: a short list says how many remain and how many leave", () => {
-  const ws = workspace([
+test("AC6, SCblog-topic-dedup-10: a short list says how many remain and how many leave", (t) => {
+  const ws = workspace(t, [
     hosting,
     idea("otra", "¿Qué es un chatbot para una clínica?", "propuesta", 0.4),
     idea(
@@ -179,20 +180,47 @@ test("AC6, SCblog-topic-dedup-10: a short list says how many remain and how many
   const out = refresh(ws).stdout;
   assert.match(out, /Queda 1 propuesta;/);
   assert.match(out, /2 ideas de la cola salen de pendientes/);
-  rmSync(ws.dir, { recursive: true });
 });
 
-test("SCblog-topic-dedup-11: with no covered idea the report has no section", () => {
-  const ws = workspace([hosting]);
+const GOLDEN = [
+  "## Ideas para el blog (2026-12-14)",
+  "",
+  "| # | Pregunta | Pilar | Volumen | Página destino | Fuente |",
+  "| --- | --- | --- | --- | --- | --- |",
+  "| 1 | ¿Cómo elegir un hosting para mi web? (`a`) | Diseño web y tiendas online | 100 | /blog/ | paa (2026-11-09) |",
+  "| 2 | ¿Qué es un chatbot para una clínica? (`b`) | Inteligencia artificial | 100 | /blog/ | paa (2026-11-09) |",
+  "| 3 | ¿Qué es el SEO local en Sevilla? (`d`) | SEO local y GEO | 100 | /blog/ | paa (2026-11-09) |",
+  "| 4 | ¿Cómo automatizar facturas con Odoo? (`e`) | Software a medida y automatizaciones | 100 | /blog/ | paa (2026-11-09) |",
+  "",
+  "Nuevas esta semana: 0. Descartadas: 0.",
+  "",
+].join("\n");
+
+test("SCblog-topic-dedup-11: with no covered idea the report equals the output of the code before this change", (t) => {
+  // GOLDEN was captured from scripts/blog-ideas-refresh.mjs at the base commit
+  // for this exact queue and confirmed byte-identical with this implementation.
+  const ws = workspace(t, [
+    idea("a", "¿Cómo elegir un hosting para mi web?", "propuesta", 0.9),
+    {
+      ...idea("b", "¿Qué es un chatbot para una clínica?", "propuesta", 0.8),
+      pillar: "ia",
+    },
+    idea("c", "¿Cuánto cuesta una tienda online?", "propuesta", 0.7),
+    {
+      ...idea("d", "¿Qué es el SEO local en Sevilla?", "propuesta", 0.6),
+      pillar: "seo",
+    },
+    {
+      ...idea("e", "¿Cómo automatizar facturas con Odoo?", "propuesta", 0.5),
+      pillar: "servicios",
+    },
+  ]);
   const out = refresh(ws).stdout;
-  assert.ok(!out.includes(SECTION));
-  assert.ok(!out.includes("salen de pendientes"));
-  assert.equal(rows(out).length, 1);
-  rmSync(ws.dir, { recursive: true });
+  assert.equal(out, GOLDEN);
 });
 
-test("AC2, SCblog-topic-dedup-6: an uncovered idea stays among the proposals in the report", () => {
-  const ws = workspace([hosting]);
+test("AC2, SCblog-topic-dedup-6: an uncovered idea stays among the proposals in the report", (t) => {
+  const ws = workspace(t, [hosting]);
   writeFileSync(
     join(ws.posts, "otro.md"),
     "---\ntitle: Qué es el SEO local\ndraft: true\n---\n",
@@ -200,15 +228,14 @@ test("AC2, SCblog-topic-dedup-6: an uncovered idea stays among the proposals in 
   const out = refresh(ws).stdout;
   assert.ok(!out.includes(SECTION));
   assert.equal(rows(out).length, 1);
-  rmSync(ws.dir, { recursive: true });
 });
 
-test("AC3, SCblog-topic-dedup-7: refresh keeps approved and settled ideas out of the section", () => {
+test("AC3, SCblog-topic-dedup-7: refresh keeps approved and settled ideas out of the section", (t) => {
   const ideas = ["aprobada", "rechazada", "en curso", "publicada"].map(
     (status, i) =>
       idea(`h-${i}`, "¿Cómo elegir un hosting para mi web?", status),
   );
-  const ws = workspace(ideas);
+  const ws = workspace(t, ideas);
   writeDraft(ws);
   const out = refresh(ws).stdout;
   assert.ok(!out.includes(SECTION));
@@ -219,5 +246,4 @@ test("AC3, SCblog-topic-dedup-7: refresh keeps approved and settled ideas out of
     "publicada",
     "rechazada",
   ]);
-  rmSync(ws.dir, { recursive: true });
 });
