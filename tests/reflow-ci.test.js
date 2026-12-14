@@ -37,7 +37,7 @@ function prdParkedPaths() {
   return [...prd.slice(start, end).matchAll(/`(\/[^`]*)`/g)].map((m) => m[1]);
 }
 
-test("NRD-553 AC5 SCreflow-sweep-10 SCci-verify-9 parkedRoutes equals the PRD out-of-focus list and the inventory marks exactly those parked", () => {
+test("NRD-553 criterion 5 SCreflow-sweep-10 SCci-verify-9 parkedRoutes equals the PRD out-of-focus list and the inventory marks exactly those parked", () => {
   const prd = prdParkedPaths();
   assert.ok(prd.length > 0);
   assert.deepEqual(new Set(intents.parkedRoutes), new Set(prd));
@@ -52,7 +52,7 @@ test("NRD-553 AC5 SCreflow-sweep-10 SCci-verify-9 parkedRoutes equals the PRD ou
   for (const p of prd) assert.ok(!inventory.includes(p), `${p} literal`);
 });
 
-test("NRD-553 AC5 SCreflow-sweep-9 SCci-verify-9 --skip-parked parses, defaults to false, is documented and removes only parked pages", () => {
+test("NRD-553 criterion 5 SCreflow-sweep-9 SCci-verify-9 --skip-parked parses, defaults to false, is documented and removes only parked pages", () => {
   assert.equal(parseArgs(["--skip-parked"]).skipParked, true);
   assert.equal(parseArgs([]).skipParked, false);
   assert.match(helpText(), /--skip-parked/);
@@ -79,7 +79,7 @@ test("NRD-553 SCreflow-sweep-6 isOffender counts only rendered boxes past the ed
   assert.equal(isOffender({ width: 50, right: 337 }, "visible", 320), true);
 });
 
-test("NRD-553 AC1 AC2 SCreflow-sweep-11 SCci-verify-6 SCci-verify-7 overflowSummary names page, width and header control", () => {
+test("NRD-553 criteria 1 and 2 SCreflow-sweep-11 SCci-verify-6 SCci-verify-7 overflowSummary names page, width and header control", () => {
   const { rows } = summarize([
     {
       path: "/recursos/",
@@ -110,7 +110,7 @@ test("NRD-553 AC1 AC2 SCreflow-sweep-11 SCci-verify-6 SCci-verify-7 overflowSumm
   ]);
 });
 
-test("NRD-553 AC3 SCci-verify-8 SCreflow-sweep-2 fitting rows exit 0 with an empty summary", () => {
+test("NRD-553 criterion 3 SCci-verify-8 SCreflow-sweep-2 fitting rows exit 0 with an empty summary", () => {
   const { rows, exitCode } = summarize([
     {
       path: "/",
@@ -148,7 +148,7 @@ test("NRD-553 SCreflow-sweep-8 chromeArgs adds --no-sandbox only when CI is true
   assert.deepEqual(chromeArgs("/p", { CI: "false" }), base);
 });
 
-test("NRD-553 AC8 SCreflow-sweep-7 SCreflow-sweep-13 SCci-verify-12 startupFailure reports the exit code and the last stderr line", () => {
+test("NRD-553 criterion 8 SCreflow-sweep-7 SCreflow-sweep-13 SCci-verify-12 startupFailure reports the exit code and the last stderr line", () => {
   assert.equal(
     startupFailure({
       code: 1,
@@ -199,7 +199,7 @@ function sweepWith(chrome, dir, extra = []) {
   return { ...r, ms: Date.now() - t };
 }
 
-test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 a Chrome that exits at start-up or is missing exits 2 with its reason", () => {
+test("NRD-553 criterion 8 SCreflow-sweep-7 SCci-verify-12 a Chrome that exits at start-up or is missing exits 2 with its reason", () => {
   const dir = fakeBuild();
   try {
     const fake = path.join(dir, "fake-chrome.sh");
@@ -227,7 +227,7 @@ test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 a Chrome that exits at start-u
   }
 });
 
-test("NRD-553 AC6 SCci-verify-10 check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
+test("NRD-553 criterion 6 SCci-verify-10 check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
   const pkg = JSON.parse(read("package.json"));
   const script = pkg.scripts["check:reflow:dist"];
   assert.match(script, /^node scripts\/reflow-sweep\.mjs /);
@@ -244,7 +244,7 @@ test("NRD-553 AC6 SCci-verify-10 check:reflow:dist measures the 200 % visitor si
   assert.equal((plan.standardPx * Number(root[1])) / 100, 34);
 });
 
-test("NRD-553 AC1 AC2 AC5 SCreflow-sweep-9 SCreflow-sweep-6 SCreflow-sweep-11 the sweep script wires the parked skip, visible offenders, chromeArgs and the stderr summary", () => {
+test("NRD-553 criteria 1, 2 and 5 SCreflow-sweep-9 SCreflow-sweep-6 SCreflow-sweep-11 the sweep script wires the parked skip, visible offenders, chromeArgs and the stderr summary", () => {
   const src = read("scripts/reflow-sweep.mjs");
   assert.match(
     src,
