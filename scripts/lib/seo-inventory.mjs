@@ -124,20 +124,18 @@ export function countInboundLinks(pages) {
 }
 
 const LEGAL_ROUTES = ["/aviso-legal/", "/privacidad/", "/cookies/"];
-const PARKED_EXTRA = ["/seo-para-clinicas-capilares-sevilla/"];
 
-/** @param {{ keywordOwners, intentMatrix, nicheRoutes, serviceRoutes }} intents */
+/** @param {{ keywordOwners, intentMatrix, parkedRoutes, serviceRoutes }} intents */
 export function classifyPath(path, intents) {
   const {
     keywordOwners = [],
     intentMatrix = [],
-    nicheRoutes = [],
+    parkedRoutes = [],
     serviceRoutes = [],
   } = intents;
 
   let status = "support";
-  if (nicheRoutes.includes(path) || PARKED_EXTRA.includes(path))
-    status = "parked";
+  if (parkedRoutes.includes(path)) status = "parked";
   else if (LEGAL_ROUTES.includes(path)) status = "legal";
   else if (path === "/" || serviceRoutes.includes(path)) status = "in-focus";
 
