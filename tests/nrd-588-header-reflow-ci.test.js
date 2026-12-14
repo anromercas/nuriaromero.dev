@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+} from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -11,6 +17,7 @@ import {
   summarize,
   overflowSummary,
 } from "../scripts/lib/reflow-sweep.mjs";
+import { looseIdFindings } from "./helpers/reflow-name-guard.js";
 
 const read = (rel) =>
   readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
@@ -163,4 +170,70 @@ test("NRD-588 SCci-verify-7 no browser dependency, one package script calls the 
     read(".github/workflows/ci.yml"),
     /apt-get|setup-chrome|setup-chromium|browser-actions|\bnpx\b/,
   );
+});
+
+// A bar width measured by hand, written so this file does not carry it either.
+const RETIRED_WIDTH = /4[35]\.07/;
+const HEADER_TEST_FILES = [
+  "tests/header-text-zoom.test.js",
+  "tests/header-zoom-gap.test.js",
+];
+
+test("NRD-588 AC1 AC3 the header tests and the header carry no bar width measured by hand", () => {
+  for (const file of [...HEADER_TEST_FILES, "src/components/Header.astro"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, RETIRED_WIDTH, file);
+    assert.doesNotMatch(source, /NEED[_]/, file);
+  }
+});
+
+// The delta spec of this change, open or already archived.
+function deltaSpec() {
+  const found = ["openspec/changes", "openspec/changes/archive"].flatMap(
+    (dir) =>
+      readdirSync(new URL(`../${dir}`, import.meta.url))
+        .filter((name) =>
+          name.endsWith("nuriaromero-588-retire-header-fixtures"),
+        )
+        .map((name) => `${dir}/${name}/specs/ci-verify/spec.md`),
+  );
+  assert.equal(found.length, 1, "one change folder");
+  return read(found[0]);
+}
+
+test("NRD-588 AC4 SCci-verify-8 the spec and the header comment describe the logo or menu button at 200 % and cite no retired measure", () => {
+  const scenarios = deltaSpec()
+    .split(/^## REMOVED Requirements$/m)[0]
+    .split(/^#### Scenario: /m)
+    .slice(1);
+  assert.ok(
+    scenarios.every((s) => !(s.includes("«Reservar»") && s.includes("1024"))),
+    "no scenario about «Reservar» at 1024 px",
+  );
+  assert.equal(
+    scenarios.filter(
+      (s) =>
+        s.includes("the logo or the menu button") &&
+        s.includes("text at 200 %"),
+    ).length,
+    1,
+  );
+  const header = read("src/components/Header.astro");
+  const style = header.slice(header.indexOf("<style>"));
+  assert.doesNotMatch(style, RETIRED_WIDTH);
+  assert.match(style, /check:reflow:dist/);
+});
+
+test("NRD-588 AC6 the header and shared reflow tests carry no criterion id another story would lose to this one", () => {
+  for (const file of [...HEADER_TEST_FILES, "tests/reflow-ci.test.js"]) {
+    const source = read(file);
+    assert.deepEqual(
+      looseIdFindings(file, source)
+        .filter(({ id }) => !id.startsWith("SC"))
+        .map(({ line, id }) => `${line} ${id}`),
+      [],
+      file,
+    );
+    assert.doesNotMatch(source, /NRD-588/, file);
+  }
 });

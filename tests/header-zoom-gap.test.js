@@ -39,7 +39,7 @@ const thresholds = async () => {
   };
 };
 
-test("SCsite-header-6 AC1 the two viewport bands meet at 1024px with no gap, so 1023.5px shows the desktop menu", async () => {
+test("SCsite-header-6 NRD-555 criterion 1 the two viewport bands meet at 1024px with no gap, so 1023.5px shows the desktop menu", async () => {
   const header = await read("src/components/Header.astro");
   const style = await styleOf();
   assert.match(style, TABLET);
@@ -56,7 +56,7 @@ test("SCsite-header-6 AC1 the two viewport bands meet at 1024px with no gap, so 
   );
 });
 
-test("SCsite-header-7 AC2 a 768px window with a 20px classic scrollbar keeps the desktop menu at 100 % text", async () => {
+test("SCsite-header-7 NRD-555 criterion 2 a 768px window with a 20px classic scrollbar keeps the desktop menu at 100 % text", async () => {
   const { tablet } = await thresholds();
   const header = await read("src/components/Header.astro");
   const layout = await read("src/layouts/Layout.astro");
@@ -73,16 +73,7 @@ test("SCsite-header-7 AC2 a 768px window with a 20px classic scrollbar keeps the
   );
 });
 
-test("SCsite-header-8 AC3 each threshold covers the whole bar, so a shown bar never uses its own padding", async () => {
-  const { tablet, desktop } = await thresholds();
-  // Measured 2026-12-13 on the develop build (see header-text-zoom.test.js).
-  const NEED_BELOW_1024 = 43.07;
-  const NEED_FROM_1024 = 45.07;
-  assert.ok(tablet >= NEED_BELOW_1024);
-  assert.ok(desktop >= NEED_FROM_1024);
-});
-
-test("SCsite-header-8 AC4 the header keeps px-3 at 375px and lg:px-3 from 1024px", async () => {
+test("SCsite-header-8 NRD-555 criterion 4 the header keeps px-3 at 375px and lg:px-3 from 1024px", async () => {
   const header = await read("src/components/Header.astro");
   const cls = header.match(/<header class="([^"]*)"/)[1].split(/\s+/);
   assert.ok(cls.includes("px-3"));
