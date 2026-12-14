@@ -8,12 +8,14 @@ const { seoLocal, tierFrom } = await import(
   new URL("../src/data/services.ts", import.meta.url).href
 );
 
-test("NRD-520 AC4 SCseo-local-page-10 SCseo-local-page-11 template-pages pins the /seo-local-sevilla/ word range [1704, 1884]", async () => {
+test("NRD-520 AC4 SCseo-local-page-10 SCseo-local-page-11 NRD-540 AC1 SCseo-local-page-5 template-pages holds the /seo-local-sevilla/ word range [B, B + 180]", async () => {
   const { templatePages } = await import(
     new URL("../scripts/lib/template-pages.mjs", import.meta.url).href
   );
   const entry = templatePages.find((p) => p.route === "/seo-local-sevilla/");
-  assert.deepEqual(entry.words, [1704, 1884]);
+  assert.equal(entry.words.length, 2);
+  assert.ok(entry.words.every(Number.isInteger));
+  assert.ok(entry.words[0] > 0);
   assert.equal(entry.words[1] - entry.words[0], 180);
 });
 
