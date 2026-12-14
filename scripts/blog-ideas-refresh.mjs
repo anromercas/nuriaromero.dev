@@ -80,6 +80,7 @@ for (const file of files) {
 
 let result;
 let seedRows = [];
+const rejectedRows = [];
 try {
   const queue = await readIdeaQueue(queuePath);
   const pool = shortlistTopics(datasets, { limit: Infinity }).candidates;
@@ -100,7 +101,9 @@ try {
       } catch (error) {
         throw new Error(`${file}: ${error.message}`);
       }
-      seeds.push(...parseSeedFile(json, references, file));
+      const parsed = parseSeedFile(json, references, file);
+      seeds.push(...parsed.seeds);
+      rejectedRows.push(...parsed.rejected);
     }
   }
   const { measured, pending, excluded } = matchSeeds(seeds, datasets);
@@ -191,12 +194,20 @@ if (picked.length === 0) {
 }
 if (seedFiles.length > 0) {
   lines.push("", "### Semillas de blogs de referencia", "");
-  if (seedRows.length === 0) lines.push("Ninguna");
+  if (seedRows.length === 0 && rejectedRows.length === 0) lines.push("Ninguna");
   else {
     lines.push("| Título | URL | Estado |", "| --- | --- | --- |");
     for (const { seed, status } of seedRows)
       lines.push(
         `| ${[cell(seed.title), cell(seed.url), cell(status)].join(" | ")} |`,
+      );
+    for (const { title, url, reason } of rejectedRows)
+      lines.push(
+        `| ${[
+          cell(title ?? ""),
+          cell(url ?? "sin dirección"),
+          cell(`descartada: ${reason}`),
+        ].join(" | ")} |`,
       );
   }
 }

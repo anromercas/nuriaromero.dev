@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { normaliseKeywordData } from "../scripts/lib/keyword-data.mjs";
 import {
   DEFAULT_REFERENCES_PATH,
@@ -8,6 +9,7 @@ import {
   readReferences,
   parseSeedFile,
   matchSeeds,
+  sameSite,
 } from "../scripts/lib/reference-seeds.mjs";
 
 const dir = new URL("./fixtures/blog-pipeline/references/", import.meta.url);
@@ -49,13 +51,14 @@ test("parseReferences rejects bad blogs naming the index and field", () => {
   assert.throws(() => parseReferences({ version: 2, blogs: [] }), /version/);
 });
 
-test("a valid seed file carries its url and date", () => {
-  const seeds = parseSeedFile(
+test("a valid seed file carries its url and date (NRD-565 AC1, SCblog-idea-queue-1)", () => {
+  const { seeds, rejected } = parseSeedFile(
     load("seeds-ok.json"),
     references(),
     "seeds-ok.json",
   );
   assert.equal(seeds.length, 1);
+  assert.deepEqual(rejected, []);
   assert.equal(
     seeds[0].url,
     "https://danillamazares.com/blog/seo-restaurantes/",
@@ -65,25 +68,44 @@ test("a valid seed file carries its url and date", () => {
   assert.equal(seeds[0].keyword, "seo para restaurantes en sevilla");
 });
 
-test("a foreign URL or an extra field fails naming file and entry", () => {
-  assert.throws(
-    () =>
-      parseSeedFile(
-        load("seeds-foreign-url.json"),
-        references(),
-        "seeds-foreign-url.json",
-      ),
-    /seeds-foreign-url\.json: post 1: /,
+test("sameSite accepts any path on the blog's host, www ignored (NRD-565 AC1, SCblog-idea-queue-3)", () => {
+  const blog = "https://danillamazares.com/blog/";
+  assert.equal(
+    sameSite("https://danillamazares.com/como-hacer-seo-local/", blog),
+    true,
   );
-  assert.throws(
-    () =>
-      parseSeedFile(
-        load("seeds-extra-field.json"),
-        references(),
-        "seeds-extra-field.json",
-      ),
-    /seeds-extra-field\.json: post 0: .*excerpt/,
+  assert.equal(sameSite("https://www.danillamazares.com/x/", blog), true);
+  assert.equal(sameSite("http://danillamazares.com/x/", blog), false);
+  assert.equal(sameSite("https://otro.example/blog/b/", blog), false);
+  assert.equal(sameSite("not a url", blog), false);
+});
+
+test("a foreign URL is rejected with its index and URL, the rest enter (NRD-565 AC2, SCblog-idea-queue-2)", () => {
+  const { seeds, rejected } = parseSeedFile(
+    load("seeds-foreign-url.json"),
+    references(),
+    "seeds-foreign-url.json",
   );
+  assert.equal(seeds.length, 1);
+  assert.equal(rejected.length, 1);
+  assert.equal(rejected[0].index, 1);
+  assert.equal(rejected[0].url, "https://otro.example/blog/b/");
+  assert.match(rejected[0].reason, /otro sitio/);
+});
+
+test("an extra field is rejected naming it and never copying its text (NRD-565 AC2, SCblog-idea-queue-2)", () => {
+  const { seeds, rejected } = parseSeedFile(
+    load("seeds-extra-field.json"),
+    references(),
+    "seeds-extra-field.json",
+  );
+  assert.equal(seeds.length, 0);
+  assert.equal(rejected.length, 1);
+  assert.match(rejected[0].reason, /excerpt/);
+  assert.doesNotMatch(JSON.stringify(rejected), /texto copiado/);
+});
+
+test("file-level problems still throw naming the file (NRD-565 AC2, SCblog-idea-queue-6)", () => {
   assert.throws(
     () =>
       parseSeedFile(
@@ -93,6 +115,30 @@ test("a foreign URL or an extra field fails naming file and entry", () => {
       ),
     /s\.json: blog/,
   );
+  assert.throws(
+    () =>
+      parseSeedFile(
+        { ...load("seeds-ok.json"), version: 2 },
+        references(),
+        "s.json",
+      ),
+    /s\.json: version/,
+  );
+});
+
+test("reference-seeds.mjs imports only node: and relative modules and never fetches (NRD-565 AC4, SCblog-idea-queue-7)", () => {
+  const source = readFileSync(
+    fileURLToPath(
+      new URL("../scripts/lib/reference-seeds.mjs", import.meta.url),
+    ),
+    "utf8",
+  );
+  const specifiers = [...source.matchAll(/^import .*? from "([^"]+)";/gms)].map(
+    (m) => m[1],
+  );
+  assert.ok(specifiers.length > 0);
+  for (const spec of specifiers) assert.match(spec, /^(node:|\.\.?\/)/, spec);
+  assert.doesNotMatch(source, /fetch\(/);
 });
 
 test("matchSeeds: measured seed carries its reference", () => {
