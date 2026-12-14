@@ -1,8 +1,11 @@
 // Name guard for the shared reflow-sweep test files.
-// Same id shape as the story-trace report: case sensitive, anywhere in the
-// text, not glued to a letter or digit before "AC" and not followed by a digit.
-// The patterns below are written without a digit after the two letters so this
-// file does not trip its own guard.
+// Same id shapes as the story-trace report: case sensitive, anywhere in the
+// text (titles, comments and messages), not glued to a letter or digit before
+// the id and not followed by a digit. Two shapes are rejected: a criterion id
+// (two capital letters "AC" and a number) and a scenario id (two capital
+// letters "SC", an optional capability name and a number).
+// This file is itself guarded, so no comment or message here may carry a full
+// id: the patterns below are written without a digit after the letters.
 
 export const SHARED_SWEEP_TEST_FILES = [
   "tests/reflow-sweep.test.js",
@@ -21,7 +24,8 @@ export const WORDED_CRITERIA = [
   "NRD-487 criterion 1",
 ];
 
-const LOOSE_ID = /(?<![A-Za-z0-9])AC\d+(?![0-9])/g;
+const LOOSE_ID =
+  /(?<![A-Za-z0-9])(?:AC|SC(?:[A-Za-z0-9][A-Za-z0-9-]*-)?)\d+(?![0-9])/g;
 const TEST_START = /^test\((["'`])(.*)\1\s*,/;
 const TEST_END = /^\}\);/;
 

@@ -14,7 +14,7 @@ const sources = Object.fromEntries(
   ]),
 );
 
-test("NRD-562 criteria 1 and 2 reflow-sweep test files name other stories and criteria in words, with no loose AC id", () => {
+test("NRD-562 criteria 1 and 2 reflow-sweep test files name other stories, criteria and scenarios in words, with no loose AC or scenario id", () => {
   const findings = Object.entries(sources).flatMap(([file, source]) =>
     looseIdFindings(file, source),
   );

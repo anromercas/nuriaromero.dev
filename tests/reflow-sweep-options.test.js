@@ -29,14 +29,14 @@ const ctl = (over) => ({
   ...over,
 });
 
-test("NRD-554 criterion 1 SCreflow-sweep-18 SCreflow-sweep-19 --help and -h set help, also next to an unknown flag", () => {
+test("NRD-554 criterion 1 reflow-sweep scenario «Help without a build or Chrome» and reflow-sweep scenario «Usage error and help share one source» --help and -h set help, also next to an unknown flag", () => {
   assert.equal(parseArgs(["--help"]).help, true);
   assert.equal(parseArgs(["-h"]).help, true);
   assert.equal(parseArgs(["--nope", "--help"]).help, true);
   assert.equal(parseArgs([]).help, false);
 });
 
-test("NRD-554 criterion 1 SCreflow-sweep-18 SCreflow-sweep-19 helpText and usageLine name every option of the table", () => {
+test("NRD-554 criterion 1 reflow-sweep scenario «Help without a build or Chrome» and reflow-sweep scenario «Usage error and help share one source» helpText and usageLine name every option of the table", () => {
   const lines = helpText().split("\n");
   assert.equal(lines[0], usageLine());
   assert.match(usageLine(), /^Usage: node scripts\/reflow-sweep\.mjs /);
@@ -64,12 +64,12 @@ test("NRD-554 criterion 1 SCreflow-sweep-18 SCreflow-sweep-19 helpText and usage
     );
 });
 
-test("NRD-554 criterion 7 SCreflow-sweep-8 parseArgs reads --text 125|150|175|200", () => {
+test("NRD-554 criterion 7 reflow-sweep scenario «Root method matches a visitor's browser text size» parseArgs reads --text 125|150|175|200", () => {
   for (const t of [125, 150, 175, 200])
     assert.equal(parseArgs(["--text", String(t)]).text, t);
 });
 
-test("NRD-554 criterion 7 SCreflow-sweep-8 SCreflow-sweep-9 fontPlan scales the root by 1.25, 1.5 and 1.75 and the browser size by 16 px", () => {
+test("NRD-554 criterion 7 reflow-sweep scenario «Root method matches a visitor's browser text size» and reflow-sweep scenario «Browser method at an intermediate size» fontPlan scales the root by 1.25, 1.5 and 1.75 and the browser size by 16 px", () => {
   assert.deepEqual(fontPlan({ font: "root", text: 125 }), {
     kind: "root-scaled",
     factor: 1.25,
@@ -94,7 +94,7 @@ test("NRD-554 criterion 7 SCreflow-sweep-8 SCreflow-sweep-9 fontPlan scales the 
     });
 });
 
-test("NRD-554 criterion 7 SCreflow-sweep-8 SCreflow-sweep-9 rootFontStatement multiplies the computed root of the page", () => {
+test("NRD-554 criterion 7 reflow-sweep scenario «Root method matches a visitor's browser text size» and reflow-sweep scenario «Browser method at an intermediate size» rootFontStatement multiplies the computed root of the page", () => {
   for (const [t, px] of [
     [125, "21.25px"],
     [150, "25.5px"],
@@ -113,7 +113,7 @@ test("NRD-554 criterion 7 SCreflow-sweep-8 SCreflow-sweep-9 rootFontStatement mu
   assert.equal(rootFontStatement(fontPlan({ font: "browser", text: 150 })), "");
 });
 
-test("NRD-554 criterion 4 SCreflow-sweep-11 default text is 200 and keeps the legacy 200% statement", () => {
+test("NRD-554 criterion 4 reflow-sweep scenario «Default size keeps today's method» default text is 200 and keeps the legacy 200% statement", () => {
   assert.equal(parseArgs([]).text, 200);
   assert.equal(parseArgs([]).pill, false);
   const plan = fontPlan({ font: "root", text: 200 });
@@ -124,13 +124,13 @@ test("NRD-554 criterion 4 SCreflow-sweep-11 default text is 200 and keeps the le
   );
 });
 
-test("NRD-554 criterion 4 SCreflow-sweep-12 --text outside 125/150/175/200 or without value is a UsageError", () => {
+test("NRD-554 criterion 4 reflow-sweep scenario «Unsupported text size» --text outside 125/150/175/200 or without value is a UsageError", () => {
   assert.throws(() => parseArgs(["--text", "120"]), UsageError);
   assert.throws(() => parseArgs(["--text", "abc"]), UsageError);
   assert.throws(() => parseArgs(["--text"]), UsageError);
 });
 
-test("NRD-554 criterion 3 SCreflow-sweep-13 SCreflow-sweep-22 pillOffenders names a control past the pill, the row overflows and the pill line prints last", () => {
+test("NRD-554 criterion 3 reflow-sweep scenario «A control outside the pill but inside the window» and reflow-sweep scenario «Printed pill offender line» pillOffenders names a control past the pill, the row overflows and the pill line prints last", () => {
   const off = pillOffenders(pill, [
     ctl({
       selector: "a.header-bar-cta",
@@ -161,14 +161,14 @@ test("NRD-554 criterion 3 SCreflow-sweep-13 SCreflow-sweep-22 pillOffenders name
   );
 });
 
-test("NRD-554 criterion 5 SCreflow-sweep-14 pillOffenders ignores controls of the opened Servicios panel", () => {
+test("NRD-554 criterion 5 reflow-sweep scenario «The opened «Servicios» panel below the pill is not an offender» pillOffenders ignores controls of the opened Servicios panel", () => {
   assert.deepEqual(
     pillOffenders(pill, [ctl({ top: 300, bottom: 340, inDropdown: true })]),
     [],
   );
 });
 
-test("NRD-554 criterion 6 SCreflow-sweep-15 pillOffenders checks the logo and menu button of the narrow pill", () => {
+test("NRD-554 criterion 6 reflow-sweep scenario «Narrow widths check the controls the pill renders» pillOffenders checks the logo and menu button of the narrow pill", () => {
   const narrow = { left: 8, right: 312, top: 8, bottom: 64 };
   const logo = ctl({
     selector: "img",
@@ -192,7 +192,7 @@ test("NRD-554 criterion 6 SCreflow-sweep-15 pillOffenders checks the logo and me
   ]);
 });
 
-test("NRD-554 criterion 4 SCreflow-sweep-16 rows without pillOffenders keep their keys and printed lines", () => {
+test("NRD-554 criterion 4 reflow-sweep scenario «Header sweep without `--pill` is unchanged» rows without pillOffenders keep their keys and printed lines", () => {
   const row = {
     path: "/",
     width: 320,
@@ -208,7 +208,7 @@ test("NRD-554 criterion 4 SCreflow-sweep-16 rows without pillOffenders keep thei
   assert.equal(formatTable(rows).split("\n").length, 1);
 });
 
-test("NRD-554 criterion 4 SCreflow-sweep-17 --pill needs --header", () => {
+test("NRD-554 criterion 4 reflow-sweep scenario «`--pill` needs `--header`» --pill needs --header", () => {
   assert.throws(() => parseArgs(["--pill"]), UsageError);
   const a = parseArgs(["--header", "--pill"]);
   assert.equal(a.pill, true);
@@ -230,7 +230,7 @@ const run = async (args) => {
   }
 };
 
-test("NRD-554 criterion 1 SCreflow-sweep-18 --help and -h print helpText with exit 0, no build and no Chrome", async () => {
+test("NRD-554 criterion 1 reflow-sweep scenario «Help without a build or Chrome» --help and -h print helpText with exit 0, no build and no Chrome", async () => {
   for (const flag of ["--help", "-h"]) {
     const r = await run([flag]);
     assert.equal(r.status, 0);
@@ -239,14 +239,14 @@ test("NRD-554 criterion 1 SCreflow-sweep-18 --help and -h print helpText with ex
   }
 });
 
-test("NRD-554 criterion 1 SCreflow-sweep-19 an unknown flag exits 2 with usageLine and the script has no Usage literal", async () => {
+test("NRD-554 criterion 1 reflow-sweep scenario «Usage error and help share one source» an unknown flag exits 2 with usageLine and the script has no Usage literal", async () => {
   const r = await run(["--nope"]);
   assert.equal(r.status, 2);
   assert.ok(r.stderr.includes(usageLine()));
   assert.doesNotMatch(await readFile(script, "utf8"), /Usage:/);
 });
 
-test("NRD-554 criteria 2 and 4 SCreflow-sweep-10 SCreflow-sweep-4 the sweep script builds its measure from fontPlan and runs the pill measure only with --pill", async () => {
+test("NRD-554 criteria 2 and 4 reflow-sweep scenario «Header sweep at an intermediate size» and reflow-sweep scenario «Nothing new to install» the sweep script builds its measure from fontPlan and runs the pill measure only with --pill", async () => {
   const src = await readFile(script, "utf8");
   assert.match(
     src,
@@ -261,7 +261,7 @@ test("NRD-554 criteria 2 and 4 SCreflow-sweep-10 SCreflow-sweep-4 the sweep scri
     assert.match(m[1], /^(node:|\.{1,2}\/)/);
 });
 
-test("NRD-554 criterion 3 SCreflow-sweep-22 the pill line prints after the viewport and header offender lines", () => {
+test("NRD-554 criterion 3 reflow-sweep scenario «Printed pill offender line» the pill line prints after the viewport and header offender lines", () => {
   const row = {
     path: "/",
     width: 1280,
@@ -278,7 +278,7 @@ test("NRD-554 criterion 3 SCreflow-sweep-22 the pill line prints after the viewp
   assert.equal(out[3], '    pill a.p "P"  left=2 right=600');
 });
 
-test("NRD-554 criterion 3 SCreflow-sweep-20 pillOffenders rounds fractional edges but tests the unrounded ones", () => {
+test("NRD-554 criterion 3 reflow-sweep scenario «Pill offender edges are whole pixels» pillOffenders rounds fractional edges but tests the unrounded ones", () => {
   const off = pillOffenders(pill, [
     ctl({ left: 400.4, right: 500.6 }),
     ctl({ selector: "a.in", left: 120.4, right: 499.9 }),
@@ -288,7 +288,7 @@ test("NRD-554 criterion 3 SCreflow-sweep-20 pillOffenders rounds fractional edge
   ]);
 });
 
-test("NRD-554 criterion 3 SCreflow-sweep-21 pillOffenders tolerates 0.5 px past a pill edge and flags 1 px", () => {
+test("NRD-554 criterion 3 reflow-sweep scenario «Half a pixel of sub-pixel rounding is tolerated» pillOffenders tolerates 0.5 px past a pill edge and flags 1 px", () => {
   assert.deepEqual(pillOffenders(pill, [ctl({ right: 500.5 })]), []);
   assert.deepEqual(pillOffenders(pill, [ctl({ left: 99.5 })]), []);
   assert.deepEqual(pillOffenders(pill, [ctl({ top: 9.5 })]), []);
@@ -299,7 +299,7 @@ test("NRD-554 criterion 3 SCreflow-sweep-21 pillOffenders tolerates 0.5 px past 
   assert.equal(pillOffenders(pill, [ctl({ bottom: 71 })]).length, 1);
 });
 
-test("NRD-554 criterion 3 SCreflow-sweep-23 the pill measure labels controls with the same label rule as HEADER_MEASURE", async () => {
+test("NRD-554 criterion 3 reflow-sweep scenario «Pill offender label» the pill measure labels controls with the same label rule as HEADER_MEASURE", async () => {
   const src = await readFile(script, "utf8");
   const rule = (name) => {
     const body = src.slice(src.indexOf(`const ${name} = `));
@@ -308,7 +308,7 @@ test("NRD-554 criterion 3 SCreflow-sweep-23 the pill measure labels controls wit
   assert.equal(rule("PILL_MEASURE"), rule("HEADER_MEASURE"));
 });
 
-test("NRD-589 SCreflow-sweep-24 the pill measure scopes its controls to the site header, HEADER_MEASURE keeps its selector", async () => {
+test("NRD-589 reflow-sweep scenario «A header inside the page content is not judged against the pill» the pill measure scopes its controls to the site header, HEADER_MEASURE keeps its selector", async () => {
   const src = await readFile(script, "utf8");
   const block = (name) => {
     const rest = src.slice(src.indexOf(`const ${name} = `));
