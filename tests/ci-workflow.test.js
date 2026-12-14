@@ -38,6 +38,7 @@ test("verify steps run in the required order", async () => {
     "pnpm build",
     "node --test tests/*.test.js",
     "pnpm check:seo:dist",
+    "pnpm check:reflow:dist",
   ];
   const positions = markers.map((marker) => {
     const index = yml.indexOf(marker);
@@ -202,4 +203,34 @@ test("guard comment does not overclaim protection (NRD-370)", async () => {
   assert.match(yml, /can still edit this workflow/);
   assert.match(yml, /CODEOWNERS/);
   assert.doesNotMatch(yml, /cannot rewrite the guard that judges it/);
+});
+
+test("NRD-553 SCci-verify-5 SCci-verify-11 AC7 runs the reflow check once, after the SEO checks, with its own 5 minute timeout", async () => {
+  const yml = await readSource(workflowPath);
+  const runs = yml.match(/^\s+run: pnpm check:reflow:dist$/gm) ?? [];
+  assert.equal(
+    runs.length,
+    1,
+    "expected exactly one `run: pnpm check:reflow:dist` step",
+  );
+  assert.ok(
+    yml.indexOf("run: pnpm check:reflow:dist") >
+      yml.indexOf("run: pnpm check:seo:dist"),
+    "the reflow check must run after the SEO checks",
+  );
+  const step = yml.match(
+    /- name: Reflow at 200 % text\n((?: {8,}.*\n?)+)/,
+  )?.[1];
+  assert.ok(step, "missing `Reflow at 200 % text` step");
+  assert.match(step, /^\s+timeout-minutes: 5$/m);
+  assert.match(step, /^\s+run: pnpm check:reflow:dist$/m);
+  assert.match(yml, /^\s{4}timeout-minutes: 15$/m, "job keeps 15 minutes");
+});
+
+test("NRD-553 AC4 SCci-verify-13 installs no browser in CI: no apt-get, setup-chrome, browser-actions or npx", async () => {
+  const yml = await readSource(workflowPath);
+  assert.doesNotMatch(yml, /apt-get/);
+  assert.doesNotMatch(yml, /setup-chrome|browser-actions/);
+  assert.doesNotMatch(yml, /\bnpx\b/);
+  assert.match(yml, /^\s+runs-on: ubuntu-latest$/m);
 });
