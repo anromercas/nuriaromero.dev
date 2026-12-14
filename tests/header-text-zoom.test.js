@@ -23,7 +23,7 @@ function block(source, open) {
 }
 
 const BANDS = {
-  tablet: /@media \(min-width: 768px\) and \(max-width: 1023\.98px\)\s*\{/,
+  tablet: /@media \(width >= 768px\) and \(width < 1024px\)\s*\{/,
   desktop: /@media \(min-width: 1024px\)\s*\{/,
 };
 
@@ -48,7 +48,7 @@ const condition = async () => {
   return { style, tablet, desktop, inner: tablet.inner };
 };
 
-test("SCsite-header-4 AC4 the header is a named inline-size container and the switch sits in two nested container queries, 42.5rem from 768px and 46rem from 1024px", async () => {
+test("SCsite-header-4 AC4 the header is a named inline-size container and the switch sits in two nested container queries, 43.1rem from 768px (width < 1024px) and 46rem from 1024px", async () => {
   const header = await read("src/components/Header.astro");
   assert.match(header, /<header class="site-header /);
   const { style, tablet, desktop } = await condition();
@@ -56,7 +56,7 @@ test("SCsite-header-4 AC4 the header is a named inline-size container and the sw
     style,
     /\.site-header\s*\{[^}]*container:\s*site-header\s*\/\s*inline-size/,
   );
-  assert.equal(tablet.threshold, 42.5);
+  assert.equal(tablet.threshold, 43.1);
   assert.equal(desktop.threshold, 46);
   assert.equal(
     (style.match(/@container site-header/g) ?? []).length,
@@ -114,10 +114,16 @@ test("SCsite-header-2 AC3 the 768px band keeps the desktop menu in a classic-scr
   );
   assert.equal(rootPercent, 106.25);
   const rootPx = (16 * rootPercent) / 100;
-  // 768 - 17 (scrollbar) - 25.5 (header padding at 17px root) = 725.5 px.
+  const header = await read("src/components/Header.astro");
+  const md = Number(
+    header.match(/<header class="[^"]*\bmd:px-(\d+(?:\.\d+)?)\b/)?.[1],
+  );
+  const padding = 2 * md * 0.25 * rootPx;
+  assert.equal(padding, 8.5);
+  // 768 - 17 (scrollbar) - 8.5 (tablet header padding at 17px root) = 742.5px.
   assert.ok(
-    tablet.threshold * rootPx <= 768 - 17 - 25.5,
-    `${tablet.threshold}rem fits 725.5px`,
+    tablet.threshold * rootPx <= 768 - 17 - padding,
+    `${tablet.threshold}rem fits 742.5px`,
   );
 });
 
@@ -128,8 +134,7 @@ test("SCsite-header-3 AC1 AC2 each threshold covers the bar width measured in it
   // fixed width in root rem, below 1024px and from 1024px (lg:px-3.5 links).
   const NEED_BELOW_1024 = 43.07;
   const NEED_FROM_1024 = 45.07;
-  const NAV_END_PADDING = 0.75;
-  assert.ok(tablet.threshold >= NEED_BELOW_1024 - NAV_END_PADDING);
+  assert.ok(tablet.threshold >= NEED_BELOW_1024);
   assert.ok(desktop.threshold >= NEED_FROM_1024);
 });
 
