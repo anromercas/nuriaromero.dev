@@ -1,0 +1,123 @@
+## MODIFIED Requirements
+
+### Requirement: QA measures page width against viewport width with text at 200 %
+
+`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % unless `--text` gives another size (`html { font-size: 200% }` at the default size unless `--font` says otherwise) and report, for each page at 320, 375 and 768 px by default, the page width (`scrollWidth`) against the viewport width and up to five elements that pass the viewport. It SHALL use only Node built-ins and the installed Chrome, add no dependency, and SHALL NOT run in CI.
+
+#### Scenario: Sweep of a build
+
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs` after `pnpm build`
+- **THEN** it prints one row per public page and width, at 320, 375 and 768 px unless `--widths` or `--header` is given, with the path, the width, the page width and the viewport width, marks every row whose page width exceeds the viewport width, and lists its overflowing elements
+
+#### Scenario: Exit code reflects the result
+
+- **WHEN** the sweep finishes
+- **THEN** it exits 0 when every page fits, 1 when at least one page at one width is wider than the viewport, and 2 on a usage error, a missing build directory or a Chrome it cannot start, with a one-line reason on stderr
+
+#### Scenario: Pages come from the build's sitemap plus the 404
+
+- **WHEN** the sweep lists the pages of a build directory whose sitemap names `/`, `/contacto/` and `/blog/x/`
+- **THEN** the list is `/`, `/contacto/`, `/blog/x/` and `/404.html`, and paths outside the sitemap (such as `/informes/...`) are not swept
+
+#### Scenario: Nothing new to install
+
+- **WHEN** the sweep source is read
+- **THEN** every import is a `node:` built-in, `package.json` dependencies are unchanged, and the CI workflow does not call the sweep
+
+#### Scenario: Machine-readable output
+
+- **WHEN** QA runs the sweep with `--json`
+- **THEN** it prints one JSON array of `{ path, width, pageWidth, viewportWidth, overflow, offenders }` objects and the same exit code
+
+### Requirement: QA checks header controls against the viewport with `--header`
+
+With `--header` the sweep SHALL also measure, at the text size of `--text` (200 % by default), every rendered header control (links, buttons and the logo) and, after opening the «Servicios» dropdown when its button is rendered, every dropdown link, against the viewport, at 768, 1024 and 1280 px by default. A row with any of them outside the viewport SHALL be an overflow.
+
+#### Scenario: Header controls outside the viewport fail the sweep
+
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs --header` on a build whose header puts the «Reservar» bar button past the right edge at 1024 px with the text at 200 %
+- **THEN** the sweep runs at 768, 1024 and 1280 px unless `--widths` is given, marks that row as an overflow, lists the header controls outside the viewport with their right edge, and exits 1
+- **AND** on a build where every rendered header control and every opened «Servicios» link is inside the viewport at those widths, it exits 0, and each JSON row also carries `headerOffenders`
+
+### Requirement: QA chooses how the text is doubled with `--font`
+
+With `--font browser` the sweep SHALL enlarge the text through the browser's default font size (16 px times the `--text` percentage, 32 px at the default 200 %) instead of the `html` font size; `--font root` SHALL be the default.
+
+#### Scenario: Text doubled through the browser font size
+
+- **WHEN** QA runs the sweep with `--font browser`
+- **THEN** Chrome's default font size is set to 32 px before each page loads and the `html` font size is left untouched, and `--font` with any value other than `root` or `browser` is a usage error (exit 2)
+
+## ADDED Requirements
+
+### Requirement: QA chooses the text size with `--text`
+
+With `--text 125`, `--text 150` or `--text 175` the sweep SHALL measure every page, and with `--header` every header control, with the text at the size a visitor sees with that browser text enlargement, counting the site's own root size. `--text 200` SHALL be the default and SHALL keep the method used before this option existed.
+
+#### Scenario: Root method matches a visitor's browser text size
+
+- **WHEN** QA runs the sweep with `--text 125`, `--text 150` or `--text 175` on a build whose root font is `106.25%`
+- **THEN** each page is measured with an `html` font size of 21.25 px, 25.5 px or 29.75 px respectively, the size the page has in a browser whose default text size is 20, 24 or 28 px
+
+#### Scenario: Browser method at an intermediate size
+
+- **WHEN** QA runs the sweep with `--font browser --text 150`
+- **THEN** Chrome's default font size is set to 24 px before each page loads and the `html` font size is left untouched
+
+#### Scenario: Header sweep at an intermediate size
+
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs --header --text 125` (or 150, or 175)
+- **THEN** it prints one row per page and width with whether the header controls fit the window, marks every row with a header control outside the window and lists it, exactly as the header sweep does at 200 %
+
+#### Scenario: Default size keeps today's method
+
+- **WHEN** QA runs the sweep without `--text`, with or without `--header` and `--font`
+- **THEN** the text is enlarged exactly as before this option existed (`html { font-size: 200% }`, or a 32 px browser default with `--font browser`), and the rows, the JSON shape and the exit code are the same as before the change
+
+#### Scenario: Unsupported text size
+
+- **WHEN** QA runs the sweep with `--text` and no value, or a value other than 125, 150, 175 or 200
+- **THEN** it exits 2 with a one-line usage reason on stderr
+
+### Requirement: QA checks header controls against the header pill with `--pill`
+
+With `--header --pill` the sweep SHALL also measure every rendered header control (links, buttons and the logo image) against the border box of the header pill (`header nav`) and SHALL mark a row as an overflow when one of them passes any edge of the pill, naming it, even inside the window. The opened «Servicios» panel and its links SHALL NOT be measured against the pill. `--pill` without `--header` SHALL be a usage error.
+
+#### Scenario: A control outside the pill but inside the window
+
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs --header --pill` and at one width the «Reservar» bar button ends past the right edge of the pill while still inside the window
+- **THEN** the row of that width is marked as an overflow and lists the control with its selector, its text and its left and right edges, the sweep exits 1, and the JSON row carries `pillOffenders`
+
+#### Scenario: The opened «Servicios» panel below the pill is not an offender
+
+- **WHEN** QA runs the sweep with `--header --pill` and the opened «Servicios» panel and its links sit below the pill
+- **THEN** neither the panel nor any of its links is listed as a pill offender, and the row is not marked because of them
+
+#### Scenario: Narrow widths check the controls the pill renders
+
+- **WHEN** QA runs the sweep with `--header --pill --widths 320,375`
+- **THEN** every control the pill renders at that width is measured against the pill (on today's header the logo and the menu button; the «Reservar» bar button whenever it is rendered), and one that passes an edge of the pill marks the row and is named
+
+#### Scenario: Header sweep without `--pill` is unchanged
+
+- **WHEN** QA runs the sweep with `--header` and without `--pill`
+- **THEN** no control is measured against the pill, rows carry no `pillOffenders`, and the rows, the printed lines and the exit code are the same as before the change
+
+#### Scenario: `--pill` needs `--header`
+
+- **WHEN** QA runs the sweep with `--pill` and without `--header`
+- **THEN** it exits 2 with a one-line usage reason on stderr
+
+### Requirement: QA reads the sweep's usage with `--help`
+
+With `--help` or `-h` anywhere in its arguments the sweep SHALL print to stdout the usage line and one line per option, covering every option it accepts, and SHALL exit 0 without reading the build directory or starting Chrome. The usage line printed with a usage error SHALL come from the same option table as the help.
+
+#### Scenario: Help without a build or Chrome
+
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs --help` (or `-h`) in a directory with no build and with `CHROME_PATH` pointing to a missing file
+- **THEN** stdout holds the usage line and every option (`--dist`, `--widths`, `--only`, `--json`, `--header`, `--pill`, `--font`, `--text`, `--help`), stderr is empty and the exit code is 0
+
+#### Scenario: Usage error and help share one source
+
+- **WHEN** QA runs the sweep with an unknown flag
+- **THEN** it exits 2 and the usage line on stderr is the same usage line the help prints, naming every option
