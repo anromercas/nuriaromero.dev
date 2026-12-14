@@ -16,6 +16,7 @@ export const EXPERT_PHRASE = /experto SEO en Sevilla/i;
 export const PROMISE =
   /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i;
 const HOME_TERM = /consultor SEO en Sevilla/i;
+const NAP_HOME_TERM = /consultora? SEO en Sevilla/i;
 const MAX_ANSWER_WORDS = 60;
 
 const plainText = (fragment) =>
@@ -81,6 +82,11 @@ function napFailures(html, main, site) {
   if (answer && PROMISE.test(answer.text)) {
     failures.push(
       `AC2 NAP section (nap-title) direct answer must not promise a position, result or citation: ${JSON.stringify(answer.text)}`,
+    );
+  }
+  if (answer && NAP_HOME_TERM.test(answer.text)) {
+    failures.push(
+      `AC2 NAP section (nap-title) direct answer must not contain "consultor SEO en Sevilla" or "consultora SEO en Sevilla" (owned by the home /): ${JSON.stringify(answer.text)}`,
     );
   }
   const nap = section(
