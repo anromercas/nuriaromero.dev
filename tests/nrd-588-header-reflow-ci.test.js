@@ -81,6 +81,10 @@ test("NRD-588 AC1 AC2 SCci-verify-4 SCci-verify-8 the first pass measures the he
   const root = read("src/layouts/Layout.astro").match(/font-size:\s*([\d.]+)%/);
   assert.ok(root, "root font percent not found in Layout.astro");
   assert.equal((plan.standardPx * Number(root[1])) / 100, 34);
+  assert.match(
+    deltaSpec("ci-verify"),
+    /\*\*WHEN\*\* the first pass measures a page/,
+  );
   const { rows, exitCode } = summarize([
     {
       ...fitting("/", 320),
@@ -188,21 +192,21 @@ test("NRD-588 AC1 AC3 the header tests and the header carry no bar width measure
 });
 
 // The delta spec of this change, open or already archived.
-function deltaSpec() {
+function deltaSpec(capability) {
   const found = ["openspec/changes", "openspec/changes/archive"].flatMap(
     (dir) =>
       readdirSync(new URL(`../${dir}`, import.meta.url))
         .filter((name) =>
           name.endsWith("nuriaromero-588-retire-header-fixtures"),
         )
-        .map((name) => `${dir}/${name}/specs/ci-verify/spec.md`),
+        .map((name) => `${dir}/${name}/specs/${capability}/spec.md`),
   );
   assert.equal(found.length, 1, "one change folder");
   return read(found[0]);
 }
 
 test("NRD-588 AC4 SCci-verify-8 the spec and the header comment describe the logo or menu button at 200 % and cite no retired measure", () => {
-  const scenarios = deltaSpec()
+  const scenarios = deltaSpec("ci-verify")
     .split(/^## REMOVED Requirements$/m)[0]
     .split(/^#### Scenario: /m)
     .slice(1);
@@ -236,4 +240,69 @@ test("NRD-588 AC6 the header and shared reflow tests carry no criterion id anoth
     );
     assert.doesNotMatch(source, /NRD-588/, file);
   }
+});
+
+// One scenario of this change's reflow-sweep delta, by its title.
+function sweepScenario(title) {
+  const found = deltaSpec("reflow-sweep")
+    .split(/^#### Scenario: /m)
+    .filter((scenario) => scenario.startsWith(`${title}\n`));
+  assert.equal(found.length, 1, title);
+  return found[0];
+}
+
+test("NRD-588 SCreflow-sweep-1 the summary names each page and header overflow and writes no line when every row fits", () => {
+  const scenario = sweepScenario("Page and header overflows in the summary");
+  const lines = [
+    "reflow-sweep: OVERFLOW /recursos/ at 320 px: page 337/320",
+    'reflow-sweep: OVERFLOW / at 1024 px: header a.header-bar-cta "Reservar" left=990 right=1050',
+  ];
+  for (const line of lines) assert.ok(scenario.includes(`\`${line}\``), line);
+  const wide = summarize([
+    { ...fitting("/recursos/", 320), pageWidth: 337 },
+    {
+      ...fitting("/", 1024),
+      headerOffenders: [
+        {
+          selector: "a.header-bar-cta",
+          text: "Reservar",
+          left: 990,
+          right: 1050,
+        },
+      ],
+    },
+  ]);
+  assert.equal(wide.exitCode, 1);
+  assert.deepEqual(overflowSummary(wide.rows), lines);
+  const ok = summarize([fitting("/", 1024)]);
+  assert.equal(ok.exitCode, 0);
+  assert.deepEqual(overflowSummary(ok.rows), []);
+});
+
+test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a pass with --pill, so the first pass of check:reflow:dist writes none", () => {
+  const scenario = sweepScenario("Pill overflows in the summary");
+  assert.match(scenario, /such as the first pass of `check:reflow:dist`/);
+  const line =
+    'reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510';
+  assert.ok(scenario.includes(`\`${line}\``), line);
+  const offender = {
+    selector: "a.header-bar-cta",
+    text: "Reservar",
+    left: 400,
+    right: 510,
+  };
+  const withPill = summarize([
+    { ...fitting("/", 1280), pillOffenders: [offender] },
+  ]);
+  assert.equal(withPill.exitCode, 1);
+  assert.deepEqual(overflowSummary(withPill.rows), [line]);
+  assert.equal(parseArgs(passes()[0]).pill, false);
+  assert.match(
+    read("scripts/reflow-sweep.mjs"),
+    /if \(args\.pill\) \{[\s\S]{0,600}row\.pillOffenders =/,
+  );
+  const without = summarize([
+    { ...fitting("/", 1280), headerOffenders: [offender] },
+  ]);
+  assert.ok(overflowSummary(without.rows).every((l) => !l.includes(" pill ")));
 });

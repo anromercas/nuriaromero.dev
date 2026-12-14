@@ -21,7 +21,7 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 #### Scenario: The measured text size is the one a 200 % visitor sees
 
-- **WHEN** the check measures a page of a build whose root font is `106.25%`
+- **WHEN** the first pass measures a page of a build whose root font is `106.25%`
 - **THEN** Chrome's default font size is 32 px (16 px at 200 %), the `html` font size is left to the site and computes to 34 px, and rem-based media and container queries see the same sizes as in a browser whose text size is set to 200 %
 
 #### Scenario: Time budget
@@ -55,4 +55,4 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 **Reason**: Its scenario "A header that pushes «Reservar» out of the window fails the check" cannot happen: with the text at 200 % the container query of 46rem hides «Reservar» at every width up to 1280 px (NRD-553 QA, NRD-588). OpenSpec cannot drop a scenario from a MODIFIED requirement, so the requirement is replaced as a whole.
 
-**Migration**: Replaced by "Verify measures reflow at 200 % and the header pill at 150 % on the build", which keeps the other seven scenarios word for word (only "Time budget" now says "with both passes"), describes the elongated header through the logo or the menu button at 200 %, and adds the 150 % pill pass at 1280 px.
+**Migration**: Replaced by "Verify measures reflow at 200 % and the header pill at 150 % on the build", which keeps the other seven scenarios word for word (except that "Time budget" now says "with both passes" and "The measured text size is the one a 200 % visitor sees" now names the first pass), describes the elongated header through the logo or the menu button at 200 %, and adds the 150 % pill pass at 1280 px.
