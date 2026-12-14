@@ -37,3 +37,17 @@ The word range of `/seo-local-sevilla/` SHALL exist only in `scripts/lib/templat
 
 - **WHEN** an expression is added to `PROMISE` and an answer containing it is checked
 - **THEN** both the FAQ test of `tests/seo-local-faq.test.js` and the NAP rule of check-seo-28 reject it, and a structural test fails if the FAQ test re-types the pattern instead of importing it
+
+### Requirement: check-seo-28 fails when the sections of `<main>` do not balance
+
+When the `<section>` opening tags and `</section>` closes inside `<main>` of `/seo-local-sevilla/` do not balance, check-seo-28 SHALL report both the pricing section and the NAP section as unclosed, because an unbalanced `<main>` cannot tell which section lost its close.
+
+#### Scenario: Missing close inside a container fails both sections
+
+- **WHEN** the check runs on a page whose `<main>` has more `<section>` opening tags than `</section>` closes, for example a pricing or NAP section inside a container `<section>` with only one close left for both
+- **THEN** it exits non-zero with an `AC1` message that `#precios` has no closing `</section>` and an `AC2` message that the NAP section (`nap-title`) has no closing `</section>`
+
+#### Scenario: Surplus close fails both sections
+
+- **WHEN** the check runs on a page whose `<main>` has more `</section>` closes than `<section>` opening tags
+- **THEN** it exits non-zero with the same `AC1` and `AC2` unclosed-section messages
