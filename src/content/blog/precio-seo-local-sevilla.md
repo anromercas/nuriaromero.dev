@@ -57,6 +57,8 @@ No te puedo prometer una posición en Google, un número de llamadas ni que una 
 
 En Google Maps también influye la distancia entre quien busca y tu negocio, así que dos personas en calles distintas pueden ver resultados distintos. Desconfía de quien te asegure el primer puesto: nadie puede prometerlo.
 
+Tampoco entran en estos planes la publicidad de pago en Google ni las campañas en redes sociales. Son trabajos distintos, con su propio presupuesto.
+
 ## ¿Cómo sé qué plan me conviene?
 
 Te conviene el Plan Local si tu web ya funciona y lo que falla es tu ficha, y el Plan Local Pro si además tu web necesita trabajo para que Google la entienda.

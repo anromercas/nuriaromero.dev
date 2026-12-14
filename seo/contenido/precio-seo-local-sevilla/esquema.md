@@ -57,4 +57,5 @@ Mis planes de SEO local en Sevilla cuestan 300 €/mes + IVA el Plan Local, que 
 - SERP de «cuanto cuesta el seo local en sevilla» y «precio seo mensual», Sevilla, móvil, vía DataForSEO: AI Overview, PAA y top 10: `.claude/state/seo/2026-12-13-NRD-438-calls.md` (consultado 2026-12-13)
 - SERP de «cuánto cuesta el seo local para un negocio», Sevilla, vía DataForSEO: PAA «¿Cómo funciona el SEO local?» y «¿Cuánto cuesta un servicio de SEO?»: `.claude/state/seo/2026-12-14.md` (consultado 2026-12-14)
 - Respuesta de ChatGPT a un comprador de Sevilla con tabla de precios y tres proveedores, sin nuriaromero.dev: historia NRD-438, sección Evidencia (medido 2026-12-05)
+- Los planes no incluyen publicidad de pago en Google ni campañas en redes sociales: confirmación de la dueña en la revisión del borrador (2026-12-14)
 - Tema aprobado por la dueña: `seo/contenido/precio-seo-local-sevilla/tema.md` (aprobado 2026-12-14)
