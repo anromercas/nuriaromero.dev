@@ -259,3 +259,27 @@ test("NAP section inside a container section reads only the NAP section (AC6, SC
   assert.notEqual(html, base);
   assert.ok(only(run(html), "AC2").some((m) => /address block misses/.test(m)));
 });
+
+// Inside a container the inner close and the container close are the same
+// text: one </section> for two opens. Only the unbalanced count tells.
+test("unclosed pricing section inside a container section fails naming it (AC5, SCseo-local-page-2)", () => {
+  const base = page();
+  const html = base.replace(
+    '<section id="precios"',
+    '<section class="band"><section id="precios"',
+  );
+  assert.notEqual(html, base);
+  const f = only(run(html), "AC1");
+  assert.ok(f.some((m) => /#precios has no closing <\/section>/.test(m)));
+});
+
+test("unclosed NAP section inside a container section fails naming it (AC5, SCseo-local-page-2)", () => {
+  const base = page();
+  const html = base.replace(
+    '<section class="nap"',
+    '<section class="section"><section class="nap"',
+  );
+  assert.notEqual(html, base);
+  const f = only(run(html), "AC2");
+  assert.ok(f.some((m) => /nap-title\) has no closing <\/section>/.test(m)));
+});

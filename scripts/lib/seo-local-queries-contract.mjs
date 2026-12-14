@@ -41,6 +41,12 @@ const mainInner = (html) =>
 function readSection(main, openTag) {
   const open = openTag.exec(main);
   if (!open) return null;
+  // An unbalanced <main> cannot tell which section lost its close (inside a
+  // container the inner and the container close read the same), so every
+  // section read from it is reported unclosed.
+  const all = main.match(/<section\b[^>]*>|<\/section\s*>/gi) ?? [];
+  const balance = all.reduce((n, t) => n + (t[1] === "/" ? -1 : 1), 0);
+  if (balance !== 0) return { closed: false };
   const bodyStart = open.index + open[0].length;
   const tags = /<section\b[^>]*>|<\/section\s*>/gi;
   tags.lastIndex = bodyStart;
