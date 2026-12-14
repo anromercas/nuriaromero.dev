@@ -215,3 +215,12 @@ test("NRD-566 AC4: wasDraft keeps reading published posts as published", () => {
   assert.equal(wasDraft("﻿---\ntitle: X\ndraft: false\n---\nb\n"), false);
   assert.equal(wasDraft("﻿---\ntitle: X\n---\nb\n"), false);
 });
+
+test("NRD-566 SC1: a quoted draft: false key still counts as a draft", () => {
+  assert.equal(wasDraft('---\ntitle: X\n"draft": false\n---\nb\n'), true);
+  assert.equal(wasDraft("---\ntitle: X\n'draft': false\n---\nb\n"), true);
+});
+
+test("NRD-566 SC2: a BOM post with draft: false is read as published", () => {
+  assert.equal(wasDraft("﻿---\ntitle: X\ndraft: false\n---\nb\n"), false);
+});
