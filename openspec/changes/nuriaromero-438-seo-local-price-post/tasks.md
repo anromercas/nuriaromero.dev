@@ -4,15 +4,15 @@
 
 ## 2. Outline (stop: Aprobación 2)
 
-- [ ] 2.1 [NRD-526 app] Write `esquema.md` with the D3 outline (price answer first paragraph, "Respuesta corta" with the plans table, factors section, FAQ last, no service-page query in any heading), writing notes and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
+- [x] 2.1 [NRD-526 app] Write `esquema.md` with the D3 outline (price answer first paragraph, "Respuesta corta" with the plans table, factors section, FAQ last, no service-page query in any heading), writing notes and dated sources; tests: `node scripts/blog-outline-lint.mjs` passes
 
 ## 3. Cover (stop: Aprobación 3)
 
-- [ ] 3.1 [NRD-527 app] New 16:9 cover `src/assets/blog/precio-seo-local-sevilla.jpg` (D4), its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
+- [x] 3.1 [NRD-527 app] New 16:9 cover `src/assets/blog/precio-seo-local-sevilla.jpg` (D4), its `credits.json` entry and the `- Portada:` field; tests: `node --test tests/blog-covers-content.test.js`
 
 ## 4. Draft (stop: Aprobación 4)
 
-- [ ] 4.1 [NRD-528 app] `blog-scaffold.mjs --write` (`draft: true`) and the body by hand following the approved outline and `docs/blog-voice.md`; draft PR merged into `develop`; tests: new `tests/seo-local-price-post-intent.test.js` first (RED, post missing; AC2, AC3, AC4, AC5, AC7, SCseo-local-price-post-3 to -11, -18, -19), then the five step 4 checks and the voice checklist
+- [x] 4.1 [NRD-528 app] `blog-scaffold.mjs --write` (`draft: true`) and the body by hand following the approved outline and `docs/blog-voice.md`; draft PR merged into `develop`; tests: new `tests/seo-local-price-post-intent.test.js` first (RED, post missing; AC2, AC3, AC4, AC5, AC7, SCseo-local-price-post-3 to -11, -18, -19), then the five step 4 checks and the voice checklist
 
 ## 5. Publication (stop: Aprobación 5)
 
