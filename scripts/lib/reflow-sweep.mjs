@@ -274,3 +274,25 @@ export function startupFailure({ code, signal, stderr }) {
     ? `killed by ${signal}: ${last}`
     : `exited with code ${code}: ${last}`;
 }
+
+export const CHROME_START_ATTEMPTS = 3;
+export const CHROME_PORT_WAIT_MS = 20000;
+
+export class ChromePortTimeout extends Error {
+  constructor(message = "Chrome did not expose a debugging port") {
+    super(message);
+  }
+}
+
+// Only a missed port is worth a new start (NRD-609): a Chrome that exits, is
+// killed or cannot be spawned fails at once with its own reason.
+export async function startChrome({ attempts, launch, onRetry }) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await launch(attempt);
+    } catch (e) {
+      if (!(e instanceof ChromePortTimeout) || attempt >= attempts) throw e;
+      onRetry(attempt, attempts, e.message);
+    }
+  }
+}

@@ -5,6 +5,7 @@
 // Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
 import http from "node:http";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,6 +27,10 @@ import {
   overflowSummary,
   chromeArgs,
   startupFailure,
+  startChrome,
+  ChromePortTimeout,
+  CHROME_START_ATTEMPTS,
+  CHROME_PORT_WAIT_MS,
 } from "./lib/reflow-sweep.mjs";
 import { parkedRoutes } from "../src/data/seo-intents.ts";
 
@@ -80,7 +85,7 @@ function serve(root) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function launchChrome(bin, profile) {
+async function launchChrome(bin, profile, waitMs) {
   const child = spawn(bin, chromeArgs(profile, process.env), {
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -97,15 +102,27 @@ async function launchChrome(bin, profile) {
   });
   failed.catch(() => {});
   const portFile = path.join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100; i++) {
+  const deadline = Date.now() + waitMs;
+  while (Date.now() < deadline) {
     if (existsSync(portFile)) {
       const [port] = (await readFile(portFile, "utf8")).split("\n");
       if (port) return { child, port: Number(port) };
     }
     await Promise.race([sleep(100), failed]);
   }
-  child.kill();
-  throw new Error("Chrome did not expose a debugging port");
+  await discard(child);
+  throw new ChromePortTimeout();
+}
+
+// A hung Chrome may ignore SIGTERM, and its open stderr pipe would keep this
+// process alive: force it down and wait up to 2 s before the next start.
+async function discard(child) {
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = once(child, "exit", { signal: AbortSignal.timeout(2000) });
+    child.kill("SIGKILL");
+    await exited.catch(() => {});
+  }
+  child.stderr.destroy();
 }
 
 function cdp(wsUrl) {
@@ -280,7 +297,19 @@ async function main() {
     server = await serve(args.dist);
     const origin = `http://127.0.0.1:${server.address().port}`;
     try {
-      chrome = await launchChrome(bin, profile);
+      chrome = await startChrome({
+        attempts: CHROME_START_ATTEMPTS,
+        launch: async () =>
+          launchChrome(
+            bin,
+            await mkdtemp(path.join(profile, "attempt-")),
+            CHROME_PORT_WAIT_MS,
+          ),
+        onRetry: (attempt, attempts, message) =>
+          process.stderr.write(
+            `reflow-sweep: Chrome start attempt ${attempt} of ${attempts} failed: ${message}; retrying\n`,
+          ),
+      });
     } catch (e) {
       fail(`cannot start Chrome at ${bin}: ${e.message}`);
     }
