@@ -61,6 +61,17 @@ export function looseIdFindings(file, source) {
 export function missingWordedCriteria(sources) {
   const titles = Object.values(sources).flatMap(testTitles);
   return WORDED_CRITERIA.filter(
-    (criterion) => !titles.some((title) => title.includes(criterion)),
+    (criterion) =>
+      !titles.some((title) => {
+        for (
+          let at = title.indexOf(criterion);
+          at !== -1;
+          at = title.indexOf(criterion, at + 1)
+        ) {
+          // Whole token: no digit right after, like the story-trace rule.
+          if (!/[0-9]/.test(title[at + criterion.length] ?? "")) return true;
+        }
+        return false;
+      }),
   );
 }

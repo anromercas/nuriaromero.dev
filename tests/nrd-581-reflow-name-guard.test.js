@@ -109,6 +109,20 @@ test("NRD-581 AC5 removing the last test that names a NRD-562 criterion in words
     missingWordedCriteria({ "tests/reflow-sweep.test.js": without }),
     ["NRD-487 criterion 1"],
   );
+  const onlyTen = lines(
+    'test("NRD-478 criterion 4 present", () => {',
+    "});",
+    'test("NRD-480 criterion 3 present", () => {',
+    "});",
+    'test("NRD-487 criterion 4 present", () => {',
+    "});",
+    'test("NRD-487 criterion 10 is another criterion", () => {',
+    "});",
+  );
+  assert.deepEqual(
+    missingWordedCriteria({ "tests/reflow-sweep.test.js": onlyTen }),
+    ["NRD-487 criterion 1"],
+  );
   assert.equal(WORDED_CRITERIA.length, 4);
 });
 
