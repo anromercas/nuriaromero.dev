@@ -8,6 +8,7 @@ import {
   topicTokens,
   coveredBy,
   dedupeCandidates,
+  describeReason,
 } from "../scripts/lib/topic-dedup.mjs";
 import { readPosts } from "../scripts/lib/blog-posts.mjs";
 
@@ -205,4 +206,40 @@ test("ambiguous draft flags read through readPosts drop with draft-post, never p
     context({ posts }),
   );
   assert.equal(dropped[0].reason.kind, "draft-post");
+});
+
+test("quoted draft key or BOM reads as draft with the right title and drops the idea with draft-post (NRD-566 AC3)", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "dedup-posts-"));
+  const body = (line) =>
+    `---\ntitle: Cómo elegir hosting web\n${line}\n---\n\nCuerpo.\n`;
+  writeFileSync(join(folder, "double.md"), body('"draft": true'));
+  writeFileSync(join(folder, "single.md"), body("'draft': true"));
+  writeFileSync(join(folder, "bom.md"), `﻿${body("draft: true")}`);
+  writeFileSync(
+    join(folder, "ok.md"),
+    `﻿---\ntitle: Tercer tema aparte\ndraft: false\n---\n\nCuerpo.\n`,
+  );
+  const posts = await readPosts(folder, { root: folder });
+  const bySlug = Object.fromEntries(posts.map((p) => [p.slug, p]));
+  for (const name of ["double", "single", "bom"]) {
+    assert.equal(bySlug[name].draft, true, name);
+    assert.equal(bySlug[name].title, "Cómo elegir hosting web", name);
+    assert.equal(bySlug[name].source, `${name}.md`);
+  }
+  assert.equal(bySlug.ok.draft, false);
+  assert.equal(bySlug.ok.title, "Tercer tema aparte");
+  // One run per post so each one shows its own outcome, not just the first by slug.
+  for (const name of ["double", "single", "bom"]) {
+    const { dropped } = dedupeCandidates(
+      [candidate(hosting)],
+      context({ posts: [bySlug[name]] }),
+    );
+    assert.equal(dropped[0].reason.kind, "draft-post", name);
+    assert.equal(dropped[0].reason.ref, `${name}.md`, name);
+    assert.equal(
+      describeReason(dropped[0].reason),
+      `Ya tiene un borrador en ${name}.md`,
+      name,
+    );
+  }
 });
