@@ -14,7 +14,7 @@ import {
 
 const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 
-test("SCreflow-sweep-2 parseArgs returns the defaults", () => {
+test("reflow-sweep scenario «Exit code reflects the result» parseArgs returns the defaults", () => {
   assert.deepEqual(parseArgs([]), {
     dist: "dist",
     widths: [320, 375, 768],
@@ -22,15 +22,19 @@ test("SCreflow-sweep-2 parseArgs returns the defaults", () => {
     only: [],
     header: false,
     font: "root",
+    text: 200,
+    pill: false,
+    skipParked: false,
+    help: false,
   });
 });
 
-test("(NRD-480 criterion 3) SCreflow-sweep-1 the default sweep covers 320, 375 and 768 px", () => {
+test("(NRD-480 criterion 3) reflow-sweep scenario «Sweep of a build» the default sweep covers 320, 375 and 768 px", () => {
   assert.deepEqual(parseArgs([]).widths, [320, 375, 768]);
   assert.deepEqual(parseArgs(["--json"]).widths, [320, 375, 768]);
 });
 
-test("SCreflow-sweep-5 parseArgs reads --dist, --widths, --only and --json", () => {
+test("reflow-sweep scenario «Machine-readable output» parseArgs reads --dist, --widths, --only and --json", () => {
   assert.deepEqual(
     parseArgs([
       "--dist",
@@ -48,17 +52,21 @@ test("SCreflow-sweep-5 parseArgs reads --dist, --widths, --only and --json", () 
       only: ["/a/", "/b/"],
       header: false,
       font: "root",
+      text: 200,
+      pill: false,
+      skipParked: false,
+      help: false,
     },
   );
 });
 
-test("SCreflow-sweep-2 parseArgs throws UsageError on an unknown flag or a non-numeric width", () => {
+test("reflow-sweep scenario «Exit code reflects the result» parseArgs throws UsageError on an unknown flag or a non-numeric width", () => {
   assert.throws(() => parseArgs(["--nope"]), UsageError);
   assert.throws(() => parseArgs(["--widths", "320,abc"]), UsageError);
   assert.throws(() => parseArgs(["--dist"]), UsageError);
 });
 
-test("SCreflow-sweep-3 (NRD-478 criterion 4) listPages reads the sitemap, skips the index and adds /404.html", async () => {
+test("reflow-sweep scenario «Pages come from the build's sitemap plus the 404» (NRD-478 criterion 4) listPages reads the sitemap, skips the index and adds /404.html", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "sweep-"));
   try {
     await writeFile(
@@ -83,7 +91,7 @@ test("SCreflow-sweep-3 (NRD-478 criterion 4) listPages reads the sitemap, skips 
   }
 });
 
-test("SCreflow-sweep-3 listPages throws when the build has no sitemap", async () => {
+test("reflow-sweep scenario «Pages come from the build's sitemap plus the 404» listPages throws when the build has no sitemap", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "sweep-"));
   try {
     assert.throws(() => listPages(dir));
@@ -92,7 +100,7 @@ test("SCreflow-sweep-3 listPages throws when the build has no sitemap", async ()
   }
 });
 
-test("SCreflow-sweep-2 summarize flags overflow and exits 1, exits 0 when all fit", () => {
+test("reflow-sweep scenario «Exit code reflects the result» summarize flags overflow and exits 1, exits 0 when all fit", () => {
   const fit = {
     path: "/",
     width: 320,
@@ -116,7 +124,7 @@ test("SCreflow-sweep-2 summarize flags overflow and exits 1, exits 0 when all fi
   assert.equal(bad.rows[1].overflow, true);
 });
 
-test("SCreflow-sweep-1 (NRD-478 criterion 4) formatTable prints path, width, both widths, status and offenders", () => {
+test("reflow-sweep scenario «Sweep of a build» (NRD-478 criterion 4) formatTable prints path, width, both widths, status and offenders", () => {
   const { rows } = summarize([
     {
       path: "/",
@@ -140,7 +148,7 @@ test("SCreflow-sweep-1 (NRD-478 criterion 4) formatTable prints path, width, bot
   assert.match(lines[2], /500/);
 });
 
-test("SCreflow-sweep-5 summarize rows keep the JSON shape", () => {
+test("reflow-sweep scenario «Machine-readable output» summarize rows keep the JSON shape", () => {
   const { rows } = summarize([
     {
       path: "/",
@@ -160,14 +168,14 @@ test("SCreflow-sweep-5 summarize rows keep the JSON shape", () => {
   ]);
 });
 
-test("SCreflow-sweep-4 chromePath honours CHROME_PATH and falls back per platform", () => {
+test("reflow-sweep scenario «Sweep of a build» chromePath honours CHROME_PATH and falls back per platform", () => {
   assert.equal(chromePath({ CHROME_PATH: "/x/chrome" }, "darwin"), "/x/chrome");
   assert.match(chromePath({}, "darwin"), /Google Chrome\.app/);
   assert.equal(chromePath({}, "linux"), "google-chrome");
   assert.match(chromePath({}, "win32"), /chrome\.exe$/);
 });
 
-test("SCreflow-sweep-4 (NRD-478 criterion 4) sweep sources import only node: modules and nothing new is installed or run in CI", async () => {
+test("reflow-sweep scenario «Nothing new to install» (NRD-478 criterion 4) sweep sources import only node: modules and nothing new is installed; CI runs it only through check:reflow:dist", async () => {
   for (const file of [
     "scripts/reflow-sweep.mjs",
     "scripts/lib/reflow-sweep.mjs",
@@ -195,10 +203,15 @@ test("SCreflow-sweep-4 (NRD-478 criterion 4) sweep sources import only node: mod
     assert.ok(!deps.includes(d), `${d} must not be a dependency`);
   }
   assert.doesNotMatch(await read(".github/workflows/ci.yml"), /reflow-sweep/);
-  assert.ok(!JSON.stringify(pkg.scripts).includes("reflow-sweep"));
+  assert.deepEqual(
+    Object.entries(pkg.scripts)
+      .filter(([, v]) => v.includes("reflow-sweep"))
+      .map(([k]) => k),
+    ["check:reflow:dist"],
+  );
 });
 
-test("SCreflow-sweep-6 (NRD-487 criterion 4) parseArgs --header defaults the widths to 768, 1024, 1280 and --widths wins", () => {
+test("reflow-sweep scenario «Header controls outside the viewport fail the sweep» (NRD-487 criterion 4) parseArgs --header defaults the widths to 768, 1024, 1280 and --widths wins", () => {
   const a = parseArgs(["--header"]);
   assert.equal(a.header, true);
   assert.deepEqual(a.widths, [768, 1024, 1280]);
@@ -206,7 +219,7 @@ test("SCreflow-sweep-6 (NRD-487 criterion 4) parseArgs --header defaults the wid
   assert.deepEqual(parseArgs(["--widths", "1440", "--header"]).widths, [1440]);
 });
 
-test("SCreflow-sweep-6 (NRD-487 criterion 4) summarize flags headerOffenders as overflow and exits 1 on a fitting page", () => {
+test("reflow-sweep scenario «Header controls outside the viewport fail the sweep» (NRD-487 criterion 4) summarize flags headerOffenders as overflow and exits 1 on a fitting page", () => {
   const row = {
     path: "/",
     width: 1024,
@@ -231,7 +244,7 @@ test("SCreflow-sweep-6 (NRD-487 criterion 4) summarize flags headerOffenders as 
   assert.equal(ok.rows[0].overflow, false);
 });
 
-test("SCreflow-sweep-6 (NRD-487 criterion 4) formatTable lists each header offender with its edges", () => {
+test("reflow-sweep scenario «Header controls outside the viewport fail the sweep» (NRD-487 criterion 4) formatTable lists each header offender with its edges", () => {
   const { rows } = summarize([
     {
       path: "/",
@@ -257,7 +270,7 @@ test("SCreflow-sweep-6 (NRD-487 criterion 4) formatTable lists each header offen
   assert.match(lines[1], /1110/);
 });
 
-test("SCreflow-sweep-7 (NRD-487 criterion 1) parseArgs reads --font root|browser and rejects any other value", () => {
+test("reflow-sweep scenario «Text doubled through the browser font size» (NRD-487 criterion 1) parseArgs reads --font root|browser and rejects any other value", () => {
   assert.equal(parseArgs(["--font", "browser"]).font, "browser");
   assert.equal(parseArgs(["--font", "root"]).font, "root");
   assert.throws(() => parseArgs(["--font", "x"]), UsageError);

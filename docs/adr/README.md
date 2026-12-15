@@ -45,7 +45,7 @@ Paths and symbols in the repository that show or enforce the decision.
 | [0008](0008-spanish-copy-english-code.md)          | Spanish copy, English code                                                | Accepted (retroactive) |
 | [0009](0009-branch-flow-and-production-deploys.md) | Branch flow and budgeted production deploys from `main`                   | Accepted (retroactive) |
 | [0010](0010-markdown-designs.md)                   | Markdown designs in `docs/designs/`                                       | Accepted               |
-| [0011](0011-ci-verify-workflow.md)                 | CI `verify` workflow on GitHub Actions                                    | Accepted               |
+| [0011](0011-ci-verify-workflow.md)                 | CI `verify` workflow on GitHub Actions (amended by NRD-311, NRD-496, NRD-553) | Accepted               |
 | [0012](0012-keyword-ownership-registry.md)         | Keyword ownership registry in `src/data/seo-intents.ts`                   | Accepted               |
 | [0013](0013-seo-site-architecture.md)              | SEO site architecture: one owner page per keyword cluster                 | Accepted               |
 | [0014](0014-template-section-components.md)        | Template section components and shared ink tokens                         | Accepted               |
@@ -57,3 +57,4 @@ Paths and symbols in the repository that show or enforce the decision.
 | [0020](0020-blog-content-pipeline.md)              | Blog content pipeline: tracked working folder, deterministic scripts, project skill, owner gates | Accepted               |
 | [0021](0021-publish-approval-label-guard.md)       | Owner-only `publish-approved` label gates publishing a blog post          | Accepted (amended by 0022) |
 | [0022](0022-revising-published-posts.md)           | Revising a published post: revise script, same owner stops, guard on revisions | Accepted               |
+| [0023](0023-build-time-body-text-pass.md)          | Build-time text pass over the page body for typographic rules             | Accepted               |

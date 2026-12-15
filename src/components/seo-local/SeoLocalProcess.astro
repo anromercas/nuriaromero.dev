@@ -94,7 +94,15 @@ const {
 
   .byline :global(a) {
     color: var(--sky-accent);
-    text-underline-offset: 0.25em;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--sky-signal-rgb) / 0.7);
+    text-underline-offset: 0.3em;
+    border-radius: 0.25rem;
+  }
+
+  .byline :global(a:focus-visible) {
+    outline: 2px solid var(--sky-signal);
+    outline-offset: 4px;
   }
 
   .byline :global(a:hover) {

@@ -48,3 +48,14 @@ Context: the publish approval guard read labels from the event payload, a snapsh
 
 - Token permissions are `contents: read` and `pull-requests: read`. Both are read-only; no write scope, no secrets.
 - The guard step reads the PR's live labels with `gh api repos/$REPO/issues/$PR_NUMBER/labels` (`GH_TOKEN: github.token`) and exports them as `PR_LABELS`; an API failure aborts the step, so the guard fails closed.
+
+## Amendment (2026-12-14, NRD-553)
+
+Context: text-zoom reflow regressions were caught only when QA ran `scripts/reflow-sweep.mjs` by hand, because the unit tests read source CSS and the sweep needs a real browser. The sweep had no way to leave out the parked pages, so its exit code was never green.
+
+- `verify` gains a last step, `pnpm check:reflow:dist` (`timeout-minutes: 5`), after `pnpm check:seo:dist` and on the build of the same job. Order: install, `pnpm build`, `node --test tests/*.test.js`, `pnpm check:seo:dist`, `pnpm check:reflow:dist`. The job keeps `timeout-minutes: 15` and stays the single required check.
+- The browser is the Google Chrome preinstalled in the GitHub `ubuntu-latest` runner image (`google-chrome` on `PATH`, the sweep's Linux default). CI installs no browser, driver or package; if a future image drops Chrome, the step fails with the start-up reason instead of passing.
+- With `CI=true` the sweep starts Chrome with `--no-sandbox`, because Ubuntu 24.04 restricts the unprivileged user namespaces Chrome's sandbox needs. Chrome there only loads the job's own build from a `127.0.0.1` server in a throwaway profile, so dropping the sandbox exposes nothing beyond the job.
+- The parked pages (PRD section 5) are excluded through `parkedRoutes` in `src/data/seo-intents.ts`, the single list in code, so reopening a parked page puts it under the reflow check by editing one line.
+
+Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `package.json` `check:reflow:dist`, `scripts/reflow-sweep.mjs`, `openspec/changes/nuriaromero-553-ci-reflow-text-zoom/design.md`.

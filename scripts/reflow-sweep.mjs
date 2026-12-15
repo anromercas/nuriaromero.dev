@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// QA reflow sweep (NRD-478): page width vs viewport width with text at 200 %.
+// QA reflow sweep (NRD-478): page width vs viewport width with the text enlarged
+// (200 % by default; --text 125|150|175|200).
 // Serves a build over node:http and drives the installed Chrome over CDP.
-// Node built-ins only; not part of CI. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
+// Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
 import http from "node:http";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,7 +17,22 @@ import {
   summarize,
   formatTable,
   UsageError,
+  usageLine,
+  helpText,
+  fontPlan,
+  rootFontStatement,
+  pillOffenders,
+  skipParkedPages,
+  isOffender,
+  overflowSummary,
+  chromeArgs,
+  startupFailure,
+  startChrome,
+  ChromePortTimeout,
+  CHROME_START_ATTEMPTS,
+  CHROME_PORT_WAIT_MS,
 } from "./lib/reflow-sweep.mjs";
+import { parkedRoutes } from "../src/data/seo-intents.ts";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -68,30 +85,44 @@ function serve(root) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function launchChrome(bin, profile) {
-  const child = spawn(
-    bin,
-    [
-      "--headless=new",
-      "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`,
-      "--no-first-run",
-      "--disable-gpu",
-      "about:blank",
-    ],
-    { stdio: "ignore" },
-  );
-  const failed = new Promise((_, rej) => child.once("error", rej));
+async function launchChrome(bin, profile, waitMs) {
+  const child = spawn(bin, chromeArgs(profile, process.env), {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  // Keep the last 8 KB of stderr and drain it for the whole run.
+  let stderr = "";
+  child.stderr.on("data", (d) => {
+    stderr = (stderr + d).slice(-8192);
+  });
+  const failed = new Promise((_, rej) => {
+    child.once("error", rej);
+    child.once("exit", (code, signal) =>
+      rej(new Error(startupFailure({ code, signal, stderr }))),
+    );
+  });
+  failed.catch(() => {});
   const portFile = path.join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100; i++) {
+  const deadline = Date.now() + waitMs;
+  while (Date.now() < deadline) {
     if (existsSync(portFile)) {
       const [port] = (await readFile(portFile, "utf8")).split("\n");
       if (port) return { child, port: Number(port) };
     }
     await Promise.race([sleep(100), failed]);
   }
-  child.kill();
-  throw new Error("Chrome did not expose a debugging port");
+  await discard(child);
+  throw new ChromePortTimeout();
+}
+
+// A hung Chrome may ignore SIGTERM, and its open stderr pipe would keep this
+// process alive: force it down and wait up to 2 s before the next start.
+async function discard(child) {
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = once(child, "exit", { signal: AbortSignal.timeout(2000) });
+    child.kill("SIGKILL");
+    await exited.catch(() => {});
+  }
+  child.stderr.destroy();
 }
 
 function cdp(wsUrl) {
@@ -139,16 +170,17 @@ function cdp(wsUrl) {
   };
 }
 
-const measureScript = (rootFont) => `(async () => {
-  ${rootFont ? 'document.documentElement.style.fontSize = "200%";' : ""}
+const measureScript = (plan) => `(async () => {
+  const isOffender = ${isOffender.toString()};
+  ${rootFontStatement(plan)}
   await document.fonts.ready;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const vw = window.innerWidth;
   const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
     (el.classList.length ? "." + el.classList[0] : "");
   const offenders = [...document.querySelectorAll("body *")]
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
-    .filter(({ r }) => r.width > 0 && r.right > vw + 0.5)
+    .map((el) => ({ el, r: el.getBoundingClientRect(), v: getComputedStyle(el).visibility }))
+    .filter(({ r, v }) => isOffender(r, v, vw))
     .sort((a, b) => b.r.right - a.r.right)
     .slice(0, 5)
     .map(({ el, r }) => ({ selector: label(el), right: Math.round(r.right), width: Math.round(r.width) }));
@@ -193,17 +225,54 @@ const HEADER_MEASURE = `(async () => {
   return out;
 })()`;
 
+// Header pill (NRD-554): border box of `header nav` and every rendered header
+// control, with the «Servicios» dropdown links flagged so they are not judged.
+const PILL_MEASURE = `(async () => {
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const rendered = (el) =>
+    el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+  const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+    (el.classList.length ? "." + el.classList[0] : "");
+  const nav = document.querySelector("header nav");
+  if (!nav) return { pill: null, controls: [] };
+  const site = nav.closest("header");
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  };
+  const trigger = [...site.querySelectorAll("button")].find(
+    (b) => /servicios/i.test(b.textContent || "") && rendered(b),
+  );
+  if (trigger) {
+    trigger.click();
+    await frames();
+  }
+  const pill = box(nav);
+  const controls = [...site.querySelectorAll("a, button, img")]
+    .filter(rendered)
+    .map((el) => ({
+      selector: label(el),
+      text: (el.textContent || el.getAttribute("alt") || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 40),
+      ...box(el),
+      inDropdown: !!el.closest("#servicios-menu"),
+    }));
+  if (trigger) trigger.click();
+  return { pill, controls };
+})()`;
+
 async function main() {
   let args;
   try {
     args = parseArgs(process.argv.slice(2));
   } catch (e) {
-    if (e instanceof UsageError)
-      fail(
-        `${e.message}. Usage: node scripts/reflow-sweep.mjs [--dist dir] [--widths 320,375,768] [--only /a/,/b/] [--json] [--header] [--font root|browser]`,
-      );
+    if (e instanceof UsageError) fail(`${e.message}. ${usageLine()}`);
     throw e;
   }
+  if (args.help) {
+    console.log(helpText());
+    return;
+  }
+  const plan = fontPlan(args);
   if (!existsSync(args.dist)) fail(`build directory not found: ${args.dist}`);
   let pages;
   try {
@@ -212,6 +281,13 @@ async function main() {
     fail(e.message);
   }
   if (args.only.length) pages = pages.filter((p) => args.only.includes(p));
+  if (args.skipParked) {
+    const r = skipParkedPages(pages, parkedRoutes);
+    pages = r.pages;
+    process.stderr.write(
+      `reflow-sweep: skipped ${r.skipped.length} parked page(s): ${r.skipped.join(", ")}\n`,
+    );
+  }
 
   const bin = chromePath(process.env, process.platform);
   const profile = await mkdtemp(path.join(tmpdir(), "reflow-sweep-"));
@@ -221,7 +297,19 @@ async function main() {
     server = await serve(args.dist);
     const origin = `http://127.0.0.1:${server.address().port}`;
     try {
-      chrome = await launchChrome(bin, profile);
+      chrome = await startChrome({
+        attempts: CHROME_START_ATTEMPTS,
+        launch: async () =>
+          launchChrome(
+            bin,
+            await mkdtemp(path.join(profile, "attempt-")),
+            CHROME_PORT_WAIT_MS,
+          ),
+        onRetry: (attempt, attempts, message) =>
+          process.stderr.write(
+            `reflow-sweep: Chrome start attempt ${attempt} of ${attempts} failed: ${message}; retrying\n`,
+          ),
+      });
     } catch (e) {
       fail(`cannot start Chrome at ${bin}: ${e.message}`);
     }
@@ -232,14 +320,16 @@ async function main() {
     client = cdp(page.webSocketDebuggerUrl);
     await client.ready;
     await client.send("Page.enable");
-    if (args.font === "browser") {
+    if (plan.kind === "browser") {
       try {
-        await client.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+        await client.send("Page.setFontSizes", {
+          fontSizes: { standard: plan.standardPx },
+        });
       } catch (e) {
         fail(`cannot set the browser font size over CDP: ${e.message}`);
       }
     }
-    const measure = measureScript(args.font === "root");
+    const measure = measureScript(plan);
     for (const width of args.widths) {
       await client.send("Emulation.setDeviceMetricsOverride", {
         width,
@@ -271,6 +361,18 @@ async function main() {
             throw new Error(`header measure failed on ${p}`);
           row.headerOffenders = h.result.value;
         }
+        if (args.pill) {
+          const q = await client.send("Runtime.evaluate", {
+            expression: PILL_MEASURE,
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          if (q.exceptionDetails)
+            throw new Error(`pill measure failed on ${p}`);
+          const { pill, controls } = q.result.value;
+          if (!pill) throw new Error(`header pill not found on ${p}`);
+          row.pillOffenders = pillOffenders(pill, controls);
+        }
         rows.push(row);
       }
     }
@@ -283,6 +385,7 @@ async function main() {
   }
   const { rows: out, exitCode } = summarize(rows);
   console.log(args.json ? JSON.stringify(out, null, 2) : formatTable(out));
+  for (const line of overflowSummary(out)) process.stderr.write(`${line}\n`);
   process.exitCode = exitCode;
 }
 

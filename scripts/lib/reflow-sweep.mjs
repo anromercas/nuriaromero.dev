@@ -4,7 +4,102 @@ import path from "node:path";
 
 export class UsageError extends Error {}
 
+export const OPTIONS = [
+  {
+    flag: "--dist",
+    value: "dir",
+    help: "build directory to sweep (default dist)",
+  },
+  {
+    flag: "--widths",
+    value: "320,375,768",
+    help: "viewport widths in px (default 320,375,768; 768,1024,1280 with --header)",
+  },
+  { flag: "--only", value: "/a/,/b/", help: "sweep only these page paths" },
+  {
+    flag: "--json",
+    value: null,
+    help: "print one JSON array instead of the table",
+  },
+  {
+    flag: "--header",
+    value: null,
+    help: "also measure header controls against the viewport",
+  },
+  {
+    flag: "--pill",
+    value: null,
+    help: "with --header, also measure header controls against the header pill",
+  },
+  {
+    flag: "--font",
+    value: "root|browser",
+    help: "enlarge the text through the html font size (default) or the browser default size",
+  },
+  {
+    flag: "--text",
+    value: "125|150|175|200",
+    help: "text size in percent (default 200)",
+  },
+  {
+    flag: "--skip-parked",
+    value: null,
+    help: "leave out the parked pages (PRD section 5) and list them on stderr",
+  },
+  { flag: "--help", value: null, help: "print this help and exit 0 (also -h)" },
+];
+
+const optionLabel = (o) => (o.value ? `${o.flag} ${o.value}` : o.flag);
+
+export function usageLine() {
+  return `Usage: node scripts/reflow-sweep.mjs ${OPTIONS.map((o) => `[${optionLabel(o)}]`).join(" ")}`;
+}
+
+export function helpText() {
+  return [
+    usageLine(),
+    ...OPTIONS.map((o) => `  ${optionLabel(o).padEnd(28)}  ${o.help}`),
+  ].join("\n");
+}
+
+const TEXT_SIZES = [125, 150, 175, 200];
+
+export function fontPlan({ font, text }) {
+  if (font === "browser")
+    return { kind: "browser", standardPx: (16 * text) / 100 };
+  if (text === 200) return { kind: "root-legacy" };
+  return { kind: "root-scaled", factor: text / 100 };
+}
+
+export function rootFontStatement(plan) {
+  if (plan.kind === "root-legacy")
+    return 'document.documentElement.style.fontSize = "200%";';
+  if (plan.kind === "root-scaled")
+    return `document.documentElement.style.fontSize = (parseFloat(getComputedStyle(document.documentElement).fontSize) * ${plan.factor}) + "px";`;
+  return "";
+}
+
+export function pillOffenders(pill, controls) {
+  return controls
+    .filter(
+      (c) =>
+        !c.inDropdown &&
+        (c.left < pill.left - 0.5 ||
+          c.right > pill.right + 0.5 ||
+          c.top < pill.top - 0.5 ||
+          c.bottom > pill.bottom + 0.5),
+    )
+    .map(({ selector, text, left, right }) => ({
+      selector,
+      text,
+      left: Math.round(left),
+      right: Math.round(right),
+    }));
+}
+
 export function parseArgs(argv) {
+  if (argv.includes("--help") || argv.includes("-h"))
+    return { ...parseArgs([]), help: true };
   const out = {
     dist: "dist",
     widths: [320, 375, 768],
@@ -12,6 +107,10 @@ export function parseArgs(argv) {
     only: [],
     header: false,
     font: "root",
+    text: 200,
+    pill: false,
+    skipParked: false,
+    help: false,
   };
   let widthsGiven = false;
   for (let i = 0; i < argv.length; i++) {
@@ -32,11 +131,19 @@ export function parseArgs(argv) {
       out.widths = widths;
       widthsGiven = true;
     } else if (flag === "--header") out.header = true;
+    else if (flag === "--skip-parked") out.skipParked = true;
     else if (flag === "--font") {
       const font = value();
       if (font !== "root" && font !== "browser")
         throw new UsageError("--font must be root or browser");
       out.font = font;
+    } else if (flag === "--pill") out.pill = true;
+    else if (flag === "--text") {
+      const raw = value();
+      const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      if (!TEXT_SIZES.includes(n))
+        throw new UsageError("--text must be 125, 150, 175 or 200");
+      out.text = n;
     } else if (flag === "--only") {
       out.only = value()
         .split(",")
@@ -44,6 +151,7 @@ export function parseArgs(argv) {
         .filter(Boolean);
     } else throw new UsageError(`unknown flag ${flag}`);
   }
+  if (out.pill && !out.header) throw new UsageError("--pill needs --header");
   if (out.header && !widthsGiven) out.widths = [768, 1024, 1280];
   return out;
 }
@@ -82,7 +190,9 @@ export function summarize(rows) {
   const out = rows.map((r) => ({
     ...r,
     overflow:
-      r.pageWidth > r.viewportWidth || (r.headerOffenders ?? []).length > 0,
+      r.pageWidth > r.viewportWidth ||
+      (r.headerOffenders ?? []).length > 0 ||
+      (r.pillOffenders ?? []).length > 0,
   }));
   return { rows: out, exitCode: out.some((r) => r.overflow) ? 1 : 0 };
 }
@@ -101,6 +211,88 @@ export function formatTable(rows) {
         lines.push(
           `    header ${h.selector} "${h.text}"  left=${h.left} right=${h.right}`,
         );
+    if (r.overflow)
+      for (const h of r.pillOffenders ?? [])
+        lines.push(
+          `    pill ${h.selector} "${h.text}"  left=${h.left} right=${h.right}`,
+        );
   }
   return lines.join("\n");
+}
+
+export function skipParkedPages(pages, parked) {
+  return {
+    pages: pages.filter((p) => !parked.includes(p)),
+    skipped: pages.filter((p) => parked.includes(p)),
+  };
+}
+
+// Injected into the page with toString(): keep it free of outer references.
+export function isOffender(rect, visibility, vw) {
+  return visibility === "visible" && rect.width > 0 && rect.right > vw + 0.5;
+}
+
+export function overflowSummary(rows) {
+  const lines = [];
+  for (const r of rows) {
+    if (!r.overflow) continue;
+    const at = `reflow-sweep: OVERFLOW ${r.path} at ${r.width} px:`;
+    if (r.pageWidth > r.viewportWidth)
+      lines.push(`${at} page ${r.pageWidth}/${r.viewportWidth}`);
+    for (const h of r.headerOffenders ?? [])
+      lines.push(
+        `${at} header ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
+      );
+    for (const h of r.pillOffenders ?? [])
+      lines.push(
+        `${at} pill ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
+      );
+  }
+  return lines;
+}
+
+export function chromeArgs(profile, env) {
+  return [
+    "--headless=new",
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "--no-first-run",
+    "--disable-gpu",
+    ...(env.CI === "true" ? ["--no-sandbox"] : []),
+    "about:blank",
+  ];
+}
+
+export function startupFailure({ code, signal, stderr }) {
+  const last =
+    stderr
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .pop() ?? "(no output)";
+  return signal
+    ? `killed by ${signal}: ${last}`
+    : `exited with code ${code}: ${last}`;
+}
+
+export const CHROME_START_ATTEMPTS = 3;
+export const CHROME_PORT_WAIT_MS = 20000;
+
+export class ChromePortTimeout extends Error {
+  constructor(message = "Chrome did not expose a debugging port") {
+    super(message);
+  }
+}
+
+// Only a missed port is worth a new start (NRD-609): a Chrome that exits, is
+// killed or cannot be spawned fails at once with its own reason.
+export async function startChrome({ attempts, launch, onRetry }) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await launch(attempt);
+    } catch (e) {
+      if (!(e instanceof ChromePortTimeout) || attempt >= attempts) throw e;
+      onRetry(attempt, attempts, e.message);
+    }
+  }
 }

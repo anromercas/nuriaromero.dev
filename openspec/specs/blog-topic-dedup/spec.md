@@ -69,7 +69,7 @@ The shortlist output SHALL list every dropped candidate with its reason in Spani
 
 #### Scenario: Exclusions still apply first
 
-- **WHEN** one member of a would-be group is covered by an owned intent, a published post or a settled idea
+- **WHEN** one member of a would-be group is covered by an owned intent, a published post, a draft post or a settled idea
 - **THEN** it is dropped with its reason as before and does not appear as a variant
 
 ### Requirement: Topics that already have a draft are dropped
@@ -109,3 +109,42 @@ The shortlist SHALL drop a candidate covered by the title of a post in `src/cont
 
 - **WHEN** a candidate is covered by a published post and by a draft post
 - **THEN** the candidate is dropped with reason `published-post` referencing the published post's `/blog/<slug>/`
+
+### Requirement: Queued proposals covered by a post leave the pending proposals
+
+On every run, `scripts/blog-ideas-refresh.mjs` SHALL set aside from the proposals each queued `propuesta` idea whose question or keyword is covered by the title of a post in the posts folder (a clearly published post first, else a draft), and list it under «Ideas de la cola que salen de pendientes» with its `describeReason` text. The decision SHALL NOT be stored, and ideas with any other status SHALL keep their state and SHALL NOT be listed.
+
+#### Scenario: Queued proposal covered by a draft
+
+- **WHEN** the queue holds a `propuesta` idea added before a draft existed, and the posts folder now holds a draft (`draft: true`) whose title covers it
+- **THEN** the idea is not among the proposals, the report lists it under «Ideas de la cola que salen de pendientes» with «Ya tiene un borrador en » followed by the draft's repository-relative path, and the queue file still holds it as `propuesta`
+
+#### Scenario: Uncovered proposal stays pending
+
+- **WHEN** a `propuesta` idea is covered by no draft and no published post
+- **THEN** it stays among the proposals and is not listed in that section
+
+#### Scenario: Settled or approved ideas keep their state
+
+- **WHEN** ideas with status `aprobada`, `rechazada`, `en curso` and `publicada` are each covered by a draft
+- **THEN** each keeps its status in the queue file and none is listed in «Ideas de la cola que salen de pendientes»
+
+#### Scenario: The idea returns when the draft is gone
+
+- **WHEN** a refresh set an idea aside because of a draft and the next refresh runs after that draft file was removed
+- **THEN** the idea is among the proposals again and is not listed in that section
+
+#### Scenario: The draft was published
+
+- **WHEN** the post that covered a `propuesta` idea is now clearly published (no `draft` key)
+- **THEN** the idea is listed in that section with «Ya respondida por el post publicado /blog/<slug>/» and is not among the proposals
+
+#### Scenario: Fewer than four proposals left
+
+- **WHEN** after setting covered ideas aside fewer than four proposals remain
+- **THEN** the report states how many proposals remain and how many queued ideas leave the pending proposals because a draft or a published post already covers them
+
+#### Scenario: No covered idea leaves the report as before
+
+- **WHEN** no `propuesta` idea is covered by a post
+- **THEN** the report has no «Ideas de la cola que salen de pendientes» section and its proposals equal those of the run before this change

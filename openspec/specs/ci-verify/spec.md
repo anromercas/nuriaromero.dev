@@ -7,7 +7,7 @@ Defines the required `verify` CI job and the order of its steps (install, one bu
 
 ### Requirement: Verify runs the unit tests on the build of the same job
 
-The required `verify` job in `.github/workflows/ci.yml` SHALL run, in this order: `pnpm install --frozen-lockfile`, `pnpm build`, `node --test tests/*.test.js`, `pnpm check:seo:dist`. It SHALL build exactly once and run the unit suite exactly once, after the build, so every test case that reads `dist/` executes against that build.
+The required `verify` job in `.github/workflows/ci.yml` SHALL run, in this order: `pnpm install --frozen-lockfile`, `pnpm build`, `node --test tests/*.test.js`, `pnpm check:seo:dist`, `pnpm check:reflow:dist`. It SHALL build exactly once and run the unit suite exactly once, after the build, so every test case that reads `dist/` executes against that build.
 
 #### Scenario: Build-dependent cases execute in CI
 
@@ -17,11 +17,11 @@ The required `verify` job in `.github/workflows/ci.yml` SHALL run, in this order
 #### Scenario: One build, SEO checks after it
 
 - **WHEN** the steps of `verify` are listed
-- **THEN** there is exactly one `pnpm build` step, exactly one `node --test` step and exactly one `pnpm check:seo:dist` step, in the order build, unit tests, SEO checks
+- **THEN** there is exactly one `pnpm build` step, exactly one `node --test` step, exactly one `pnpm check:seo:dist` step and exactly one `pnpm check:reflow:dist` step, in the order build, unit tests, SEO checks, reflow check
 
 ### Requirement: The workflow contract test pins the order
 
-`tests/ci-workflow.test.js` SHALL fail when the `verify` steps leave the order install, build, unit tests, SEO checks, when `pnpm build` or `node --test` appears more than once, or when the unit tests run before the build.
+`tests/ci-workflow.test.js` SHALL fail when the `verify` steps leave the order install, build, unit tests, SEO checks, reflow check, when `pnpm build` or `node --test` appears more than once, or when the unit tests run before the build.
 
 #### Scenario: Tests moved back before the build
 
@@ -30,8 +30,13 @@ The required `verify` job in `.github/workflows/ci.yml` SHALL run, in this order
 
 #### Scenario: Workflow in the required order
 
-- **WHEN** `ci.yml` runs install, build, unit tests and SEO checks in that order, each once
+- **WHEN** `ci.yml` runs install, build, unit tests, SEO checks and the reflow check in that order, each once
 - **THEN** `node --test tests/ci-workflow.test.js` passes
+
+#### Scenario: Reflow check dropped, duplicated or moved
+
+- **WHEN** `ci.yml` loses the `pnpm check:reflow:dist` step, runs it twice, runs it before `pnpm build`, or drops its `timeout-minutes: 5`
+- **THEN** `node --test tests/ci-workflow.test.js` fails naming the reflow step
 
 ### Requirement: Missing build fails the suite in CI only
 
@@ -70,3 +75,47 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 
 - **WHEN** `verify` runs on a push to `develop` or `main`
 - **THEN** the guard step is skipped and the other steps run as before
+
+### Requirement: Verify measures reflow with the text at 200 % on the build
+
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --widths 320,375,768,1024,1280 --font browser --skip-parked` once. Any overflow or start-up failure SHALL fail the required `verify` check.
+
+#### Scenario: A non-parked page that widens the window fails the check
+
+- **WHEN** a pull request makes `/recursos/` wider than the window at 320 px with the text at 200 %
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `/recursos/` and `320 px`
+
+#### Scenario: A header that pushes «Reservar» out of the window fails the check
+
+- **WHEN** a pull request lengthens the header so that the «Reservar» bar button ends past the right edge of the window at 1024 px with the text at 200 %, while the source-CSS tests in `tests/header-text-zoom.test.js` still pass
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `1024 px` and the «Reservar» control
+
+#### Scenario: A pull request that keeps the reflow passes
+
+- **WHEN** `verify` runs on a pull request that changes no layout, on today's `develop` build where only parked pages overflow
+- **THEN** `pnpm check:reflow:dist` exits 0 and the step passes
+
+#### Scenario: A parked page that overflows does not fail the check
+
+- **WHEN** `/web-para-clinicas-sevilla/` (parked, PRD section 5) is wider than the window at 320 px with the text at 200 %
+- **THEN** `pnpm check:reflow:dist` does not sweep it, lists it as skipped, and does not fail because of it
+
+#### Scenario: The measured text size is the one a 200 % visitor sees
+
+- **WHEN** the check measures a page of a build whose root font is `106.25%`
+- **THEN** Chrome's default font size is 32 px (16 px at 200 %), the `html` font size is left to the site and computes to 34 px, and rem-based media and container queries see the same sizes as in a browser whose text size is set to 200 %
+
+#### Scenario: Time budget
+
+- **WHEN** `verify` runs
+- **THEN** the job has `timeout-minutes: 15` and the reflow step has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
+
+#### Scenario: Chrome that does not start fails the check with its reason
+
+- **WHEN** Chrome cannot start on the runner
+- **THEN** `pnpm check:reflow:dist` exits 2, the step and `verify` fail, and the log line names the start-up failure (the spawn error, or Chrome's exit code and its last stderr line); the check is never reported as passed
+
+#### Scenario: No new dependency
+
+- **WHEN** the change is complete
+- **THEN** `package.json` `dependencies` and `devDependencies` are unchanged, and `ci.yml` installs no browser or driver (no `apt-get`, no browser setup action, no `npx` download): Chrome comes from the `ubuntu-latest` runner image
