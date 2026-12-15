@@ -1,5 +1,5 @@
 {
-  "$schema": "/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/templates/harness.schema.json",
+  "$schema": "/Users/nuria/Desktop/code/nuriaromerodev/empresa/team-harness/templates/harness.schema.json",
   "version": 1,
   "project": {
     "name": "nuriaromero.dev",
