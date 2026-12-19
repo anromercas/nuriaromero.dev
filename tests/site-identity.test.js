@@ -35,7 +35,7 @@ test("home title keeps the keyword first and has no mid-string brand", async () 
 
 test("sobre-mi title does not contain the brand", async () => {
   const title = titleProp(await source("src/pages/sobre-mi.astro"));
-  assert.equal(title, "Sobre mí — Desarrolladora web en Sevilla");
+  assert.equal(title, "Sobre mí — Consultora SEO y desarrolladora web en Sevilla");
 });
 
 test("legal pages stop using the domain as brand", async () => {

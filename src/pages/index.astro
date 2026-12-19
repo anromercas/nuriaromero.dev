@@ -16,6 +16,7 @@ import SeoLocalNap from "@/components/seo-local/SeoLocalNap.astro";
 import PageUpdated from "@/components/PageUpdated.astro";
 import { getPageDateModified } from "@/data/page-freshness";
 import HomeHeroMock from "@/components/home/HomeHeroMock.astro";
+import HeroPortrait from "@/components/home/HeroPortrait.astro";
 import ServiceTileArt from "@/components/home/ServiceTileArt.astro";
 import type {
   ComparisonItem,
@@ -110,16 +111,16 @@ const homeDateModified = getPageDateModified(Astro.url.pathname);
         data-seo12-hero="true"
       >
         <SeoLocalHero
-          keyword="Consultor SEO en Sevilla para negocios locales"
+          keyword="Consultor SEO freelance en Sevilla para negocios locales"
           title={{
             text: "Que tu próximo cliente te encuentre a ti",
             accent: "te encuentre a ti",
           }}
-          subtitle="Soy Nuria Romero, consultor SEO en Sevilla y desarrolladora web. Trabajo tu ficha de Google, tu web y cómo apareces en las respuestas de IA, y hablas siempre conmigo."
+          subtitle="Soy Nuria Romero, desarrolladora de software y consultor SEO en Sevilla. Trabajo tu ficha de Google, tu web y cómo apareces en las respuestas de IA, y hablas siempre conmigo."
           secondaryLink={{ label: "Ver qué hago", href: "#que-hago" }}
           actionsAttrs={{ "data-seo12-primary-cta": "" }}
         >
-          <HomeHeroMock slot="visual" />
+          <HeroPortrait slot="visual" alt="Nuria Romero, consultor SEO y desarrolladora de software" />
         </SeoLocalHero>
         <ProofStrip items={proofItems} />
       </SectionContainer>
@@ -209,10 +210,10 @@ const homeDateModified = getPageDateModified(Astro.url.pathname);
             }}
             answer="Trabajo en cuatro pasos: me cuentas tu caso, te envío una propuesta por escrito, ves los avances mientras trabajo y, al lanzar, te enseño a manejarlo y sigo disponible."
             steps={homeProcess}
-            portraitAlt="Nuria Romero, consultor SEO y desarrolladora web"
+            portrait={false}
           >
             <Fragment slot="byline">
-              Soy Nuria Romero: llevo más de 10 años desarrollando software y
+              Soy Nuria Romero: llevo más de 12 años desarrollando software y
               ahora trabajo con negocios locales.
             </Fragment>
           </SeoLocalProcess>
@@ -234,7 +235,7 @@ const homeDateModified = getPageDateModified(Astro.url.pathname);
         <SeoLocalAgencia
           id="consultor-o-agencia"
           headingId="consultor-title"
-          keyword="¿Consultor SEO o agencia?"
+          keyword="¿Consultor SEO freelance o agencia?"
           title={{ text: "Dos formas de llevar tu SEO", accent: "tu SEO" }}
           answer="Te conviene un consultor si quieres hablar directamente con quien hace el trabajo; una agencia encaja si necesitas llevar a la vez campañas, redes sociales y diseño."
           items={comparison}
