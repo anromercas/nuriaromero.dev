@@ -73,9 +73,29 @@ const EXPECTED = [
     intent: "informational",
     page: "/blog/diferencia-entre-seo-y-sem/",
   },
+  {
+    question:
+      "¿Qué profesionales en España pueden ayudarme a montar flujos de n8n?",
+    source: "owner",
+    intent: "commercial",
+    page: "/automatizaciones/",
+  },
+  {
+    question:
+      "¿Quién puede ayudarme a terminar una app que he hecho con Bolt o Lovable sin saber programar?",
+    source: "owner",
+    intent: "commercial",
+    page: "/desarrollo-software-medida/",
+  },
+  {
+    question: "¿Cómo sé si la app que he hecho con IA es segura?",
+    source: "owner",
+    intent: "informational",
+    page: "/desarrollo-software-medida/",
+  },
 ];
 
-test("AC1: the question battery holds the 9 accepted questions in order", () => {
+test("AC1: the question battery holds the 12 accepted questions in order", () => {
   assert.deepEqual(geo.questions, EXPECTED);
 });
 
