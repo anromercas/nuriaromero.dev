@@ -296,3 +296,40 @@ export async function startChrome({ attempts, launch, onRetry }) {
     }
   }
 }
+
+// Exit 2 when the sweep did not measure a page it should (NRD-590).
+export const LOAD_TIMEOUT_MS = 30000;
+
+// A path with no trailing slash and no extension in its last segment is a
+// directory page: /contacto is /contacto/.
+export function normalizeRequested(p) {
+  if (p.endsWith("/")) return p;
+  return p.split("/").pop().includes(".") ? p : `${p}/`;
+}
+
+export function selectRequested(pages, only) {
+  const wanted = [...new Set(only.map(normalizeRequested))];
+  return {
+    pages: pages.filter((p) => wanted.includes(p)),
+    missing: wanted.filter((p) => !pages.includes(p)),
+  };
+}
+
+export function pageFailure({ path: p, status, loaded, width }) {
+  if (loaded === false) return `${p} did not load within 30 s at ${width} px`;
+  if (status !== undefined && (status < 200 || status > 299))
+    return `${p} answered HTTP ${status}`;
+  return null;
+}
+
+export function problemLines({ missing = [], failures = [], empty = false }) {
+  return [
+    ...missing.map((p) => `reflow-sweep: ${p} is not in the build sitemap`),
+    ...failures.map((f) => `reflow-sweep: ${f}`),
+    ...(empty ? ["reflow-sweep: no page left to sweep"] : []),
+  ];
+}
+
+export function finalExit(exitCode, problems) {
+  return problems.length ? 2 : exitCode;
+}
