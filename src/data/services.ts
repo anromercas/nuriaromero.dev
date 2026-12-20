@@ -44,7 +44,7 @@ export const disenoWeb: ServicePageData = {
   seo: {
     title: "Diseño web Sevilla | Diseñadora web, precio cerrado desde 149 €",
     description:
-      "Diseño páginas web en Sevilla con más de 10 años de experiencia: rápidas, con SEO local y precio cerrado. Web completa desde 399 €, landing desde 149 €.",
+      "Diseño páginas web en Sevilla con más de 12 años de experiencia: rápidas, con SEO local y precio cerrado. Web completa desde 399 €, landing desde 149 €.",
   },
   hero: {
     h1: "Diseño web Sevilla para negocios que quieren clientes, no solo una web bonita",
@@ -202,7 +202,7 @@ export const desarrolloSoftware: ServicePageData = {
   breadcrumbName: "Software a medida",
   seo: {
     title: `Desarrollo de software a medida en Sevilla desde ${SOFTWARE_FROM}`,
-    description: `Desarrollo de software y aplicaciones web a medida en Sevilla, desde ${SOFTWARE_FROM}: gestión, reservas y portales de cliente. +10 años de experiencia.`,
+    description: `Desarrollo de software y aplicaciones web a medida en Sevilla, desde ${SOFTWARE_FROM}: gestión, reservas y portales de cliente. +12 años de experiencia.`,
   },
   hero: {
     h1: "Desarrollo de software a medida en Sevilla para tu empresa",
@@ -297,6 +297,22 @@ export const desarrolloSoftware: ServicePageData = {
       q: "¿Qué empresas de desarrollo de software a medida hay en Sevilla?",
       a: "Hay agencias, estudios y profesionales independientes, y conviene comparar más de uno. Mira quién programa, si hay precio cerrado por fases y si el código será tuyo. Yo trabajo en Sevilla y hablas conmigo.",
     },
+    {
+      q: "¿Puedes terminar una app que he hecho con Bolt o Lovable?",
+      a: "Sí. Reviso lo que ya tienes, te digo qué falta para publicarla y la terminamos por fases con precio cerrado. No hace falta empezar de cero ni que sepas programar.",
+    },
+    {
+      q: "¿Cómo saco mi proyecto de Bolt a GitHub y a mi propia base de datos?",
+      a: "Paso el código a un repositorio de GitHub a tu nombre y la base de datos a tu propia cuenta de Supabase. Así el proyecto deja de depender de la herramienta y lo controlas tú.",
+    },
+    {
+      q: "¿Cómo sé si la app que he hecho con IA es segura?",
+      a: "Con una revisión del código: busco contraseñas y claves a la vista, datos que cualquiera puede descargar y accesos sin proteger. Te entrego la lista por orden de gravedad y cómo cerrar cada fallo.",
+    },
+    {
+      q: "¿Cuánto cuesta terminar una app hecha con IA?",
+      a: "Depende de lo que falte. Primero reviso el proyecto y te paso un presupuesto por fases, cada una con precio cerrado por escrito, para que decidas hasta dónde llegar.",
+    },
   ],
 }
 
@@ -305,7 +321,7 @@ export const automatizaciones: ServicePageData = {
   breadcrumbName: "Automatizaciones",
   seo: {
     title: `Automatización de procesos en Sevilla desde ${AUTOMATION_FROM} | n8n y Make`,
-    description: `Automatización de procesos en Sevilla con n8n y Make: facturas, citas e informes que se hacen solos, desde ${AUTOMATION_FROM}. Más de 10 años de experiencia.`,
+    description: `Automatización de procesos en Sevilla con n8n y Make: facturas, citas e informes que se hacen solos, desde ${AUTOMATION_FROM}. Más de 12 años de experiencia.`,
   },
   hero: {
     h1: "Automatización de procesos en Sevilla: que tu negocio trabaje solo",
@@ -411,6 +427,14 @@ export const automatizaciones: ServicePageData = {
       q: "¿Cómo empiezo a automatizar los procesos de mi empresa?",
       a: "Elige una sola tarea repetitiva y apunta sus pasos tal como los haces hoy. Después se simplifica y se prueba con casos reales antes de dejarla sola.",
     },
+    {
+      q: "¿Puedo contratarte como freelance de n8n?",
+      a: "Sí. Diseño el flujo, lo conecto con tus herramientas y lo pruebo con casos reales. Si ya lo tienes a medias, lo reviso, lo dejo funcionando y te explico cómo mantenerlo.",
+    },
+    {
+      q: "¿Cómo conecto agentes de IA con mi web o mi aplicación?",
+      a: "Con un flujo en n8n o Make que recibe lo que pasa en tu web, se lo pasa al agente y devuelve la respuesta. Las claves se guardan en el servidor, nunca en el navegador.",
+    },
   ],
   cta: {
     title: "Empecemos por una tarea",
@@ -424,7 +448,7 @@ export const inteligenciaArtificial: ServicePageData = {
   seo: {
     title: `Inteligencia artificial para empresas en Sevilla desde ${AI_FROM}`,
     description:
-      "Inteligencia artificial para empresas en Sevilla: chatbots que atienden clientes y agentes que reservan o toman pedidos. Más de 10 años de experiencia.",
+      "Inteligencia artificial para empresas en Sevilla: chatbots que atienden clientes y agentes que reservan o toman pedidos. Más de 12 años de experiencia.",
   },
   hero: {
     h1: "Inteligencia artificial para empresas en Sevilla",

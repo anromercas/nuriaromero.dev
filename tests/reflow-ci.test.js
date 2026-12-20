@@ -37,7 +37,7 @@ function prdParkedPaths() {
   return [...prd.slice(start, end).matchAll(/`(\/[^`]*)`/g)].map((m) => m[1]);
 }
 
-test("NRD-553 AC5 SCreflow-sweep-10 SCci-verify-9 parkedRoutes equals the PRD out-of-focus list and the inventory marks exactly those parked", () => {
+test("NRD-553 criterion 5 reflow-sweep scenario «One source for the parked pages, matching the PRD» and ci-verify scenario «A parked page that overflows does not fail the check» parkedRoutes equals the PRD out-of-focus list and the inventory marks exactly those parked", () => {
   const prd = prdParkedPaths();
   assert.ok(prd.length > 0);
   assert.deepEqual(new Set(intents.parkedRoutes), new Set(prd));
@@ -52,7 +52,7 @@ test("NRD-553 AC5 SCreflow-sweep-10 SCci-verify-9 parkedRoutes equals the PRD ou
   for (const p of prd) assert.ok(!inventory.includes(p), `${p} literal`);
 });
 
-test("NRD-553 AC5 SCreflow-sweep-9 SCci-verify-9 --skip-parked parses, defaults to false, is documented and removes only parked pages", () => {
+test("NRD-553 criterion 5 reflow-sweep scenario «Parked pages are skipped» and ci-verify scenario «A parked page that overflows does not fail the check» --skip-parked parses, defaults to false, is documented and removes only parked pages", () => {
   assert.equal(parseArgs(["--skip-parked"]).skipParked, true);
   assert.equal(parseArgs([]).skipParked, false);
   assert.match(helpText(), /--skip-parked/);
@@ -72,14 +72,14 @@ test("NRD-553 AC5 SCreflow-sweep-9 SCci-verify-9 --skip-parked parses, defaults 
   ]);
 });
 
-test("NRD-553 SCreflow-sweep-6 isOffender counts only rendered boxes past the edge", () => {
+test("NRD-553 reflow-sweep scenario «Hidden off-screen elements are not listed as offenders» isOffender counts only rendered boxes past the edge", () => {
   assert.equal(isOffender({ width: 50, right: 400 }, "hidden", 320), false);
   assert.equal(isOffender({ width: 0, right: 400 }, "visible", 320), false);
   assert.equal(isOffender({ width: 50, right: 320.4 }, "visible", 320), false);
   assert.equal(isOffender({ width: 50, right: 337 }, "visible", 320), true);
 });
 
-test("NRD-553 AC1 AC2 SCreflow-sweep-11 SCci-verify-6 SCci-verify-7 overflowSummary names page, width and header control", () => {
+test("NRD-553 criteria 1 and 2 reflow-sweep scenario «Page and header overflows in the summary» and ci-verify scenario «A non-parked page that widens the window fails the check» and ci-verify scenario «A header that pushes «Reservar» out of the window fails the check» overflowSummary names page, width and header control", () => {
   const { rows } = summarize([
     {
       path: "/recursos/",
@@ -110,7 +110,7 @@ test("NRD-553 AC1 AC2 SCreflow-sweep-11 SCci-verify-6 SCci-verify-7 overflowSumm
   ]);
 });
 
-test("NRD-553 AC3 SCci-verify-8 SCreflow-sweep-2 fitting rows exit 0 with an empty summary", () => {
+test("NRD-553 criterion 3 ci-verify scenario «A pull request that keeps the reflow passes» and reflow-sweep scenario «Exit code reflects the result» fitting rows exit 0 with an empty summary", () => {
   const { rows, exitCode } = summarize([
     {
       path: "/",
@@ -131,7 +131,7 @@ test("NRD-553 AC3 SCci-verify-8 SCreflow-sweep-2 fitting rows exit 0 with an emp
   assert.deepEqual(overflowSummary(rows), []);
 });
 
-test("NRD-553 SCreflow-sweep-8 chromeArgs adds --no-sandbox only when CI is true", () => {
+test("NRD-553 reflow-sweep scenario «Chrome flags in CI» chromeArgs adds --no-sandbox only when CI is true", () => {
   const base = chromeArgs("/p", {});
   assert.deepEqual(base, [
     "--headless=new",
@@ -148,7 +148,7 @@ test("NRD-553 SCreflow-sweep-8 chromeArgs adds --no-sandbox only when CI is true
   assert.deepEqual(chromeArgs("/p", { CI: "false" }), base);
 });
 
-test("NRD-553 AC8 SCreflow-sweep-7 SCreflow-sweep-13 SCci-verify-12 startupFailure reports the exit code and the last stderr line", () => {
+test("NRD-553 criterion 8 reflow-sweep scenario «Chrome that exits at start-up is reported with its reason» and reflow-sweep scenario «Chrome killed by a signal at start-up» and ci-verify scenario «Chrome that does not start fails the check with its reason» startupFailure reports the exit code and the last stderr line", () => {
   assert.equal(
     startupFailure({
       code: 1,
@@ -199,7 +199,7 @@ function sweepWith(chrome, dir, extra = []) {
   return { ...r, ms: Date.now() - t };
 }
 
-test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 a Chrome that exits at start-up or is missing exits 2 with its reason", () => {
+test("NRD-553 criterion 8 reflow-sweep scenario «Chrome that exits at start-up is reported with its reason» and ci-verify scenario «Chrome that does not start fails the check with its reason» a Chrome that exits at start-up or is missing exits 2 with its reason", () => {
   const dir = fakeBuild();
   try {
     const fake = path.join(dir, "fake-chrome.sh");
@@ -227,7 +227,7 @@ test("NRD-553 AC8 SCreflow-sweep-7 SCci-verify-12 a Chrome that exits at start-u
   }
 });
 
-test("NRD-553 AC6 SCci-verify-10 check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
+test("NRD-553 criterion 6 ci-verify scenario «The measured text size is the one a 200 % visitor sees» check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
   const pkg = JSON.parse(read("package.json"));
   const script = pkg.scripts["check:reflow:dist"];
   assert.match(script, /^node scripts\/reflow-sweep\.mjs /);
@@ -244,7 +244,7 @@ test("NRD-553 AC6 SCci-verify-10 check:reflow:dist measures the 200 % visitor si
   assert.equal((plan.standardPx * Number(root[1])) / 100, 34);
 });
 
-test("NRD-553 AC1 AC2 AC5 SCreflow-sweep-9 SCreflow-sweep-6 SCreflow-sweep-11 the sweep script wires the parked skip, visible offenders, chromeArgs and the stderr summary", () => {
+test("NRD-553 criteria 1, 2 and 5 reflow-sweep scenario «Parked pages are skipped» and reflow-sweep scenario «Hidden off-screen elements are not listed as offenders» and reflow-sweep scenario «Page and header overflows in the summary» the sweep script wires the parked skip, visible offenders, chromeArgs and the stderr summary", () => {
   const src = read("scripts/reflow-sweep.mjs");
   assert.match(
     src,
@@ -259,7 +259,7 @@ test("NRD-553 AC1 AC2 AC5 SCreflow-sweep-9 SCreflow-sweep-6 SCreflow-sweep-11 th
   );
 });
 
-test("NRD-553 SCreflow-sweep-13 a Chrome stopped by a signal at start-up exits 2 naming the signal and its last stderr line", () => {
+test("NRD-553 reflow-sweep scenario «Chrome killed by a signal at start-up» a Chrome stopped by a signal at start-up exits 2 naming the signal and its last stderr line", () => {
   const dir = fakeBuild();
   try {
     const trap = path.join(dir, "trap-chrome.sh");
@@ -289,7 +289,7 @@ test("NRD-553 SCreflow-sweep-13 a Chrome stopped by a signal at start-up exits 2
   }
 });
 
-test("NRD-553 SCreflow-sweep-12 overflowSummary prefixes pill lines like the others and writes none without --pill", () => {
+test("NRD-553 reflow-sweep scenario «Pill overflows in the summary» overflowSummary prefixes pill lines like the others and writes none without --pill", () => {
   const base = {
     path: "/",
     width: 1280,
@@ -330,7 +330,7 @@ test("NRD-553 SCreflow-sweep-12 overflowSummary prefixes pill lines like the oth
   assert.ok(overflowSummary(without.rows).every((l) => !l.includes(" pill ")));
 });
 
-test("NRD-553 SCreflow-sweep-14 --skip-parked states the skip even when no page of the build is parked", () => {
+test("NRD-553 reflow-sweep scenario «No parked page in the build» --skip-parked states the skip even when no page of the build is parked", () => {
   const dir = fakeBuild();
   try {
     const fake = path.join(dir, "fail-chrome.sh");

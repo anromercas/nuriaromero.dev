@@ -153,11 +153,11 @@ test("proof strip renders the items it is given and nothing when empty", () => {
   assertTemplateSection(src, "ProofStrip", ["items"]);
   assert.match(src, /ProofItem\[\]/);
   assert.match(src, /items\.length/);
-  assert.doesNotMatch(src, /\+10 años|2 webs en Sevilla|GoogleReviewsData/);
+  assert.doesNotMatch(src, /\+12 años|NTT DATA|GoogleReviewsData/);
   const site = read("src/data/site.ts");
   assert.match(site, /export const SITE_PROOF/);
-  assert.match(site, /stat: "\+10 años", label: "de experiencia"/);
-  assert.match(site, /stat: "2 webs en Sevilla", label: "de negocios locales"/);
+  assert.match(site, /stat: "\+12 años", label: "haciendo software"/);
+  assert.match(site, /stat: "NTT DATA, CNA y Vixion", label: "equipos donde he trabajado"/);
 });
 
 test("closing takes copy by props and the drawing by the visual slot", () => {
@@ -596,7 +596,7 @@ test("SectionHeading renders the direct answer only when set, after the display 
   const src = component("SectionHeading");
   assert.match(src, /answer\??:\s*string/);
   assert.match(src, /answer\?\.trim\(\)/);
-  assert.match(src, /\\u00a0/);
+  assert.match(src, /keepPricesTogether\(answerText\)/);
   const display = src.indexOf("tpl-display");
   const answer = src.indexOf("data-direct-answer");
   assert.ok(display >= 0 && answer > display, "answer after tpl-display");

@@ -77,8 +77,8 @@ export const preferredSourceUrl = `https://www.google.com/preferences/source?q=$
 // Verified facts shown in the template proof strip (/seo-local-sevilla/ and
 // the pages composed from the same section components).
 export const SITE_PROOF = [
-  { stat: "+10 años", label: "de experiencia" },
-  { stat: "2 webs en Sevilla", label: "de negocios locales" },
+  { stat: "+12 años", label: "haciendo software" },
+  { stat: "NTT DATA, CNA y Vixion", label: "equipos donde he trabajado" },
 ] as const
 
 // Area served: single source for the JSON-LD `areaServed` and the AI discovery files.

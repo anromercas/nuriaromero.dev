@@ -1,5 +1,5 @@
 {
-  "$schema": "/Users/nuria/Desktop/code/nuriaromerodev/proyectos internos nuriaromero.dev/team-harness/templates/harness.schema.json",
+  "$schema": "/Users/nuria/Desktop/code/nuriaromerodev/empresa/team-harness/templates/harness.schema.json",
   "version": 1,
   "project": {
     "name": "nuriaromero.dev",
@@ -509,6 +509,24 @@
           "source": "owner",
           "intent": "informational",
           "page": "/blog/diferencia-entre-seo-y-sem/"
+        },
+        {
+          "question": "¿Qué profesionales en España pueden ayudarme a montar flujos de n8n?",
+          "source": "owner",
+          "intent": "commercial",
+          "page": "/automatizaciones/"
+        },
+        {
+          "question": "¿Quién puede ayudarme a terminar una app que he hecho con Bolt o Lovable sin saber programar?",
+          "source": "owner",
+          "intent": "commercial",
+          "page": "/desarrollo-software-medida/"
+        },
+        {
+          "question": "¿Cómo sé si la app que he hecho con IA es segura?",
+          "source": "owner",
+          "intent": "informational",
+          "page": "/desarrollo-software-medida/"
         }
       ],
       "unattended": {

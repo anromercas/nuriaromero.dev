@@ -1,0 +1,32 @@
+# 0023. Build-time text pass over the page body for typographic rules
+
+- Status: Accepted
+- Date: 2026-12-14
+
+## Context
+
+Prices come from `src/data/*.ts` (invariant "Data lives in `src/data`") and reach the page through dozens of fields: plan cards, FAQ answers, direct answers, notes, subtitles. They are written with an ordinary space (`499 €`), so a narrow window or enlarged text can leave `€` alone on the next line (NRD-579). Putting a no-break space in the data would change the title, meta description, Open Graph tags, JSON-LD and `llms.txt`, which must keep their text. Applying a helper in every component that prints a price would miss the next field or component that prints one. `SectionHeading.astro:28` already applies the rule to one field by hand.
+
+## Decision
+
+Typographic rules that apply to every visible text of the site run once, at render time, in Astro middleware (`src/middleware.ts`) over the HTML of each page:
+
+- Only the text nodes after `<body` are changed; the `<head>`, tag attributes and the contents of `<script>`, `<style>` and `<textarea>` are left as they are.
+- The rules are pure functions in `src/lib/price-text.ts`, tested on strings; the middleware only wires them. Components that need the same rule on a string reuse those functions instead of their own regex.
+- Blog post pages (`/blog/<slug>/`) are excluded until their own story (NRD-592) decides how markdown content is treated.
+- The output stays fully static: Astro runs the middleware at build time for prerendered pages (and in the dev server), with no adapter and no runtime.
+
+The first rule is "keep a price figure and its euro sign on one line" (a figure, ordinary white space, `€` becomes figure, U+00A0, `€`).
+
+## Consequences
+
+- A new price in `src/data` is kept together on any page without anyone marking it.
+- Visible text in the build contains U+00A0 inside prices. Checks and tests that compare visible text must normalise white space (`\s` already matches U+00A0 in JavaScript); a comparison with a literal ordinary space is a bug to fix in the extractor, not in the data.
+- Any further body-wide text rule goes into `src/lib/price-text.ts` (or a sibling module) and this middleware, with a test on strings and a build test; designs must not add a second middleware for text.
+- Head, structured data, `llms.txt` and endpoints (`rss.xml`, `/ai/*.json`) are out of reach of the pass by construction.
+
+## Evidence
+
+- `src/middleware.ts`, `src/lib/price-text.ts` (NRD-579).
+- `src/components/seo-local/SectionHeading.astro` (uses `keepPricesTogether`).
+- `tests/nrd-579-price-no-wrap.test.js`.
