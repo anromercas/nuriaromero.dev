@@ -71,7 +71,7 @@ test("/sobre-mi/ puts the real portrait in the hero and not in the process", () 
   assert.match(page, /<SeoLocalProcess[\s\S]*?portrait=\{false\}/);
   assert.match(
     page,
-    /alt="Nuria Romero, desarrolladora web y consultora SEO en Sevilla"/,
+    /alt="Nuria Romero, consultora SEO y desarrolladora web en Sevilla"/,
   );
 });
 

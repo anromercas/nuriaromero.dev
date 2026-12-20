@@ -289,12 +289,12 @@ const copyStrings = (value, out = []) => {
   return out;
 };
 
-test("no figure beyond the price, '10 años' and the pilot weeks", () => {
+test("no figure beyond the price, '12 años' and the pilot weeks", () => {
   const { faqs, ...copy } = inteligenciaArtificial; // FAQ copy: task 2.2
   for (const text of copyStrings(copy)) {
     for (const digits of text.match(/\d+/g) ?? []) {
       assert.ok(
-        ["399", "10", "1", "2"].includes(digits),
+        ["399", "12", "1", "2"].includes(digits),
         `unexpected figure ${digits} in "${text}"`,
       );
     }

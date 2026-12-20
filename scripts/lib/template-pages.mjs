@@ -67,7 +67,7 @@ export const templatePages = [
   },
   {
     route: "/automatizaciones/",
-    words: [700, 800],
+    words: [700, 900],
     service: true,
     keySections: [
       "ejemplos-title",
@@ -79,7 +79,7 @@ export const templatePages = [
   },
   {
     route: "/desarrollo-software-medida/",
-    words: [750, 850],
+    words: [750, 1050],
     service: true,
     keySections: [
       "que-se-puede-hacer-title",
