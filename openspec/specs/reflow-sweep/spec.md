@@ -7,17 +7,17 @@ A QA tool measures, on a built site, whether each public page fits the viewport 
 
 ### Requirement: QA measures page width against viewport width with text at 200 %
 
-`scripts/reflow-sweep.mjs` SHALL open every public page of a build (default `dist/`) in the installed Chrome with the text at 200 % unless `--text` or `--font` say otherwise, and report per page and width (320, 375 and 768 px by default) the page width (`scrollWidth`) against the viewport width and up to five visible elements past it. It SHALL exit 2 naming the cause when Chrome cannot start, add no dependency, and run in CI only through `check:reflow:dist`.
+`scripts/reflow-sweep.mjs` SHALL open every public page of a build in the installed Chrome with the text enlarged (200 % by default) and report per page and width the page width against the viewport width and up to five visible elements past it. It SHALL exit 2 naming the cause when Chrome cannot start or when it did not measure every page it should, add no dependency, and run in CI only through `check:reflow:dist`.
 
 #### Scenario: Sweep of a build
 
-- **WHEN** QA runs `node scripts/reflow-sweep.mjs` after `pnpm build`
-- **THEN** it prints one row per public page and width, at 320, 375 and 768 px unless `--widths` or `--header` is given, with the path, the width, the page width and the viewport width, marks every row whose page width exceeds the viewport width, and lists its overflowing elements
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs` after `pnpm build`, without `--dist`, `--text` or `--font`
+- **THEN** it sweeps `dist/` with the text at 200 % and prints one row per public page and width, at 320, 375 and 768 px unless `--widths` or `--header` is given, with the path, the width, the page width (`scrollWidth`) and the viewport width, marks every row whose page width exceeds the viewport width, and lists its overflowing elements
 
 #### Scenario: Exit code reflects the result
 
 - **WHEN** the sweep finishes
-- **THEN** it exits 0 when every page fits, 1 when at least one page at one width is wider than the viewport, and 2 on a usage error, a missing build directory or a Chrome it cannot start, with a one-line reason on stderr
+- **THEN** it exits 0 when it measured every page it should and every page fits, 1 when it measured every page it should and at least one page at one width is wider than the viewport, and 2 on a usage error, a missing build directory, a Chrome it cannot start, a requested page missing from the build's sitemap, a page that does not answer with success or does not load, or a run left with no page to measure, with a one-line reason on stderr; exit 2 wins over exit 1
 
 #### Scenario: Pages come from the build's sitemap plus the 404
 
@@ -220,3 +220,42 @@ With `--skip-parked` the sweep SHALL write the skipped-pages line to stderr on e
 
 - **WHEN** QA runs the sweep with `--skip-parked` on a build whose sitemap names only `/` and `/contacto/`
 - **THEN** stderr holds a line that starts with `reflow-sweep: skipped 0 parked page(s):` and names no path, and `/`, `/contacto/` and `/404.html` are swept as without the flag
+
+### Requirement: The sweep fails when it did not measure every page it should
+
+The sweep SHALL exit 2, even when a measured page overflows, when a page given with `--only` is not in the build's page list, when a page does not answer with a 2xx status or does not load within 30 seconds, or when no page is left to measure. It SHALL name each such page and its cause on stderr, SHALL NOT report it as measured, and SHALL still measure every other page. A requested path without a trailing slash or file extension SHALL be read with the slash.
+
+#### Scenario: A requested page that is not in the build
+
+- **WHEN** QA runs `node scripts/reflow-sweep.mjs --only /nope/` on a build whose sitemap does not name `/nope/`
+- **THEN** stderr holds the line `reflow-sweep: /nope/ is not in the build sitemap` and the line `reflow-sweep: no page left to sweep`, no table is printed, Chrome is not started and the exit code is 2
+
+#### Scenario: A missing page next to measured pages
+
+- **WHEN** QA runs the sweep with `--only /,/nope/` on a build where `/` is wider than the window at 320 px
+- **THEN** the rows of `/` are printed and the 320 px row is marked as an overflow, stderr holds its `OVERFLOW` line and then `reflow-sweep: /nope/ is not in the build sitemap`, and the exit code is 2, not 1
+
+#### Scenario: Only parked pages with the parked skip
+
+- **WHEN** QA runs the sweep with `--skip-parked --only /web-para-clinicas-sevilla/`
+- **THEN** stderr holds the skipped-pages line naming `/web-para-clinicas-sevilla/` and the line `reflow-sweep: no page left to sweep`, Chrome is not started and the exit code is 2
+
+#### Scenario: A page that answers an error or does not load
+
+- **WHEN** the build's sitemap names `/gone/` but the build has no file for it, so the sweep's server answers 404, or a page does not fire its load event within 30 seconds at 320 px
+- **THEN** no row is printed for that page (or for that page at that width), stderr holds `reflow-sweep: /gone/ answered HTTP 404` or `reflow-sweep: /slow/ did not load within 30 s at 320 px`, every other page is measured and printed, and the exit code is 2
+
+#### Scenario: A requested page without the trailing slash
+
+- **WHEN** QA runs the sweep with `--only /contacto` on a build whose sitemap names `/contacto/`
+- **THEN** the sweep measures `/contacto/`, its rows show the path `/contacto/`, and the output and exit code are those of `--only /contacto/`
+
+#### Scenario: The site's error page is measured
+
+- **WHEN** the sweep visits `/404.html`, which its static server delivers with status 200
+- **THEN** the page is measured and printed like any other page and is not reported as failed
+
+#### Scenario: Pages that exist and load keep today's output
+
+- **WHEN** QA runs the sweep, with or without `--only`, and every page it should measure is in the build, answers 2xx and loads
+- **THEN** stdout, stderr and the exit code are the same as before this change
