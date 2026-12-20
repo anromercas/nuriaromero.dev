@@ -181,7 +181,7 @@ test("home drops the legacy gray/yellow world and plans", () => {
   assert.doesNotMatch(
     src,
     /<Image\b|astro:assets|perfil-home/,
-    "no raster hero portrait",
+    "the page itself imports no raster image; the portrait lives in HeroPortrait",
   );
   assert.doesNotMatch(
     main(),
@@ -199,10 +199,19 @@ test("home keeps the SEO12 hero markers and a single h1 keyword", () => {
     src,
     /actionsAttrs=\{\{\s*"data-seo12-primary-cta":\s*""\s*\}\}/,
   );
-  assert.match(src, /keyword="Consultor SEO en Sevilla para negocios locales"/);
+  assert.match(src, /keyword="Consultor SEO freelance en Sevilla para negocios locales"/);
   assert.doesNotMatch(src, /<h1\b/, "the h1 comes from SeoLocalHero only");
   assert.match(src, /<main class="template-ground px-4 pt-24">/);
-  assert.match(src, /<HomeHeroMock slot="visual" \/>/);
+  assert.match(src, /<HeroPortrait slot="visual" alt="Nuria Romero, consultor SEO y desarrolladora de software" \/>/);
+  assert.doesNotMatch(src, /<HomeHeroMock slot="visual" \/>/);
+  assert.match(read("src/components/home/HeroPortrait.astro"), /perfil-profesional/);
+  assert.match(src, /subtitle="Soy Nuria Romero, desarrolladora de software y consultor SEO en Sevilla\./);
+  assert.match(src, /keyword="Cómo trabajo contigo, paso a paso"/);
+  assert.doesNotMatch(src, /keyword="[^"]*[Dd]esarrollador/, "developer wording stays out of headings");
+  assert.match(
+    read("src/components/home/HeroPortrait.astro"),
+    /<figcaption>\s*Nuria Romero · Desarrolladora de software y consultora SEO\s*<\/figcaption>/,
+  );
   assert.match(src, /<HomeHeroMock slot="visual" animate=\{false\} \/>/);
   assert.match(
     src,
@@ -297,7 +306,7 @@ test("home comparison links to the plans without owning the 'Sevilla' agency key
   const body = main();
   const agencia = body.match(/<SeoLocalAgencia[\s\S]*?\/>/)?.[0] ?? "";
   assert.match(agencia, /id="consultor-o-agencia"/);
-  assert.match(agencia, /keyword="¿Consultor SEO o agencia\?"/);
+  assert.match(agencia, /keyword="¿Consultor SEO freelance o agencia\?"/);
   assert.doesNotMatch(agencia, /keyword="[^"]*Sevilla/);
   assert.match(agencia, /href: "\/seo-local-sevilla\/#precios"/);
 });
@@ -330,7 +339,7 @@ test("home keeps Person, FAQPage and review JSON-LD with one reviews fetch", () 
   assert.equal((src.match(/getGoogleReviews\(\)/g) ?? []).length, 1);
   assert.match(
     src,
-    /portraitAlt="Nuria Romero, consultor SEO y desarrolladora web"/,
+    /portrait=\{false\}/,
   );
 });
 

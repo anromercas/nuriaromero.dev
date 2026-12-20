@@ -2,7 +2,9 @@
 // QA reflow sweep (NRD-478): page width vs viewport width with the text enlarged
 // (200 % by default; --text 125|150|175|200).
 // Serves a build over node:http and drives the installed Chrome over CDP.
-// Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 all fit, 1 overflow, 2 usage/setup error.
+// Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 every page measured and fits, 1 overflow,
+// 2 usage/setup error, a requested page missing from the build, a page that does
+// not answer 2xx or does not load in 30 s, or no page left to measure (2 wins).
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -31,6 +33,11 @@ import {
   ChromePortTimeout,
   CHROME_START_ATTEMPTS,
   CHROME_PORT_WAIT_MS,
+  LOAD_TIMEOUT_MS,
+  selectRequested,
+  pageFailure,
+  problemLines,
+  finalExit,
 } from "./lib/reflow-sweep.mjs";
 import { parkedRoutes } from "../src/data/seo-intents.ts";
 
@@ -161,10 +168,11 @@ function cdp(wsUrl) {
           resolve: (m) => (waiters.splice(waiters.indexOf(w), 1), resolve(m)),
         };
         waiters.push(w);
-        setTimeout(
-          () => reject(new Error(`timeout waiting for ${method}`)),
-          ms,
-        ).unref();
+        setTimeout(() => {
+          const i = waiters.indexOf(w);
+          if (i >= 0) waiters.splice(i, 1);
+          reject(new Error(`timeout waiting for ${method}`));
+        }, ms).unref();
       }),
     close: () => ws.close(),
   };
@@ -280,7 +288,12 @@ async function main() {
   } catch (e) {
     fail(e.message);
   }
-  if (args.only.length) pages = pages.filter((p) => args.only.includes(p));
+  let missing = [];
+  if (args.only.length) {
+    const sel = selectRequested(pages, args.only);
+    pages = sel.pages;
+    missing = sel.missing;
+  }
   if (args.skipParked) {
     const r = skipParkedPages(pages, parkedRoutes);
     pages = r.pages;
@@ -289,13 +302,36 @@ async function main() {
     );
   }
 
+  if (!pages.length) {
+    for (const line of problemLines({ missing, empty: true }))
+      process.stderr.write(`${line}\n`);
+    process.exitCode = 2;
+    return;
+  }
+
   const bin = chromePath(process.env, process.platform);
   const profile = await mkdtemp(path.join(tmpdir(), "reflow-sweep-"));
   let server, chrome, client;
   const rows = [];
+  const failures = [];
   try {
     server = await serve(args.dist);
     const origin = `http://127.0.0.1:${server.address().port}`;
+    const answered = [];
+    for (const p of pages) {
+      const res = await fetch(origin + p);
+      await res.arrayBuffer();
+      const failure = pageFailure({ path: p, status: res.status });
+      if (failure) failures.push(failure);
+      else answered.push(p);
+    }
+    pages = answered;
+    if (!pages.length) {
+      for (const line of problemLines({ missing, failures, empty: true }))
+        process.stderr.write(`${line}\n`);
+      process.exitCode = 2;
+      return;
+    }
     try {
       chrome = await startChrome({
         attempts: CHROME_START_ATTEMPTS,
@@ -338,9 +374,14 @@ async function main() {
         mobile: false,
       });
       for (const p of pages) {
-        const loaded = client.once("Page.loadEventFired");
+        const loaded = client.once("Page.loadEventFired", LOAD_TIMEOUT_MS);
         await client.send("Page.navigate", { url: origin + p });
-        await loaded;
+        try {
+          await loaded;
+        } catch {
+          failures.push(pageFailure({ path: p, loaded: false, width }));
+          continue;
+        }
         const { result, exceptionDetails } = await client.send(
           "Runtime.evaluate",
           {
@@ -386,7 +427,9 @@ async function main() {
   const { rows: out, exitCode } = summarize(rows);
   console.log(args.json ? JSON.stringify(out, null, 2) : formatTable(out));
   for (const line of overflowSummary(out)) process.stderr.write(`${line}\n`);
-  process.exitCode = exitCode;
+  const problems = problemLines({ missing, failures });
+  for (const line of problems) process.stderr.write(`${line}\n`);
+  process.exitCode = finalExit(exitCode, problems);
 }
 
 main().catch((e) => {

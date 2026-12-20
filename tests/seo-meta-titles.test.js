@@ -179,7 +179,7 @@ test('home owns the "consultor SEO Sevilla" keyword in title, description, H1 an
   // The h1 is rendered by SeoLocalHero from its `keyword` prop; the first paragraph is its `subtitle`.
   const hero = home.match(/<SeoLocalHero[\s\S]*?>/)?.[0] ?? "";
   const h1 = hero.match(/keyword="([^"]+)"/)?.[1] ?? "";
-  assert.match(h1, /Consultor SEO en Sevilla/);
+  assert.match(h1, /Consultor SEO freelance en Sevilla/);
   assert.doesNotMatch(h1, /consultora/i);
 
   const heroParagraph = hero.match(/subtitle="([^"]+)"/)?.[1] ?? "";
@@ -191,10 +191,10 @@ test('home owns the "consultor SEO Sevilla" keyword in title, description, H1 an
 
 test('home profile photo alt uses the "consultor SEO" wording', async () => {
   const home = await source("src/pages/index.astro");
-  // The portrait now lives in the process band (SeoLocalProcess), so the alt is a prop.
+  // The portrait lives in the hero (HeroPortrait), so the alt is a prop.
   assert.match(
     home,
-    /portraitAlt="Nuria Romero, consultor SEO y desarrolladora web"/,
+    /alt="Nuria Romero, consultor SEO y desarrolladora de software"/,
   );
   assert.doesNotMatch(home, /alt="[^"]*consultora SEO/i);
 });
