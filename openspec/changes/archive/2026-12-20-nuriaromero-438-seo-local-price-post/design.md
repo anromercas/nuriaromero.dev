@@ -60,7 +60,11 @@ The "Respuesta corta" table has columns "Plan", "Precio", "Qué incluye" and row
 
 ### D8 The owner flips draft; the developer adds the follow-ups on top
 
-ADR 0020 keeps `draft` the owner's. Publication runs on branch `feat/NRD-438-publish-seo-local-price-post` from `develop` after the draft merged: the owner's own commit removes `draft: true` and sets `pubDate` to the publication day (Aprobación 5, hard limit); then 5.1 adds the registry rows, `llms.txt`, baseline and tests in one work-unit commit, making the red suite green; the owner adds `publish-approved` and merges. `TERM` gets one `keywordOwners` row, one `seo.rankTracking` row (group "SEO local", 18 rows for 20 calls) and an `intentMatrix` row; `reciprocalLinks` gets the pair post -> `/seo-local-sevilla/` (anchor proposals: source "qué incluye cada plan de SEO local", target "guía sobre el precio del SEO local") with matching `internalLinksBySource` rows on both URLs.
+ADR 0020 keeps `draft` the owner's. Publication runs on branch `feat/NRD-438-publish-seo-local-price-post` from `develop` after the draft merged: the owner's own commit removes `draft: true` and sets `pubDate` to the publication day (Aprobación 5, hard limit); then 5.1 adds the registry rows, `llms.txt`, baseline and tests in one work-unit commit, making the red suite green; the owner adds `publish-approved` and merges. `TERM` gets one `keywordOwners` row, one `seo.rankTracking` row (group "SEO local", 18 rows for 20 calls) and an `intentMatrix` row; `reciprocalLinks` gets the pair post -> `/seo-local-sevilla/` (anchor proposals: source "qué incluye cada plan de SEO local", target "guía sobre el precio del SEO local") with matching `internalLinksBySource` rows on both URLs. The `intentMatrix` signals are the built title and two D3 headings verbatim ("Precio mensual del SEO local", "Respuesta corta", "¿De qué depende el precio del SEO local?"). The post row ends with the usual conversion link to `/contacto/`, anchor "cuéntame si te encaja el Plan Local o el Local Pro"; `check-seo-06` already proves every registered anchor on the built page, so no own scenario.
+
+### D9 The `/blog/` word cap goes to 450 now; a cap per post is a later improvement
+
+The index has 105 words of its own and each post card adds 44 to 49, so six posts measure 384 and break the 350 cap, which was sized for four posts (NRD-221). 450 admits a seventh post (about 431) and not an eighth (about 478). The list cannot be marked `data-word-budget="exclude"`: ADR 0015 forbids that marker on owner copy. A cap that follows the number of published posts changes the check for a page this story does not own, so it goes to its own story, which must land before the eighth post and before any automatic publishing. The living spec changes only through this change's `blog-index` delta (SCblog-index-1).
 
 **Files** (all layer `app`; `seo/contenido/**` and `.claude/harness.json` are shared paths routed to `app`):
 
@@ -79,6 +83,10 @@ ADR 0020 keeps `draft` the owner's. Publication runs on branch `feat/NRD-438-pub
 | 5.1 | modify | `tests/blog-drafts.test.js` | newest-post date if the post is now newest |
 | 5.1 | modify | `.claude/harness.json` | one row in `seo.rankTracking.keywords` only |
 | 5.1 | modify | `tests/seo-local-price-post-intent.test.js` | publication tests, `PRICE_REVISIONS` |
+| 5.1 | modify | `scripts/lib/template-pages.mjs` | `templatePages` row `/blog/`, `words: [150, 450]` (D9) |
+| 5.1 | modify | `tests/blog-index-template.test.js` | same range; the built-page test names SCblog-index-1 |
+| 5.1 | modify | `tests/keyword-ownership.test.js`, `tests/seo-para-ia-links.test.js` | the new owner row; 12 rows for `/seo-local-sevilla/` |
+| 5.1 | modify | `docs/seo-audit/measurement-seo.md` (shared path) | owner table row and subsection of the post, required by `tests/iteration-review-routine.test.js` and `tests/first-iteration-review.test.js` |
 
 **Interfaces.** No new module or export. Test constants and shape:
 
@@ -102,7 +110,7 @@ Promise rule as in the spec scenario; figure rule as NRD-401 (`tests/more-client
 1. 2.1: `node scripts/blog-outline-lint.mjs seo/contenido/precio-seo-local-sevilla/esquema.md` passes; commit order proves SCseo-local-price-post-1 (AC1).
 2. 3.1: `node --test tests/blog-covers-content.test.js` with the new cover.
 3. 4.1 RED: `tests/seo-local-price-post-intent.test.js` fails (post missing): tests "AC2 SCseo-local-price-post-3 opening paragraph gives both plan prices", "AC4 SCseo-local-price-post-4 table equals the tiers", "AC4 SCseo-local-price-post-5 price factors explained", "AC4 SCseo-local-price-post-6 foreign euro amount fails", "AC4 SCseo-local-price-post-7 unsourced figure fails", "AC7 SCseo-local-price-post-8 no promise", "AC7 SCseo-local-price-post-9 reader addressed as tú", "AC5 SCseo-local-price-post-10 title and headings clear of service queries", "AC5 SCseo-local-price-post-11 hub link in the body", "AC3 SCseo-local-price-post-18 price in the frontmatter fails", "AC2 SCseo-local-price-post-19 formatting does not break the price match" (helper `normalisedPlain(text)` in the test file). GREEN after scaffold and body; then `blog-word-count.mjs`, `check-seo-26.mjs`, `node --test tests/*.test.js`, `pnpm build`, `pnpm check:seo:dist`.
-4. 5.1 RED after the owner's flip commit: add "AC5 SCseo-local-price-post-12 main query registered with one owner", "AC5 SCseo-local-price-post-13 reciprocal link from the service page", "AC3 SCseo-local-price-post-14 price change without post change fails", "AC3 SCseo-local-price-post-15 post fix moves the update date", "AC6 SCseo-local-price-post-16 llms.txt line gives both prices", "AC6 SCseo-local-price-post-17 no FAQ structured data in the baseline"; `tests/blog-drafts.test.js` and `check-seo-18` also fail until the follow-ups. GREEN with the rows; then `node --test tests/*.test.js`, `pnpm build`, `node scripts/check-seo-18.mjs --write` once, `pnpm check:seo:dist`. "AC1 SCseo-local-price-post-2" is checked by QA on the PR (approvals in files, owner's flip commit, label).
+4. 5.1 RED after the owner's flip commit: add "AC5 SCseo-local-price-post-12 main query registered with one owner", "AC5 SCseo-local-price-post-13 reciprocal link from the service page", "AC3 SCseo-local-price-post-14 price change without post change fails", "AC3 SCseo-local-price-post-15 post fix moves the update date", "AC6 SCseo-local-price-post-16 llms.txt line gives both prices", "AC6 SCseo-local-price-post-17 no FAQ structured data in the baseline"; in `tests/blog-index-template.test.js`, "SCblog-index-1 built page keeps main between 150 and 450 words" (RED at 384 words with the 350 cap); `tests/blog-drafts.test.js` and `check-seo-18` also fail until the follow-ups. GREEN with the rows; then `node --test tests/*.test.js`, `pnpm build`, `node scripts/check-seo-18.mjs --write` once, `pnpm check:seo:dist`. "AC1 SCseo-local-price-post-2" is checked by QA on the PR (approvals in files, owner's flip commit, label).
 
 **GEO page quality.** Freshness: `pubDate` real (owner's flip commit); `updatedDate` only with a dated revision (D7). Direct answer first: opening paragraph and every H2 lead (tests). One brand string, `Organization`, `sameAs`: unchanged (layout). AI discovery: one `llms.txt` line, factual, no ranking or citation claim. No keyword stuffing: `TERM` in title, first paragraph and naturally elsewhere; no lists of place names; Seville only where natural.
 
@@ -125,6 +133,7 @@ Promise rule as in the spec scenario; figure rule as NRD-401 (`tests/more-client
 - **Price text duplicated in Markdown and `llms.txt`.** Guarded by the drift tests, not removed: a Markdown post cannot read `src/data` (accepted precedent NRD-298).
 - **Body hash pin.** Every later body edit must append a dated revision; intentional (ADR 0022), slightly more friction for typo fixes.
 - **Red publishing branch between the flip and 5.1.** Expected and short; the developer's commit follows the owner's flip on the same branch.
+- **Blog index cap.** 450 fails again at the eighth post (D9); accepted until the per-post cap lands.
 
 ## UI spec
 
