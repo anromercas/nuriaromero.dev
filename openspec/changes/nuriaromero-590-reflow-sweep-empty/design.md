@@ -84,7 +84,7 @@ Task 1.2 (wiring, RED first):
 10. `NRD-590 AC4 SCreflow-sweep-12 SCci-verify-1`: a fake build whose sitemap names `/gone/` with no file (and no `/404.html`) exits 2 with `reflow-sweep: /gone/ answered HTTP 404` and no page left, without Chrome.
 11. `NRD-590 AC7 SCreflow-sweep-14 SCreflow-sweep-7`: a fake build with `index.html`, `404.html` and a sitemap naming `/` passes the status check and stops at Chrome start-up: exit 2, `cannot start Chrome at /nonexistent`, no `answered HTTP` line.
 12. `NRD-590 AC6 SCreflow-sweep-13`: `--only /contacto` on a fake build naming `/contacto/` gives no missing line and the same stderr as `--only /contacto/`.
-13. `NRD-590 SCci-verify-2`: the `check:reflow:dist` arguments (read from `package.json`) on a fake build naming only parked pages, without `404.html`, exit 2 with `no page left to sweep`.
+13. `NRD-590 SCci-verify-2`: the arguments of every sweep pass of `check:reflow:dist` (read from `package.json`, split on `&&`, no filter on their flags; each pass carries `--skip-parked`) on a fake build naming only parked pages, without `404.html`, exit 2 with `no page left to sweep`.
 14. `NRD-590 AC5 SCreflow-sweep-15 SCreflow-sweep-1 SCreflow-sweep-5`: `formatTable(summarize(rows).rows)` of fitting and overflowing rows prints the same lines as before (literal expected strings) and the JSON keys are unchanged.
 15. `NRD-590 SCreflow-sweep-3`: `listPages` of a fake build still returns sitemap pages plus `/404.html`.
 16. `NRD-590 SCreflow-sweep-4`: `scripts/reflow-sweep.mjs` and `scripts/lib/reflow-sweep.mjs` import only `node:` and relative modules and `package.json` has no browser driver.
