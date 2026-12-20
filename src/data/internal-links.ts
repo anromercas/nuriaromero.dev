@@ -68,6 +68,7 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     { path: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/", anchor: "guía sobre SEO local y GEO", kind: "contextual" },
     { path: "/seo-para-ia/", anchor: "SEO para IA y visibilidad en respuestas generativas", kind: "contextual" },
     { path: "/blog/diferencia-entre-seo-y-sem/", anchor: "SEO o anuncios: cuál le conviene a tu negocio", kind: "contextual" },
+    { path: "/blog/precio-seo-local-sevilla/", anchor: "guía sobre el precio del SEO local", kind: "contextual" },
     { path: "/contacto/", anchor: "cuéntame cómo aparece hoy tu negocio", kind: "conversion" },
   ],
   "/seo-para-ia/": [
@@ -142,5 +143,9 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     { path: "/blog/como-aparecer-en-google-maps-negocio-sevilla/", anchor: "guía para salir en Google Maps", kind: "contextual" },
     { path: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/", anchor: "qué es el GEO y cómo te ven las IA", kind: "contextual" },
     { path: "/contacto/", anchor: "cuéntame si te conviene SEO, anuncios o los dos", kind: "conversion" },
+  ],
+  "/blog/precio-seo-local-sevilla/": [
+    { path: "/seo-local-sevilla/", anchor: "qué incluye cada plan de SEO local", kind: "contextual" },
+    { path: "/contacto/", anchor: "cuéntame si te encaja el Plan Local o el Local Pro", kind: "conversion" },
   ],
 }

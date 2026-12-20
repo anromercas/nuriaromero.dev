@@ -13,7 +13,7 @@ const templatePages = read("scripts/lib/template-pages.mjs");
 test("/blog/ is registered as a template page without Service", () => {
   assert.match(
     templatePages,
-    /route:\s*"\/blog\/",\s*words:\s*\[150,\s*350\],\s*service:\s*false/,
+    /route:\s*"\/blog\/",\s*words:\s*\[150,\s*450\],\s*service:\s*false/,
   );
 });
 
@@ -111,13 +111,13 @@ test(
 );
 
 test(
-  "built page keeps main between 150 and 350 words",
+  "SCblog-index-1 built page keeps main between 150 and 450 words",
   { skip: !built },
   async () => {
     const { mainWordCount } = await import(
       new URL("scripts/lib/page-contract.mjs", root).href
     );
     const words = mainWordCount(read("dist/blog/index.html"));
-    assert.ok(words >= 150 && words <= 350, `${words} words`);
+    assert.ok(words >= 150 && words <= 450, `${words} words`);
   },
 );

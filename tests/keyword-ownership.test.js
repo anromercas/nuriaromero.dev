@@ -36,6 +36,7 @@ test("keywordOwners records the local head terms", () => {
     "cuanto cuesta una pagina web en sevilla":
       "/blog/cuanto-cuesta-una-pagina-web-en-sevilla/",
     "que es geo": "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
+    "precio seo mensual": "/blog/precio-seo-local-sevilla/",
   });
 });
 
