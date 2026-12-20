@@ -157,6 +157,16 @@ export const intentMatrix: SeoIntentRow[] = [
       "¿Prefieres que te lo deje montado?",
     ],
   },
+  {
+    url: "/blog/precio-seo-local-sevilla/",
+    intent: "Informational: understand what the local SEO plans cost and what the price depends on",
+    topic: "precio mensual del SEO local con mis planes en Sevilla",
+    cta: "Read the service when the plan needs a first call",
+    titleSignal: "Precio mensual del SEO local",
+    descriptionSignal: "de qué depende el precio",
+    h1Signal: "Precio mensual del SEO local",
+    contentSignals: ["Respuesta corta", "¿De qué depende el precio del SEO local?"],
+  },
 ]
 
 export interface KeywordOwner {
@@ -194,6 +204,10 @@ export const keywordOwners: KeywordOwner[] = [
   {
     keyword: "que es geo",
     url: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
+  },
+  {
+    keyword: "precio seo mensual",
+    url: "/blog/precio-seo-local-sevilla/",
   },
 ]
 
@@ -276,5 +290,11 @@ export const reciprocalLinks = [
     target: "/seo-para-ia/",
     sourceAnchor: "SEO para IA y visibilidad en respuestas generativas",
     targetAnchor: "SEO local para negocios en Sevilla",
+  },
+  {
+    source: "/blog/precio-seo-local-sevilla/",
+    target: "/seo-local-sevilla/",
+    sourceAnchor: "qué incluye cada plan de SEO local",
+    targetAnchor: "guía sobre el precio del SEO local",
   },
 ]

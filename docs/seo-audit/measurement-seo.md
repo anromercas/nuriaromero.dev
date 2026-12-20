@@ -236,6 +236,7 @@ Rutina para revisar, página a página, el efecto de los cambios sobre las pági
 | `/blog/como-aparecer-en-google-maps-negocio-sevilla/`   | como aparecer en google maps                                        |
 | `/blog/cuanto-cuesta-una-pagina-web-en-sevilla/`        | cuanto cuesta una pagina web en sevilla                             |
 | `/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/` | que es geo                                                          |
+| `/blog/precio-seo-local-sevilla/`                       | precio seo mensual                                                  |
 
 ### Qué se compara por página
 
@@ -383,6 +384,15 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 - **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
 - **Promoción que mide la ventana:** 2026-12-08 (09c3fb6, el post); 6 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-05.
+
+### `/blog/precio-seo-local-sevilla/`
+
+- **Search Console, 28 días:** N/D: sin línea base ni captura; el post se publica el 2026-12-20, después de esta revisión. Su primera captura queda como referencia para la revisión siguiente.
+- **Posiciones seguidas:** «precio seo mensual»: N/D: sin línea base ni captura; entra en `seo.rankTracking.keywords` con la publicación. Su primera captura queda como referencia para la revisión siguiente.
+- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
+- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Promoción que mide la ventana:** 2026-12-20 (el post, NRD-438); 0 días.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-17.
 
 **Lectura de conjunto:** las diez páginas propietarias cambiaron en una promoción de los últimos 28 días, así que ninguna admite hoy una decisión de ajustar o escalar (AC5); es el resultado de la regla, no un fallo de la revisión. Las promociones del 2026-12-12 y del 2026-12-13 no tocan el código propio de ninguna de las diez. Ninguna nota de esta sección promete posiciones: las cifras son observaciones de una ventana y no prueban causa.
 
