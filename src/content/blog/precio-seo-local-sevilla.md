@@ -1,12 +1,11 @@
 ---
 title: "Precio mensual del SEO local en Sevilla: qué incluye cada plan y de qué depende"
 description: "Qué incluye cada plan de SEO local que ofrezco en Sevilla, de qué depende el precio y por qué se paga cada mes, sin rangos de mercado ni promesas."
-pubDate: 2026-12-14
+pubDate: 2026-12-20
 tags: ["seo local", "precios", "sevilla"]
 cover:
   src: "../../assets/blog/precio-seo-local-sevilla.jpg"
   alt: "Mano con un móvil que muestra un mapa con una chincheta frente a una tienda de barrio en Sevilla"
-draft: true
 ---
 
 
