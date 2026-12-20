@@ -48,7 +48,7 @@ const condition = async () => {
   return { style, tablet, desktop, inner: tablet.inner };
 };
 
-test("SCsite-header-4 AC4 the header is a named inline-size container and the switch sits in two nested container queries, 43.1rem from 768px (width < 1024px) and 46rem from 1024px", async () => {
+test("SCsite-header-4 NRD-555 criterion 4 the header is a named inline-size container and the switch sits in two nested container queries, 43.1rem from 768px (width < 1024px) and 46rem from 1024px", async () => {
   const header = await read("src/components/Header.astro");
   assert.match(header, /<header class="site-header /);
   const { style, tablet, desktop } = await condition();
@@ -65,7 +65,7 @@ test("SCsite-header-4 AC4 the header is a named inline-size container and the sw
   );
 });
 
-test("SCsite-header-4 AC4 switched elements carry no md display utilities and nothing new is installed", async () => {
+test("SCsite-header-4 NRD-487 criterion 4 switched elements carry no md display utilities and nothing new is installed", async () => {
   const header = await read("src/components/Header.astro");
   const markup = header.slice(
     header.indexOf("<header"),
@@ -92,7 +92,7 @@ test("SCsite-header-4 AC4 switched elements carry no md display utilities and no
   assert.ok(!deps.includes("playwright"));
 });
 
-test("SCsite-header-1 AC1 AC2 the desktop list and bar CTA are display none by default and the menu button hides only inside the condition", async () => {
+test("SCsite-header-1 NRD-487 criterion 1 and NRD-487 criterion 2 the desktop list and bar CTA are display none by default and the menu button hides only inside the condition", async () => {
   const { style, tablet, desktop } = await condition();
   assert.match(style, /\.header-desktop-nav\s*\{\s*display:\s*none;?\s*\}/);
   assert.match(
@@ -106,7 +106,7 @@ test("SCsite-header-1 AC1 AC2 the desktop list and bar CTA are display none by d
   }
 });
 
-test("SCsite-header-2 AC3 the 768px band keeps the desktop menu in a classic-scrollbar 768px window at 100 % text", async () => {
+test("SCsite-header-2 NRD-543 criterion 3 the 768px band keeps the desktop menu in a classic-scrollbar 768px window at 100 % text", async () => {
   const { tablet } = await condition();
   const layout = await read("src/layouts/Layout.astro");
   const rootPercent = Number(
@@ -127,18 +127,7 @@ test("SCsite-header-2 AC3 the 768px band keeps the desktop menu in a classic-scr
   );
 });
 
-test("SCsite-header-3 AC1 AC2 each threshold covers the bar width measured in its band, padding included", async () => {
-  const { tablet, desktop } = await condition();
-  // Measured 2026-12-13 on the develop build (headless Chrome, desktop menu
-  // forced, root at 100/125/150/200 % and browser font 32px): the bar needs a
-  // fixed width in root rem, below 1024px and from 1024px (lg:px-3.5 links).
-  const NEED_BELOW_1024 = 43.07;
-  const NEED_FROM_1024 = 45.07;
-  assert.ok(tablet.threshold >= NEED_BELOW_1024);
-  assert.ok(desktop.threshold >= NEED_FROM_1024);
-});
-
-test("SCsite-header-3 AC1 inside each band the list is flex, the bar CTA inline-flex and the menu button none, with nothing outside", async () => {
+test("SCsite-header-3 NRD-543 criterion 1 inside each band the list is flex, the bar CTA inline-flex and the menu button none, with nothing outside", async () => {
   const { tablet, desktop } = await condition();
   for (const { inner, outer } of [tablet, desktop]) {
     assert.match(inner, /\.header-desktop-nav\s*\{\s*display:\s*flex;?\s*\}/);
@@ -158,7 +147,7 @@ test("SCsite-header-3 AC1 inside each band the list is flex, the bar CTA inline-
   assert.match(header, /class="header-bar-cta /);
 });
 
-test("SCsite-header-5 AC5 the drawer booking label keeps wrapping from 768px", async () => {
+test("SCsite-header-5 NRD-487 criterion 5 the drawer booking label keeps wrapping from 768px", async () => {
   const style = await css();
   for (const band of Object.values(BANDS)) {
     assert.doesNotMatch(
@@ -175,7 +164,7 @@ test("SCsite-header-5 AC5 the drawer booking label keeps wrapping from 768px", a
 
 const script = () => read("src/scripts/header-mobile-menu.js");
 
-test("SCsite-header-7 AC6 the drawer closes through a ResizeObserver on the menu button, not a 768px matchMedia", async () => {
+test("SCsite-header-7 NRD-487 criterion 6 the drawer closes through a ResizeObserver on the menu button, not a 768px matchMedia", async () => {
   const src = await script();
   assert.doesNotMatch(src, /matchMedia\(\s*["']\(min-width: 768px\)["']\s*\)/);
   assert.match(src, /new ResizeObserver\(/);
@@ -195,7 +184,7 @@ test("SCsite-header-7 AC6 the drawer closes through a ResizeObserver on the menu
   assert.match(callback, /if \(!btn \|\| !menu\) return;/);
 });
 
-test("SCsite-header-8 AC6 the observation is redone on astro:page-load after disconnecting the previous one", async () => {
+test("SCsite-header-8 NRD-487 criterion 6 the observation is redone on astro:page-load after disconnecting the previous one", async () => {
   const src = await script();
   const fn = block(src, /function observeMenuButton\(/);
   assert.ok(fn.indexOf(".disconnect()") >= 0);
@@ -210,7 +199,7 @@ test("SCsite-header-8 AC6 the observation is redone on astro:page-load after dis
   assert.doesNotMatch(fn, /new ResizeObserver\(/);
 });
 
-test("SCsite-header-6 AC5 focus trap, Escape and the navigation close are untouched", async () => {
+test("SCsite-header-6 NRD-487 criterion 5 focus trap, Escape and the navigation close are untouched", async () => {
   const src = await script();
   assert.match(src, /event\.key === "Escape"\) setMobileMenu\(false, true\)/);
   assert.match(src, /event\.key === "Tab"\) trapTab\(event, menu\)/);
@@ -220,7 +209,7 @@ test("SCsite-header-6 AC5 focus trap, Escape and the navigation close are untouc
   );
 });
 
-test("SCsite-header-9 AC6 focus moves to the logo link only when it was inside the drawer", async () => {
+test("SCsite-header-9 NRD-487 criterion 6 focus moves to the logo link only when it was inside the drawer", async () => {
   const src = await script();
   const callback = block(src, /new ResizeObserver\(/);
   const captured = callback.indexOf("menu.contains(document.activeElement)");
@@ -231,7 +220,7 @@ test("SCsite-header-9 AC6 focus moves to the logo link only when it was inside t
   assert.match(callback, /if \(hadFocus\)/);
 });
 
-test("SCsite-header-6 AC5 AC6 the scroll lock keeps the scrollbar gutter so the header width does not change when the drawer opens", async () => {
+test("SCsite-header-6 NRD-487 criterion 5 and NRD-487 criterion 6 the scroll lock keeps the scrollbar gutter so the header width does not change when the drawer opens", async () => {
   const style = await css();
   assert.match(
     style,

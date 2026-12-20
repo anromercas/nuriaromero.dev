@@ -268,23 +268,18 @@ const navLinkClass =
      A media query in rem follows only the browser font setting; the rem of a
      container query follows the root font size, so it also follows
      html { font-size: 200% }. The media queries stay as the outer gate so 100 %
-     text is unchanged at every width. The site root is 17px
-     (html { font-size: 106.25% }, Layout.astro).
-     The bar needs a fixed width in root rem, measured on the built page with
-     the desktop menu forced (same at 100-200 % and for both ways of
-     enlarging): 43.07rem below 1024px and 45.07rem from 1024px, where
-     lg:px-3.5 widens four links by 0.5rem each. The two media bands meet at
-     1024px ((width >= 768px) and (width < 1024px), then min-width: 1024px), so
-     a fractional zoomed width falls in exactly one. Below 1024px the threshold
-     is 43.1rem, above the 43.07rem need, so a shown bar never uses its own
-     0.75rem end padding. From 768 to 1023px the header keeps 0.25rem of side
-     padding (md:px-1, 4.25px at the 17px root; px-3 below and lg:px-3 from
-     1024px): a 768px window with a 20px classic scrollbar has
-     768 - 20 - 8.5 = 739.5px = 43.5rem of content box, so it shows the desktop
-     menu (up to a 26px scrollbar). The bar is centered and narrower than that
-     box whenever shown, so it does not move at 100 % text. From 1024px, 46rem
-     clears the 45.07rem need; at 100 % the box is 57.7rem or more, so nothing
-     changes. */
+     text is unchanged at every width.
+     The bar needs a fixed width in root rem at every text size, and each
+     threshold leaves room for it, so a shown bar never uses its own end
+     padding. CI measures the built header with check:reflow:dist. The two
+     media bands meet at 1024px ((width >= 768px) and (width < 1024px), then
+     min-width: 1024px), so a fractional zoomed width falls in exactly one.
+     From 768 to 1023px the header keeps 0.25rem of side padding (md:px-1;
+     px-3 below and lg:px-3 from 1024px), so a 768px window with a classic
+     scrollbar of up to 20px still shows the desktop menu at 100 % text. The
+     bar is centered and narrower than the content box whenever shown, so it
+     does not move at 100 % text. From 1024px the box is wider than the
+     threshold at 100 % text, so nothing changes there. */
   .site-header {
     container: site-header / inline-size;
   }
