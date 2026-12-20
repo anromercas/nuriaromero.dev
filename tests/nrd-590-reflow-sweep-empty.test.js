@@ -229,21 +229,25 @@ test("NRD-590 AC6 SCreflow-sweep-13 --only /contacto behaves exactly like --only
   );
 });
 
-// The `check:reflow:dist` passes that skip the parked pages; a chain of
-// commands joined with && is read command by command.
+// The passes of `check:reflow:dist`; a chain of commands joined with && is
+// read command by command.
 function ciPasses() {
   const script = JSON.parse(read("package.json")).scripts["check:reflow:dist"];
   return script
     .split("&&")
     .map((c) => c.trim().split(/\s+/))
     .filter((t) => t[0] === "node" && t[1] === "scripts/reflow-sweep.mjs")
-    .map((t) => t.slice(2))
-    .filter((args) => args.includes("--skip-parked"));
+    .map((t) => t.slice(2));
 }
 
-test("NRD-590 SCci-verify-2 every check:reflow:dist pass that skips parked pages exits 2 with no page left on a build that names only parked pages", () => {
+test("NRD-590 SCci-verify-2 every check:reflow:dist pass carries --skip-parked and exits 2 with no page left on a build that names only parked pages", () => {
   const passes = ciPasses();
-  assert.ok(passes.length >= 1, "no sweep pass with --skip-parked");
+  assert.ok(passes.length >= 1, "no sweep pass in check:reflow:dist");
+  for (const args of passes)
+    assert.ok(
+      args.includes("--skip-parked"),
+      `no --skip-parked in: ${args.join(" ")}`,
+    );
   withBuild({ urls: [PARKED] }, (dir) => {
     for (const args of passes) {
       const rest = [];
