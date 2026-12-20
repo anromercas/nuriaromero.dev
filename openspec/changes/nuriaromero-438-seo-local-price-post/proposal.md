@@ -17,14 +17,17 @@ Story [NRD-438](https://nuriaromerodev.atlassian.net/browse/NRD-438) (milestone 
 
 ### Modified Capabilities
 
-None. `/seo-local-sevilla/` gets one more related-link row (`internalLinksBySource`) and keeps every requirement of `seo-local-page`.
+- `blog-index`: the word cap of `/blog/` goes from 350 to 450, because the sixth post card takes the page to 384 words (D9).
+
+`/seo-local-sevilla/` gets one more related-link row (`internalLinksBySource`) and keeps every requirement of `seo-local-page`.
 
 ## Impact
 
 - Pipeline files: `seo/contenido/precio-seo-local-sevilla/tema.md`, `esquema.md`.
 - Content: new `src/content/blog/precio-seo-local-sevilla.md`, new cover `src/assets/blog/precio-seo-local-sevilla.jpg`, one entry in `src/assets/blog/credits.json`.
 - Data at publication: `src/data/seo-intents.ts`, `src/data/internal-links.ts`, `public/llms.txt`, `tests/fixtures/blog-posts.baseline.json`, `tests/blog-drafts.test.js`, one row in `seo.rankTracking.keywords` of `.claude/harness.json` (18 rows for a cap of 20 calls).
-- Tests: new `tests/seo-local-price-post-intent.test.js`.
+- Tests: new `tests/seo-local-price-post-intent.test.js`; existing list tests that gain the new owner, link row and word cap (`tests/keyword-ownership.test.js`, `tests/seo-para-ia-links.test.js`, `tests/blog-index-template.test.js`).
+- Checks and docs: the `/blog/` range in `scripts/lib/template-pages.mjs`; the post's row and subsection in `docs/seo-audit/measurement-seo.md`.
 - No new dependency, component, layout, data module or structured data type. No price changes. The publishing PR needs the owner's `publish-approved` label (ADR 0021). No radical change.
 
 ## Out of scope
@@ -35,6 +38,7 @@ None. `/seo-local-sevilla/` gets one more related-link row (`internalLinksBySour
 - Adding the topic to `seo/contenido/ideas.json`: it comes from the owner's story (as NRD-401).
 - A link from the FAQ of the Google Maps post (refinement note rejected as optional).
 - Generating `public/llms.txt` at build time (it stays hand-kept, as today).
+- A `/blog/` word cap that follows the number of posts (D9): a separate improvement, needed before the eighth post.
 
 ## Acceptance criteria
 

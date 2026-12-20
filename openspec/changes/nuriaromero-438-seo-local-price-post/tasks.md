@@ -16,4 +16,4 @@
 
 ## 5. Publication (stop: Aprobación 5)
 
-- [x] 5.1 [NRD-529 app] After the owner's own commit removes `draft: true` on `feat/NRD-438-publish-seo-local-price-post`: `keywordOwners`, `seo.rankTracking` row, `intentMatrix`, `reciprocalLinks`, `internalLinksBySource` both ways, `public/llms.txt` line, post baseline and newest-post date; tests: extend the intent test first (RED; AC3, AC5, AC6, SCseo-local-price-post-12 to -17, `PRICE_REVISIONS`), then suite, build, `check-seo-18 --write` once and `pnpm check:seo:dist`
+- [x] 5.1 [NRD-529 app] After the owner's own commit removes `draft: true` on `feat/NRD-438-publish-seo-local-price-post`: `keywordOwners`, `seo.rankTracking` row, `intentMatrix`, `reciprocalLinks`, `internalLinksBySource` both ways, `public/llms.txt` line, post baseline and newest-post date; tests: extend the intent test first (RED; AC3, AC5, AC6, SCseo-local-price-post-12 to -17, SCblog-index-1, `PRICE_REVISIONS`), then suite, build, `check-seo-18 --write` once and `pnpm check:seo:dist`
