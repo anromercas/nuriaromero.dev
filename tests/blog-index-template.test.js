@@ -111,7 +111,7 @@ test(
 );
 
 test(
-  "built page keeps main between 150 and 450 words",
+  "SCblog-index-1 built page keeps main between 150 and 450 words",
   { skip: !built },
   async () => {
     const { mainWordCount } = await import(

@@ -389,12 +389,12 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** N/D: sin línea base ni captura; el post se publica el 2026-12-20, después de esta revisión. Su primera captura queda como referencia para la revisión siguiente.
 - **Posiciones seguidas:** «precio seo mensual»: N/D: sin línea base ni captura; entra en `seo.rankTracking.keywords` con la publicación. Su primera captura queda como referencia para la revisión siguiente.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Reservas GA4:** N/D: el post no existía en la ventana de esta revisión.
+- **Citas en IA:** N/D: el post no existía en la ventana de esta revisión.
 - **Promoción que mide la ventana:** 2026-12-20 (el post, NRD-438); 0 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-17.
 
-**Lectura de conjunto:** las diez páginas propietarias cambiaron en una promoción de los últimos 28 días, así que ninguna admite hoy una decisión de ajustar o escalar (AC5); es el resultado de la regla, no un fallo de la revisión. Las promociones del 2026-12-12 y del 2026-12-13 no tocan el código propio de ninguna de las diez. Ninguna nota de esta sección promete posiciones: las cifras son observaciones de una ventana y no prueban causa.
+**Lectura de conjunto:** las diez páginas propietarias de la revisión cambiaron en una promoción de los últimos 28 días; la undécima, `/blog/precio-seo-local-sevilla/`, se publicó el 2026-12-20, después de la revisión, y queda en observación desde esa fecha, así que ninguna admite hoy una decisión de ajustar o escalar (AC5); es el resultado de la regla, no un fallo de la revisión. Las promociones del 2026-12-12 y del 2026-12-13 no tocan el código propio de ninguna de las diez. Ninguna nota de esta sección promete posiciones: las cifras son observaciones de una ventana y no prueban causa.
 
 ## Validación reproducible
 

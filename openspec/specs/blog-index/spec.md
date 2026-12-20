@@ -44,12 +44,12 @@ The post list SHALL show every non-draft post of the `blog` collection, newest f
 
 ### Requirement: The blog index stays short
 
-The visible words in the page `<main>`, including the titles and descriptions of the current posts, SHALL be between 150 and 450, measured with the template page check method.
+The visible words in the page `<main>`, including the titles and descriptions of the current posts, SHALL be between 150 and 350, measured with the template page check method.
 
 #### Scenario: Word cap
 
 - **WHEN** the template page check measures the built page
-- **THEN** the visible word count of `<main>` is between 150 and 450
+- **THEN** the visible word count of `<main>` is between 150 and 350
 
 ### Requirement: Search and structured data stay coherent
 
