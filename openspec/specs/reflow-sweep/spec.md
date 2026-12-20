@@ -201,7 +201,7 @@ When at least one row overflows, the sweep SHALL write to stderr, after the tabl
 
 - **WHEN** a sweep with `--header --pill` finds `/` at 1280 px with «Reservar» (`a.header-bar-cta`) ending at 510 px past a header pill that ends at 500 px, inside the window
 - **THEN** stderr holds `reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510`, with the same prefix as the page and header lines, and the exit code is 1
-- **AND** a sweep without `--pill` (such as `check:reflow:dist`) writes no `pill` line
+- **AND** a sweep without `--pill` (such as the first pass of `check:reflow:dist`) writes no `pill` line
 
 ### Requirement: The sweep names the signal that stopped Chrome at start-up
 
