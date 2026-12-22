@@ -123,13 +123,16 @@
   .consent-settings-icon { display: none; width: 1.15rem; height: 1.15rem; }
   @media (max-width: 600px) { .consent-panel { inset: auto .5rem max(.5rem, env(safe-area-inset-bottom)); max-height: min(35vh, 18.5rem); overflow-y: auto; overscroll-behavior: contain; align-items: stretch; padding: .5rem; gap: .4rem; } .consent-panel p { font-size: .875rem; } .consent-actions { display: grid; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), max-content)); justify-content: start; width: 100%; gap: .25rem; } .consent-panel > div:first-child { min-width: 0; } .consent-actions button { min-width: 0; white-space: normal; padding-inline: .25rem; font-size: .875rem; } .consent-settings-label { display: none; } .consent-settings-icon { display: inline-block; width: 1.25rem; height: 1.25rem; } #consent-customize { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; padding: 0; border: 0; background: transparent; box-shadow: none; } #consent-customize:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; } #consent-save:not([hidden]) { grid-column: 1 / -1; } }
   @media (max-width: 320px) { .consent-panel { inset-inline: .35rem; padding: .4rem; } .consent-actions { gap: .15rem; } .consent-actions button { padding-inline: .15rem; font-size: .8rem; } #consent-customize { min-width: 2.25rem; } }
-  /* NRD-618: only with enlarged text (em in a media query follows the browser text size, so at 100 % this never applies). Text scrolls, Aceptar/Rechazar stay in view. */
+  /* NRD-618, NRD-631: with enlarged text (em in a media query follows the browser text size; at 100 % it applies in windows of 304 px or less). Text scrolls, Aceptar/Rechazar stay in view, Configurar wraps to a second row. */
   @media (max-width: 19em) {
-    .consent-panel { flex-direction: column; flex-wrap: nowrap; overflow-y: hidden; }
-    .consent-panel > div:first-child { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-    .consent-actions { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; justify-content: stretch; }
-    .consent-actions button { min-height: 44px; }
-    .consent-panel:has(#consent-customize[aria-expanded="true"]) { overflow-y: auto; }
-    .consent-panel:has(#consent-customize[aria-expanded="true"]) > div:first-child { flex: none; overflow-y: visible; }
+    .consent-panel:not(:has(#consent-save:not([hidden]))) { flex-flow: column nowrap; overflow: hidden; }
+    .consent-panel { bottom: max(8px, env(safe-area-inset-bottom)); padding: 8px; gap: 6px; }
+    .consent-panel:not(:has(#consent-save:not([hidden]))) > div:first-child { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .consent-panel h2 { margin-bottom: 4px; font-size: 1rem; line-height: 1.2; }
+    .consent-panel p { line-height: 1.35; }
+    .consent-actions { display: flex; flex: none; flex-wrap: wrap; gap: 4px; }
+    .consent-actions button { flex: 1 1 4.8em; min-height: 44px; padding: 4px; line-height: 1.2; }
+    .consent-actions #consent-customize { flex: 0 0 44px; min-width: 44px; min-height: 32px; padding: 0; }
+    .consent-actions #consent-save:not([hidden]) { flex: 1 0 100%; }
   }
 </style>

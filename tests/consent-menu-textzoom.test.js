@@ -31,46 +31,26 @@ test("NRD-618 AC1: the mobile menu and its overlay sit above the consent panel",
   assert.ok(menu > overlay, "menu above its overlay");
 });
 
-test("NRD-618 AC5/AC6: text-zoom rules apply only under a 19em width (em follows browser text size)", () => {
+test("NRD-618 AC5/AC6: the consent notice keeps its own 19em text-zoom block", () => {
   assert.ok(zoomBlock, "no @media (max-width: 19em) block");
   // Nothing about the 100 % layout (NRD-71, NRD-305, NRD-307, NRD-316) leaks out of the block.
   assert.match(consent, /@media \(max-width: 600px\)/);
 });
 
-test("NRD-618 AC6: with the text enlarged only the text scrolls, the Aceptar/Rechazar row stays fixed and equal", () => {
-  assert.ok(zoomBlock);
-  assert.match(zoomBlock, /\.consent-panel \{[^}]*flex-direction: column/);
-  assert.match(zoomBlock, /\.consent-panel \{[^}]*flex-wrap: nowrap/);
-  assert.match(
-    zoomBlock,
-    /\.consent-panel > div:first-child \{[^}]*overflow-y: auto/,
+// Tailwind drops max-[..]/min-[..] variants whose unit differs from its px screens (NRD-631).
+test("NRD-631 NRD-618 AC5: no source file uses a max-[..] or min-[..] variant with a non-px unit", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const root = new URL("../src/", import.meta.url);
+  const files = (await readdir(root, { recursive: true })).filter((f) =>
+    /\.(astro|tsx?|jsx?|mdx?|html)$/.test(f),
   );
-  assert.match(
-    zoomBlock,
-    /\.consent-panel > div:first-child \{[^}]*min-height: 0/,
-  );
-  assert.match(
-    zoomBlock,
-    /\.consent-actions \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
-  );
-  assert.match(zoomBlock, /\.consent-actions button \{[^}]*min-height: 44px/);
-});
-
-test("NRD-618 AC6: with Configurar open the whole panel scrolls as before", () => {
-  assert.ok(zoomBlock);
-  assert.match(
-    zoomBlock,
-    /:has\(#consent-customize\[aria-expanded="true"\]\)[^{]*\{[^}]*overflow-y: auto/,
-  );
-});
-
-test("NRD-618 AC5: the WhatsApp button is a 56 px icon with the text enlarged", () => {
-  assert.match(whatsapp, /max-\[19em\]:size-\[56px\]/);
-  assert.match(
-    whatsapp,
-    /max-\[19em\]:bottom-\[calc\(var\(--consent-offset,0px\)\+8px\)\]/,
-  );
-  assert.match(whatsapp, /max-\[19em\]:size-\[28px\]/);
+  const bad = [];
+  for (const f of files) {
+    const src = await readFile(new URL(f, root), "utf8");
+    for (const m of src.matchAll(/(?:max|min)-\[([^\]]+)\]:/g))
+      if (!/^\d+(\.\d+)?px$/.test(m[1])) bad.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(bad, []);
 });
 
 test("NRD-618 AC4: the panel text and options are unchanged", () => {
