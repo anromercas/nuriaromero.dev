@@ -1,7 +1,7 @@
 # 0023. Build-time text pass over the page body for typographic rules
 
 - Status: Accepted
-- Date: 2026-12-14
+- Date: 2026-12-14 (updated 2026-12-22, NRD-592: blog posts are included)
 
 ## Context
 
@@ -11,9 +11,9 @@ Prices come from `src/data/*.ts` (invariant "Data lives in `src/data`") and reac
 
 Typographic rules that apply to every visible text of the site run once, at render time, in Astro middleware (`src/middleware.ts`) over the HTML of each page:
 
-- Only the text nodes after `<body` are changed; the `<head>`, tag attributes and the contents of `<script>`, `<style>` and `<textarea>` are left as they are.
+- Only the text nodes after `<body` are changed; the `<head>`, tag attributes and the contents of `<script>`, `<style>`, `<textarea>`, `<code>` and `<pre>` are left as they are. A run of text and inline tags (`<strong>`, `<a>`, `<span>`...) counts as one text, so a price whose figure is in bold is joined too.
 - The rules are pure functions in `src/lib/price-text.ts`, tested on strings; the middleware only wires them. Components that need the same rule on a string reuse those functions instead of their own regex.
-- Blog post pages (`/blog/<slug>/`) are excluded until their own story (NRD-592) decides how markdown content is treated.
+- Blog post pages (`/blog/<slug>/`) go through the same pass (NRD-592; NRD-579 excluded them at first). A rehype plugin was rejected: it only sees the markdown body, not the H1 and lede the layout prints, and it would be a second text pass.
 - The output stays fully static: Astro runs the middleware at build time for prerendered pages (and in the dev server), with no adapter and no runtime.
 
 The first rule is "keep a price figure and its euro sign on one line" (a figure, ordinary white space, `€` becomes figure, U+00A0, `€`).
@@ -29,4 +29,5 @@ The first rule is "keep a price figure and its euro sign on one line" (a figure,
 
 - `src/middleware.ts`, `src/lib/price-text.ts` (NRD-579).
 - `src/components/seo-local/SectionHeading.astro` (uses `keepPricesTogether`).
-- `tests/nrd-579-price-no-wrap.test.js`.
+- `tests/nrd-579-price-no-wrap.test.js`, `tests/nrd-592-blog-price-no-wrap.test.js`.
+- `scripts/check-seo-29.mjs` (fails when a built blog price can break).
