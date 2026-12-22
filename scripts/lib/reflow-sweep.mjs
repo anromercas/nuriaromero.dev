@@ -46,6 +46,11 @@ export const OPTIONS = [
     value: null,
     help: "leave out the parked pages (PRD section 5) and list them on stderr",
   },
+  {
+    flag: "--open-details",
+    value: null,
+    help: "also measure every page with its details elements open",
+  },
   { flag: "--help", value: null, help: "print this help and exit 0 (also -h)" },
 ];
 
@@ -110,6 +115,7 @@ export function parseArgs(argv) {
     text: 200,
     pill: false,
     skipParked: false,
+    openDetails: false,
     help: false,
   };
   let widthsGiven = false;
@@ -132,6 +138,7 @@ export function parseArgs(argv) {
       widthsGiven = true;
     } else if (flag === "--header") out.header = true;
     else if (flag === "--skip-parked") out.skipParked = true;
+    else if (flag === "--open-details") out.openDetails = true;
     else if (flag === "--font") {
       const font = value();
       if (font !== "root" && font !== "browser")
@@ -230,6 +237,11 @@ export function skipParkedPages(pages, parked) {
 // Injected into the page with toString(): keep it free of outer references.
 export function isOffender(rect, visibility, vw) {
   return visibility === "visible" && rect.width > 0 && rect.right > vw + 0.5;
+}
+
+// Injected into the page with toString(): keep it free of outer references.
+export function widerMeasure(closed, opened) {
+  return opened && opened.pageWidth > closed.pageWidth ? opened : closed;
 }
 
 export function overflowSummary(rows) {

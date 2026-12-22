@@ -9,7 +9,7 @@ Portfolio y web de servicios SEO local de Nuria Romero (nuriaromero.dev). Sitio 
 - Typecheck solo: `pnpm astro check`
 - Tests: `node --test tests/*.test.js`
 - Checks SEO: `pnpm check:seo` (build y todos los `check-seo-NN` en orden) o `pnpm check:seo:dist` si ya existe `dist/`; es lo que ejecuta CI. Un check suelto: `pnpm check:seo-NN` (construye antes con `pnpm build`) o `pnpm check:seo-NN:dist`
-- Reflow con texto al 200 %: `pnpm check:reflow:dist` (necesita `dist/` ya construido y Chrome instalado; salta las páginas aparcadas; CI lo ejecuta tras los checks SEO)
+- Reflow con texto al 200 %: `pnpm check:reflow:dist` (necesita `dist/` ya construido y Chrome instalado; salta las páginas aparcadas; mide también con los desplegables abiertos; CI lo ejecuta tras los checks SEO)
 - Formateo: `pnpm format <ficheros>` (Prettier + prettier-plugin-astro). No formatear el repo entero de golpe: solo los ficheros que se editan.
 - Lint: no hay configurado; el typecheck lo cubre `astro check`.
 

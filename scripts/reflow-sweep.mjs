@@ -26,6 +26,7 @@ import {
   pillOffenders,
   skipParkedPages,
   isOffender,
+  widerMeasure,
   overflowSummary,
   chromeArgs,
   startupFailure,
@@ -178,21 +179,39 @@ function cdp(wsUrl) {
   };
 }
 
-const measureScript = (plan) => `(async () => {
+const measureScript = (plan, openDetails) => `(async () => {
   const isOffender = ${isOffender.toString()};
+  const widerMeasure = ${widerMeasure.toString()};
   ${rootFontStatement(plan)}
   await document.fonts.ready;
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await frames();
   const vw = window.innerWidth;
   const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
     (el.classList.length ? "." + el.classList[0] : "");
-  const offenders = [...document.querySelectorAll("body *")]
-    .map((el) => ({ el, r: el.getBoundingClientRect(), v: getComputedStyle(el).visibility }))
-    .filter(({ r, v }) => isOffender(r, v, vw))
-    .sort((a, b) => b.r.right - a.r.right)
-    .slice(0, 5)
-    .map(({ el, r }) => ({ selector: label(el), right: Math.round(r.right), width: Math.round(r.width) }));
-  return { pageWidth: document.documentElement.scrollWidth, viewportWidth: vw, offenders };
+  const measure = () => {
+    const offenders = [...document.querySelectorAll("body *")]
+      .map((el) => ({ el, r: el.getBoundingClientRect(), v: getComputedStyle(el).visibility }))
+      .filter(({ r, v }) => isOffender(r, v, vw))
+      .sort((a, b) => b.r.right - a.r.right)
+      .slice(0, 5)
+      .map(({ el, r }) => ({ selector: label(el), right: Math.round(r.right), width: Math.round(r.width) }));
+    return { pageWidth: document.documentElement.scrollWidth, viewportWidth: vw, offenders };
+  };
+  const closed = measure();
+  ${
+    openDetails
+      ? `const shut = [...document.querySelectorAll("details:not([open])")];
+  let opened = null;
+  if (shut.length) {
+    for (const d of shut) d.open = true;
+    await frames();
+    opened = measure();
+    for (const d of shut) d.open = false;
+  }
+  return widerMeasure(closed, opened);`
+      : "return closed;"
+  }
 })()`;
 
 // Header controls (NRD-487): rendered links, buttons and images of the fixed
@@ -365,7 +384,7 @@ async function main() {
         fail(`cannot set the browser font size over CDP: ${e.message}`);
       }
     }
-    const measure = measureScript(plan);
+    const measure = measureScript(plan, args.openDetails);
     for (const width of args.widths) {
       await client.send("Emulation.setDeviceMetricsOverride", {
         width,
