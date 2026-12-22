@@ -261,6 +261,8 @@ Hueco:
 Decisión:
 ```
 
+Cada revisión guarda la salida de `node scripts/seo-review-window.mjs --today <último día de la ventana>`, sin editarla, en `docs/seo-audit/iteration-review-AAAA-MM-DD.json`, con la fecha de la revisión. `tests/iteration-review-check.test.js` compara las cifras con ese fichero. Lo que quede por medir se anota como «Pendiente», con qué se medirá, la fuente y el motivo.
+
 ### Cierre obligatorio
 
 - Una decisión por página: **mantener**, **ajustar** (historia nueva o refinada en NRD-4 con la evidencia) o **escalar** al PO.
@@ -281,6 +283,8 @@ Primera revisión de iteración (NRD-78) con la rutina «Revisión de iteración
 
 **Ventana de Search Console:** 2026-11-14 a 2026-12-11 (último día con datos finales: 2026-12-11). Ventana pedida: 28 días. Días con datos devueltos: 28.
 
+**Contraste con la salida guardada (2026-12-22):** `docs/seo-audit/iteration-review-2026-12-14.json`, generada con `node scripts/seo-review-window.mjs --today 2026-12-11`; ninguna cifra cambia.
+
 **Con qué se compara:** la línea base de NRD-17 «Línea base 2026-11-15 (Search Console, 28 días)» (2026-10-18 a 2026-11-12, 26 días con datos) y, para la página del post de GEO, «Línea base 2026-11-14 (Search Console)» (2026-10-17 a 2026-11-11, 26 días con datos). Como contraste con el mismo método y 28 días completos, la instantánea del mismo día trae la ventana previa 2026-10-17 a 2026-11-13. Las ventanas no se reescalan: tienen 26 y 28 días. CTR en porcentaje; las posiciones medias son medias de la ventana, no puestos de la SERP.
 
 Capturas de posiciones usadas: 2026-11-13, 2026-11-27, 2026-12-04 y 2026-12-11, todas versionadas en `seo/ranks/history.jsonl` (50 filas).
@@ -289,18 +293,18 @@ La captura programada del 2026-12-18 aún no existe y no se usa.
 
 En las cuatro capturas, las palabras clave medidas devuelven estado correcto y ninguna posición orgánica de nuriaromero.dev en los resultados consultados (la profundidad no consta en el fichero, así que no se afirma «fuera del top 100»). La palabra clave «que es geo» no figura en ninguna de las cuatro capturas. Las filas del 2026-11-13 etiquetan «posicionamiento en ia» con la página del post de GEO; hoy su página propietaria es `/seo-para-ia/` (las filas posteriores ya la usan). La posición se mide por palabra clave, no por página, así que la lectura no cambia.
 
-**Huecos de toda la revisión:**
+**Contactos y huecos de toda la revisión:**
 
-- **Clics de reserva de GA4** (`contact_click` con `contact_method=booking`): Hueco: `ga4_report` del lanzador de solo lectura solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página, así que `contact_click` con `contact_method=booking` por página no se puede leer sin la dueña; filtrar por `contact_method` además exige que esté registrado como dimensión personalizada en GA4 (no verificado). Lectura encolada en sesión atendida (NRD-78-20261214-1). No se estima. Línea base de NRD-17: N/D (evento sin ventana en producción el 2026-11-15).
-- **Citas en el AI Overview (DataForSEO):** Hueco: la ejecución desatendida no hizo las llamadas de pago a `serp_organic_live_advanced` (una por palabra clave propietaria), porque no tiene presupuesto aprobado fuera de las ejecuciones programadas de SEO y de rangos. Lectura encolada en sesión atendida (NRD-78-20261214-2). No se estima. Última lectura, «Línea base 2026-11-15 (citación en IA)»: nuriaromero.dev no aparece en ninguna de las 12 consultas.
-- **Citas en ChatGPT y Perplexity:** Hueco, sin sesión atendida de la dueña. Siguen pendientes en «Pendientes de la usuaria».
+- **Contactos de GA4** (`contact_click`, propiedad `554924129`, informe Eventos, ventana 2026-11-14 a 2026-12-11, leída el 2026-12-20): 13 eventos de 3 usuarios: `/` 4, `/diseno-web-sevilla/` 3, `/sobre-mi/` 3, `/contacto/` 2 y `/seo-local-sevilla/` 1; ninguno en las demás páginas propietarias. El método de contacto (`contact_method`) no está registrado en GA4, así que no se pueden separar las reservas del teléfono ni del correo. Doce de los eventos son del 2026-11-15 y uno del 2026-11-19: la muestra no sirve para comparar páginas. Línea base de NRD-17: N/D (evento sin ventana en producción el 2026-11-15).
+- **Pendiente: citas en el AI Overview de Google.** Qué se medirá: si el AI Overview de cada palabra clave propietaria cita a nuriaromero.dev. Fuente: DataForSEO, `serp_organic_live_advanced`, Sevilla, móvil, como en «Línea base 2026-11-15 (citación en IA)». Por qué está pendiente: son llamadas de pago sin presupuesto aprobado fuera de las ejecuciones programadas de SEO y de rangos. No se estima. En la última lectura, la de esa línea base, nuriaromero.dev no aparece en ninguna de las 12 consultas.
+- **Pendiente: citas en ChatGPT y Perplexity.** Qué se medirá: si sus respuestas a los prompts de «Línea base 2026-11-15 (citación en IA)» citan a nuriaromero.dev. Fuente: lectura manual en las dos herramientas. Por qué está pendiente: necesita una sesión atendida de la dueña. No se estima.
 
 ### `/`
 
 - **Search Console, 28 días:** línea base 29 impresiones, 0 clics, CTR 0 %, posición 27,8; ventana previa 36 impresiones, 0 clics, CTR 0 %, posición 23,6; revisión 41 impresiones, 2 clics, CTR 4,88 %, posición 16,0.
 - **Posiciones seguidas:** «consultor seo sevilla», sin posición orgánica en las cuatro capturas.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** 4 eventos de 1 usuario en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-09 (e94d19d, preguntas frecuentes de `src/data/page-faqs.ts`, que pinta la página); 5 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-06.
 
@@ -308,8 +312,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** línea base 457 impresiones, 0 clics, CTR 0 %, posición 47,2; ventana previa 494 impresiones, 0 clics, CTR 0 %, posición 47,5; revisión 515 impresiones, 0 clics, CTR 0 %, posición 49,2. Consulta con más impresiones en la revisión: «seo local sevilla» (85, posición 45,6; en la línea base 85, posición 30,8).
 - **Posiciones seguidas:** «seo local sevilla», «agencia seo sevilla» y «posicionamiento web sevilla», sin posición orgánica en las cuatro capturas; local pack ausente en las cuatro.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** 1 evento de 1 usuario en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-10 (fb91103, componentes de `src/components/seo-local/`); antes, 2026-12-09 (e94d19d, la página y los datos de servicios). Esta revisión usa la del 2026-12-10, que es posterior a la del 2026-12-09 anotada en el refinamiento de NRD-78; 4 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
 
@@ -317,8 +321,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** línea base sin impresiones en la ventana; ventana previa y revisión sin impresiones devueltas por la instantánea. Es línea base sin impresiones, no ausencia de línea base.
 - **Posiciones seguidas:** «diseño tienda online sevilla». N/D: sin línea base (no estaba en la captura del 2026-11-13); su primera captura, 2026-11-27, queda como referencia: sin posición orgánica en 2026-11-27, 2026-12-04 y 2026-12-11. «tienda online sevilla» (referencia navegacional), sin posición orgánica en las cuatro.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-10 (fb91103, `src/components/tienda-online/StoreScope.astro`); 4 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
 
@@ -326,17 +330,17 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** línea base 574 impresiones, 1 clic, CTR 0,17 %, posición 61,0; ventana previa 608 impresiones, 1 clic, CTR 0,16 %, posición 61,1; revisión 195 impresiones, 0 clics, CTR 0 %, posición 63,8. Caen las impresiones un 68 % entre la ventana previa y la revisión (608 a 195, cálculo sobre estas dos cifras). Consulta con más impresiones en la revisión: «diseño web sevilla» (58, posición 67,0).
 - **Posiciones seguidas:** «diseño web sevilla», sin posición orgánica en las cuatro capturas; local pack ausente en las cuatro.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** 3 eventos de 1 usuario en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-10 (fb91103, la página y las preguntas frecuentes del servicio en `src/data/services.ts`); 4 días.
-- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07. Evidencia para esa revisión: la causa de la caída no está medida. NRD-521 la sitúa desde el 2026-11-21 y deja pendiente repetir la inspección de URL tras un rastreo posterior al 2026-12-10 y medir la semana 2026-12-11 a 2026-12-17 con datos finales (desde el 2026-12-20); si sigue sin impresiones, decide el PO si abre una historia de cambio.
+- **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07. Evidencia para esa revisión: la causa de la caída no está medida. NRD-521 la sitúa desde el 2026-11-21. Antes de proponer una historia de cambio, esa revisión comprueba en Search Console si Google ha rastreado la página después del 2026-12-10 (inspección de URL; el último rastreo conocido es del 2026-11-19, anterior al cambio) y las impresiones de la semana 2026-12-11 a 2026-12-17, sin datos finales al cerrar esta revisión; si sigue sin impresiones, decide el PO.
 
 ### `/desarrollo-software-medida/`
 
 - **Search Console, 28 días:** línea base 15 impresiones, 0 clics, CTR 0 %, posición 27,1; ventana previa 16 impresiones, 0 clics, CTR 0 %, posición 28,8; revisión 214 impresiones, 0 clics, CTR 0 %, posición 42,0. Consultas con más impresiones en la revisión: «desarrollo app sevilla» (50, posición 48,7), «apps a medida sevilla» (23, posición 31,8), «desarrollo apps sevilla» (23, posición 49,6), «aplicaciones web a medida sevilla» (22, posición 25,9), «software a medida sevilla» (22, posición 40,8).
 - **Posiciones seguidas:** «desarrollo de software a medida sevilla», sin posición orgánica en las cuatro capturas; local pack ausente en las cuatro.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-09 (e94d19d, título y descripción de la página en `src/data/services.ts`); 5 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-06. Propuesta para esa revisión, no una historia: valorar si «apps» entra en el título o en un H2 de la página, con la evidencia de las consultas de arriba; una sola ventana con ese salto no es tendencia.
 
@@ -344,8 +348,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** línea base sin impresiones en la ventana; ventana previa sin impresiones devueltas; revisión 35 impresiones, 0 clics, CTR 0 %, posición 33,7. Consulta con más impresiones: «chatbot inteligente con ia sevilla» (26, posición 38,8). Es línea base sin impresiones, no ausencia de línea base.
 - **Posiciones seguidas:** «inteligencia artificial para empresas sevilla», sin posición orgánica en las cuatro capturas.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-10 (fb91103, entrada del servicio en `src/data/services.ts`); 4 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
 
@@ -353,8 +357,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** N/D: sin línea base. Su primera captura queda como referencia para la revisión siguiente: ventana 2026-11-14 a 2026-12-11, 15 impresiones, 0 clics, CTR 0 %, posición 62,9; sin impresiones en la ventana previa. Consulta con más impresiones: «seo para empresa de desarrollo de software de ia» (9, posición 80,7).
 - **Posiciones seguidas:** «posicionamiento en ia», sin posición orgánica en las cuatro capturas. «seo para ia»: N/D: sin línea base (no estaba en la captura del 2026-11-13); su primera captura, 2026-11-27, queda como referencia: sin posición orgánica en 2026-11-27, 2026-12-04 y 2026-12-11.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-10 (fb91103, entrada `seoParaIa` en `src/data/services.ts`); 4 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
 
@@ -362,8 +366,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** N/D: sin línea base en Search Console (el post no figura en las líneas base de NRD-17). Primera captura como referencia: ventana 2026-11-14 a 2026-12-11, 68 impresiones, 0 clics, CTR 0 %, posición 14,2; ventana previa 0 impresiones devueltas. Consulta con más impresiones: «posicionamiento google maps sevilla» (26, posición 13,1).
 - **Posiciones seguidas:** «como aparecer en google maps», sin posición orgánica en las cuatro capturas (línea base de la captura del 2026-11-13).
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-08 (09c3fb6, el post); 6 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-05.
 
@@ -371,8 +375,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** N/D: sin línea base en Search Console. Primera captura como referencia: ventana 2026-11-14 a 2026-12-11, 8 impresiones, 0 clics, CTR 0 %, posición 27,6; ventana previa 0 impresiones devueltas.
 - **Posiciones seguidas:** «cuanto cuesta una pagina web en sevilla», sin posición orgánica en las cuatro capturas (línea base de la captura del 2026-11-13).
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-10 (fb91103, el post); 4 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-07.
 
@@ -380,8 +384,8 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 - **Search Console, 28 días:** línea base («Línea base 2026-11-14 (Search Console)») 13 impresiones, 1 clic, CTR 7,69 %, posición 12,5; ventana previa 15 impresiones, 1 clic, CTR 6,67 %, posición 12,0; revisión 17 impresiones, 0 clics, CTR 0 %, posición 35,9.
 - **Posiciones seguidas:** «que es geo»: N/D: sin línea base ni captura; no figura en ninguna de las cuatro capturas del histórico. Su primera captura queda como referencia para la revisión siguiente.
-- **Reservas GA4:** Hueco: `ga4_report` solo tiene los informes organic, top-pages, device y country, ninguno de eventos por página; lectura encolada en sesión atendida (NRD-78-20261214-1).
-- **Citas en IA:** Hueco: sin llamadas a DataForSEO en esta ejecución desatendida (sin presupuesto aprobado); lectura encolada en sesión atendida (NRD-78-20261214-2). ChatGPT y Perplexity: Hueco, sin sesión atendida de la dueña.
+- **Contactos GA4:** ningún evento en la ventana; no se pueden separar las reservas.
+- **Citas en IA:** pendientes; qué se medirá, la fuente y el motivo están en «Contactos y huecos de toda la revisión».
 - **Promoción que mide la ventana:** 2026-12-08 (09c3fb6, el post); 6 días.
 - **Decisión:** mantener, motivo «cambio en ventana»; revisar a partir del 2027-01-05.
 
