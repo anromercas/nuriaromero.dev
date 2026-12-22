@@ -121,3 +121,109 @@ test("NRD-622 AC2: a page with no card found fails on own words", () => {
     "/blog/: 150 own words outside 0 post cards, max 130",
   ]);
 });
+
+// --- Registry, check script and spec (task 1.2) ------------------------------
+
+import { mkdtemp, mkdir, cp, writeFile, rm, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { templatePages } from "../scripts/lib/template-pages.mjs";
+
+const registry = templatePages.find((e) => e.route === "/blog/");
+const rl = registry.listWords;
+const repo = new URL("../", import.meta.url);
+
+test("NRD-622 AC5 SCblog-index-5: only /blog/ declares listWords, without words, and min > ownMax", () => {
+  const withList = templatePages.filter((e) => e.listWords);
+  assert.deepEqual(
+    withList.map((e) => e.route),
+    ["/blog/"],
+  );
+  assert.equal(registry.words, undefined);
+  assert.ok(rl.min > rl.ownMax);
+  for (const e of templatePages.filter((e) => !e.listWords))
+    assert.ok(Array.isArray(e.words), `${e.route} keeps words`);
+});
+
+test("NRD-622 AC1 SCblog-index-1: 8, 12 and 20 full cards give no failure", () => {
+  for (const n of [8, 12, 20])
+    assert.deepEqual(
+      wordBudgetFailures(
+        blogPage({
+          own: rl.ownMax,
+          cards: Array(n).fill(rl.cardMax),
+          cardClass: rl.cardClass,
+        }),
+        registry,
+      ),
+      [],
+      `${n} cards`,
+    );
+});
+
+async function runCheck(html) {
+  const dir = await mkdtemp(join(tmpdir(), "nrd622-"));
+  try {
+    await mkdir(join(dir, "scripts"));
+    await cp(
+      new URL("scripts/check-seo-17.mjs", repo),
+      join(dir, "scripts/check-seo-17.mjs"),
+    );
+    await cp(new URL("scripts/lib", repo), join(dir, "scripts/lib"), {
+      recursive: true,
+    });
+    await mkdir(join(dir, "dist/blog"), { recursive: true });
+    await writeFile(join(dir, "dist/blog/index.html"), html);
+    const r = spawnSync(
+      process.execPath,
+      [join(dir, "scripts/check-seo-17.mjs")],
+      { encoding: "utf8" },
+    );
+    return {
+      code: r.status,
+      lines: r.stderr.split("\n").filter((l) => l.includes("/blog/:")),
+    };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test("NRD-622 AC1 AC2 AC3 AC7: check-seo-17 reports word limits of /blog/ from the registry", async () => {
+  const page = (o) => blogPage({ cardClass: rl.cardClass, ...o });
+  const ok = await runCheck(
+    page({ own: rl.ownMax, cards: Array(20).fill(rl.cardMax) }),
+  );
+  assert.deepEqual(
+    ok.lines.filter((l) => /words|card/.test(l)),
+    [],
+  );
+  const own = await runCheck(page({ own: rl.ownMax + 1, cards: [50] }));
+  assert.equal(own.code, 1);
+  assert.ok(
+    own.lines.some((l) => /own words outside 1 post cards, max 130/.test(l)),
+  );
+  const card = await runCheck(page({ own: 100, cards: [rl.cardMax + 1] }));
+  assert.ok(
+    card.lines.some((l) => /post "post-1" card has 61 words, max 60/.test(l)),
+  );
+  const short = await runCheck(page({ own: 100, cards: [10] }));
+  assert.ok(
+    short.lines.some((l) => /110 visible words, expected at least 150/.test(l)),
+  );
+});
+
+test("NRD-622 AC5 SCblog-index-5: the blog-index spec states the registry limits", async () => {
+  const candidates = [
+    "openspec/changes/nuriaromero-622-blog-word-limits/specs/blog-index/spec.md",
+    "openspec/specs/blog-index/spec.md",
+  ].filter((p) => existsSync(new URL(p, repo)));
+  const spec = await readFile(new URL(candidates[0], repo), "utf8");
+  const section = spec
+    .split("### Requirement:")
+    .find((s) => s.startsWith(" The blog index stays short"));
+  assert.ok(section, "requirement found");
+  for (const n of [rl.min, rl.ownMax, rl.cardMax])
+    assert.match(section, new RegExp(`\\b${n}\\b`));
+});

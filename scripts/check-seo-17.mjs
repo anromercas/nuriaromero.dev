@@ -7,15 +7,16 @@ import {
   directAnswer,
   faqPageQuestions,
   jsonLdEntities,
-  mainWordCount,
   termOccurrences,
   visibleFaqQuestions,
+  wordBudgetFailures,
 } from "./lib/page-contract.mjs";
 import { templatePages } from "./lib/template-pages.mjs";
 
 const failures = [];
 
-for (const { route, service, words, keySections, termCaps } of templatePages) {
+for (const entry of templatePages) {
+  const { route, service, keySections, termCaps } = entry;
   const file = new URL(`../dist${route}index.html`, import.meta.url);
   let html;
   try {
@@ -27,13 +28,7 @@ for (const { route, service, words, keySections, termCaps } of templatePages) {
     continue;
   }
 
-  if (words) {
-    const count = mainWordCount(html);
-    if (count < words[0] || count > words[1])
-      failures.push(
-        `${route}: ${count} visible words, expected ${words[0]}-${words[1]}`,
-      );
-  }
+  failures.push(...wordBudgetFailures(html, entry));
 
   for (const [term, max] of Object.entries(termCaps ?? {})) {
     const count = termOccurrences(html, term);
