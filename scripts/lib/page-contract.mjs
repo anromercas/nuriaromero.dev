@@ -38,6 +38,18 @@ const VOID_TAGS = new Set([
   "wbr",
 ]);
 
+/** Index just after the closing tag that matches an element opened before `afterOpen`; text length when unclosed. */
+function elementEnd(html, name, afterOpen) {
+  const tag = new RegExp(`<(/?)${name}\\b[^>]*>`, "gi");
+  tag.lastIndex = afterOpen;
+  let depth = 1;
+  for (let t = tag.exec(html); t; t = tag.exec(html)) {
+    depth += t[1] ? -1 : t[0].endsWith("/>") ? 0 : 1;
+    if (depth === 0) return t.index + t[0].length;
+  }
+  return html.length;
+}
+
 /** html without every element (and its subtree) whose opening tag has data-word-budget="exclude". */
 export function withoutWordBudgetExcluded(html) {
   let out = html;
@@ -49,17 +61,7 @@ export function withoutWordBudgetExcluded(html) {
       out = out.slice(0, start) + out.slice(afterOpen);
       continue;
     }
-    const tag = new RegExp(`<(/?)${name}\\b[^>]*>`, "gi");
-    tag.lastIndex = afterOpen;
-    let depth = 1;
-    let end = out.length;
-    for (let t = tag.exec(out); t; t = tag.exec(out)) {
-      depth += t[1] ? -1 : t[0].endsWith("/>") ? 0 : 1;
-      if (depth === 0) {
-        end = t.index + t[0].length;
-        break;
-      }
-    }
+    const end = elementEnd(out, name, afterOpen);
     out = out.slice(0, start) + out.slice(end);
   }
   return out;
@@ -68,6 +70,71 @@ export function withoutWordBudgetExcluded(html) {
 /** Visible word count of <main>, without elements marked data-word-budget="exclude". */
 export function mainWordCount(html) {
   return parsePage(withoutWordBudgetExcluded(html)).mainWordCount;
+}
+
+const OPEN_WITH_CLASS =
+  /<([a-z][\w-]*)\b[^>]*\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
+
+/**
+ * Words of <main> (excluded blocks removed) split into the page's own text and
+ * its list cards: every element whose class list contains cardClass (NRD-622).
+ * A card's slug is the first /blog/<slug>/ link inside it, or #<position>.
+ */
+export function listWordCounts(html, cardClass) {
+  const clean = withoutWordBudgetExcluded(html);
+  const main = mainInner(clean);
+  const cards = [];
+  OPEN_WITH_CLASS.lastIndex = 0;
+  for (let m = OPEN_WITH_CLASS.exec(main); m; m = OPEN_WITH_CLASS.exec(main)) {
+    if (!(m[2] ?? m[3]).split(/\s+/).includes(cardClass)) continue;
+    const afterOpen = m.index + m[0].length;
+    const end = elementEnd(main, m[1].toLowerCase(), afterOpen);
+    const inner = main.slice(afterOpen, end);
+    const text = plainText(inner);
+    cards.push({
+      slug:
+        /href\s*=\s*["']\/blog\/([^/"']+)\//i.exec(inner)?.[1] ??
+        `#${cards.length + 1}`,
+      words: text ? text.split(" ").length : 0,
+    });
+    OPEN_WITH_CLASS.lastIndex = end;
+  }
+  const total = mainWordCount(html);
+  return {
+    total,
+    own: total - cards.reduce((sum, card) => sum + card.words, 0),
+    cards,
+  };
+}
+
+/** Word-limit failure messages of a page against its registry entry (words or listWords); [] when inside. */
+export function wordBudgetFailures(html, { route, words, listWords }) {
+  const failures = [];
+  if (words) {
+    const count = mainWordCount(html);
+    if (count < words[0] || count > words[1])
+      failures.push(
+        `${route}: ${count} visible words, expected ${words[0]}-${words[1]}`,
+      );
+  }
+  if (listWords) {
+    const { min, ownMax, cardMax, cardClass } = listWords;
+    const { total, own, cards } = listWordCounts(html, cardClass);
+    if (total < min)
+      failures.push(
+        `${route}: ${total} visible words, expected at least ${min}`,
+      );
+    if (own > ownMax)
+      failures.push(
+        `${route}: ${own} own words outside ${cards.length} post cards, max ${ownMax}`,
+      );
+    for (const card of cards)
+      if (card.words > cardMax)
+        failures.push(
+          `${route}: post "${card.slug}" card has ${card.words} words, max ${cardMax}`,
+        );
+  }
+  return failures;
 }
 
 const normalizeWord = (word) =>
