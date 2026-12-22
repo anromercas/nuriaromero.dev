@@ -68,3 +68,46 @@ test("NRD-617 AC2 the reflow-sweep spec documents --open-details", () => {
     /### Requirement: The sweep also measures the open details with `--open-details`/,
   );
 });
+
+test("NRD-617 AC1 the answer of the FAQ may break a word that does not fit the line", () => {
+  const src = read("src/components/seo-local/SeoLocalFaq.astro");
+  const rule = src.match(/\n\s*\.answer\s*\{([^}]*)\}/);
+  assert.ok(rule, "the .answer rule exists");
+  assert.match(rule[1], /overflow-wrap:\s*break-word;/);
+});
+
+test("NRD-617 AC2 AC4 the first reflow pass opens the details, keeps its widths and options, and the CI step keeps its 5-minute limit", () => {
+  const script = JSON.parse(read("package.json")).scripts["check:reflow:dist"];
+  const [first, second] = script.split(" && ");
+  assert.equal(
+    first,
+    "node scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked",
+  );
+  assert.equal(
+    second,
+    "node scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked",
+  );
+  assert.match(
+    read(".github/workflows/ci.yml"),
+    /timeout-minutes: 5\n\s+run: pnpm check:reflow:dist/,
+  );
+});
+
+test("NRD-617 AC2 the ci-verify spec names --open-details and the open answer scenario", () => {
+  const spec = read("openspec/specs/ci-verify/spec.md");
+  assert.match(
+    spec,
+    /reflow-sweep\.mjs --header --open-details --widths 320,375,768,1024,1280/,
+  );
+  assert.match(
+    spec,
+    /#### Scenario: An open answer that widens the window fails the check/,
+  );
+});
+
+test("NRD-617 AC4 CLAUDE.md says the reflow check also measures with the details open", () => {
+  assert.match(
+    read("CLAUDE.md"),
+    /Reflow con texto al 200 %.*desplegables abiertos/,
+  );
+});

@@ -78,12 +78,17 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 
 ### Requirement: Verify measures reflow at 200 % and the header pill at 150 % on the build
 
-The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --widths 320,375,768,1024,1280 --font browser --skip-parked` once and then `scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked` once. Any overflow, pill offender or start-up failure SHALL fail the required `verify` check.
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked` once and then `scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked` once. Any overflow, pill offender or start-up failure SHALL fail the required `verify` check.
 
 #### Scenario: A non-parked page that widens the window fails the check
 
 - **WHEN** a pull request makes `/recursos/` wider than the window at 320 px with the text at 200 %
 - **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `/recursos/` and `320 px`
+
+#### Scenario: An open answer that widens the window fails the check
+
+- **WHEN** a pull request makes an open `details` of an in-focus page wider than the window at 320 px with the text at 200 %
+- **THEN** the first pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the page and `320 px`
 
 #### Scenario: A pull request that keeps the reflow passes
 
