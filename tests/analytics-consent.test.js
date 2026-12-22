@@ -816,6 +816,22 @@ test('panel: handleFocus does nothing while the panel is hidden', () => {
   assert.equal(scrolls.length, 0)
 })
 
+test('NRD-618 AC2: handleFocus ignores elements inside the open mobile menu, so the page behind it never scrolls', () => {
+  const { world, b, panel, scrolled, scrolls, frames, flushFrames, target } = offsetSetup(null)
+  world.current = b
+  panel.sync()
+  const inMenu = target(rect(700, 740, 20, 200), { closest: (s) => (s === '#mobile-menu' ? {} : null) })
+  panel.handleFocus(inMenu)
+  flushFrames()
+  assert.equal(frames.length, 0)
+  assert.equal(scrolls.length, 0)
+  assert.equal(scrolled.length, 0)
+  // AC4: an element outside the menu keeps the previous behaviour.
+  panel.handleFocus(target(rect(700, 740, 20, 200)))
+  flushFrames()
+  assert.deepEqual(scrolls, [{ top: 148, behavior: 'instant' }])
+})
+
 test('layout reserves the consent offset: scroll-padding, body padding, WhatsApp button, focusin and resize', async () => {
   const { readFile } = await import('node:fs/promises')
   const consent = await readFile(new URL('../src/components/AnalyticsConsent.astro', import.meta.url), 'utf8')
