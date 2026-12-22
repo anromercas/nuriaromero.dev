@@ -403,7 +403,7 @@ Fecha de captura: 2026-12-22
 
 Ventana pedida: 28 días, del 2026-11-19 al 2026-12-16. La API devolvió datos de los 28 días a nivel de sitio. A nivel de la página `/seo-para-ia/` devolvió filas en 17 de esos 28 días (2026-11-19 a 2026-11-25, 2026-11-29, 2026-12-01 a 2026-12-03, 2026-12-07, 2026-12-08, 2026-12-12 a 2026-12-14 y 2026-12-16): un día sin fila es un día sin impresiones de esa página, no un dato que falte. Ventana de comparación (AC6): 2026-10-22 a 2026-11-18, 28 días pedidos y 28 devueltos a nivel de sitio. CTR en porcentaje; las posiciones medias son medias de la ventana, no puestos de la SERP. Toda la sección se tomó el 2026-12-22, no antes del 2026-12-19.
 
-**Total del sitio en la ventana:** 1.333 impresiones, 4 clics, CTR 0,30 %.
+**Total del sitio en la ventana:** 1.275 impresiones, 4 clics, CTR 0,31 % (suma de las 28 filas diarias de la consulta por `date`; la suma de las filas por página da 1.333 impresiones, porque Search Console agrega distinto por dimensión, y no se usa como total).
 
 ### Página y consultas
 
@@ -422,6 +422,8 @@ Las dos consultas con impresiones de `/seo-para-ia/` en la ventana son «seo par
 ### Tramos de NRD-433
 
 El título y la descripción nuevos de `/seo-para-ia/` (NRD-433, commit `868c2ad`, 2026-12-09) llegaron a producción dentro de la ventana, el 2026-12-10: el primer merge de primer padre de `origin/main` que lo contiene es la promoción «Merge pull request #244 from anromercas/develop» (`fb91103`, 2026-12-10 08:17 +01:00); la promoción anterior (`e94d19d`, 2026-12-09 08:17) es anterior al commit. El 2026-12-10 no entra en ningún tramo, porque Search Console es diario y la hora de despliegue lo partiría.
+
+Comprobación (2026-12-22): el listado de fusiones de primer padre de `origin/main` entre el 2026-12-08 y el 2026-12-11 (formato `%h %cI %s`) devuelve `e94d19d 2026-12-09T08:17:39+01:00 Merge pull request #232` y `fb91103 2026-12-10T08:17:57+01:00 Merge pull request #244`; el commit `868c2ad` tiene fecha `2026-12-09T09:54:29+01:00`; la comprobación de ascendencia sale con 1 (no lo contiene) para `e94d19d` y con 0 (lo contiene) para `fb91103`. El listado de primer padre con `--ancestry-path 868c2ad..origin/main` no devuelve nada en este caso, porque el commit entra por el segundo padre de la promoción.
 
 | Tramo                            | Días devueltos (sitio / página) | Clics | Impresiones | CTR | Posición media |
 | -------------------------------- | ------------------------------- | ----- | ----------- | --- | -------------- |
