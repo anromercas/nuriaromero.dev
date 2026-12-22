@@ -1,19 +1,21 @@
 # Calendario de publicación del blog
 
-- Estado: propuesta (2026-12-22), pendiente de la aprobación de la dueña
+- Estado: aprobado (2026-12-22)
 
-Nada de este calendario se fusiona, se programa ni se publica hasta que la dueña lo apruebe.
+La dueña aprobó el calendario el 2026-12-22. Cada post sigue necesitando sus cinco aprobaciones del pipeline y cada pieza social su propia aprobación.
 
 ## Decisión abierta de la dueña
 
-- Estado: abierta
+- Estado: elegida (B), por la dueña el 2026-12-22
 
-Hoy la pieza del blog sale el jueves, y el martes solo tiene texto para X y Threads. Cada post nuevo sale un martes, así que hay que decidir qué pasa con la difusión en ese día:
+La decisión está cerrada con la opción B: en las semanas con post nuevo, la pieza del blog (visual y texto) pasa del jueves al martes y el texto del martes pasa al jueves, sin publicaciones nuevas en TikTok.
+
+Antes, la pieza del blog salía el jueves y el martes solo tenía texto para X y Threads. Como cada post nuevo sale un martes, las opciones eran estas:
 
 - Opción A: añadir una pieza más el martes del post nuevo (una publicación más en TikTok).
 - Opción B: mover la pieza del blog (visual y texto) del jueves al martes en las semanas con post nuevo, y el texto del martes al jueves (sin publicaciones nuevas en TikTok).
 
-La recomendación del PO es la opción B. Es una recomendación: decide la dueña.
+La dueña eligió la opción B, que era la recomendada por el PO.
 
 Publicaciones de TikTok al mes (solo TikTok cuenta para el límite de 20 de Metricool):
 

@@ -570,15 +570,14 @@ test("NRD-384 AC10 SCblog-calendar-17: a dropped post is replaced by the next on
   assert.match(rules, /Las demás fechas no se mueven/);
 });
 
-test("NRD-384 AC7 SCblog-calendar-13: a proposal keeps the decision open with both options; an approved calendar closes it", () => {
+test("NRD-384 AC7 SCblog-calendar-13: the approved calendar names its date and the chosen option B", () => {
   const text = read(calendarPath);
-  if (real.status === "propuesta") {
-    assert.equal(real.decision, "abierta");
-    assert.match(text, /Opción A/);
-    assert.match(text, /Opción B/);
-  } else if (real.status === "aprobado") {
-    assert.notEqual(real.decision, "abierta");
-  } else assert.fail(`unknown status ${real.status}`);
+  assert.equal(real.status, "aprobado");
+  assert.match(text, /^- Estado: aprobado \(2026-12-22\)$/m);
+  assert.equal(real.decision, "elegida");
+  assert.match(text, /^- Estado: elegida \(B\), por la dueña el 2026-12-22$/m);
+  assert.match(text, /Opción A/);
+  assert.match(text, /Opción B/);
 });
 
 test("NRD-384 AC7 SCblog-calendar-13: the TikTok table matches the computed figures", () => {
