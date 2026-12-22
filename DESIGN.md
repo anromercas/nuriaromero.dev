@@ -170,7 +170,7 @@ The fallback faces "Onest Fallback" and "Instrument Serif Fallback" are metric-m
 - **Headline** (700, clamp 1.9-3rem, 1.06, -0.03em): section h2s, 14-20ch max width; the closing band scales up to 3.75rem.
 - **Accent** (400 italic Instrument Serif, 1.12em, -0.01em): the one phrase inside a headline; also the "cada mes" label in the cycle diagram.
 - **Title** (650, 1.125-1.25rem): tile, step and plan names.
-- **Stat** (650, 1.375rem): proof band figures; plan price at 1.75rem/700.
+- **Stat** (650, 1.375rem): proof band figures; plan price at 1.75rem/700 (cap; never below 1em).
 - **Body** (400, 0.95-1.125rem, 1.6-1.7): paragraphs, max 65ch (48-52ch for lead copy).
 - **Label** (0.78-0.9rem, `text-muted`): captions, meta lines, "Ejemplo ilustrativo". Sentence case, no tracking, no uppercase.
 
@@ -226,7 +226,7 @@ One real review in a card: large `text-strong` quote (1.15-1.5rem), five stars d
 
 ### Plan cards (two)
 
-Equal-height cards on `card-surface`: name, price at 1.75rem, a hairline, drawn check list (sky checks). The recommended plan swaps to a yellow border, `card-surface-recommended`, yellow checks, a "Recomendado" yellow pill badge, and lifts 0.75rem on desktop. Buttons share one baseline via `margin-top: auto`.
+Equal-height cards on `card-surface`: name, price capped at 1.75rem and 16 % of the card width (minimum and fallback `1em`, the card's normal text, so it grows with the browser text size), a hairline, drawn check list (sky checks). The recommended plan swaps to a yellow border, `card-surface-recommended`, yellow checks, a "Recomendado" yellow pill badge, and lifts 0.75rem on desktop. Side padding is `min(1.5rem, 26px)`. `PricingCard` (parked pages) follows the same rule with caps of 1.875rem (2.25rem for the single price) and 17 %, and the same `1em` minimum. Buttons share one baseline via `margin-top: auto`.
 
 ### FAQ (two columns, drawn accordions)
 

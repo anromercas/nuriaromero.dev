@@ -103,7 +103,7 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
     overflow-wrap: break-word;
     align-items: flex-start;
     gap: 1rem;
-    padding: 1.5rem;
+    padding: 1.5rem min(1.5rem, 26px);
     border: 1px solid var(--hairline);
     border-radius: 1.25rem;
     background: var(--card-surface);
@@ -153,7 +153,8 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
   .price {
     margin: 0;
     color: var(--text-strong);
-    font-size: min(1.75rem, max(0.8em, 16cqi));
+    font-size: 1em;
+    font-size: max(1em, min(1.75rem, 16cqi));
     font-weight: 700;
     letter-spacing: -0.02em;
   }
@@ -194,7 +195,7 @@ const { id = "precios", headingId, keyword, title, tiers, note, answer } = Astro
   }
 
   .plan-note {
-    max-width: 65ch;
+    max-width: min(65ch, 100%);
     margin: 0;
     color: var(--text-muted);
     font-size: 0.875rem;

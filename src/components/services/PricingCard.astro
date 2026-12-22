@@ -135,16 +135,23 @@ const { from, includes, note, initial, tiers } = Astro.props
 <style>
   .price-card {
     container-type: inline-size;
+    padding-inline: min(1.5rem, 26px);
+  }
+
+  .price-card li {
+    overflow-wrap: anywhere;
   }
 
   /* text-3xl and text-4xl as caps; joined prices scale down with their card. */
   .price {
-    font-size: min(1.875rem, max(0.75em, 17cqi));
+    font-size: 1em;
+    font-size: max(1em, min(1.875rem, 17cqi));
     line-height: 1.2;
   }
 
   .price--lg {
-    font-size: min(2.25rem, max(0.75em, 17cqi));
+    font-size: 1em;
+    font-size: max(1em, min(2.25rem, 17cqi));
     line-height: 1.1111;
   }
 </style>
