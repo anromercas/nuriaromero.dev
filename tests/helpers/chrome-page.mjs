@@ -36,8 +36,16 @@ const MIME = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function chromeAvailable() {
-  return existsSync(chromePath(process.env, process.platform));
+// chromePath() returns a bare command ("google-chrome") on Linux, which spawn
+// resolves through PATH but existsSync does not: look it up in PATH ourselves.
+export function chromeAvailable(env = process.env, platform = process.platform) {
+  const bin = chromePath(env, platform);
+  if (path.isAbsolute(bin)) return existsSync(bin);
+  const exts = platform === "win32" ? ["", ".exe", ".cmd"] : [""];
+  return (env.PATH ?? "")
+    .split(path.delimiter)
+    .filter(Boolean)
+    .some((dir) => exts.some((e) => existsSync(path.join(dir, bin + e))));
 }
 
 function serve(root) {

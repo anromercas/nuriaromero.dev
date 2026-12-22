@@ -128,3 +128,17 @@ test("NRD-631 NRD-618 AC3: with the consent notice shown, a link of the mobile m
     assert.equal(await evaluate("location.pathname"), link.href);
   });
 });
+
+test("NRD-631 chromeAvailable finds a bare Chrome command through PATH (Linux runner)", async () => {
+  const { mkdtemp, writeFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const dir = await mkdtemp(`${tmpdir()}/nrd-631-path-`);
+  try {
+    await writeFile(`${dir}/google-chrome`, "");
+    assert.equal(chromeAvailable({ PATH: dir }, "linux"), true);
+    assert.equal(chromeAvailable({ PATH: `${dir}/none` }, "linux"), false);
+    assert.equal(chromeAvailable({ CHROME_PATH: `${dir}/google-chrome` }, "linux"), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

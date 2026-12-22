@@ -5,7 +5,6 @@ import { readFile } from "node:fs/promises";
 const read = (p) => readFile(new URL(p, import.meta.url), "utf8");
 const consent = await read("../src/components/AnalyticsConsent.astro");
 const header = await read("../src/components/Header.astro");
-const whatsapp = await read("../src/components/WhatsAppButton.astro");
 
 const zOf = (src, id) => {
   const tag = src.match(new RegExp(`id="${id}"[\\s\\S]*?class="([^"]*)"`))?.[1];
