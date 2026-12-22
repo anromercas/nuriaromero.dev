@@ -396,6 +396,63 @@ En las cuatro capturas, las palabras clave medidas devuelven estado correcto y n
 
 **Lectura de conjunto:** las diez páginas propietarias de la revisión cambiaron en una promoción de los últimos 28 días; la undécima, `/blog/precio-seo-local-sevilla/`, se publicó el 2026-12-20, después de la revisión, y queda en observación desde esa fecha, así que ninguna admite hoy una decisión de ajustar o escalar (AC5); es el resultado de la regla, no un fallo de la revisión. Las promociones del 2026-12-12 y del 2026-12-13 no tocan el código propio de ninguna de las diez. Ninguna nota de esta sección promete posiciones: las cifras son observaciones de una ventana y no prueban causa.
 
+## Línea base 2026-12-22 (/seo-para-ia/, primeros 28 días)
+
+Fuente: Search Console API (`gsc_query` de claude-seo con una cuenta de servicio de solo lectura, `dataState` final), propiedad `sc-domain:nuriaromero.dev`, búsqueda web, todos los países y dispositivos; el mapa de consultas propias sale de `keywordOwners` en `src/data/seo-intents.ts`; la fecha de promoción de NRD-433 sale de las fusiones de primer padre de `origin/main` (`git log origin/main --first-parent`, tras actualizar `origin` el 2026-12-22).
+Fecha de captura: 2026-12-22
+
+Ventana pedida: 28 días, del 2026-11-19 al 2026-12-16. La API devolvió datos de los 28 días a nivel de sitio. A nivel de la página `/seo-para-ia/` devolvió filas en 17 de esos 28 días (2026-11-19 a 2026-11-25, 2026-11-29, 2026-12-01 a 2026-12-03, 2026-12-07, 2026-12-08, 2026-12-12 a 2026-12-14 y 2026-12-16): un día sin fila es un día sin impresiones de esa página, no un dato que falte. Ventana de comparación (AC6): 2026-10-22 a 2026-11-18, 28 días pedidos y 28 devueltos a nivel de sitio. CTR en porcentaje; las posiciones medias son medias de la ventana, no puestos de la SERP. Toda la sección se tomó el 2026-12-22, no antes del 2026-12-19.
+
+**Total del sitio en la ventana:** 1.333 impresiones, 4 clics, CTR 0,30 %.
+
+### Página y consultas
+
+| Página o consulta                           | Alcance                 | Clics | Impresiones | CTR | Posición media                     |
+| ------------------------------------------- | ----------------------- | ----- | ----------- | --- | ---------------------------------- |
+| `/seo-para-ia/`                             | página, 28 días         | 0     | 23          | 0 % | 56,2                               |
+| «seo para ia» en `/seo-para-ia/`            | consulta + página       | N/D   | N/D         | N/D | N/D: sin impresiones en la ventana |
+| «seo para ia» en todo el sitio              | consulta, todo el sitio | N/D   | N/D         | N/D | N/D: sin impresiones en la ventana |
+| «posicionamiento en ia» en `/seo-para-ia/`  | consulta + página       | N/D   | N/D         | N/D | N/D: sin impresiones en la ventana |
+| «posicionamiento en ia» en todo el sitio    | consulta, todo el sitio | N/D   | N/D         | N/D | N/D: sin impresiones en la ventana |
+| «geo posicionamiento ia» en `/seo-para-ia/` | consulta + página       | N/D   | N/D         | N/D | N/D: sin impresiones en la ventana |
+| «geo posicionamiento ia» en todo el sitio   | consulta, todo el sitio | N/D   | N/D         | N/D | N/D: sin impresiones en la ventana |
+
+Las dos consultas con impresiones de `/seo-para-ia/` en la ventana son «seo para empresa de desarrollo de software de ia» (12 impresiones, posición 74,2, 0 clics) y «seo para empresas de desarrollo de software de ia» (6 impresiones, posición 63,3, 0 clics). Search Console no expone las consultas anónimas, así que las dos no suman las 23 impresiones de la página; la diferencia no se estima. Ninguna de las dos es una de las tres consultas de AC1.
+
+### Tramos de NRD-433
+
+El título y la descripción nuevos de `/seo-para-ia/` (NRD-433, commit `868c2ad`, 2026-12-09) llegaron a producción dentro de la ventana, el 2026-12-10: el primer merge de primer padre de `origin/main` que lo contiene es la promoción «Merge pull request #244 from anromercas/develop» (`fb91103`, 2026-12-10 08:17 +01:00); la promoción anterior (`e94d19d`, 2026-12-09 08:17) es anterior al commit. El 2026-12-10 no entra en ningún tramo, porque Search Console es diario y la hora de despliegue lo partiría.
+
+| Tramo                            | Días devueltos (sitio / página) | Clics | Impresiones | CTR | Posición media |
+| -------------------------------- | ------------------------------- | ----- | ----------- | --- | -------------- |
+| Antes: 2026-11-19 a 2026-12-09   | 21 / 13                         | 0     | 15          | 0 % | 62,9           |
+| Después: 2026-12-11 a 2026-12-16 | 6 / 4                           | 0     | 8           | 0 % | 43,6           |
+
+Las tres consultas de AC1 no tienen impresiones en ninguno de los dos tramos (N/D: sin impresiones en la ventana). Las dos consultas de la página son las mismas en los dos tramos: «seo para empresa de desarrollo de software de ia» (antes 9 impresiones, posición 80,7; después 3, posición 54,7) y «seo para empresas de desarrollo de software de ia» (antes 3, posición 69,7; después 3, posición 57,0). Los tramos son de 21 y 6 días y el volumen es muy pequeño: no se lee un efecto del cambio de título.
+
+### Canibalización (AC2, AC6, ADR 0013)
+
+Consultas propias, de `keywordOwners`: «consultor seo sevilla» (`/`) y «seo local sevilla», «agencia seo sevilla» y «posicionamiento web sevilla» (`/seo-local-sevilla/`). Comparación por página y consulta exacta, 2026-10-22 a 2026-11-18 frente a 2026-11-19 a 2026-12-16 (clics / impresiones / posición media):
+
+| Consulta propia               | Página propietaria    | Antes (28 días)      | Ventana (28 días)    | `/seo-para-ia/` en la ventana | Lectura               |
+| ----------------------------- | --------------------- | -------------------- | -------------------- | ----------------------------- | --------------------- |
+| «consultor seo sevilla»       | `/`                   | 0 / 4 / 10,0         | 1 / 5 / 2,6          | sin impresiones               | sin pérdida observada |
+| «seo local sevilla»           | `/seo-local-sevilla/` | 0 / 83 / 29,5        | 0 / 88 / 45,4        | sin impresiones               | sin pérdida observada |
+| «agencia seo sevilla»         | `/seo-local-sevilla/` | N/D: sin impresiones | N/D: sin impresiones | sin impresiones               | sin pérdida observada |
+| «posicionamiento web sevilla» | `/seo-local-sevilla/` | N/D: sin impresiones | N/D: sin impresiones | sin impresiones               | sin pérdida observada |
+
+Por página, sin filtrar por consulta: `/` pasa de 0 clics, 30 impresiones y posición 24,2 a 2 clics, 49 impresiones y posición 14,9; `/seo-local-sevilla/` pasa de 0 clics, 464 impresiones y posición 46,1 a 0 clics, 513 impresiones y posición 48,3. En «seo local sevilla» la posición media baja de 29,5 a 45,4, pero `/seo-para-ia/` no tiene ninguna impresión en esa consulta ni en ninguna de las otras tres, así que la bajada no se atribuye a ella (no se investiga aquí otra causa).
+
+**Consultas con «Sevilla» en las que aparece `/seo-para-ia/`:** ninguna, ni en la ventana ni en el tramo de antes ni en el de después (en el periodo de comparación la página aún no tenía filas). Coincide con el mapa: `/seo-para-ia/` no es dueña de ninguna consulta con «Sevilla».
+
+**Conclusión: alguna ha perdido consultas frente a `/seo-para-ia/`: no.** Ni la home ni `/seo-local-sevilla/` pierden una consulta propia frente a `/seo-para-ia/`, porque la página no tiene impresiones en ninguna de las cuatro.
+
+**Dato del PO sobre el post de GEO (comentario del 2026-12-22 en NRD-261, ventana de Search Console 2026-11-22 a 2026-12-19, distinta de la de esta línea base):** el post `/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/` recibe «agencia geo sevilla» (24 impresiones, posición 53,1), «consultoría geo en sevilla» (15, 36,2) y «posicionamiento geo sevilla» (9, 19,2), sin clics. En la ventana de esta línea base (misma fuente, lectura del 2026-12-22): «agencia geo sevilla» 0 clics, 15 impresiones, posición 52,1 y «consultoría geo en sevilla» 0 clics, 8 impresiones, posición 34,8, las dos en el post; «posicionamiento geo sevilla» no tiene filas. En el periodo de comparación: «agencia geo sevilla» 4 impresiones (posición 15,5) y «consultoría geo en sevilla» 2 (posición 35,0). Ninguna de las tres aparece en `/seo-para-ia/`: este registro no muestra que `/seo-para-ia/` recoja búsquedas con «Sevilla», así que no hay datos que justifiquen cambiar de dueña (según el comentario del PO, ADR 0013 asigna «agencia geo sevilla» y «consultoría geo en sevilla» a `/seo-local-sevilla/`).
+
+### Citas en IA
+
+Pendiente: la comprobación de citas en IA (AC1, última cláusula, y AC7) necesita tres llamadas de pago a DataForSEO (`serp_organic_live_advanced`, una por «seo para ia», «posicionamiento en ia» y «geo posicionamiento ia», con el método de «Línea base 2026-11-15 (citación en IA)») y la dueña aún no ha aprobado ese gasto (comentario del PO del 2026-12-20). No hay cifras de citas en esta línea base y ninguna se estima. Hueco: citas en ChatGPT y Perplexity, sin sesión atendida de la dueña. No se tocan `seo.rankTracking` ni `seo.geo`.
+
 ## Validación reproducible
 
 1. Ejecutar `npm run check:seo-14` para comprobar la política local, el allowlist de eventos, la ausencia de GTM no autorizado y el CSP.
