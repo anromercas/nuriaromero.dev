@@ -453,7 +453,19 @@ Por página, sin filtrar por consulta: `/` pasa de 0 clics, 30 impresiones y pos
 
 ### Citas en IA
 
-Pendiente: la comprobación de citas en IA (AC1, última cláusula, y AC7) necesita tres llamadas de pago a DataForSEO (`serp_organic_live_advanced`, una por «seo para ia», «posicionamiento en ia» y «geo posicionamiento ia», con el método de «Línea base 2026-11-15 (citación en IA)») y la dueña aún no ha aprobado ese gasto (comentario del PO del 2026-12-20). No hay cifras de citas en esta línea base y ninguna se estima. Hueco: citas en ChatGPT y Perplexity, sin sesión atendida de la dueña. No se tocan `seo.rankTracking` ni `seo.geo`.
+Fuente: DataForSEO `serp_organic_live_advanced` (Google, Sevilla, español, móvil, profundidad 10), una consulta por «seo para ia», «posicionamiento en ia» y «geo posicionamiento ia» (AC1, última cláusula, y AC7), con el método de «Línea base 2026-11-15 (citación en IA)». La herramienta usada en esta sesión no expone el parámetro `load_async_ai_overview`: cuando Google carga el AI Overview de forma asíncrona, la respuesta dice que el bloque existe pero no trae su contenido ni sus referencias.
+Fecha de captura: 2026-12-22
+Llamadas: 3 a `serp/google/organic/live/advanced` (una por palabra clave, ninguna repetida ni fallida), las tres aprobadas por la dueña el 2026-12-22 (acción NRD-261-20261222-1).
+
+Hechos observados, sin previsión de citas futuras. Las referencias del AI Overview y los resultados orgánicos llegan con el dominio enmascarado por una redirección de `google.com`; las fuentes se anotan por el nombre que devuelve la API y, entre paréntesis, el sitio que la misma respuesta muestra para ese nombre en los resultados orgánicos (sin paréntesis: la respuesta no lo muestra).
+
+| Palabra clave          | ¿AI Overview?          | ¿Cita nuriaromero.dev?                 | Fuentes referenciadas                                                                                                                                                                 |
+| ---------------------- | ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| seo para ia            | Sí                     | No                                     | BBVA (bbva.com), La Teva Web (latevaweb.com), BIGSEO (bigseo.com), HubSpot Español (hubspot.es), UNIR, Sysprovider (sysprovider.es), TikTok, YouTube (youtube.com), One.com (one.com) |
+| posicionamiento en ia  | Sí, de carga asíncrona | N/D: la respuesta no trae el contenido | N/D: la respuesta no trae las referencias                                                                                                                                             |
+| geo posicionamiento ia | Sí, de carga asíncrona | N/D: la respuesta no trae el contenido | N/D: la respuesta no trae las referencias                                                                                                                                             |
+
+Resumen observado: las tres consultas muestran AI Overview en Sevilla (móvil) el 2026-12-22. En «seo para ia», la única con el contenido cargado, nuriaromero.dev no es referencia. En las otras dos no se puede afirmar ni negar la cita: hueco, hace falta una llamada con `load_async_ai_overview` (no se ha hecho: el gasto aprobado eran tres llamadas). nuriaromero.dev no figura en ningún resultado orgánico de ninguna de las tres respuestas (top 10 consultado). Hueco: citas en ChatGPT y Perplexity, sin sesión atendida de la dueña. No se tocan `seo.rankTracking` ni `seo.geo`.
 
 ## Validación reproducible
 
