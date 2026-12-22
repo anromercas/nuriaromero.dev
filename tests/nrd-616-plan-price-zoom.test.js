@@ -199,3 +199,26 @@ test("NRD-616 AC3 the built CSS keeps both declarations", (t) => {
     );
   }
 });
+
+test("NRD-616 AC5 the specification and DESIGN.md document the sizes the components use", () => {
+  const spec = read("openspec/specs/price-display/spec.md");
+  const design = read("DESIGN.md");
+  for (const [name, text] of [
+    ["spec", spec],
+    ["DESIGN.md", design],
+  ]) {
+    for (const value of ["1em", "1.75rem", "1.875rem", "2.25rem"]) {
+      assert.ok(text.includes(value), `${name} mentions ${value}`);
+    }
+  }
+  assert.ok(!spec.includes("0.8em"), "spec no longer mentions 0.8em");
+  const plans = read(PLANS);
+  const card = read(CARD);
+  for (const [src, cap] of [
+    [plans, "1.75rem, 16cqi"],
+    [card, "1.875rem, 17cqi"],
+    [card, "2.25rem, 17cqi"],
+  ]) {
+    assert.ok(src.includes(`max(1em, min(${cap}))`), cap);
+  }
+});

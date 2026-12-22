@@ -41,7 +41,7 @@ At render time every HTML page outside the blog posts (`/blog/<slug>/`) SHALL ha
 
 ### Requirement: A plan card price fits its card at any width
 
-The price of a plan card (`SeoLocalPlans`, `.price`) SHALL be at most today's size (`1.75rem`) and at most 16 % of the card's inline size, never below `0.8em` of the card text, so a joined price such as `300 €/mes` stays inside the card instead of overflowing it or being broken inside the figure.
+The price of a plan card SHALL scale with its card and SHALL never be smaller than the card's normal text: its single minimum, also its size in a browser without container query units, is `1em`. It SHALL be at most `1.75rem` and 16 % of the card's inline size in `SeoLocalPlans`, and at most `1.875rem` (`2.25rem` in the single-price card) and 17 % in `PricingCard`, unless the minimum is larger. The card's side padding SHALL be at most 26 px.
 
 #### Scenario: A plan card price at 320 px with the text at 200 %
 
@@ -52,3 +52,18 @@ The price of a plan card (`SeoLocalPlans`, `.price`) SHALL be at most today's si
 
 - **WHEN** a page with plan cards is viewed at 375, 768 or 1280 px with the text at 100 %
 - **THEN** each plan price is `1.75rem` (29.75 px) as before the change
+
+#### Scenario: The plan price grows with the text
+
+- **WHEN** an in-focus service page is viewed at 320 or 375 px and the browser text goes from 100 % to 200 %
+- **THEN** each plan price is larger at 200 % than at 100 % and not smaller than the card's normal text
+
+#### Scenario: A browser without container query units
+
+- **WHEN** a browser that does not support `cqi` opens a page with plan cards
+- **THEN** each price is shown at `1em`, the size of the card's normal text
+
+#### Scenario: Plan list lines fit at 320 px with the text at 200 %
+
+- **WHEN** an in-focus service page is viewed at 320 px with the text at 200 % through the browser font size
+- **THEN** every list line and the note of each plan card stay inside the card and the page does not scroll horizontally
