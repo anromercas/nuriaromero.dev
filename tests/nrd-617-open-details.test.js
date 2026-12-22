@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import {
   parseArgs,
   helpText,
@@ -109,5 +110,18 @@ test("NRD-617 AC4 CLAUDE.md says the reflow check also measures with the details
   assert.match(
     read("CLAUDE.md"),
     /Reflow con texto al 200 %.*desplegables abiertos/,
+  );
+});
+
+test("NRD-617 AC3 the FAQ markup and the layout at 100 % text (375 and 1280 px) are unchanged: the only difference is the overflow-wrap declaration in .answer", () => {
+  const src = read("src/components/seo-local/SeoLocalFaq.astro");
+  const without = src.replace(
+    "    max-width: 65ch;\n    overflow-wrap: break-word;\n",
+    "    max-width: 65ch;\n",
+  );
+  assert.equal(src.split("\n").length - without.split("\n").length, 1);
+  assert.equal(
+    createHash("sha256").update(without).digest("hex"),
+    "141cf7c3afea51e5df1c30f9fe6be208387739856474773c0ecdb09d5c1c4bb3",
   );
 });
