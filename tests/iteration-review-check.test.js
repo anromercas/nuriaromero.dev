@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import {
   reviewSections,
@@ -307,4 +308,126 @@ test("NRD-563 AC3 SCseo-iteration-review-8: pending entries need what, source an
   );
   assert.equal(withId.length, 1);
   assert.match(withId[0], /NRD-78-20261214-1/);
+});
+
+// ---- Real document (task 1.2) ----
+
+const doc = await readFile(
+  new URL("../docs/seo-audit/measurement-seo.md", import.meta.url),
+  "utf8",
+);
+const sections = reviewSections(doc);
+const review = sections.find((s) => s.date === "2026-12-14");
+
+async function savedOutput(date) {
+  const url = new URL(
+    `../docs/seo-audit/iteration-review-${date}.json`,
+    import.meta.url,
+  );
+  return JSON.parse(await readFile(url, "utf8"));
+}
+
+test("NRD-563 AC1 AC2 SCseo-iteration-review-1 SCseo-iteration-review-2: every review matches its saved script output", async () => {
+  assert.ok(review, "falta la revisión 2026-12-14");
+  for (const s of sections) {
+    const output = await savedOutput(s.date);
+    assert.deepEqual(outputProblems(s, output), [], s.date);
+  }
+  const output = await savedOutput("2026-12-14");
+  assert.equal(output.window.from, "2026-11-14");
+  assert.equal(output.window.to, "2026-12-11");
+});
+
+test("NRD-563 AC3 AC6 SCseo-iteration-review-6 SCseo-iteration-review-8: review dates and pending entries of every review are sound", () => {
+  assert.ok(sections.length > 0);
+  for (const s of sections) {
+    assert.deepEqual(reviewDateProblems(s), [], s.date);
+    assert.deepEqual(pendingProblems(s), [], s.date);
+  }
+});
+
+test("NRD-563 AC5 SCseo-iteration-review-9: GA4 contacts are recorded and only the AI citations stay pending", () => {
+  const body = review.body;
+  const bullet = body.match(/^- \*\*Contactos de GA4\*\*.*$/m);
+  assert.ok(bullet, "falta el apartado «Contactos de GA4»");
+  const text = bullet[0];
+  assert.match(text, /13 eventos de 3 usuarios/);
+  assert.match(text, /leída el 2026-12-20/);
+  assert.match(text, /no se pueden separar las reservas/);
+  const counts = {
+    "/": 4,
+    "/diseno-web-sevilla/": 3,
+    "/sobre-mi/": 3,
+    "/contacto/": 2,
+    "/seo-local-sevilla/": 1,
+  };
+  let total = 0;
+  for (const [url, n] of Object.entries(counts)) {
+    assert.ok(text.includes(`\`${url}\` ${n}`), `${url} ${n}`);
+    total += n;
+  }
+  assert.equal(total, 13);
+
+  const expectedLine = {
+    "/": /\*\*Contactos GA4:\*\* 4 eventos de 1 usuario /,
+    "/diseno-web-sevilla/": /\*\*Contactos GA4:\*\* 3 eventos de 1 usuario /,
+    "/seo-local-sevilla/": /\*\*Contactos GA4:\*\* 1 evento de 1 usuario /,
+  };
+  for (const { url, text: part } of pageParts(body)) {
+    if (url === "/blog/precio-seo-local-sevilla/") {
+      assert.match(part, /\*\*Reservas GA4:\*\* N\/D/);
+      continue;
+    }
+    assert.match(
+      part,
+      expectedLine[url] ?? /\*\*Contactos GA4:\*\* ningún evento /,
+      url,
+    );
+    assert.match(part, /\*\*Citas en IA:\*\* pendientes;/, url);
+  }
+
+  const pending = [...body.matchAll(/^- \*\*Pendiente: ([^*]+)\*\*/gm)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual(pending, [
+    "citas en el AI Overview de Google.",
+    "citas en ChatGPT y Perplexity.",
+  ]);
+  assert.doesNotMatch(body, /credenciales/i);
+});
+
+test("NRD-563 AC4 SCseo-iteration-review-7: the price post cites its production date and a review 28 days later", () => {
+  const post = pageParts(review.body).find(
+    (p) => p.url === "/blog/precio-seo-local-sevilla/",
+  );
+  assert.ok(post);
+  assert.match(
+    post.text,
+    /^- \*\*Promoción que mide la ventana:\*\* 2026-12-20/m,
+  );
+  assert.match(post.text, /revisar a partir del 2027-01-17/);
+  assert.match(
+    review.body,
+    /precio-seo-local-sevilla\/`, se publicó el 2026-12-20/,
+  );
+});
+
+test("NRD-563 AC7 SCseo-iteration-review-5: the comparison with the saved output is dated and records any correction", () => {
+  const line = review.body.match(
+    /^\*\*Contraste con la salida guardada \((\d{4}-\d{2}-\d{2})\):\*\*.*$/m,
+  );
+  assert.ok(line, "falta la línea de contraste con la salida guardada");
+  assert.match(line[0], /iteration-review-2026-12-14\.json/);
+  assert.match(line[0], /--today 2026-12-11/);
+  const corrections = [
+    ...review.body.matchAll(
+      /^- \*\*Corrección \d{4}-\d{2}-\d{2}:\*\* .*antes, .*$/gm,
+    ),
+  ];
+  if (/ninguna cifra cambia/.test(line[0])) {
+    assert.doesNotMatch(review.body, /Corrección \d{4}-\d{2}-\d{2}/);
+  } else {
+    assert.match(line[0], /cifras corregidas en su página\.$/);
+    assert.ok(corrections.length >= 1);
+  }
 });
