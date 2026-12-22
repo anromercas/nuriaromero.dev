@@ -142,3 +142,28 @@ test("NRD-631 chromeAvailable finds a bare Chrome command through PATH (Linux ru
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+// The CI runner has other fonts than a Mac: force wide ones so equal size must come from the layout.
+for (const family of ["monospace", "Georgia, serif"]) {
+  test(`NRD-631 NRD-618 AC6: Aceptar and Rechazar stay equal and keep their text inside with ${family} text`, opts, async () => {
+    PREREQ();
+    await withChromePage(dist, async ({ open, evaluate }) => {
+      for (const [width, height] of WINDOWS) {
+        await open("/", { width, height, fontPx: 32 });
+        await evaluate(
+          `(() => { const s = document.createElement("style"); s.textContent = "#analytics-consent, #analytics-consent * { font-family:  !important; letter-spacing: .12em !important }"; document.head.append(s); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))); })()`,
+        );
+        const acc = await evaluate(rect("#consent-accept"));
+        const rej = await evaluate(rect("#consent-reject"));
+        console.log(`AC6 ${family} ${width}x${height}: accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`);
+        near(acc.width, rej.width, 0.5, `same width (${family})`);
+        near(acc.height, rej.height, 0.5, `same height (${family})`);
+        for (const id of ["#consent-accept", "#consent-reject"]) {
+          const b = id === "#consent-accept" ? acc : rej;
+          const t = await evaluate(textBox(id));
+          assert.ok(t.left >= b.left - 0.5 && t.right <= b.right + 0.5, `${id} text inside its button (${family})`);
+        }
+      }
+    });
+  });
+}

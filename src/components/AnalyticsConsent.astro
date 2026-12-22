@@ -130,9 +130,9 @@
     .consent-panel:not(:has(#consent-save:not([hidden]))) > div:first-child { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
     .consent-panel h2 { margin-bottom: 4px; font-size: 1rem; line-height: 1.2; }
     .consent-panel p { line-height: 1.35; }
-    .consent-actions { display: flex; flex: none; flex-wrap: wrap; gap: 4px; }
-    .consent-actions button { flex: 1 1 4.8em; min-height: 44px; padding: 4px; line-height: 1.2; }
-    .consent-actions #consent-customize { flex: 0 0 44px; min-width: 44px; min-height: 32px; padding: 0; }
-    .consent-actions #consent-save:not([hidden]) { flex: 1 0 100%; }
+    .consent-actions { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .consent-actions button { min-width: 0; min-height: 44px; padding: 4px; line-height: 1.2; overflow-wrap: anywhere; }
+    .consent-actions #consent-customize { grid-column: 1 / -1; justify-self: start; width: 44px; min-height: 32px; padding: 0; }
+    .consent-actions #consent-save:not([hidden]) { grid-column: 1 / -1; }
   }
 </style>
