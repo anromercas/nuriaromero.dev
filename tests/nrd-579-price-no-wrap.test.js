@@ -189,14 +189,14 @@ test("NRD-579 AC1 AC4 SCprice-display-7 the plan is a size container and the pri
   assert.match(plan, /overflow-wrap:\s*break-word;/);
   assert.match(
     ruleBody(src, ".price"),
-    /font-size:\s*min\(1\.75rem,\s*max\(0\.8em,\s*16cqi\)\);/,
+    /font-size:\s*max\(1em,\s*min\(1\.75rem,\s*16cqi\)\);/,
   );
 });
 
 test("NRD-579 SCprice-display-8 the price size is capped at its former 1.75rem and no breakpoint changes it", () => {
   const src = plansSrc();
   const price = ruleBody(src, ".price");
-  assert.equal(price.match(/font-size:/g).length, 1);
+  assert.equal(price.match(/font-size:/g).length, 2, "1em fallback and cqi");
   assert.ok(price.includes("min(1.75rem,"));
   const media = src.slice(src.indexOf("@media"));
   assert.doesNotMatch(media, /\.price\b/);
@@ -241,9 +241,9 @@ test("NRD-613 AC1 SCprice-display-1 PricingCard prices are capped at their forme
     [".price--lg", "2.25rem", "1.1111"],
   ]) {
     const rule = ruleBody(src, selector);
-    assert.equal(rule.match(/font-size:/g).length, 1, selector);
+    assert.equal(rule.match(/font-size:/g).length, 2, selector);
     assert.ok(
-      rule.includes(`font-size: min(${size}, max(0.75em, 17cqi));`),
+      rule.includes(`font-size: max(1em, min(${size}, 17cqi));`),
       selector,
     );
     assert.ok(rule.includes(`line-height: ${height};`), selector);
