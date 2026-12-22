@@ -11,6 +11,7 @@ Aquí viven los ficheros de trabajo del pipeline de contenido del blog (ideas, t
     - `rechazada`: la pone la dueña cuando descarta la idea.
     - `en curso`: la pone el pipeline al empezar tema y esquema.
     - `publicada`: la pone el pipeline cuando la dueña fusiona la PR del artículo.
+- `calendario.md`: el calendario de publicación del blog: los posts con su fecha (primer y tercer martes, 10:00), el último día de cada aprobación, la difusión, el estado de difusión de los posts ya publicados y la decisión abierta de la dueña. Lo comprueba `tests/blog-calendar.test.js` con las reglas de `scripts/lib/blog-calendar.mjs`.
 - `<slug>/tema.md`: tema elegido, pregunta que responde, datos de demanda con fuente y fecha, intención, página destino y `Estado`.
 - `<slug>/esquema.md`: H1, lista de H2, palabras clave secundarias, respuesta directa, objetivo de palabras, fuentes y `Estado`. El formato lo valida `scripts/blog-outline-lint.mjs` (NRD-346).
 
@@ -40,6 +41,17 @@ La fecha sale de `--date`; si no, de la propia respuesta; si no, del nombre de l
 - La URL de cada post puede tener cualquier ruta del mismo sitio que el índice del blog (mismo dominio, con o sin `www.`; no hace falta que cuelgue de `/blog/`). Un post de otro sitio o sin dirección válida se descarta, y el informe lo lista con su dirección y el motivo sin tumbar el refresco; los errores del fichero (versión, blog no listado, fecha, `posts`) siguen fallando.
 - Una semilla solo se convierte en propuesta si su palabra clave tiene volumen medido en un export de la misma ejecución y pasa las mismas reglas que cualquier idea (páginas propietarias, posts publicados, ideas ya en la cola). Si no tiene volumen, el informe la lista como «pendiente de medir»; nunca se propone sin dato.
 - La idea guarda `reference` (`url` y `date`) justo después de `source`.
+
+## Mantener el calendario
+
+`calendario.md` es una propuesta hasta que la dueña lo aprueba (`- Estado:` pasa a `aprobado (<fecha>)` y la decisión abierta se cierra). Cuando un post avanza, se actualiza su entrada en la misma PR que el paso:
+
+- `Slug`: se fija en la Aprobación 1 y debe coincidir con el `Slug` de su `tema.md` (así su búsqueda no cuenta como repetida).
+- `Historia`: la historia que lo publica.
+- `Paso del pipeline` y las aprobaciones pendientes: se quitan las que ya están dadas; las que quedan conservan su último día.
+- Estado de difusión de los posts ya publicados: la fila cambia a `difundido` con la pieza que enlaza y la fecha de comprobación cuando el módulo social lo difunde.
+
+El volumen solo se escribe con una medición guardada (fuente y fecha); sin ella, la fecha queda «sin tema».
 
 ## Revisar un post publicado
 

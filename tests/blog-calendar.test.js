@@ -341,3 +341,133 @@ test("NRD-384 AC7 SCblog-calendar-14: approval needs the decision closed; the Ti
     ),
   );
 });
+
+// --------------------------------------------------------------- real files
+
+const read = (path) =>
+  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const CUTOFF = "2026-12-22";
+
+const intents = await import(
+  new URL("../src/data/seo-intents.ts", import.meta.url)
+);
+
+function realContext() {
+  const topics = readdirSync(new URL("../seo/contenido", import.meta.url), {
+    withFileTypes: true,
+  })
+    .filter(
+      (d) =>
+        d.isDirectory() &&
+        existsSync(
+          new URL(`../seo/contenido/${d.name}/tema.md`, import.meta.url),
+        ),
+    )
+    .map((d) => {
+      const text = read(`seo/contenido/${d.name}/tema.md`);
+      return {
+        slug: /^- Slug: (.+)$/m.exec(text)?.[1].trim() ?? d.name,
+        keyword: /^- Palabra clave: (.+)$/m.exec(text)?.[1].trim(),
+      };
+    })
+    .filter((t) => t.keyword);
+  const posts = readdirSync(new URL("../src/content/blog", import.meta.url))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => {
+      const text = read(`src/content/blog/${f}`);
+      return {
+        slug: f.replace(/\.md$/, ""),
+        draft: /^draft: true$/m.test(text),
+        pubDate: /^pubDate: (\d{4}-\d{2}-\d{2})/m.exec(text)?.[1],
+      };
+    });
+  const harness = JSON.parse(read(".claude/harness.json"));
+  return {
+    posts,
+    context: {
+      owners: intents.keywordOwners,
+      topics,
+      publishedSlugs: posts
+        .filter((p) => !p.draft && p.pubDate <= CUTOFF)
+        .map((p) => p.slug),
+      serviceRoutes: intents.serviceRoutes,
+      monthlyQuota: harness.social.publishing.monthlyQuota,
+    },
+  };
+}
+
+const calendarPath = "seo/contenido/calendario.md";
+const real = existsSync(new URL(`../${calendarPath}`, import.meta.url))
+  ? parseCalendar(read(calendarPath))
+  : parseCalendar("");
+const { posts, context } = realContext();
+
+test("NRD-384 AC1 AC2 AC3 AC4 AC9 SCblog-calendar-1 SCblog-calendar-3 SCblog-calendar-16: the real calendar has the six dates and no problems", () => {
+  assert.deepEqual(
+    real.entries.map((e) => `${e.date} ${e.time}`),
+    publishDates("2027-01-19", 6).map((d) => `${d} 10:00`),
+  );
+  assert.deepEqual(calendarProblems(real, context), []);
+});
+
+test("NRD-384 AC6 SCblog-calendar-11: the table lists the published posts and nothing else", () => {
+  const expected = posts
+    .filter((p) => !p.draft && p.pubDate <= CUTOFF)
+    .map((p) => p.slug)
+    .sort();
+  assert.equal(expected.length, 6);
+  assert.deepEqual(real.published.map((r) => r.slug).sort(), expected);
+  assert.ok(real.published.some((r) => r.slug === "precio-seo-local-sevilla"));
+  for (const row of real.published)
+    assert.ok(["difundido", "sin difundir"].includes(row.status), row.slug);
+});
+
+test("NRD-384 AC8 SCblog-calendar-15: the finished draft has a date, only approval 5 pending, and says it has no story", () => {
+  const drafts = posts.filter((p) => p.draft).map((p) => p.slug);
+  assert.ok(drafts.includes("como-conseguir-mas-clientes-negocio-sevilla"));
+  for (const slug of drafts) {
+    const entry = real.entries.find((e) => e.slug === slug);
+    assert.ok(entry, `${slug} has an entry`);
+    assert.deepEqual(Object.keys(entry.approvals), ["5"]);
+    assert.equal(entry.step, 5);
+    if (!entry.story) assert.match(entry.storyText, /no tiene una historia/);
+  }
+  const entry = real.entries.find((e) => e.date === "2027-04-06");
+  assert.equal(entry.slug, "como-conseguir-mas-clientes-negocio-sevilla");
+  assert.equal(entry.approvals[5], "2027-04-05");
+});
+
+test("NRD-384 AC5 AC10 SCblog-calendar-10 SCblog-calendar-17: distribution and dropped-post rules are written", () => {
+  assert.match(real.distributionRules, /revisi[oó]n/i);
+  assert.match(real.distributionRules, /Facebook/);
+  assert.match(real.distributionRules, /web pública/);
+  assert.match(real.distributionRules, /Merging into|no publica|fusionar/i);
+  const rules = real.dropRules;
+  assert.match(rules, /siguiente post/);
+  assert.match(rules, /sin tema/);
+  assert.match(rules, /no se mueven/);
+});
+
+test("NRD-384 AC7 SCblog-calendar-13: while it is a proposal the decision is open with both options", () => {
+  assert.equal(real.status, "propuesta");
+  assert.equal(real.decision, "abierta");
+  const text = read(calendarPath);
+  assert.match(text, /Opción A/);
+  assert.match(text, /Opción B/);
+  assert.deepEqual(
+    real.tiktok.map((r) => [r.month, r.base, r.add, r.move]),
+    [
+      ["2027-01", 17, 18, 17],
+      ["2027-02", 16, 18, 16],
+      ["2027-03", 18, 20, 18],
+      ["2027-04", 18, 19, 18],
+    ],
+  );
+});
+
+test("NRD-384 SCblog-calendar-2: the README names calendario.md and the fields that change", () => {
+  const readme = read("seo/contenido/README.md");
+  assert.match(readme, /calendario\.md/);
+  assert.match(readme, /slug/i);
+  assert.match(readme, /aprobaciones pendientes/i);
+});
