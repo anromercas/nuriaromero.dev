@@ -130,7 +130,7 @@ Near-black navy grounds, slate text steps, one cool signal hue and one warm rese
 
 ### Primary
 
-- **Sky Signal** (`sky-signal`): drawing strokes, check marks, accordion indicators, timeline line/dots, focus outlines, hover borders. The "this is the part that matters" stroke.
+- **Sky Signal** (`sky-signal`): drawing strokes, check marks, accordion indicators, timeline line/dots, focus outlines, hover borders, the scroll hint of post tables. The "this is the part that matters" stroke.
 - **Sky Accent** (`sky-accent`): the single italic serif phrase in each heading, text links, link hover, and the hero storefront line.
 
 ### Secondary
@@ -196,6 +196,8 @@ Flat. Depth comes from tonal steps (ground, band, card, recommended card) and 1p
 
 **The Hairline Depth Rule.** A surface is separated by a tone step and a 1px border, never a shadow. The recommended plan lifts by position (-0.75rem top margin on desktop) and a yellow border, not by shadow.
 
+**The Scroll Bar Exception.** The only `box-shadow` allowed is the scroll hint of post tables (`.table-scroll`): a 3px `sky-signal` bar with zero blur and zero spread, outside the edge where the table continues. It marks position, not depth, and is never used to lift or separate a surface.
+
 ## Shapes
 
 Soft, rounded containers drawn with a thin line. Cards, tiles, the listing and the quote use 1.25rem corners; portraits 0.9rem; interactive rows 0.5rem; chips, badges, buttons and link pills are fully round. All borders are 1px `hairline`, except data-table cell borders, which use `hairline-strong`. Illustration geometry uses 1.5 stroke, round caps/joins, rounded rects (rx 3-20), and pill-shaped bars standing in for text.
@@ -247,6 +249,8 @@ The booking button is the site-wide pill: `action-blue` fill, `action-blue-borde
 ### Motion
 
 One authored scroll-driven moment: the hero listing fills in (stars, photos, checks drawing in) using `animation-timeline: scroll(root)` inside `prefers-reduced-motion: no-preference` and `@supports`. The completed state is the default CSS; a timed fallback exists for browsers without scroll timelines; the closing copy of the mock is `animate={false}`. State transitions are 0.2s with `cubic-bezier(0.16, 1, 0.3, 1)`. No other entrance animation.
+
+The scroll hint of post tables is a state indicator bound to the table's own scroll, not an authored moment: nothing moves, and it also runs with reduced motion.
 
 ## Do's and Don'ts
 
