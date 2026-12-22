@@ -1489,3 +1489,23 @@ test("AnalyticsConsent.astro routes resize to panel.resize()", async () => {
     /addEventListener\("resize",\s*\(\)\s*=>\s*panel\.update\(\)\)/,
   );
 });
+
+test('NRD-618 AC3: after navigating without answering, the notice is shown again and no analytics is loaded or granted', () => {
+  const { world, a, b, panel, calls } = panelSetup(null)
+  world.current = a
+  panel.sync()
+  assert.equal(a['analytics-consent'].hidden, false)
+  // Navigation swaps the DOM; the menu link click is not a consent answer.
+  world.current = b
+  panel.handleClick(b['analytics-consent'])
+  panel.sync()
+  assert.equal(b['analytics-consent'].hidden, false)
+  assert.deepEqual(calls, [])
+
+  const { controller, scripts, calls: gtagCalls } = setup()
+  controller.initialize()
+  controller.trackPageView()
+  assert.deepEqual(scripts, [])
+  assert.equal(gtagCalls.some((args) => args[0] === 'consent' && args[1] === 'update'), false)
+  assert.equal(gtagCalls.some((args) => args[0] === 'event' && args[1] === 'page_view'), false)
+})
