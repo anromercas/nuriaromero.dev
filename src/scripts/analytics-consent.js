@@ -317,6 +317,8 @@ export function createConsentPanel({ doc, storage, controller }) {
     const panel = el('analytics-consent')
     if (!panel || panel.hidden || typeof panel.getBoundingClientRect !== 'function') return
     if (target.closest('#analytics-consent')) return
+    // NRD-618: the open mobile menu sits above the panel, so nothing in it is covered.
+    if (target.closest('#mobile-menu')) return
     if (typeof target.getBoundingClientRect !== 'function') return
     const rect = target.getBoundingClientRect()
     const remedy = focusRemedy({
