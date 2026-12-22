@@ -259,3 +259,17 @@ The sweep SHALL exit 2, even when a measured page overflows, when a page given w
 
 - **WHEN** QA runs the sweep, with or without `--only`, and every page it should measure is in the build, answers 2xx and loads
 - **THEN** stdout, stderr and the exit code are the same as before this change
+
+### Requirement: The sweep also measures the open details with `--open-details`
+
+With `--open-details` the sweep SHALL measure every page twice at each width, with its `details` elements as loaded and with all of them open, and SHALL report the wider of the two measures in the page's row. Header and pill measures SHALL be taken with the `details` closed again. Without the flag nothing is opened and the output is the same as before the flag existed.
+
+#### Scenario: An open answer that widens the page
+
+- **WHEN** the sweep runs with `--open-details` on a build where `/automatizaciones/` fits at 320 px with its answers closed and is 326 px wide with them open
+- **THEN** the row of `/automatizaciones/` at 320 px is marked as an overflow, stderr holds `reflow-sweep: OVERFLOW /automatizaciones/ at 320 px: page 326/320` and the exit code is 1
+
+#### Scenario: The flag is not given
+
+- **WHEN** the sweep runs without `--open-details`
+- **THEN** no `details` element is opened, and the rows and the exit code are those of the page as loaded
