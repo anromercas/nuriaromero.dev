@@ -173,6 +173,29 @@ test("NRD-384 AC2 SCblog-calendar-4: a valid calendar has no problems and each b
   );
 });
 
+test("NRD-384 AC2 SCblog-calendar-4: a date that does not exist is a problem naming the date, never an exception", () => {
+  for (const bad of ["2027-13-05", "2027-02-30"]) {
+    const markdown = change(
+      "### 2027-02-02, 10:00: sin tema",
+      `### ${bad}, 10:00: sin tema`,
+    );
+    let found;
+    assert.doesNotThrow(() => {
+      found = problemsOf(markdown);
+    });
+    assert.ok(
+      found.some((p) => p.startsWith(bad) && p.includes("not a real date")),
+      `${bad} reported: ${found}`,
+    );
+  }
+  const badDay = change("2027-01-28 | Instagram", "2027-02-30 | Instagram");
+  assert.ok(
+    problemsOf(badDay).some(
+      (p) => p.startsWith("post-dos") && p.includes("2027-02-30"),
+    ),
+  );
+});
+
 test("NRD-384 AC3 SCblog-calendar-5 SCblog-calendar-6: a volume needs source and date; «sin tema» carries neither search nor volume", () => {
   assert.ok(
     problemsOf(
@@ -219,6 +242,40 @@ test("NRD-384 AC4 SCblog-calendar-7 SCblog-calendar-8: a repeated search fails, 
     ),
   );
 
+  // Owned intents of the matrix and post titles also count; the own post does not.
+  const withIntents = {
+    ...CONTEXT,
+    intents: [{ topic: "agente de ia para empresas", url: "/ia/" }],
+  };
+  assert.ok(
+    problemsOf(SYNTHETIC, withIntents).some(
+      (p) => p.startsWith("2027-01-19") && p.includes("/ia/"),
+    ),
+  );
+  const withTitles = {
+    ...CONTEXT,
+    posts: [{ slug: "otro", title: "Agente de IA para empresas: guía" }],
+  };
+  assert.ok(
+    problemsOf(SYNTHETIC, withTitles).some(
+      (p) => p.startsWith("2027-01-19") && p.includes("post title otro"),
+    ),
+  );
+  const ownTitle = {
+    ...CONTEXT,
+    posts: [{ slug: "agente", title: "Agente de IA para empresas: guía" }],
+  };
+  assert.deepEqual(
+    problemsOf(
+      change(
+        "- Slug: sin definir (se fija en la Aprobación 1)",
+        "- Slug: agente",
+      ),
+      ownTitle,
+    ),
+    [],
+  );
+
   // The same search with the entry's own slug passes.
   const own = change(
     "- Slug: sin definir (se fija en la Aprobación 1)",
@@ -259,6 +316,23 @@ test("NRD-384 AC4 SCblog-calendar-7 SCblog-calendar-8: a repeated search fails, 
       (p) => p.startsWith("2027-02-02") && p.includes("entry 2027-01-19"),
     ),
   );
+});
+
+test("NRD-384 AC6 SCblog-calendar-11: a published post is in the table or has an entry", () => {
+  const missing = {
+    ...CONTEXT,
+    publishedSlugs: ["post-uno", "post-dos", "post-tres"],
+  };
+  assert.ok(
+    problemsOf(SYNTHETIC, missing).some(
+      (p) => p.startsWith("post-tres") && p.includes("missing"),
+    ),
+  );
+  const withEntry = change(
+    "- Slug: sin definir (se fija en la Aprobación 1)",
+    "- Slug: post-tres",
+  );
+  assert.deepEqual(problemsOf(withEntry, missing), []);
 });
 
 test("NRD-384 AC5 AC6 SCblog-calendar-9 SCblog-calendar-12: distribution and the table of published posts", () => {
@@ -305,6 +379,21 @@ test("NRD-384 AC5 AC6 SCblog-calendar-9 SCblog-calendar-12: distribution and the
       (p) => p.startsWith("post-dos") && p.includes("Facebook"),
     ),
   );
+
+  const draftPiece = change(
+    "(publicada) | - | - | - |",
+    "(borrador) | - | - | - |",
+  );
+  assert.ok(
+    problemsOf(draftPiece).some(
+      (p) => p.startsWith("post-uno") && p.includes("publicada or programada"),
+    ),
+  );
+  const scheduled = change(
+    "(publicada) | - | - | - |",
+    "(programada) | - | - | - |",
+  );
+  assert.deepEqual(problemsOf(scheduled), []);
 
   const noPiece = change("| `2026-12-04-carrusel-uno` (publicada) |", "| - |");
   assert.ok(
@@ -377,6 +466,7 @@ function realContext() {
       const text = read(`src/content/blog/${f}`);
       return {
         slug: f.replace(/\.md$/, ""),
+        title: /^title:\s*["']?(.+?)["']?\s*$/m.exec(text)?.[1],
         draft: /^draft: true$/m.test(text),
         pubDate: /^pubDate: (\d{4}-\d{2}-\d{2})/m.exec(text)?.[1],
       };
@@ -387,9 +477,9 @@ function realContext() {
     context: {
       owners: intents.keywordOwners,
       topics,
-      publishedSlugs: posts
-        .filter((p) => !p.draft && p.pubDate <= CUTOFF)
-        .map((p) => p.slug),
+      intents: intents.intentMatrix,
+      posts,
+      publishedSlugs: posts.filter((p) => !p.draft).map((p) => p.slug),
       serviceRoutes: intents.serviceRoutes,
       monthlyQuota: harness.social.publishing.monthlyQuota,
     },
@@ -410,50 +500,88 @@ test("NRD-384 AC1 AC2 AC3 AC4 AC9 SCblog-calendar-1 SCblog-calendar-3 SCblog-cal
   assert.deepEqual(calendarProblems(real, context), []);
 });
 
-test("NRD-384 AC6 SCblog-calendar-11: the table lists the published posts and nothing else", () => {
-  const expected = posts
-    .filter((p) => !p.draft && p.pubDate <= CUTOFF)
-    .map((p) => p.slug)
-    .sort();
-  assert.equal(expected.length, 6);
-  assert.deepEqual(real.published.map((r) => r.slug).sort(), expected);
-  assert.ok(real.published.some((r) => r.slug === "precio-seo-local-sevilla"));
+test("NRD-384 AC6 SCblog-calendar-11: every published post is in the table or has an entry, and the table lists only published posts", () => {
+  const published = posts.filter((p) => !p.draft).map((p) => p.slug);
+  const inTable = real.published.map((r) => r.slug);
+  for (const slug of published)
+    assert.ok(
+      inTable.includes(slug) || real.entries.some((e) => e.slug === slug),
+      `${slug} is in the table or has an entry`,
+    );
+  for (const slug of inTable)
+    assert.ok(published.includes(slug), `${slug} is a published post`);
   for (const row of real.published)
     assert.ok(["difundido", "sin difundir"].includes(row.status), row.slug);
 });
 
-test("NRD-384 AC8 SCblog-calendar-15: the finished draft has a date, only approval 5 pending, and says it has no story", () => {
-  const drafts = posts.filter((p) => p.draft).map((p) => p.slug);
-  assert.ok(drafts.includes("como-conseguir-mas-clientes-negocio-sevilla"));
-  for (const slug of drafts) {
-    const entry = real.entries.find((e) => e.slug === slug);
-    assert.ok(entry, `${slug} has an entry`);
-    assert.deepEqual(Object.keys(entry.approvals), ["5"]);
-    assert.equal(entry.step, 5);
+test("NRD-384 AC8 AC10 SCblog-calendar-15: a draft with an entry is in step 4 or 5 with its approvals pending", () => {
+  for (const post of posts.filter((p) => p.draft)) {
+    const entry = real.entries.find((e) => e.slug === post.slug);
+    if (!entry) continue; // AC10: a post that falls loses its date
+    assert.ok([4, 5].includes(entry.step), `${post.slug} is in step 4 or 5`);
+    const pending = entry.step === 4 ? ["4", "5"] : ["5"];
+    assert.deepEqual(Object.keys(entry.approvals), pending, post.slug);
     if (!entry.story) assert.match(entry.storyText, /no tiene una historia/);
   }
+});
+
+test("NRD-384 AC8 SCblog-calendar-15: while the NRD-401 draft is a draft it has the 2027-04-06 date and only approval 5 pending", () => {
+  const slug = "como-conseguir-mas-clientes-negocio-sevilla";
+  const draft = posts.find((p) => p.slug === slug);
+  if (!draft?.draft) return; // once published, these checks no longer apply
   const entry = real.entries.find((e) => e.date === "2027-04-06");
-  assert.equal(entry.slug, "como-conseguir-mas-clientes-negocio-sevilla");
+  assert.equal(entry.slug, slug);
   assert.equal(entry.approvals[5], "2027-04-05");
+  assert.match(entry.storyText, /no tiene una historia/);
 });
 
-test("NRD-384 AC5 AC10 SCblog-calendar-10 SCblog-calendar-17: distribution and dropped-post rules are written", () => {
-  assert.match(real.distributionRules, /revisi[oó]n/i);
-  assert.match(real.distributionRules, /Facebook/);
-  assert.match(real.distributionRules, /web pública/);
-  assert.match(real.distributionRules, /Merging into|no publica|fusionar/i);
+test("NRD-384 AC5 SCblog-calendar-10: a new post and a review go out the same day, Facebook always", () => {
+  const rules = real.distributionRules;
+  assert.match(
+    rules,
+    /Un post nuevo y una revisión de un post salen el mismo día en que aparecen en la web pública/,
+  );
+  assert.match(
+    rules,
+    /Instagram, Facebook, TikTok, X y Threads; Facebook está siempre/,
+  );
+});
+
+test("NRD-384 AC5 SCblog-calendar-10: no piece goes out before the public web shows the post", () => {
+  const rules = real.distributionRules;
+  assert.match(
+    rules,
+    /Antes de programar o publicar cualquier pieza se comprueba que la URL pública del post, o su revisión, se ve en la web pública/,
+  );
+  assert.match(rules, /si no se ve, la pieza espera/);
+});
+
+test("NRD-384 AC5 SCblog-calendar-10: merging does not publish", () => {
+  assert.match(real.distributionRules, /Fusionar en `develop` no publica/);
+});
+
+test("NRD-384 AC10 SCblog-calendar-17: a dropped post is replaced by the next one, else «sin tema», and no other date moves", () => {
   const rules = real.dropRules;
-  assert.match(rules, /siguiente post/);
-  assert.match(rules, /sin tema/);
-  assert.match(rules, /no se mueven/);
+  assert.match(
+    rules,
+    /Ocupa el hueco el siguiente post que ya tenga sus aprobaciones/,
+  );
+  assert.match(rules, /la fecha queda «sin tema»/);
+  assert.match(rules, /Las demás fechas no se mueven/);
 });
 
-test("NRD-384 AC7 SCblog-calendar-13: while it is a proposal the decision is open with both options", () => {
-  assert.equal(real.status, "propuesta");
-  assert.equal(real.decision, "abierta");
+test("NRD-384 AC7 SCblog-calendar-13: a proposal keeps the decision open with both options; an approved calendar closes it", () => {
   const text = read(calendarPath);
-  assert.match(text, /Opción A/);
-  assert.match(text, /Opción B/);
+  if (real.status === "propuesta") {
+    assert.equal(real.decision, "abierta");
+    assert.match(text, /Opción A/);
+    assert.match(text, /Opción B/);
+  } else if (real.status === "aprobado") {
+    assert.notEqual(real.decision, "abierta");
+  } else assert.fail(`unknown status ${real.status}`);
+});
+
+test("NRD-384 AC7 SCblog-calendar-13: the TikTok table matches the computed figures", () => {
   assert.deepEqual(
     real.tiktok.map((r) => [r.month, r.base, r.add, r.move]),
     [

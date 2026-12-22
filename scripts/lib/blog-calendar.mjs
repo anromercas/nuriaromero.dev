@@ -20,6 +20,12 @@ const toDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 const addDays = (date, days) => toDate(toMs(date) + days * DAY_MS);
 const weekday = (date) => new Date(toMs(date)).getUTCDay(); // 0 = Sunday
 const isDate = (value) => typeof value === "string" && DATE.test(value);
+// A date that has the shape and exists in the calendar (2027-02-30 does not).
+const isRealDate = (value) => {
+  if (!isDate(value)) return false;
+  const ms = toMs(value);
+  return !Number.isNaN(ms) && toDate(ms) === value;
+};
 
 function isoWeek(date) {
   const thursday = toMs(date) + (4 - (weekday(date) || 7)) * DAY_MS;
@@ -258,6 +264,7 @@ function entryProblems(entry, calendar, context) {
 
   if (!entry.date)
     return [`${label}: heading is not "### <date>, 10:00: <title>"`];
+  if (!isRealDate(entry.date)) return [`${label}: not a real date`];
   if (entry.time !== "10:00") add(`time is ${entry.time}, expected 10:00`);
 
   if (entry.noTopic) {
@@ -322,6 +329,11 @@ function entryProblems(entry, calendar, context) {
     for (const topic of context.topics ?? [])
       if (!entry.slug || topic.slug !== entry.slug)
         clash(topic.keyword, `post ${topic.slug}`);
+    for (const intent of context.intents ?? [])
+      clash(intent.topic, `owned by ${intent.url}`);
+    for (const post of context.posts ?? [])
+      if (post.title && (!entry.slug || post.slug !== entry.slug))
+        clash(post.title, `post title ${post.slug}`);
     for (const other of calendar.entries)
       if (other !== entry && other.keyword)
         clash(other.keyword, `entry ${other.date}`);
@@ -337,10 +349,15 @@ export function calendarProblems(calendar, context = {}) {
   if (calendar.status === "aprobado" && calendar.decision === "abierta")
     problems.push("calendar: approved but the decision is still open");
 
-  const dates = calendar.entries.map((entry) => entry.date);
+  const dates = calendar.entries.map((entry) =>
+    isRealDate(entry.date) ? entry.date : null,
+  );
   if (!calendar.entries.length) problems.push("calendar: no entries");
   for (const entry of calendar.entries) {
-    if (entry.date && !publishDates(entry.date, 1).includes(entry.date))
+    if (
+      isRealDate(entry.date) &&
+      !publishDates(entry.date, 1).includes(entry.date)
+    )
       problems.push(`${entry.date}: not a first or third Tuesday`);
     problems.push(...entryProblems(entry, calendar, context));
   }
@@ -372,8 +389,9 @@ export function calendarProblems(calendar, context = {}) {
   // Published posts.
   const publishedSlugs = context.publishedSlugs ?? [];
   const tableSlugs = calendar.published.map((row) => row.slug);
+  const entrySlugs = calendar.entries.map((entry) => entry.slug);
   for (const slug of publishedSlugs)
-    if (!tableSlugs.includes(slug))
+    if (!tableSlugs.includes(slug) && !entrySlugs.includes(slug))
       problems.push(`${slug}: published post missing from the table`);
   for (const slug of tableSlugs)
     if (!publishedSlugs.includes(slug))
@@ -382,9 +400,14 @@ export function calendarProblems(calendar, context = {}) {
     const add = (message) => problems.push(`${row.slug}: ${message}`);
     if (row.status === "difundido") {
       if (!row.piece) add("«difundido» without a piece that links to it");
+      else if (!["publicada", "programada"].includes(row.pieceState))
+        add(
+          `«difundido» piece is «${row.pieceState}», expected publicada or programada`,
+        );
     } else if (row.status === "sin difundir") {
       if (!row.week) add("«sin difundir» without a week");
       if (!row.day) add("«sin difundir» without a day");
+      else if (!isRealDate(row.day)) add(`day ${row.day} is not a real date`);
       else {
         if (row.week && isoWeek(row.day) !== row.week)
           add(`day ${row.day} is not in week ${row.week}`);
