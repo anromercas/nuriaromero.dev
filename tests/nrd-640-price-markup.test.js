@@ -5,6 +5,10 @@ const { keepBodyPricesTogether } = await import(
   new URL("../src/lib/price-text.ts", import.meta.url)
 );
 
+const { blogPriceFailures } = await import(
+  new URL("../scripts/lib/blog-price-contract.mjs", import.meta.url)
+);
+
 const NB = "\u00a0";
 const body = (s) => `<html><head></head><body>${s}</body></html>`;
 const pass = (s) => keepBodyPricesTogether(body(s));
@@ -75,4 +79,19 @@ test("NRD-640 AC4 a long tag with no closing > does not take exponential time", 
   const start = Date.now();
   pass(input);
   assert.ok(Date.now() - start < 2000);
+});
+
+const UNCLOSED = [
+  `<pre>1 € <p>300 €</p><pre>3 €</pre> 4 €`,
+  `<code>1 € <p>300 €</p><code>3 €</code> 4 €`,
+];
+
+test("NRD-640 AC4 SCprice-display-5 the blog check reports the prices after an unclosed code block", () => {
+  for (const input of UNCLOSED)
+    assert.deepEqual(blogPriceFailures(body(input)), ["1 €", "300 €", "4 €"]);
+});
+
+test("NRD-640 AC4 SCprice-display-5 the blog check finds nothing after the pass on broken markup", () => {
+  for (const input of [...BROKEN, ...UNCLOSED])
+    assert.deepEqual(blogPriceFailures(pass(input)), [], input);
 });
