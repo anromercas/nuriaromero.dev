@@ -55,7 +55,7 @@ function cardsFor(total, max) {
  */
 function limitCases({ min, ownMax, cardMax }) {
   const full = Array(8).fill(cardMax);
-  const words = (own, cards) => own + cards.reduce((s, n) => s + n, 0);
+  const totalWords = (own, cards) => own + cards.reduce((s, n) => s + n, 0);
   const outside = (cards) => `${cards.length} post cards`;
   const shortCards = cardsFor(min - 1 - ownMax, cardMax);
   return [
@@ -81,7 +81,7 @@ function limitCases({ min, ownMax, cardMax }) {
       own: ownMax,
       cards: shortCards,
       expected: [
-        `/blog/: ${words(ownMax, shortCards)} visible words, expected at least ${min}`,
+        `/blog/: ${totalWords(ownMax, shortCards)} visible words, expected at least ${min}`,
       ],
     },
   ];
@@ -270,8 +270,9 @@ test("NRD-622 criterion 1 SCblog-index-1: 8, 12 and 20 full cards give no failur
 /**
  * Runs scripts/check-seo-17.mjs in a temporary copy of the scripts whose registry holds
  * only the real /blog/ entry, against a dist with `html` as the /blog/ page.
+ * `registry` replaces the source of that registry; `timeoutMs` kills a check that does not end.
  */
-async function runCheck(html) {
+async function runCheck(html, { timeoutMs = 30000, registry } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "nrd638-"));
   try {
     await mkdir(join(dir, "scripts"));
@@ -288,15 +289,24 @@ async function runCheck(html) {
     );
     await writeFile(
       join(dir, "scripts/lib/template-pages.mjs"),
-      `import { templatePages as all } from "./all-pages.mjs";\nexport const templatePages = all.filter((e) => e.route === "/blog/");\n`,
+      registry ??
+        `import { templatePages as all } from "./all-pages.mjs";\nexport const templatePages = all.filter((e) => e.route === "/blog/");\n`,
     );
     await mkdir(join(dir, "dist/blog"), { recursive: true });
     await writeFile(join(dir, "dist/blog/index.html"), html);
     const r = spawnSync(
       process.execPath,
       [join(dir, "scripts/check-seo-17.mjs")],
-      { encoding: "utf8" },
+      { encoding: "utf8", timeout: timeoutMs, killSignal: "SIGKILL" },
     );
+    if (r.error?.code === "ETIMEDOUT")
+      throw Object.assign(
+        new Error(
+          `check-seo-17 did not finish: timed out after ${timeoutMs} ms`,
+        ),
+        { pid: r.pid },
+      );
+    if (r.error) throw r.error;
     return { code: r.status, stderr: r.stderr };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -404,4 +414,101 @@ test("NRD-638 AC4: all imports sit before the first test and nothing is exported
   assert.ok(firstTest > 0, "file has tests");
   assert.doesNotMatch(source.slice(firstTest), /^import\s/m, "late import");
   assert.doesNotMatch(source, /^export\s/m, "export");
+});
+
+test("NRD-661 AC2: a check that never ends and ignores SIGTERM fails with a timeout and leaves no process", async () => {
+  const hanging = [
+    'process.on("SIGTERM", () => {});',
+    "setInterval(() => {}, 1000);",
+    "export const templatePages = [];",
+    "await new Promise(() => {});",
+  ].join("\n");
+  let error;
+  try {
+    await runCheck("<html></html>", { timeoutMs: 1000, registry: hanging });
+  } catch (e) {
+    error = e;
+  }
+  assert.ok(error, "runCheck rejects");
+  assert.match(error.message, /timed out after 1000 ms/);
+  assert.ok(Number.isInteger(error.pid), "the error carries the pid");
+  assert.throws(() => process.kill(error.pid, 0), { code: "ESRCH" });
+});
+
+/** Names imported by `source` that appear nowhere else in it (not in comments or strings). */
+function unusedImports(source) {
+  const importPattern = new RegExp(
+    ["^import\\s+([^;]*?)\\s+from\\s+\\x22[^\\x22]+\\x22;"].join(""),
+    "gm",
+  );
+  const names = [];
+  for (const [, clause] of source.matchAll(importPattern)) {
+    const named = clause.match(/\{([^}]*)\}/);
+    const rest = clause.replace(/\{[^}]*\}/, "");
+    for (const part of rest.split(",")) {
+      const star = part.match(/\*\s+as\s+(\w+)/);
+      const name = star ? star[1] : part.trim();
+      if (name) names.push(name);
+    }
+    for (const part of named ? named[1].split(",") : []) {
+      const name = part
+        .trim()
+        .split(/\s+as\s+/)
+        .pop();
+      if (name) names.push(name);
+    }
+  }
+  const skip = new RegExp(
+    [
+      "\\x22(?:\\\\.|[^\\x22\\\\\\n])*\\x22",
+      "\\x27(?:\\\\.|[^\\x27\\\\\\n])*\\x27",
+      "\\x60(?:\\\\.|[^\\x60\\\\])*\\x60",
+      "\\/\\*[\\s\\S]*?\\*\\/",
+      "\\/\\/[^\\n]*",
+    ].join("|"),
+    "g",
+  );
+  const code = source
+    .replace(importPattern, " ")
+    .replace(skip, (m) =>
+      m.startsWith("\x60")
+        ? [...m.matchAll(/\$\{([^}]*)\}/g)].map((x) => x[1]).join(" ")
+        : " ",
+    );
+  return names.filter((n) => !new RegExp(`\\b${n}\\b`).test(code));
+}
+
+test("NRD-661 AC3: unusedImports names the unused import, whatever its form, and ignores uses in comments and strings", () => {
+  const imp = (clause, from) =>
+    ["import", clause, "from", `"${from}";`].join(" ");
+  const source = [
+    imp("def, { used, other as alias, gone }", "a"),
+    imp("* as ns", "b"),
+    imp("{\n  multi,\n  lines,\n}", "c"),
+    imp("{ inComment, inString, inTemplate }", "d"),
+    "// inComment is only named here",
+    "/* and inComment here */",
+    'const text = "inString";',
+    "const t = `inTemplate`;",
+    "used(def, ns, multi);",
+  ].join("\n");
+  assert.deepEqual(unusedImports(source), [
+    "alias",
+    "gone",
+    "lines",
+    "inComment",
+    "inString",
+    "inTemplate",
+  ]);
+  assert.deepEqual(unusedImports(imp("{ x }", "e") + "\nx();"), []);
+});
+
+test("NRD-661 AC4: every import of this file is used", async () => {
+  const source = await readFile(new URL(import.meta.url), "utf8");
+  assert.deepEqual(unusedImports(source), []);
+});
+
+test("NRD-661 AC1: the file declares const words once, so no local constant hides the helper", async () => {
+  const source = await readFile(new URL(import.meta.url), "utf8");
+  assert.equal(source.match(/^\s*const words\b/gm).length, 1);
 });
