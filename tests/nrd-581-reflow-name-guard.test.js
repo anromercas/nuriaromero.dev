@@ -6,6 +6,9 @@ import {
   WORDED_CRITERIA,
   looseIdFindings,
   missingWordedCriteria,
+  sharedLooseIds,
+  testBlocks,
+  testTitles,
 } from "./helpers/reflow-name-guard.js";
 
 const lines = (...rows) => rows.join("\n") + "\n";
@@ -141,5 +144,98 @@ test("NRD-581 AC6 every watched file keeps at least the tests it had, as a lower
       `${file} has ${count} tests, expected at least ${min}`,
     );
   }
+  assert.deepEqual(missingWordedCriteria(sources), []);
+});
+
+const SHARED = "tests/reflow-ci.test.js";
+
+test("NRD-608 AC1 a split title that names a watched criterion counts as present, with the title on its own line, with options and joined with plus", () => {
+  const source = lines(
+    "test(",
+    '  "NRD-478 criterion 4 own line",',
+    "  () => {",
+    "    assert.ok(true);",
+    "  },",
+    ");",
+    "test(",
+    '  "NRD-480 criterion 3 with options",',
+    "  { timeout: 1000 },",
+    "  async () => {",
+    "  },",
+    ");",
+    "test(",
+    '  "NRD-487 criterion 4 joined " +',
+    '    "with plus",',
+    "  () => {",
+    "  },",
+    ");",
+    'test("NRD-487 criterion " +',
+    '  "1 joined on the first line", () => {',
+    "});",
+  );
+  assert.deepEqual(missingWordedCriteria({ [SHARED]: source }), []);
+  assert.deepEqual(sharedLooseIds({ [SHARED]: source }), []);
+  assert.deepEqual(testTitles(source), [
+    "NRD-478 criterion 4 own line",
+    "NRD-480 criterion 3 with options",
+    "NRD-487 criterion 4 joined with plus",
+    "NRD-487 criterion 1 joined on the first line",
+  ]);
+});
+
+test("NRD-608 AC2 a criterion glued to another word is absent; in parentheses it is present", () => {
+  const base = [
+    'test("NRD-478 criterion 4 a", () => {',
+    "});",
+    'test("NRD-480 criterion 3 b", () => {',
+    "});",
+    'test("NRD-487 criterion 4 c", () => {',
+    "});",
+  ];
+  const absent = (title) =>
+    missingWordedCriteria({
+      [SHARED]: lines(...base, `test("${title}", () => {`, "});"),
+    });
+  assert.deepEqual(absent("xNRD-487 criterion 1"), ["NRD-487 criterion 1"]);
+  assert.deepEqual(absent("x-NRD-487 criterion 1"), ["NRD-487 criterion 1"]);
+  assert.deepEqual(absent("NRD-487 criterion 1b"), ["NRD-487 criterion 1"]);
+  assert.deepEqual(absent("(NRD-487 criterion 1) in parentheses"), []);
+});
+
+test("NRD-608 AC3 a story file gives no finding through sharedLooseIds and the same id in a shared file does", () => {
+  const text = lines('test("AC97 in a title", () => {', "});");
+  assert.deepEqual(
+    sharedLooseIds({ "tests/nrd-590-reflow-sweep-empty.test.js": text }),
+    [],
+  );
+  assert.deepEqual(sharedLooseIds({ [SHARED]: text }), [
+    { file: SHARED, test: "AC97 in a title", line: 1, id: "AC97" },
+  ]);
+  assert.equal(looseIdFindings("tests/other.test.js", text).length, 1);
+});
+
+test("NRD-608 AC6 a loose id after a split test or a one-line test is reported by line without a test; inside the split test it carries the title", () => {
+  const source = lines(
+    "test(",
+    '  "clean split title",',
+    "  () => {",
+    "    // AC96 inside",
+    "  },",
+    ");",
+    "// AC97 after the split test",
+    'test("one line", () => {});',
+    "// AC98 after the one-line test",
+  );
+  assert.deepEqual(looseIdFindings(SHARED, source), [
+    { file: SHARED, test: "clean split title", line: 4, id: "AC96" },
+    { file: SHARED, line: 7, id: "AC97" },
+    { file: SHARED, line: 9, id: "AC98" },
+  ]);
+  assert.equal(testBlocks(source).length, 2);
+});
+
+test("NRD-608 AC4 the shared files of today give no finding and no absent criterion", () => {
+  const sources = realSources();
+  assert.deepEqual(sharedLooseIds(sources), []);
   assert.deepEqual(missingWordedCriteria(sources), []);
 });

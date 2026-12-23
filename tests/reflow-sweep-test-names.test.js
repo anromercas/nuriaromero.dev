@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   SHARED_SWEEP_TEST_FILES,
-  looseIdFindings,
+  sharedLooseIds,
   missingWordedCriteria,
 } from "./helpers/reflow-name-guard.js";
 
@@ -15,9 +15,7 @@ const sources = Object.fromEntries(
 );
 
 test("NRD-562 criteria 1 and 2 reflow-sweep test files name other stories, criteria and scenarios in words, with no loose AC or scenario id", () => {
-  const findings = Object.entries(sources).flatMap(([file, source]) =>
-    looseIdFindings(file, source),
-  );
+  const findings = sharedLooseIds(sources);
   const report = findings.map(
     (f) => `${f.file}${f.test ? ` "${f.test}"` : `:${f.line}`} has ${f.id}`,
   );
