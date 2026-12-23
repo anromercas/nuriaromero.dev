@@ -20,13 +20,34 @@ export function reviewSections(markdown) {
   return sections;
 }
 
+const PAGE_HEADING = /^### `(\/(?:[a-z0-9-]+\/)*)`[ \t]*$/;
+
+/** Parts of a review that start with a line of exactly three "#" (with or without a space). */
+function headingParts(body) {
+  return body.split(/^(?=###(?!#))/m).filter((t) => /^###(?!#)/.test(t));
+}
+
 /** @param {string} body @returns {{ url: string, text: string }[]} */
 export function pageParts(body) {
-  return body
-    .split(/^(?=### )/m)
-    .map((text) => ({ text, match: /^### `([^`]+)`/.exec(text) }))
+  return headingParts(body)
+    .map((text) => ({ text, match: PAGE_HEADING.exec(text.split("\n", 1)[0]) }))
     .filter((p) => p.match)
     .map((p) => ({ url: p.match[1], text: p.text }));
+}
+
+/** No readable page, or a third-level heading that is not a page address (AC3, AC9). */
+export function pageProblems(section) {
+  const problems = [];
+  for (const text of headingParts(section.body)) {
+    const heading = text.split("\n", 1)[0].trimEnd();
+    if (!PAGE_HEADING.test(heading))
+      problems.push(
+        `${section.date}: el título «${heading}» no es la dirección de una página (### \`/ruta/\`)`,
+      );
+  }
+  if (pageParts(section.body).length === 0)
+    problems.push(`${section.date}: no se ha comprobado ninguna página`);
+  return problems;
 }
 
 /** @param {string} body */
@@ -67,8 +88,6 @@ export function pageFigures(text, window) {
   const line = /^- \*\*Search Console, 28 días:\*\* (.*)$/m.exec(text);
   if (!line) return null;
   const content = line[1];
-  if (/revisión sin impresiones/.test(content)) return { kind: "none" };
-  if (/sin línea base ni captura/.test(content)) return { kind: "uncaptured" };
   const review = new RegExp(`revisión ${FIGURES}`).exec(content);
   if (review) return figuresFrom(review);
   if (window) {
@@ -76,7 +95,15 @@ export function pageFigures(text, window) {
       `ventana ${window.from} a ${window.to}, ${FIGURES}`,
     ).exec(content);
     if (own) return figuresFrom(own);
+    // Half-written figures of the review's own window are unreadable, not "no figures".
+    if (content.includes(`ventana ${window.from} a ${window.to}, `)) {
+      const after = content.split(`ventana ${window.from} a ${window.to}, `)[1];
+      if (/^\d/.test(after)) return null;
+    }
   }
+  if (/revisión \d/.test(content)) return null;
+  if (/revisión sin impresiones/.test(content)) return { kind: "none" };
+  if (/sin línea base ni captura/.test(content)) return { kind: "uncaptured" };
   return null;
 }
 
@@ -220,5 +247,132 @@ export function pendingProblems(section) {
     problems.push(
       `${section.date}: cita el identificador de la cola local ${id}`,
     );
+  return problems;
+}
+
+const normalize = (text) =>
+  text.replace(/\.$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Reasons to keep a page and admitted «Pendiente:» entries per measurement line, read from the
+ * routine `## Revisión de iteración` of the document (NRD-658 D1, D2).
+ * @param {string} markdown
+ * @returns {{ reasons: string[], pending: Map<string, string[]> }}
+ */
+export function reviewRules(markdown) {
+  const start = markdown.search(/^## Revisión de iteración\s*$/m);
+  const rest = start === -1 ? "" : markdown.slice(start + 1);
+  const next = rest.search(/^## /m);
+  const routine = next === -1 ? rest : rest.slice(0, next);
+  const reasons = [...routine.matchAll(/^- «([^»]+)»:/gm)].map((m) => m[1]);
+  const pending = new Map();
+  const table =
+    /^\| Línea de la página\s*\| Entradas «Pendiente:» que valen\s*\|[ \t]*\n((?:\|.*\n?)*)/m.exec(
+      routine,
+    );
+  if (table) {
+    for (const row of table[1].split("\n")) {
+      const cells = row
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim());
+      if (cells.length !== 2 || /^-+$/.test(cells[0])) continue;
+      pending.set(cells[0], cells[1].split(";").map(normalize).filter(Boolean));
+    }
+  }
+  return { reasons, pending };
+}
+
+const DECISIONS = ["mantener", "ajustar", "escalar"];
+
+/**
+ * Every page has exactly one decision; «mantener» needs a reason of the routine (AC1, AC2).
+ * @param {{ date: string, body: string }} section
+ * @param {{ reasons: string[] }} rules
+ */
+export function decisionProblems(section, rules) {
+  const problems = [];
+  for (const { url, text } of pageParts(section.body)) {
+    const at = `${section.date} ${url}`;
+    const lines = [...text.matchAll(/^- \*\*Decisión:\*\* (.*)$/gm)].map(
+      (m) => m[1],
+    );
+    if (lines.length === 0) {
+      problems.push(`${at}: falta la decisión (mantener, ajustar o escalar)`);
+      continue;
+    }
+    if (lines.length > 1) {
+      problems.push(
+        `${at}: tiene ${lines.length} líneas de decisión y debe tener una`,
+      );
+      continue;
+    }
+    const value = lines[0];
+    const word = DECISIONS.find((d) => new RegExp(`^${d}\\b`).test(value));
+    if (!word) {
+      problems.push(
+        `${at}: la decisión «${value}» no es mantener, ajustar o escalar`,
+      );
+      continue;
+    }
+    if (word !== "mantener") continue;
+    const reason = /^mantener, motivo «([^»]*)»/.exec(value);
+    const listed = rules.reasons.map((r) => `«${r}»`).join(", ");
+    if (!reason || !rules.reasons.includes(reason[1]))
+      problems.push(
+        `${at}: «mantener» sin un motivo admitido${reason ? ` («${reason[1]}»)` : ""}. Motivos admitidos: ${listed}`,
+      );
+  }
+  return problems;
+}
+
+const HUECO = /\bHuecos?(?:\*\*)?:/i;
+const UNCHECKED_LABELS =
+  /^(?:Decisión|Promoción que mide la ventana|Corrección.*)$/;
+
+/**
+ * «Hueco:» is not used, and a line that gives its measurement as pending needs one of the
+ * «Pendiente:» entries the routine admits for it (AC4, AC5).
+ * @param {{ date: string, body: string }} section
+ * @param {{ pending: Map<string, string[]> }} rules
+ */
+export function pendingLineProblems(section, rules) {
+  const problems = [];
+  if (HUECO.test(section.body))
+    problems.push(
+      `${section.date}: «Hueco:» no se comprueba; anótalo como «Pendiente:» con qué se medirá, la fuente y el motivo`,
+    );
+  const entries = new Set(
+    [...section.body.matchAll(/^- \*\*Pendiente: ([^*]*?)\*\*/gm)].map((m) =>
+      normalize(m[1]),
+    ),
+  );
+  for (const { url, text } of pageParts(section.body)) {
+    const at = `${section.date} ${url}`;
+    for (const bullet of text
+      .split(/^(?=- )/m)
+      .filter((b) => b.startsWith("- "))) {
+      if (/^- \*\*Pendiente: /.test(bullet)) continue;
+      if (!/\bpendientes?\b/i.test(bullet)) continue;
+      const label = /^- \*\*([^*]+?):\*\*/.exec(bullet)?.[1];
+      if (label === undefined) {
+        problems.push(
+          `${at}: una línea dice «pendiente» y no tiene etiqueta «**Línea:**»`,
+        );
+        continue;
+      }
+      if (UNCHECKED_LABELS.test(label)) continue;
+      const admitted = rules.pending.get(label);
+      if (!admitted) {
+        problems.push(
+          `${at}: «${label}» está pendiente y no figura en la tabla de mediciones de la rutina`,
+        );
+      } else if (!admitted.some((entry) => entries.has(entry))) {
+        problems.push(
+          `${at}: «${label}» está pendiente y la revisión no tiene ninguna de estas entradas «Pendiente:»: ${admitted.join("; ")}`,
+        );
+      }
+    }
+  }
   return problems;
 }

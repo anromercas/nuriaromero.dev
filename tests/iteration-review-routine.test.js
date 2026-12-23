@@ -49,3 +49,42 @@ test("the section states cadence, template fields, decision vocabulary and the c
   }
   assert.match(section, /```text[\s\S]*?```/);
 });
+
+const { reviewRules } = await import(
+  new URL("../scripts/lib/iteration-review.mjs", import.meta.url)
+);
+
+test("NRD-658 AC7 SCseo-iteration-review-1 SCseo-iteration-review-2: the template asks for Pendiente and the routine lists the reasons and the pending table", () => {
+  const section = iterationSection();
+  assert.ok(section, "falta la sección");
+  const template = /```text\n([\s\S]*?)```/.exec(section)?.[1] ?? "";
+  assert.match(template, /^Pendiente:/m);
+  assert.doesNotMatch(template, /Hueco:/);
+
+  const rules = reviewRules(doc);
+  assert.deepEqual(rules.reasons, [
+    "cambio en ventana",
+    "cambio sin rastrear",
+    "datos insuficientes",
+    "sin empeorar",
+    "historia abierta",
+  ]);
+  assert.deepEqual(
+    [...rules.pending.keys()],
+    [
+      "Citas en IA",
+      "Search Console, 28 días",
+      "Posiciones seguidas",
+      "Contactos GA4",
+      "Reservas GA4",
+    ],
+  );
+  assert.deepEqual(rules.pending.get("Citas en IA"), [
+    "citas en el ai overview de google",
+    "citas en chatgpt y perplexity",
+  ]);
+  assert.deepEqual(rules.pending.get("Search Console, 28 días"), [
+    "cifras de search console",
+  ]);
+  assert.deepEqual(rules.pending.get("Reservas GA4"), ["contactos de ga4"]);
+});

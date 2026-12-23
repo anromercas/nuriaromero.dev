@@ -257,11 +257,21 @@ Página:
 Ventana (baseline / revisión):
 Fuente y filtros:
 Dato observado:
-Hueco:
+Pendiente: (qué se medirá, fuente y motivo)
 Decisión:
 ```
 
 Cada revisión guarda la salida de `node scripts/seo-review-window.mjs --today <último día de la ventana>`, sin editarla, en `docs/seo-audit/iteration-review-AAAA-MM-DD.json`, con la fecha de la revisión. `tests/iteration-review-check.test.js` compara las cifras con ese fichero. Lo que quede por medir se anota como «Pendiente», con qué se medirá, la fuente y el motivo.
+
+Cuando la línea de una página da su medición por pendiente, la revisión lleva al menos una de las entradas «Pendiente:» de su fila. `tests/iteration-review-check.test.js` lee esta tabla. «Hueco:» no se usa en las revisiones.
+
+| Línea de la página      | Entradas «Pendiente:» que valen                                  |
+| ----------------------- | ---------------------------------------------------------------- |
+| Citas en IA             | citas en el AI Overview de Google; citas en ChatGPT y Perplexity |
+| Search Console, 28 días | cifras de Search Console                                         |
+| Posiciones seguidas     | posiciones seguidas                                              |
+| Contactos GA4           | contactos de GA4                                                 |
+| Reservas GA4            | contactos de GA4                                                 |
 
 ### Cierre obligatorio
 
@@ -269,6 +279,14 @@ Cada revisión guarda la salida de `node scripts/seo-review-window.mjs --today <
 - Solo cifras observadas, fechadas y con fuente.
 - Los huecos se marcan como "N/D" con su motivo.
 - Ninguna nota promete posiciones.
+
+Una página se mantiene solo por uno de estos motivos, escrito como «mantener, motivo «...»». Un motivo nuevo se añade primero aquí; `tests/iteration-review-check.test.js` lee esta lista:
+
+- «cambio en ventana»: la página cambió en producción hace menos de 28 días. Exige la fecha a 28 días.
+- «cambio sin rastrear»: han pasado los 28 días, pero Google no ha vuelto a rastrear la página desde el cambio.
+- «datos insuficientes»: las impresiones de la ventana no permiten decidir.
+- «sin empeorar»: las cifras de la revisión igualan o mejoran las de la línea base.
+- «historia abierta»: ya hay una historia sin terminar que cambia la página.
 
 ### Paso de control
 
