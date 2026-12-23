@@ -64,8 +64,8 @@ test("NRD-588 AC5 SCci-verify-9 the second pass measures the header pill at 150 
     },
   ]);
   assert.equal(exitCode, 1);
-  assert.deepEqual(overflowSummary(rows), [
-    'reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=1150 right=1270',
+  assert.deepEqual(overflowSummary(rows, 150), [
+    'reflow-sweep: OVERFLOW / at 1280 px, text 150 %: pill a.header-bar-cta "Reservar" left=1150 right=1270',
   ]);
 });
 
@@ -94,8 +94,8 @@ test("NRD-588 AC1 AC2 SCci-verify-4 SCci-verify-8 the first pass measures the he
     },
   ]);
   assert.equal(exitCode, 1);
-  assert.deepEqual(overflowSummary(rows), [
-    'reflow-sweep: OVERFLOW / at 320 px: header button#mobile-menu-btn "" left=300 right=348',
+  assert.deepEqual(overflowSummary(rows, 200), [
+    'reflow-sweep: OVERFLOW / at 320 px, text 200 %: header button#mobile-menu-btn "" left=300 right=348',
   ]);
 });
 
@@ -112,12 +112,12 @@ test("NRD-588 AC5 SCci-verify-5 both passes run in the one reflow step with a 5 
 test("NRD-588 SCci-verify-1 SCci-verify-2 SCci-verify-3 a wider page fails naming path and width, fitting pages pass and both passes skip the parked pages", () => {
   const wide = summarize([{ ...fitting("/recursos/", 320), pageWidth: 337 }]);
   assert.equal(wide.exitCode, 1);
-  assert.deepEqual(overflowSummary(wide.rows), [
-    "reflow-sweep: OVERFLOW /recursos/ at 320 px: page 337/320",
+  assert.deepEqual(overflowSummary(wide.rows, 200), [
+    "reflow-sweep: OVERFLOW /recursos/ at 320 px, text 200 %: page 337/320",
   ]);
   const ok = summarize([fitting("/", 320), fitting("/recursos/", 1280)]);
   assert.equal(ok.exitCode, 0);
-  assert.deepEqual(overflowSummary(ok.rows), []);
+  assert.deepEqual(overflowSummary(ok.rows, 200), []);
   for (const args of passes()) assert.equal(parseArgs(args).skipParked, true);
   assert.deepEqual(
     skipParkedPages(
@@ -254,10 +254,13 @@ function sweepScenario(title) {
 test("NRD-588 SCreflow-sweep-1 the summary names each page and header overflow and writes no line when every row fits", () => {
   const scenario = sweepScenario("Page and header overflows in the summary");
   const lines = [
-    "reflow-sweep: OVERFLOW /recursos/ at 320 px: page 337/320",
-    'reflow-sweep: OVERFLOW / at 1024 px: header a.header-bar-cta "Reservar" left=990 right=1050',
+    "reflow-sweep: OVERFLOW /recursos/ at 320 px, text 200 %: page 337/320",
+    'reflow-sweep: OVERFLOW / at 1024 px, text 200 %: header a.header-bar-cta "Reservar" left=990 right=1050',
   ];
-  for (const line of lines) assert.ok(scenario.includes(`\`${line}\``), line);
+  // The archived spec of that story predates the text size in the line.
+  const asSpecified = (line) => line.replace(/, text \d+ %/, "");
+  for (const line of lines)
+    assert.ok(scenario.includes(`\`${asSpecified(line)}\``), line);
   const wide = summarize([
     { ...fitting("/recursos/", 320), pageWidth: 337 },
     {
@@ -273,18 +276,18 @@ test("NRD-588 SCreflow-sweep-1 the summary names each page and header overflow a
     },
   ]);
   assert.equal(wide.exitCode, 1);
-  assert.deepEqual(overflowSummary(wide.rows), lines);
+  assert.deepEqual(overflowSummary(wide.rows, 200), lines);
   const ok = summarize([fitting("/", 1024)]);
   assert.equal(ok.exitCode, 0);
-  assert.deepEqual(overflowSummary(ok.rows), []);
+  assert.deepEqual(overflowSummary(ok.rows, 200), []);
 });
 
 test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a pass with --pill, so the first pass of check:reflow:dist writes none", () => {
   const scenario = sweepScenario("Pill overflows in the summary");
   assert.match(scenario, /such as the first pass of `check:reflow:dist`/);
   const line =
-    'reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510';
-  assert.ok(scenario.includes(`\`${line}\``), line);
+    'reflow-sweep: OVERFLOW / at 1280 px, text 150 %: pill a.header-bar-cta "Reservar" left=400 right=510';
+  assert.ok(scenario.includes(`\`${line.replace(/, text \d+ %/, "")}\``), line);
   const offender = {
     selector: "a.header-bar-cta",
     text: "Reservar",
@@ -295,7 +298,7 @@ test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a pass wit
     { ...fitting("/", 1280), pillOffenders: [offender] },
   ]);
   assert.equal(withPill.exitCode, 1);
-  assert.deepEqual(overflowSummary(withPill.rows), [line]);
+  assert.deepEqual(overflowSummary(withPill.rows, 150), [line]);
   assert.equal(parseArgs(passes()[0]).pill, false);
   assert.match(
     read("scripts/reflow-sweep.mjs"),
@@ -304,5 +307,7 @@ test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a pass wit
   const without = summarize([
     { ...fitting("/", 1280), headerOffenders: [offender] },
   ]);
-  assert.ok(overflowSummary(without.rows).every((l) => !l.includes(" pill ")));
+  assert.ok(
+    overflowSummary(without.rows, 150).every((l) => !l.includes(" pill ")),
+  );
 });

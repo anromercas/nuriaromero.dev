@@ -46,8 +46,8 @@ test("NRD-617 AC2 a 326/320 row of /automatizaciones/ is an overflow with exit 1
     },
   ]);
   assert.equal(exitCode, 1);
-  assert.deepEqual(overflowSummary(rows), [
-    "reflow-sweep: OVERFLOW /automatizaciones/ at 320 px: page 326/320",
+  assert.deepEqual(overflowSummary(rows, 200), [
+    "reflow-sweep: OVERFLOW /automatizaciones/ at 320 px, text 200 %: page 326/320",
   ]);
 });
 

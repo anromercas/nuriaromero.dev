@@ -21,7 +21,9 @@ const BANDS = {
 // One threshold per viewport band; both hold the same three rules.
 const condition = async () => {
   const style = await css();
-  const { tablet, desktop } = headerBands(await read("src/components/Header.astro"));
+  const { tablet, desktop } = headerBands(
+    await read("src/components/Header.astro"),
+  );
   return { style, tablet, desktop, inner: tablet.inner };
 };
 

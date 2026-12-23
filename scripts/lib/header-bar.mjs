@@ -45,7 +45,9 @@ const THRESHOLD = /@container site-header \(min-width: (\d+(?:\.\d+)?)rem\)/;
 // utility (Tailwind step N is N * 0.25rem).
 function sideRem(headerSource, prefix) {
   const tag = headerSource.match(/<header class="([^"]*)"/)?.[1];
-  const step = tag?.match(new RegExp(`(?:^|\\s)${prefix}:px-(\\d+(?:\\.\\d+)?)(?=\\s|$)`));
+  const step = tag?.match(
+    new RegExp(`(?:^|\\s)${prefix}:px-(\\d+(?:\\.\\d+)?)(?=\\s|$)`),
+  );
   if (!step) throw new Error(`header markup: no ${prefix}:px-N on <header>`);
   return Number(step[1]) * 0.25;
 }

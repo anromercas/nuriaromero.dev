@@ -104,9 +104,9 @@ test("NRD-553 criteria 1 and 2 reflow-sweep scenario «Page and header overflows
       ],
     },
   ]);
-  assert.deepEqual(overflowSummary(rows), [
-    "reflow-sweep: OVERFLOW /recursos/ at 320 px: page 337/320",
-    'reflow-sweep: OVERFLOW / at 1024 px: header a.header-bar-cta "Reservar" left=990 right=1050',
+  assert.deepEqual(overflowSummary(rows, 200), [
+    "reflow-sweep: OVERFLOW /recursos/ at 320 px, text 200 %: page 337/320",
+    'reflow-sweep: OVERFLOW / at 1024 px, text 200 %: header a.header-bar-cta "Reservar" left=990 right=1050',
   ]);
 });
 
@@ -128,7 +128,7 @@ test("NRD-553 criterion 3 ci-verify scenario «A pull request that keeps the ref
     },
   ]);
   assert.equal(exitCode, 0);
-  assert.deepEqual(overflowSummary(rows), []);
+  assert.deepEqual(overflowSummary(rows, 200), []);
 });
 
 test("NRD-553 reflow-sweep scenario «Chrome flags in CI» chromeArgs adds --no-sandbox only when CI is true", () => {
@@ -312,8 +312,8 @@ test("NRD-553 reflow-sweep scenario «Pill overflows in the summary» overflowSu
     },
   ]);
   assert.equal(withPill.exitCode, 1);
-  assert.deepEqual(overflowSummary(withPill.rows), [
-    'reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510',
+  assert.deepEqual(overflowSummary(withPill.rows, 150), [
+    'reflow-sweep: OVERFLOW / at 1280 px, text 150 %: pill a.header-bar-cta "Reservar" left=400 right=510',
   ]);
   const without = summarize([
     {
@@ -328,7 +328,9 @@ test("NRD-553 reflow-sweep scenario «Pill overflows in the summary» overflowSu
       ],
     },
   ]);
-  assert.ok(overflowSummary(without.rows).every((l) => !l.includes(" pill ")));
+  assert.ok(
+    overflowSummary(without.rows, 150).every((l) => !l.includes(" pill ")),
+  );
 });
 
 test("NRD-553 reflow-sweep scenario «No parked page in the build» --skip-parked states the skip even when no page of the build is parked", () => {

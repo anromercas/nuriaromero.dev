@@ -5,7 +5,8 @@ import { headerBands, headerStyle } from "../scripts/lib/header-bar.mjs";
 
 const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 
-const styleOf = async () => headerStyle(await read("src/components/Header.astro"));
+const styleOf = async () =>
+  headerStyle(await read("src/components/Header.astro"));
 
 const TABLET = /@media \(width >= 768px\) and \(width < 1024px\)\s*\{/;
 const DESKTOP = /@media \(min-width: 1024px\)\s*\{/;
