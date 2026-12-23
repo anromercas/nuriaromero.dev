@@ -59,7 +59,7 @@ export async function pagesWith(page, routes, selector) {
 // Header probes: [frame width in CSS px, root font px, expected state].
 // Chrome windows take whole pixels, so the half-pixel widths are measured in
 // an iframe with CSS zoom 2, whose viewport really is 1023.5 px wide. At a
-// 20 px root font the header content box is (width - 8) / 20 rem (it has
+// 20 px root font the header content box is (width - 10) / 20 rem (it has
 // 0.25rem of padding per side in this band): 870 px is 43.0rem and 874 px is
 // 43.2rem, either side of the 43.1rem condition of the rule.
 const HEADER_PROBES = [
@@ -95,10 +95,15 @@ export async function checkHeaderBand(page, routes) {
       for (const [width, rootPx] of ${JSON.stringify(HEADER_PROBES.map((p) => [p[0], p[1]]))}) {
         f.style.width = width + "px";
         w.document.documentElement.style.fontSize = rootPx + "px";
+        // A classic scrollbar (headless Chrome on Linux) takes 15 px off the
+        // layout width and shifts the 43.1rem container threshold; none of
+        // the probes may depend on it.
+        w.document.documentElement.style.scrollbarWidth = "none";
         await raf(w);
         frames.push({
           width,
           exact: w.matchMedia("(width: " + width + "px)").matches,
+          layout: w.document.documentElement.clientWidth,
           nav: display(".header-desktop-nav"),
           cta: display("nav .header-bar-cta"),
           button: display("#mobile-menu-btn"),
@@ -113,6 +118,12 @@ export async function checkHeaderBand(page, routes) {
       if (!row.exact) {
         findings.push(
           `${HEADER_RULE}: ${where}: the frame does not have that width`,
+        );
+        return;
+      }
+      if (row.layout !== Math.floor(width)) {
+        findings.push(
+          `${HEADER_RULE}: ${where}: a scrollbar takes layout width (${row.layout} px of ${width} px)`,
         );
         return;
       }
