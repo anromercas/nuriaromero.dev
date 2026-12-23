@@ -34,7 +34,12 @@ export function designPaths(markdown) {
   return found;
 }
 
-export function archivedPath(root, cited) {
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Archived folders of a design, oldest to newest, plus the path inside it.
+function archivedMatches(root, cited) {
   const prefix = "openspec/changes/";
   if (!cited.startsWith(prefix)) return null;
   const parts = cited.slice(prefix.length).split("/");
@@ -50,21 +55,31 @@ export function archivedPath(root, cited) {
   if (!name) return null;
   const dir = join(root, ARCHIVE);
   if (!existsSync(dir)) return null;
-  const match = readdirSync(dir)
-    .filter((entry) =>
-      new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${escape(name)}$`).test(entry),
-    )
-    .sort()
-    .at(-1);
+  const matcher = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${escapeRegExp(name)}$`);
+  const matches = readdirSync(dir)
+    .filter((entry) => matcher.test(entry))
+    .sort();
+  const toPath = (match) =>
+    rest ? `${ARCHIVE}/${match}/${rest}` : `${ARCHIVE}/${match}/`;
+  return { matches, toPath };
+}
+
+// Only the newest archive is considered: the path to propose when fixing a link.
+export function archivedPath(root, cited) {
+  const found = archivedMatches(root, cited);
+  const match = found?.matches.at(-1);
   if (!match) return null;
-  const candidate = rest
-    ? `${ARCHIVE}/${match}/${rest}`
-    : `${ARCHIVE}/${match}/`;
+  const candidate = found.toPath(match);
   return existsSync(join(root, candidate)) ? candidate : null;
 }
 
-function escape(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Every archived path that exists for the design, oldest to newest.
+export function archivedPaths(root, cited) {
+  const found = archivedMatches(root, cited);
+  if (!found) return [];
+  return found.matches
+    .map(found.toPath)
+    .filter((candidate) => existsSync(join(root, candidate)));
 }
 
 export function brokenDesignLinks(root) {
