@@ -269,11 +269,10 @@ if (mode !== "no-port") {
         path.join(profile, "DevToolsActivePort"),
         `${server.address().port}\n/devtools/browser/fake\n`,
       );
-      if (mode === "exit-after-port")
-        setTimeout(() => {
-          process.stderr.write("fake chrome: crashed after opening its port\n");
-          process.exit(1);
-        }, 100);
+      if (mode === "exit-after-port") {
+        process.stderr.write("fake chrome: crashed after opening its port\n");
+        process.exit(1);
+      }
     };
     if (plan.portDelayMs) setTimeout(writePort, plan.portDelayMs);
     else writePort();

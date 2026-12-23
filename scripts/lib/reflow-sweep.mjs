@@ -288,7 +288,15 @@ export function startupFailure({ code, signal, stderr }) {
 }
 
 export const CHROME_START_ATTEMPTS = 3;
+// One deadline for a whole start attempt: debugging port, tab list and connection.
 export const CHROME_PORT_WAIT_MS = 20000;
+
+// The step an attempt was at when its deadline expired (NRD-614).
+export const START_FAILURES = {
+  port: "Chrome did not expose a debugging port",
+  list: "Chrome did not list its tabs",
+  connect: "Chrome did not accept the debugging connection",
+};
 
 export class ChromePortTimeout extends Error {
   constructor(message = "Chrome did not expose a debugging port") {

@@ -16,7 +16,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  CHROME_START_ATTEMPTS,
   DEADLINES,
+  START_FAILURES,
   pageFailure,
   removeWithRetries,
 } from "../scripts/lib/reflow-sweep.mjs";
@@ -115,7 +117,7 @@ function sweep(dist, args, { plan = {}, deadlines = {}, env = {} } = {}) {
             .filter(Boolean)
             .map((l) => JSON.parse(l))
         : [];
-      resolve({ stdout, stderr, code, entries, log, tmp, work });
+      resolve({ stdout, stderr, code, entries, log, tmp, work, wrapper });
     });
   });
   return Object.assign(result, { child });
@@ -364,3 +366,79 @@ test(
     }
   },
 );
+
+const startsOf = (r) => r.entries.filter((e) => e.type === "start");
+
+test("NRD-614 AC1 SCreflow-sweep-13 Chrome that never opens its port is tried three times, each with its own profile, and nothing is left behind", async () => {
+  const dist = makeBuild(["/"]);
+  const r = await sweep(dist, ["--widths", "320"], {
+    plan: { starts: ["no-port", "no-port", "no-port"] },
+    deadlines: { startMs: 300 },
+  });
+  const why = START_FAILURES.port;
+  assert.equal(
+    r.stderr,
+    `reflow-sweep: Chrome start attempt 1 of 3 failed: ${why}; retrying\n` +
+      `reflow-sweep: Chrome start attempt 2 of 3 failed: ${why}; retrying\n` +
+      `reflow-sweep: cannot start Chrome at ${r.wrapper}: ${why}\n`,
+  );
+  assert.equal(r.stdout, "");
+  assert.equal(r.code, 2);
+  const starts = startsOf(r);
+  assert.equal(starts.length, 3);
+  for (const s of starts) {
+    assert.deepEqual(s.siblings, [path.basename(s.profile)]);
+    assert.equal(alive(s.pid), false);
+  }
+  assert.deepEqual(readdirSync(r.tmp), []);
+});
+
+test("NRD-614 AC2 SCreflow-sweep-14 one deadline covers the port, the tab list and the connection", async () => {
+  const dist = makeBuild(["/"]);
+  const r = await sweep(dist, ["--widths", "320"], {
+    plan: { starts: ["no-list", "no-connect", "ok"], portDelayMs: 1200 },
+    deadlines: { startMs: 2000 },
+  });
+  assert.equal(
+    r.stderr,
+    `reflow-sweep: Chrome start attempt 1 of 3 failed: ${START_FAILURES.list}; retrying\n` +
+      `reflow-sweep: Chrome start attempt 2 of 3 failed: ${START_FAILURES.connect}; retrying\n`,
+  );
+  const starts = startsOf(r);
+  assert.equal(starts.length, 3);
+  assert.ok(
+    starts[1].time - starts[0].time < 3000,
+    "one deadline, not one per step",
+  );
+  assert.equal(r.stdout, pad("/", 320, "320/320  OK") + "\n");
+  assert.equal(r.code, 0);
+  for (const s of starts) assert.equal(alive(s.pid), false);
+  assert.deepEqual(readdirSync(r.tmp), []);
+});
+
+test("NRD-614 AC2 SCreflow-sweep-14 a Chrome that exits by itself fails at once with its own reason", async () => {
+  const dist = makeBuild(["/"]);
+  const r = await sweep(dist, ["--widths", "320"], {
+    plan: { starts: ["exit-after-port", "ok"] },
+  });
+  assert.equal(startsOf(r).length, 1);
+  assert.match(
+    r.stderr,
+    new RegExp(
+      `reflow-sweep: cannot start Chrome at ${r.wrapper}: exited with code 1`,
+    ),
+  );
+  assert.doesNotMatch(r.stderr, /retrying/);
+  assert.equal(r.stdout, "");
+  assert.equal(r.code, 2);
+  assert.deepEqual(readdirSync(r.tmp), []);
+});
+
+test("NRD-614 AC1 AC2 SCreflow-sweep-13 there are three start attempts and the failures name the three steps", () => {
+  assert.equal(CHROME_START_ATTEMPTS, 3);
+  assert.deepEqual(START_FAILURES, {
+    port: "Chrome did not expose a debugging port",
+    list: "Chrome did not list its tabs",
+    connect: "Chrome did not accept the debugging connection",
+  });
+});

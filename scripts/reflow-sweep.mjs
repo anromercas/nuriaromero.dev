@@ -35,6 +35,8 @@ import {
   ChromePortTimeout,
   CHROME_START_ATTEMPTS,
   DEADLINES,
+  ANSWER_TIMEOUT_MS,
+  START_FAILURES,
   PROFILE_REMOVE_ATTEMPTS,
   PROFILE_REMOVE_DELAY_MS,
   removeWithRetries,
@@ -96,7 +98,21 @@ function serve(root) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function launchChrome(bin, profile, waitMs, closeMs) {
+const within = (promise, ms) => {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => {
+      timer = setTimeout(() => rej(new Error("deadline")), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+};
+
+// One start attempt with one deadline for three steps (port, tab list,
+// connection), each retried every 100 ms until the deadline. A Chrome that
+// exits fails at once with its own reason; an expired deadline throws
+// ChromePortTimeout naming the step. Either way the attempt cleans up after itself.
+async function launchChrome(bin, profile, startMs, closeMs) {
   const child = spawn(bin, chromeArgs(profile, process.env), {
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -112,17 +128,65 @@ async function launchChrome(bin, profile, waitMs, closeMs) {
     );
   });
   failed.catch(() => {});
-  const portFile = path.join(profile, "DevToolsActivePort");
-  const deadline = Date.now() + waitMs;
-  while (Date.now() < deadline) {
-    if (existsSync(portFile)) {
-      const [port] = (await readFile(portFile, "utf8")).split("\n");
-      if (port) return { child, port: Number(port) };
+  const deadline = Date.now() + startMs;
+  const left = () => Math.max(0, deadline - Date.now());
+  let step = "port";
+  let stopped = false;
+  let client = null;
+  const poll = async (name, attempt) => {
+    step = name;
+    for (;;) {
+      if (stopped) throw new Error("stopped");
+      try {
+        return await attempt();
+      } catch {
+        if (left() === 0) throw new ChromePortTimeout(START_FAILURES[step]);
+        await sleep(Math.min(100, left()));
+      }
     }
-    await Promise.race([sleep(100), failed]);
+  };
+  const walk = async () => {
+    const portFile = path.join(profile, "DevToolsActivePort");
+    const port = await poll("port", async () => {
+      const [first] = (await readFile(portFile, "utf8")).split("\n");
+      if (!first) throw new Error("empty");
+      return Number(first);
+    });
+    const page = await poll("list", async () => {
+      const res = await fetch(`http://127.0.0.1:${port}/json/list`, {
+        signal: AbortSignal.timeout(Math.max(1, left())),
+      });
+      const target = (await res.json()).find((t) => t.type === "page");
+      if (!target) throw new Error("no page yet");
+      return target;
+    });
+    return poll("connect", async () => {
+      const c = cdp(page.webSocketDebuggerUrl);
+      try {
+        await within(c.ready, left());
+        await c.send("Page.enable", {}, left());
+        await c.send(
+          "Page.setLifecycleEventsEnabled",
+          { enabled: true },
+          left(),
+        );
+        return c;
+      } catch (e) {
+        c.close();
+        throw e;
+      }
+    });
+  };
+  try {
+    client = await Promise.race([walk(), failed]);
+    return { child, client };
+  } catch (e) {
+    await closeChrome(child, closeMs);
+    await rm(profile, { recursive: true, force: true }).catch(() => {});
+    throw e;
+  } finally {
+    stopped = true;
   }
-  await closeChrome(child, closeMs);
-  throw new ChromePortTimeout();
 }
 
 // Asks Chrome to close, waits closeMs, forces it down and waits up to 2 s more.
@@ -156,6 +220,7 @@ function cdp(wsUrl) {
   let id = 0;
   const pending = new Map();
   const waiters = [];
+  const closedError = () => new Error("Chrome closed the connection");
   ws.addEventListener("message", (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.id && pending.has(msg.id)) {
@@ -166,18 +231,35 @@ function cdp(wsUrl) {
       for (const w of [...waiters]) if (w.method === msg.method) w.resolve(msg);
     }
   });
+  // A closed socket answers nothing again: reject every command waiting for it.
+  ws.addEventListener("close", () => {
+    for (const { reject } of pending.values()) reject(closedError());
+    pending.clear();
+  });
   const ready = new Promise((resolve, reject) => {
     ws.addEventListener("open", resolve);
     ws.addEventListener("error", () =>
       reject(new Error("CDP connection failed")),
     );
   });
+  ready.catch(() => {});
   return {
     ready,
-    send: (method, params = {}) =>
+    send: (method, params = {}, ms = ANSWER_TIMEOUT_MS) =>
       new Promise((resolve, reject) => {
+        if (ws.readyState > 1) return reject(closedError());
         const n = ++id;
-        pending.set(n, { resolve, reject });
+        const timer = setTimeout(() => {
+          pending.delete(n);
+          reject(
+            new Error(`Chrome did not answer ${method} within ${ms / 1000} s`),
+          );
+        }, ms);
+        const settle = (fn) => (value) => {
+          clearTimeout(timer);
+          fn(value);
+        };
+        pending.set(n, { resolve: settle(resolve), reject: settle(reject) });
         ws.send(JSON.stringify({ id: n, method, params }));
       }),
     once: (method, ms = 30000) =>
@@ -387,13 +469,7 @@ async function main(argv, deadlines) {
     } catch (e) {
       fail(`cannot start Chrome at ${bin}: ${e.message}`);
     }
-    const targets = await (
-      await fetch(`http://127.0.0.1:${chrome.port}/json/list`)
-    ).json();
-    const page = targets.find((t) => t.type === "page");
-    client = cdp(page.webSocketDebuggerUrl);
-    await client.ready;
-    await client.send("Page.enable");
+    client = chrome.client;
     if (plan.kind === "browser") {
       try {
         await client.send("Page.setFontSizes", {

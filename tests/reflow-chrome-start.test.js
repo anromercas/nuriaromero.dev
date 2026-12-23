@@ -70,7 +70,7 @@ test("NRD-609 AC1 the sweep script starts Chrome through the retry, with a fresh
   );
   assert.match(src, /startChrome\(\{/);
   assert.match(src, /launchChrome\([\s\S]{0,120}deadlines\.startMs,/);
-  assert.match(src, /new ChromePortTimeout\(\)/);
+  assert.match(src, /new ChromePortTimeout\(START_FAILURES/);
   assert.match(src, /mkdtemp\(path\.join\(profile, "attempt-"\)\)/);
   assert.match(src, /Chrome start attempt \$\{[^}]+\} of \$\{[^}]+\} failed/);
 });
