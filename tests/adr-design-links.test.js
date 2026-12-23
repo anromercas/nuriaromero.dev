@@ -1,11 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+  readFileSync,
+  readdirSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   designPaths,
   archivedPath,
+  archivedPaths,
   brokenDesignLinks,
 } from "../scripts/lib/adr-design-links.mjs";
 
@@ -20,8 +28,146 @@ function fixture(files) {
   return dir;
 }
 
+// Fail with the readable message lines, not an object dump.
+function assertNoBrokenLinks(dir) {
+  const lines = brokenDesignLinks(dir).map((b) => b.message);
+  assert.ok(lines.length === 0, `\n${lines.join("\n")}`);
+}
+
+// Every archived link must be one of the archived paths that exist for its design.
+function assertArchivedRoundTrip(dir) {
+  const shape =
+    /^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)(?:\/(.*))?$/;
+  const archived = [];
+  const adrDir = join(dir, "docs/adr");
+  for (const file of readdirSync(adrDir).filter((f) =>
+    /^\d{4}-.*\.md$/.test(f),
+  )) {
+    const adr = `docs/adr/${file}`;
+    for (const cited of designPaths(readFileSync(join(dir, adr), "utf8"))) {
+      const m = cited.match(shape);
+      if (!m) continue;
+      const original = m[2]
+        ? `openspec/changes/${m[1]}/${m[2]}`
+        : `openspec/changes/${m[1]}/`;
+      const sameFolder = (a, b) =>
+        a.replace(/\/$/, "") === b.replace(/\/$/, "");
+      assert.ok(
+        archivedPaths(dir, original).some((p) => sameFolder(p, cited)),
+        `${adr}: ${cited} does not exist`,
+      );
+      archived.push(cited);
+    }
+  }
+  return archived;
+}
+
 test("NRD-639 AC1 every design cited by the real ADRs exists in the repository", () => {
-  assert.deepEqual(brokenDesignLinks(root), []);
+  assertNoBrokenLinks(root);
+});
+
+test("NRD-662 AC1 the failure is the readable message line, with the archived path when there is one", () => {
+  const dir = fixture({
+    "docs/adr/0015-word.md": "Design `openspec/changes/x-622/design.md`.",
+    "docs/adr/0016-gone.md": "Design `openspec/changes/gone-1/design.md`.",
+    "openspec/changes/archive/2026-12-22-x-622/design.md": "new",
+  });
+  try {
+    assert.throws(
+      () => assertNoBrokenLinks(dir),
+      (error) => {
+        assert.equal(
+          error.message,
+          [
+            "",
+            "docs/adr/0015-word.md: openspec/changes/x-622/design.md does not exist; use openspec/changes/archive/2026-12-22-x-622/design.md",
+            "docs/adr/0016-gone.md: openspec/changes/gone-1/design.md does not exist",
+          ].join("\n"),
+        );
+        return true;
+      },
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("NRD-662 AC2 a wrong archived date fails in both checks and names the ADR and the cited path", () => {
+  const cited = "openspec/changes/archive/2026-01-01-x-1/design.md";
+  const dir = fixture({
+    "docs/adr/0007-date.md": `Design \`${cited}\`.`,
+    "openspec/changes/archive/2026-11-21-x-1/design.md": "a",
+  });
+  try {
+    const [b] = brokenDesignLinks(dir);
+    assert.equal(b.adr, "docs/adr/0007-date.md");
+    assert.equal(b.cited, cited);
+    assert.throws(
+      () => assertArchivedRoundTrip(dir),
+      (error) => {
+        assert.match(error.message, /docs\/adr\/0007-date\.md/);
+        assert.ok(error.message.includes(cited));
+        return true;
+      },
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("NRD-662 AC3 a design archived twice passes citing either file, and archivedPath still proposes the newest", () => {
+  const old = "openspec/changes/archive/2026-12-01-x-1/design.md";
+  const recent = "openspec/changes/archive/2026-12-22-x-1/design.md";
+  const files = { [old]: "old", [recent]: "new" };
+  for (const cited of [old, recent]) {
+    const dir = fixture({
+      ...files,
+      "docs/adr/0008-twice.md": `Design \`${cited}\`.`,
+    });
+    try {
+      assert.deepEqual(archivedPaths(dir, "openspec/changes/x-1/design.md"), [
+        old,
+        recent,
+      ]);
+      assert.equal(archivedPath(dir, "openspec/changes/x-1/design.md"), recent);
+      assert.deepEqual(assertArchivedRoundTrip(dir), [cited]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test("NRD-662 AC3 an archived folder cited without the trailing slash does not crash the round trip", () => {
+  const dir = fixture({
+    "docs/adr/0009-folder.md":
+      "Design `openspec/changes/archive/2026-11-21-x-1`.",
+    "openspec/changes/archive/2026-11-21-x-1/design.md": "a",
+  });
+  try {
+    assert.deepEqual(assertArchivedRoundTrip(dir), [
+      "openspec/changes/archive/2026-11-21-x-1",
+    ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("NRD-662 AC4 no module function shares a JavaScript global name and escapeRegExp is defined before its first use", () => {
+  const source = readFileSync(
+    new URL("../scripts/lib/adr-design-links.mjs", import.meta.url),
+    "utf8",
+  );
+  const names = [...source.matchAll(/^(?:export )?function (\w+)/gm)].map(
+    (m) => m[1],
+  );
+  assert.ok(names.includes("escapeRegExp"));
+  for (const name of names) {
+    assert.ok(!(name in globalThis), `${name} shadows a global`);
+  }
+  const definition = source.indexOf("function escapeRegExp");
+  const firstUse = source.indexOf("escapeRegExp(");
+  assert.equal(definition, firstUse - "function ".length);
+  assert.ok(definition < source.indexOf("export function archivedPath("));
 });
 
 test("NRD-639 AC2 designPaths finds openspec and docs/designs paths and normalizes relative forms", () => {
@@ -126,24 +272,8 @@ test("NRD-639 AC4 the ADR index says the path is corrected in the same closing c
   assert.match(readme, /same commit that archives/i);
 });
 
-test("NRD-639 AC3 every archived design link in the real ADRs differs from the original path only by the archive/<date>- insertion", async () => {
-  const { readFile, readdir } = await import("node:fs/promises");
-  const files = (await readdir(join(root, "docs/adr"))).filter((f) =>
-    /^\d{4}-.*\.md$/.test(f),
-  );
-  const archived = [];
-  for (const file of files) {
-    const text = await readFile(join(root, "docs/adr", file), "utf8");
-    for (const cited of designPaths(text)) {
-      if (cited.startsWith("openspec/changes/archive/")) archived.push(cited);
-    }
-  }
-  const shape = /^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\/(.*)$/;
-  for (const cited of archived) {
-    const [, name, rest] = cited.match(shape);
-    const original = `openspec/changes/${name}/${rest}`;
-    assert.equal(archivedPath(root, original), cited, cited);
-  }
+test("NRD-639 AC3 every archived design link in the real ADRs differs from the original path only by the archive/<date>- insertion", () => {
+  const archived = assertArchivedRoundTrip(root);
   assert.ok(
     archived.length >= 11,
     `expected at least 11, got ${archived.length}`,
