@@ -1,10 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { cell, clip } from "../scripts/lib/report-text.mjs";
+import {
+  addressProblem,
+  parseReferences,
+  parseSeedFile,
+  withoutCredentials,
+} from "../scripts/lib/reference-seeds.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const refFixture = (name) =>
@@ -108,5 +114,101 @@ test("NRD-582 AC2 SCblog-idea-queue-21: long title, address and field name are c
   assert.match(
     rows[2],
     new RegExp(`campo «f{200}… \\[recortado\\]» no permitido`),
+  );
+});
+
+const referencesJson = JSON.parse(
+  readFileSync(refFixture("referencias.json"), "utf8"),
+);
+const UNCLEAN = [
+  ["https://ana@danillamazares.com/x/", "usuario o contraseña"],
+  ["https://ana:clave@danillamazares.com/x/", "usuario o contraseña"],
+  ["https://@danillamazares.com/x/", "usuario o contraseña"],
+  ["https:\\\\ana@danillamazares.com/x", "usuario o contraseña"],
+  ["https://danillamazares.com:8443/x/", "puerto"],
+  ["https://danillamazares.com:443/x/", "puerto"],
+  ["https://danillamazares.com:/x/", "puerto"],
+  ["https://danillamazares.com/a b/", "espacios o saltos de línea"],
+  ["https://danillamazares.com/a\nb/", "espacios o saltos de línea"],
+];
+
+test("NRD-582 AC3 SCblog-idea-queue-16: addressProblem names the reason of every unclean form", () => {
+  for (const [url, reason] of UNCLEAN)
+    assert.match(addressProblem(url, SITE) ?? "", new RegExp(reason), url);
+  assert.equal(
+    addressProblem("http://danillamazares.com/x/", SITE),
+    "dirección no válida",
+  );
+  assert.match(
+    addressProblem("https://otro.com/x/", SITE),
+    /^dirección de otro sitio \(se esperaba danillamazares\.com\)$/,
+  );
+});
+
+test("NRD-582 AC3 SCblog-idea-queue-16: the refresh lists unclean addresses as discarded and adds none", () => {
+  const out = refresh(UNCLEAN.map(([url], i) => ({ title: `T${i}`, url })));
+  const rows = tableRows(out);
+  assert.equal(rows.length, UNCLEAN.length);
+  for (const row of rows) assert.match(row, /descartada: dirección con /);
+  assert.doesNotMatch(out, /añadida como|pendiente de medir/);
+});
+
+test("NRD-582 AC3 SCblog-idea-queue-17: no discarded post keeps its user or password", () => {
+  const cases = [
+    { title: "", url: "https://ana:clave@danillamazares.com/x/", extra: 1 },
+    { url: "https://ana:clave@danillamazares.com/x/", keyword: " " },
+    { title: "T", url: "https://ana:clave@otro.com/x/" },
+    { title: "T", url: "https://ana:clave@danillamazares.com/a b/" },
+    { title: "T", url: "http://ana:clave@danillamazares.com/x/" },
+    { title: "T", url: "https://ana:cla/ve@danillamazares.com/x/" },
+    { title: "T", url: "ana:clave@danillamazares.com/x/" },
+  ];
+  const json = {
+    version: 1,
+    blog: "danillamazares",
+    date: "2026-11-30",
+    posts: cases,
+  };
+  const { seeds, rejected } = parseSeedFile(
+    json,
+    parseReferences(referencesJson),
+    "f",
+  );
+  assert.equal(seeds.length, 0);
+  assert.equal(rejected.length, cases.length);
+  assert.doesNotMatch(JSON.stringify(rejected), /\bana\b|clave/);
+  const out = refresh(cases);
+  assert.equal(tableRows(out).length, cases.length);
+  assert.doesNotMatch(out, /\bana\b|clave/);
+  assert.match(rejected[2].url, /danillamazares|otro\.com/);
+  assert.match(out, /otro\.com\/x\//);
+});
+
+test("NRD-582 AC4 SCblog-idea-queue-8 SCblog-idea-queue-18: clean addresses give null and still enter as seeds", () => {
+  const clean = [
+    "https://danillamazares.com/x/",
+    "https://www.danillamazares.com/x/",
+    "https://danillamazares.com/otro/x/?a=1#f",
+    "https://danillamazares.com/@ana/post/",
+  ];
+  for (const url of clean) assert.equal(addressProblem(url, SITE), null, url);
+  assert.equal(
+    withoutCredentials("https://danillamazares.com/@ana/post/"),
+    "https://danillamazares.com/@ana/post/",
+  );
+  const { seeds, rejected } = parseSeedFile(
+    {
+      version: 1,
+      blog: "danillamazares",
+      date: "2026-11-30",
+      posts: clean.map((url) => ({ title: "T", url })),
+    },
+    parseReferences(referencesJson),
+    "f",
+  );
+  assert.equal(rejected.length, 0);
+  assert.deepEqual(
+    seeds.map((s) => s.url),
+    clean,
   );
 });

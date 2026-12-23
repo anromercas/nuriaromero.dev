@@ -65,6 +65,55 @@ export function sameSite(url, blogUrl) {
   return host !== null && host === hostOf(blogUrl);
 }
 
+// What follows `https:` and any `/` or `\` up to the next `/`, `\`, `?` or
+// `#`, as browsers read it. `new URL()` silently drops tabs, line breaks and
+// `:443`, so spaces, users and ports are read from the raw text.
+const rawAuthority = (url) => /^https?:[/\\]*([^/\\?#]*)/i.exec(url)?.[1] ?? "";
+
+const hasPort = (authority) => {
+  const rest = authority.startsWith("[")
+    ? authority.slice(authority.indexOf("]") + 1)
+    : authority;
+  return authority.startsWith("[") ? rest.startsWith(":") : rest.includes(":");
+};
+
+/**
+ * The first reason an address is not clean, or null when it is: no space or
+ * line break, a readable https URL, no user or password, no written port and
+ * the same site as `blogUrl`.
+ */
+export function addressProblem(url, blogUrl) {
+  if (/\s/.test(url)) return "dirección con espacios o saltos de línea";
+  if (hostOf(url) === null) return "dirección no válida";
+  const authority = rawAuthority(url);
+  if (authority.includes("@")) return "dirección con usuario o contraseña";
+  if (hasPort(authority)) return "dirección con puerto";
+  if (!sameSite(url, blogUrl))
+    return `dirección de otro sitio (se esperaba ${hostOf(blogUrl)})`;
+  return null;
+}
+
+/**
+ * The address as it may be shown or kept: untouched without `@` or when the
+ * `@` is in the path of a readable http(s) address with no user, password or
+ * port; otherwise only the scheme and what follows the last `@`.
+ */
+export function withoutCredentials(url) {
+  if (!url.includes("@")) return url;
+  const scheme = /^https?:[/\\]*/i.exec(url)?.[0] ?? "";
+  if (scheme !== "") {
+    const authority = rawAuthority(url);
+    let readable = true;
+    try {
+      new URL(url);
+    } catch {
+      readable = false;
+    }
+    if (readable && !authority.includes("@") && !hasPort(authority)) return url;
+  }
+  return `${scheme}[credenciales omitidas]@${url.slice(url.lastIndexOf("@") + 1)}`;
+}
+
 /**
  * File-level problems throw naming the file; post-level problems become
  * entries of `rejected` ({ index, title, url, reason }). The value of a field
@@ -87,7 +136,10 @@ export function parseSeedFile(json, references, file) {
       rejected.push({
         index,
         title: isObject(post) && isText(post.title) ? post.title : null,
-        url: isObject(post) && isText(post.url) ? post.url : null,
+        url:
+          isObject(post) && isText(post.url)
+            ? withoutCredentials(post.url)
+            : null,
         reason,
       });
     if (!isObject(post)) return reject("entrada no válida");
@@ -95,12 +147,9 @@ export function parseSeedFile(json, references, file) {
     if (extra !== undefined)
       return reject(`campo «${clip(extra)}» no permitido`);
     if (!isText(post.title)) return reject("sin título");
-    if (!isText(post.url) || hostOf(post.url) === null)
-      return reject("dirección no válida");
-    if (!sameSite(post.url, blog.url))
-      return reject(
-        `dirección de otro sitio (se esperaba ${hostOf(blog.url)})`,
-      );
+    if (!isText(post.url)) return reject("dirección no válida");
+    const problem = addressProblem(post.url, blog.url);
+    if (problem !== null) return reject(problem);
     if (post.keyword !== undefined && !isText(post.keyword))
       return reject("palabra clave vacía");
     seeds.push({
