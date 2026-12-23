@@ -38,7 +38,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // chromePath() returns a bare command ("google-chrome") on Linux, which spawn
 // resolves through PATH but existsSync does not: look it up in PATH ourselves.
-export function chromeAvailable(env = process.env, platform = process.platform) {
+export function chromeAvailable(
+  env = process.env,
+  platform = process.platform,
+) {
   const bin = chromePath(env, platform);
   if (path.isAbsolute(bin)) return existsSync(bin);
   const exts = platform === "win32" ? ["", ".exe", ".cmd"] : [""];
@@ -48,7 +51,9 @@ export function chromeAvailable(env = process.env, platform = process.platform) 
     .some((dir) => exts.some((e) => existsSync(path.join(dir, bin + e))));
 }
 
-function serve(root) {
+// rewrite() is read on every request, so a test can swap it between cases:
+// it receives the body (string) and extension of each .html and .css response.
+function serve(root, rewrite = () => (body) => body) {
   const base = path.resolve(root);
   const server = http.createServer(async (req, res) => {
     try {
@@ -57,9 +62,13 @@ function serve(root) {
       if (!file.startsWith(base)) throw new Error("outside");
       if ((await stat(file).catch(() => null))?.isDirectory())
         file = path.join(file, "index.html");
-      const body = await readFile(file);
+      const ext = path.extname(file);
+      let body = await readFile(file);
+      if (ext === ".html" || ext === ".css")
+        body = rewrite()(body.toString("utf8"), ext);
       res.writeHead(200, {
-        "content-type": MIME[path.extname(file)] ?? "application/octet-stream",
+        "content-type": MIME[ext] ?? "application/octet-stream",
+        "cache-control": "no-store",
       });
       res.end(body);
     } catch {
@@ -114,7 +123,9 @@ function cdp(wsUrl) {
   });
   const ready = new Promise((resolve, reject) => {
     ws.addEventListener("open", resolve);
-    ws.addEventListener("error", () => reject(new Error("CDP connection failed")));
+    ws.addEventListener("error", () =>
+      reject(new Error("CDP connection failed")),
+    );
   });
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
@@ -138,17 +149,21 @@ function cdp(wsUrl) {
   return { ready, send, once, close: () => ws.close() };
 }
 
-// Runs fn({ open, evaluate, click }) against a served dist/ in headless Chrome.
+// Runs fn({ open, evaluate, click, send, setRewrite }) against a served dist/ in headless Chrome.
 //   open(pathname, { width, height, fontPx }): clean storage, set the browser
 //     font size, navigate and wait for load.
 //   evaluate(expression): runs an async expression in the page, returns its value.
 //   click(x, y): real mouse click at viewport coordinates.
+//   send(method, params): raw CDP call on the page.
+//   setRewrite((body, ext) => body): applied to every .html and .css response
+//     (identity by default); dist/ is never touched.
 // Chrome, the server and the temporary profile are always cleaned up.
 export async function withChromePage(distDir, fn) {
   const profile = await mkdtemp(path.join(tmpdir(), "nrd-chrome-page-"));
   let server, chrome, client;
+  let rewriteFn = (body) => body;
   try {
-    server = await serve(distDir);
+    server = await serve(distDir, () => rewriteFn);
     const origin = `http://127.0.0.1:${server.address().port}`;
     chrome = await startChrome({
       attempts: CHROME_START_ATTEMPTS,
@@ -166,17 +181,24 @@ export async function withChromePage(distDir, fn) {
     await client.ready;
     await client.send("Page.enable");
     const evaluate = async (expression) => {
-      const { result, exceptionDetails } = await client.send("Runtime.evaluate", {
-        expression,
-        awaitPromise: true,
-        returnByValue: true,
-      });
+      const { result, exceptionDetails } = await client.send(
+        "Runtime.evaluate",
+        {
+          expression,
+          awaitPromise: true,
+          returnByValue: true,
+        },
+      );
       if (exceptionDetails)
-        throw new Error(exceptionDetails.exception?.description ?? "evaluate failed");
+        throw new Error(
+          exceptionDetails.exception?.description ?? "evaluate failed",
+        );
       return result.value;
     };
     const open = async (pathname, { width, height, fontPx }) => {
-      await client.send("Page.setFontSizes", { fontSizes: { standard: fontPx } });
+      await client.send("Page.setFontSizes", {
+        fontSizes: { standard: fontPx },
+      });
       await client.send("Emulation.setDeviceMetricsOverride", {
         width,
         height,
@@ -203,7 +225,16 @@ export async function withChromePage(distDir, fn) {
           clickCount: 1,
         });
     };
-    return await fn({ open, evaluate, click });
+    const setRewrite = (f) => {
+      rewriteFn = f ?? ((body) => body);
+    };
+    return await fn({
+      open,
+      evaluate,
+      click,
+      send: (method, params) => client.send(method, params),
+      setRewrite,
+    });
   } finally {
     client?.close();
     chrome?.child.kill();

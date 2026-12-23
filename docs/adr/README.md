@@ -40,7 +40,7 @@ Paths and symbols in the repository that show or enforce the decision.
 | [0003](0003-single-app-layer-and-src-data.md)      | Single `app` layer with `src/data` as the single source of truth          | Accepted (retroactive) |
 | [0004](0004-seo-head-and-structured-data.md)       | SEO head and JSON-LD through `src/components/seo` and `src/lib/schema.ts` | Accepted (retroactive) |
 | [0005](0005-sitemap-robots-llms-and-seo-checks.md) | Sitemap, robots, llms.txt and build-time SEO checks                       | Accepted (retroactive) |
-| [0006](0006-testing-node-test-and-tdd.md)          | Testing with node:test and TDD                                            | Accepted (retroactive) |
+| [0006](0006-testing-node-test-and-tdd.md)          | Testing with node:test and TDD (amended by NRD-606)                       | Accepted (retroactive) |
 | [0007](0007-contact-form-analytics-consent-csp.md) | Formspree contact form, GA4 after consent, CSP in `public/_headers`       | Accepted (retroactive) |
 | [0008](0008-spanish-copy-english-code.md)          | Spanish copy, English code                                                | Accepted (retroactive) |
 | [0009](0009-branch-flow-and-production-deploys.md) | Branch flow and budgeted production deploys from `main`                   | Accepted (retroactive) |
