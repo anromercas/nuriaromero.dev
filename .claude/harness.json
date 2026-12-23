@@ -104,7 +104,7 @@
     "e2e": null,
     "typecheck": "pnpm astro check",
     "lint": null,
-    "formatCheck": null,
+    "formatCheck": "bash .github/workflows/prettier-changed.sh origin/develop",
     "format": "pnpm format {file}",
     "build": "pnpm build",
     "preShip": [
