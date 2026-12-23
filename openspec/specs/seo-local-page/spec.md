@@ -196,7 +196,7 @@ Measured with `mainWordCount` (`scripts/lib/page-contract.mjs`, the counter of c
 
 ### Requirement: A build check guards the three answers
 
-A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a message naming the missing item when `/seo-local-sevilla/` loses the "plan SEO" pricing H2, the La Rinconada direct answer with the site NAP, or the single "experto SEO en Sevilla" FAQ entry with its at-most-60-word answer in the visible FAQ and the FAQPage JSON-LD.
+A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a message naming the missing item when `/seo-local-sevilla/` loses the "plan SEO" pricing H2, the La Rinconada direct answer with the site NAP, or the single "experto SEO en Sevilla" FAQ entry with its at-most-60-word answer in the visible FAQ and the FAQPage JSON-LD. It SHALL also fail, showing the phrase found, when that answer contains the home term, in any of the forms the last scenario of this requirement lists.
 
 #### Scenario: Missing plan SEO heading fails
 
@@ -210,8 +210,13 @@ A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a mess
 
 #### Scenario: Missing or invalid experto question fails
 
-- **WHEN** the check runs on a page with zero or two visible questions containing "experto SEO en Sevilla", or whose answer has more than 60 words or contains "consultor SEO en Sevilla", or whose question is absent from the FAQPage JSON-LD
+- **WHEN** the check runs on a page with zero or two visible questions containing "experto SEO en Sevilla", or whose answer has more than 60 words or contains a form of the home term, or whose question is absent from the FAQPage JSON-LD
 - **THEN** it exits non-zero naming the FAQ rule that failed
+
+#### Scenario: Every form of the home term in the experto answer fails
+
+- **WHEN** the answer to the "experto SEO en Sevilla" question contains "consultora SEO en Sevilla", "consultores SEO en Sevilla", "consultoras SEO en Sevilla" or "Consultor de SEO en Sevilla"
+- **THEN** the check exits non-zero with a message that shows the phrase as it is written in the answer; the home term is "consultor", "consultora", "consultores" or "consultoras", then "SEO en Sevilla" or "de SEO en Sevilla", case-insensitive
 
 ### Requirement: The page term ledger is versioned with the change
 
@@ -221,30 +226,6 @@ The term ledger `seo/pages/seo-local-sevilla.json` SHALL be committed with the c
 
 - **WHEN** the owner reads `seo/pages/seo-local-sevilla.json` on the merged branch
 - **THEN** its `longTail` contains the three 2026-12-13 terms after the existing two, its history keeps the 2026-12-11 entries first and then holds the three `assign` entries and the `cycle-open` of NRD-520 dated 2026-12-13 and a `change` entry with ref NRD-520, `lastChange.date` is the change date, `nextMeasure` is that date plus 31 days, and `seo-ledger.mjs check` passes
-
-### Requirement: The NAP direct answer leaves consultor SEO en Sevilla to the home
-
-check-seo-28 SHALL fail, naming the NAP section (`nap-title`), when the NAP direct answer of `/seo-local-sevilla/` contains "consultor SEO en Sevilla" or "consultora SEO en Sevilla" (case-insensitive), a term the home owns. The rule SHALL read only that direct answer.
-
-#### Scenario: Masculine home term in the NAP answer fails
-
-- **WHEN** the check runs on a page whose NAP direct answer contains "consultor SEO en Sevilla"
-- **THEN** it exits non-zero with a message that names the NAP section (`nap-title`) and the home term
-
-#### Scenario: Feminine home term in the NAP answer fails
-
-- **WHEN** the check runs on a page whose NAP direct answer contains "consultora SEO en Sevilla"
-- **THEN** it exits non-zero with a message that names the NAP section (`nap-title`) and the home term
-
-#### Scenario: Published page passes unchanged
-
-- **WHEN** the unit tests, `pnpm build` and `pnpm check:seo:dist` run on the branch, whose diff touches only `scripts/`, `tests/` and `openspec/`
-- **THEN** every test and check passes, including a new test that failed before the change, and the built `/seo-local-sevilla/` is identical to the build of the branch point
-
-#### Scenario: Home term outside the NAP answer does not fail
-
-- **WHEN** the check runs on a page that links to the home with the text "consultor SEO en Sevilla" outside the NAP direct answer, and whose NAP direct answer does not contain the term
-- **THEN** the NAP rule reports no failure
 
 ### Requirement: check-seo-28 reads the pricing section and the NAP block whole
 
@@ -297,3 +278,37 @@ When the `<section>` opening tags and `</section>` closes inside `<main>` of `/s
 
 - **WHEN** the check runs on a page whose `<main>` has more `</section>` closes than `<section>` opening tags
 - **THEN** it exits non-zero with the same `AC1` and `AC2` unclosed-section messages
+
+### Requirement: The NAP block leaves consultor SEO en Sevilla to the home
+
+check-seo-28 SHALL fail, naming the NAP section (`nap-title`) and the phrase found, when the visible text of the NAP section of `/seo-local-sevilla/` contains a form of the home term: "consultor", "consultora", "consultores" or "consultoras", then "SEO en Sevilla" or "de SEO en Sevilla", case-insensitive. The rule SHALL read the whole section, not only its direct answer. It SHALL read visible text only: attributes such as `aria-label` are not read.
+
+#### Scenario: Masculine home term in the NAP answer fails
+
+- **WHEN** the check runs on a page whose NAP direct answer contains "consultor SEO en Sevilla"
+- **THEN** it exits non-zero with a message that names the NAP section (`nap-title`) and the home term
+
+#### Scenario: Feminine home term in the NAP answer fails
+
+- **WHEN** the check runs on a page whose NAP direct answer contains "consultora SEO en Sevilla"
+- **THEN** it exits non-zero with a message that names the NAP section (`nap-title`) and the home term
+
+#### Scenario: Published page passes unchanged
+
+- **WHEN** the unit tests, `pnpm build` and `pnpm check:seo:dist` run on the branch, whose diff touches only `scripts/`, `tests/` and `openspec/`
+- **THEN** every test and check passes, including a new test that failed before the change, and the built `/seo-local-sevilla/` is identical to the build of the branch point
+
+#### Scenario: Home term outside the NAP block does not fail
+
+- **WHEN** the check runs on a page that links to the home with the text "consultor SEO en Sevilla" outside the NAP section and outside the answer to the "experto" question, and neither of them contains a form of the term
+- **THEN** the check reports no failure for that link
+
+#### Scenario: Home term anywhere else in the NAP block fails
+
+- **WHEN** the heading, the address, the Maps link or a paragraph added after them in the NAP section contains "consultor SEO en Sevilla", "consultora SEO en Sevilla", a plural or a form with "de", and the direct answer does not
+- **THEN** the check exits non-zero with a message that names the NAP section (`nap-title`) and shows the phrase found
+
+#### Scenario: Home term in an attribute is not read
+
+- **WHEN** the NAP section holds the term only in an `aria-label`
+- **THEN** the NAP rule reports no failure
