@@ -172,8 +172,9 @@ function measureResult(expression) {
     };
   if (expression.includes("servicios-menu a")) return [];
   return {
-    pill: { left: 0, right: viewport, top: 0, bottom: 60 },
+    pills: [{ left: 0, right: viewport, top: 0, bottom: 60 }],
     controls: [],
+    barShown: false,
   };
 }
 

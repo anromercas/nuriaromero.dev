@@ -16,6 +16,10 @@ import {
   formatTable,
   UsageError,
 } from "../scripts/lib/reflow-sweep.mjs";
+import {
+  HEADER_MEASURE,
+  PILL_MEASURE,
+} from "../scripts/lib/header-measures.mjs";
 
 const pill = { left: 100, right: 500, top: 10, bottom: 70 };
 const ctl = (over) => ({
@@ -131,15 +135,18 @@ test("NRD-554 criterion 4 reflow-sweep scenario «Unsupported text size» --text
 });
 
 test("NRD-554 criterion 3 reflow-sweep scenario «A control outside the pill but inside the window» and reflow-sweep scenario «Printed pill offender line» pillOffenders names a control past the pill, the row overflows and the pill line prints last", () => {
-  const off = pillOffenders(pill, [
-    ctl({
-      selector: "a.header-bar-cta",
-      text: "Reservar",
-      left: 400,
-      right: 510,
-    }),
-    ctl(),
-  ]);
+  const off = pillOffenders(
+    [pill],
+    [
+      ctl({
+        selector: "a.header-bar-cta",
+        text: "Reservar",
+        left: 400,
+        right: 510,
+      }),
+      ctl(),
+    ],
+  );
   assert.deepEqual(off, [
     { selector: "a.header-bar-cta", text: "Reservar", left: 400, right: 510 },
   ]);
@@ -163,7 +170,7 @@ test("NRD-554 criterion 3 reflow-sweep scenario «A control outside the pill but
 
 test("NRD-554 criterion 5 reflow-sweep scenario «The opened «Servicios» panel below the pill is not an offender» pillOffenders ignores controls of the opened Servicios panel", () => {
   assert.deepEqual(
-    pillOffenders(pill, [ctl({ top: 300, bottom: 340, inDropdown: true })]),
+    pillOffenders([pill], [ctl({ top: 300, bottom: 340, inDropdown: true })]),
     [],
   );
 });
@@ -186,8 +193,8 @@ test("NRD-554 criterion 6 reflow-sweep scenario «Narrow widths check the contro
       top: 14,
       bottom: 58,
     });
-  assert.deepEqual(pillOffenders(narrow, [logo, menu(300)]), []);
-  assert.deepEqual(pillOffenders(narrow, [logo, menu(316)]), [
+  assert.deepEqual(pillOffenders([narrow], [logo, menu(300)]), []);
+  assert.deepEqual(pillOffenders([narrow], [logo, menu(316)]), [
     { selector: "button", text: "Menú", left: 250, right: 316 },
   ]);
 });
@@ -279,48 +286,79 @@ test("NRD-554 criterion 3 reflow-sweep scenario «Printed pill offender line» t
 });
 
 test("NRD-554 criterion 3 reflow-sweep scenario «Pill offender edges are whole pixels» pillOffenders rounds fractional edges but tests the unrounded ones", () => {
-  const off = pillOffenders(pill, [
-    ctl({ left: 400.4, right: 500.6 }),
-    ctl({ selector: "a.in", left: 120.4, right: 499.9 }),
-  ]);
+  const off = pillOffenders(
+    [pill],
+    [
+      ctl({ left: 400.4, right: 500.6 }),
+      ctl({ selector: "a.in", left: 120.4, right: 499.9 }),
+    ],
+  );
   assert.deepEqual(off, [
     { selector: "a.x", text: "x", left: 400, right: 501 },
   ]);
 });
 
 test("NRD-554 criterion 3 reflow-sweep scenario «Half a pixel of sub-pixel rounding is tolerated» pillOffenders tolerates 0.5 px past a pill edge and flags 1 px", () => {
-  assert.deepEqual(pillOffenders(pill, [ctl({ right: 500.5 })]), []);
-  assert.deepEqual(pillOffenders(pill, [ctl({ left: 99.5 })]), []);
-  assert.deepEqual(pillOffenders(pill, [ctl({ top: 9.5 })]), []);
-  assert.deepEqual(pillOffenders(pill, [ctl({ bottom: 70.5 })]), []);
-  assert.equal(pillOffenders(pill, [ctl({ right: 501 })]).length, 1);
-  assert.equal(pillOffenders(pill, [ctl({ left: 99 })]).length, 1);
-  assert.equal(pillOffenders(pill, [ctl({ top: 9 })]).length, 1);
-  assert.equal(pillOffenders(pill, [ctl({ bottom: 71 })]).length, 1);
+  assert.deepEqual(pillOffenders([pill], [ctl({ right: 500.5 })]), []);
+  assert.deepEqual(pillOffenders([pill], [ctl({ left: 99.5 })]), []);
+  assert.deepEqual(pillOffenders([pill], [ctl({ top: 9.5 })]), []);
+  assert.deepEqual(pillOffenders([pill], [ctl({ bottom: 70.5 })]), []);
+  assert.equal(pillOffenders([pill], [ctl({ right: 501 })]).length, 1);
+  assert.equal(pillOffenders([pill], [ctl({ left: 99 })]).length, 1);
+  assert.equal(pillOffenders([pill], [ctl({ top: 9 })]).length, 1);
+  assert.equal(pillOffenders([pill], [ctl({ bottom: 71 })]).length, 1);
 });
 
-test("NRD-554 criterion 3 reflow-sweep scenario «Pill offender label» the pill measure labels controls with the same label rule as HEADER_MEASURE", async () => {
-  const src = await readFile(script, "utf8");
-  const rule = (name) => {
-    const body = src.slice(src.indexOf(`const ${name} = `));
-    return body.match(/const label = \(el\) =>[^;]+;/)[0];
-  };
-  assert.equal(rule("PILL_MEASURE"), rule("HEADER_MEASURE"));
+test("NRD-554 criterion 3 reflow-sweep scenario «Pill offender label» the pill measure labels controls with the same label rule as HEADER_MEASURE", () => {
+  const rule = (measure) => measure.match(/const label = \(el\) =>[^;]+;/)[0];
+  assert.equal(rule(PILL_MEASURE), rule(HEADER_MEASURE));
 });
 
-test("NRD-589 reflow-sweep scenario «A header inside the page content is not judged against the pill» the pill measure scopes its controls to the site header, HEADER_MEASURE keeps its selector", async () => {
-  const src = await readFile(script, "utf8");
-  const block = (name) => {
-    const rest = src.slice(src.indexOf(`const ${name} = `));
-    return rest.slice(0, rest.indexOf("})()`;"));
-  };
-  const pillBlock = block("PILL_MEASURE");
-  assert.match(pillBlock, /const site = nav\.closest\("header"\)/);
-  assert.match(pillBlock, /site\.querySelectorAll\("a, button, img"\)/);
-  assert.match(pillBlock, /site\.querySelectorAll\("button"\)/);
-  assert.doesNotMatch(pillBlock, /document\.querySelectorAll/);
-  assert.match(
-    block("HEADER_MEASURE"),
-    /document\.querySelectorAll\("header a, header button, header img"\)/,
+test("NRD-589 reflow-sweep scenario «A header inside the page content is not judged against the pill» the measures take the controls of the site header only, never of every header of the page", () => {
+  for (const [name, measure] of [
+    ["HEADER_MEASURE", HEADER_MEASURE],
+    ["PILL_MEASURE", PILL_MEASURE],
+  ]) {
+    assert.match(
+      measure,
+      /document\.querySelector\("header\.site-header"\)/,
+      name,
+    );
+    assert.match(measure, /site\.querySelectorAll\("a, button, img"\)/, name);
+    assert.doesNotMatch(measure, /document\.querySelectorAll\("header/, name);
+    assert.doesNotMatch(measure, /querySelector\("header nav"\)/, name);
+  }
+});
+
+test("NRD-587 reflow-sweep scenario «Any menu of the header is checked» and reflow-sweep scenario «The opened «Servicios» panel past a side of the pill» pillOffenders judges each control against the pill of its own nav and the flagged panel by its sides only", () => {
+  const first = { left: 20, right: 300, top: 8, bottom: 64 };
+  const second = { left: 40, right: 200, top: 80, bottom: 136 };
+  const pills = [first, second];
+  const c = (over) => ctl({ nav: 0, top: 20, bottom: 50, ...over });
+  // Inside the first pill, past the second one: only the second nav judges it.
+  assert.deepEqual(pillOffenders(pills, [c({ nav: 1, right: 250 })]), [
+    { selector: "a.x", text: "x", left: 120, right: 250 },
+  ]);
+  assert.deepEqual(pillOffenders(pills, [c({ nav: 0, right: 250 })]), []);
+  // A control without a nav arrives as nav 0, and a missing index means 0.
+  assert.equal(
+    pillOffenders(pills, [c({ nav: undefined, right: 301 })]).length,
+    1,
   );
+  // The panel and its links: sides only, 0.5 px tolerance, top and bottom free.
+  const panel = (over) =>
+    c({ inDropdown: true, top: 300, bottom: 400, ...over });
+  assert.deepEqual(pillOffenders(pills, [panel({ left: 20, right: 300 })]), []);
+  assert.deepEqual(
+    pillOffenders(pills, [panel({ left: 19.5, right: 300.5 })]),
+    [],
+  );
+  assert.equal(pillOffenders(pills, [panel({ left: 19 })]).length, 1);
+  assert.equal(pillOffenders(pills, [panel({ right: 301 })]).length, 1);
+  assert.equal(
+    pillOffenders(pills, [panel({ nav: 1, left: 120, right: 201 })]).length,
+    1,
+  );
+  // No pill at all, no judgement.
+  assert.deepEqual(pillOffenders([], [c({})]), []);
 });

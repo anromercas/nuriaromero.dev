@@ -107,16 +107,18 @@ export function rootFontStatement(plan) {
   return "";
 }
 
-export function pillOffenders(pill, controls) {
+// Each control is judged against the pill of its own `nav` (`control.nav`, 0
+// when absent). The opened «Servicios» panel and its links are flagged
+// `inDropdown`: only their sides are judged, since they hang below the pill.
+export function pillOffenders(pills, controls) {
   return controls
-    .filter(
-      (c) =>
-        !c.inDropdown &&
-        (c.left < pill.left - 0.5 ||
-          c.right > pill.right + 0.5 ||
-          c.top < pill.top - 0.5 ||
-          c.bottom > pill.bottom + 0.5),
-    )
+    .filter((c) => {
+      const pill = pills[c.nav ?? 0];
+      if (!pill) return false;
+      const sides = c.left < pill.left - 0.5 || c.right > pill.right + 0.5;
+      if (c.inDropdown) return sides;
+      return sides || c.top < pill.top - 0.5 || c.bottom > pill.bottom + 0.5;
+    })
     .map(({ selector, text, left, right }) => ({
       selector,
       text,
