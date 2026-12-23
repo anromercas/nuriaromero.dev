@@ -80,6 +80,20 @@ function serve(root, rewrite = () => (body) => body) {
   );
 }
 
+// Resolves once the Chrome process is gone (SIGKILL after 5 s), so the profile
+// dir is no longer being written when it is removed.
+function waitForExit(child) {
+  if (child.exitCode !== null || child.signalCode !== null)
+    return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => child.kill("SIGKILL"), 5000);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
 async function launch(bin, profile) {
   const child = spawn(bin, chromeArgs(profile, process.env), {
     stdio: ["ignore", "ignore", "pipe"],
@@ -237,9 +251,15 @@ export async function withChromePage(distDir, fn) {
     });
   } finally {
     client?.close();
+    const exited = chrome ? waitForExit(chrome.child) : Promise.resolve();
     chrome?.child.kill();
+    await exited;
     await new Promise((r) => (server ? server.close(r) : r()));
-    await sleep(200);
-    await rm(profile, { recursive: true, force: true });
+    await rm(profile, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200,
+    });
   }
 }

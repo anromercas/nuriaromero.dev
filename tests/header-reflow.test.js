@@ -20,7 +20,7 @@ test("AC1 header nav can shrink inside the viewport", () => {
 });
 
 test("AC1 logo link can shrink", () => {
-  const cls = classes(/<a href="\/" class="([^"]*)"/);
+  const cls = classes(/<a\s+href="\/"\s+class="([^"]*)"/);
   assert.ok(cls.includes("min-w-0"));
   assert.ok(cls.includes("shrink"));
 });
@@ -46,6 +46,6 @@ test("AC1 header and nav overflow only to the right (safe centering)", () => {
 });
 
 test("AC1 logo link does not shrink from md up", () => {
-  const cls = classes(/<a href="\/" class="([^"]*)"/);
+  const cls = classes(/<a\s+href="\/"\s+class="([^"]*)"/);
   assert.ok(cls.includes("md:shrink-0"));
 });
