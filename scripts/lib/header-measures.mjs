@@ -99,3 +99,45 @@ export const PILL_MEASURE = `(async () => {
   }
   return { pills: navs.map(box), controls, barShown };
 })()`;
+
+// The open mobile menu: the drawer and its controls with the «Servicios»
+// submenu folded and then unfolded. Null when the menu button is not rendered
+// (the bar is shown). The transitions of the drawer and the submenu are turned
+// off for the measure, since waiting for them would add more than a second per
+// page and width; the real click handlers run. Controls inside `[inert]`
+// (the folded submenu) are not judged. A menu that does not open, or a submenu
+// that does not unfold, throws so the sweep stops instead of passing.
+export const DRAWER_MEASURE = `(async () => {
+  ${PRELUDE}
+  const button = document.querySelector("#mobile-menu-btn");
+  if (!button || !rendered(button)) return null;
+  const drawer = document.getElementById("mobile-menu");
+  if (!drawer) throw new Error("the mobile menu was not found");
+  const still = document.createElement("style");
+  still.textContent =
+    "#mobile-menu, #mobile-menu-overlay, .mobile-accordion-panel, .mobile-accordion-chevron { transition: none !important; }";
+  document.head.appendChild(still);
+  const state = () => ({
+    drawer: { selector: label(drawer), text: "", ...box(drawer) },
+    controls: [...drawer.querySelectorAll("a, button, img")]
+      .filter((el) => rendered(el) && !el.closest("[inert]"))
+      .map((el) => ({ selector: label(el), text: text(el), ...box(el) })),
+  });
+  button.click();
+  await frames();
+  if (!rendered(drawer)) throw new Error("the mobile menu did not open");
+  const states = [state()];
+  const toggle = drawer.querySelector('button[aria-controls="mobile-submenu-servicios"]');
+  const submenu = document.getElementById("mobile-submenu-servicios");
+  if (!toggle || !submenu)
+    throw new Error("the Servicios submenu of the mobile menu was not found");
+  toggle.click();
+  await frames();
+  if (submenu.hasAttribute("inert"))
+    throw new Error("the Servicios submenu of the mobile menu did not unfold");
+  states.push(state());
+  (document.getElementById("mobile-menu-close") || button).click();
+  await frames();
+  still.remove();
+  return { viewport: window.innerWidth, states };
+})()`;

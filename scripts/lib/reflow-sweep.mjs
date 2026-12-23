@@ -32,6 +32,11 @@ export const OPTIONS = [
     help: "with --header, also measure header controls against the header pill",
   },
   {
+    flag: "--drawer",
+    value: null,
+    help: "with --header, open the mobile menu and measure it against the window and its controls against the drawer, with the Servicios submenu folded and unfolded",
+  },
+  {
     flag: "--bar",
     value: null,
     help: "with --header --pill, hide the scrollbar and fail when the mobile menu shows instead of the header bar",
@@ -127,6 +132,35 @@ export function pillOffenders(pills, controls) {
     }));
 }
 
+// The open mobile menu (NRD-587): the drawer against the sides of the window,
+// each control against the sides of the drawer (the drawer scrolls, so top and
+// bottom are free), in every state measured. `measured` is null when the menu
+// button is not rendered. An element found in two states is listed once.
+export function drawerOffenders(measured) {
+  if (!measured) return [];
+  const out = [];
+  const seen = new Set();
+  const add = ({ selector, text, left, right }) => {
+    const o = {
+      selector,
+      text,
+      left: Math.round(left),
+      right: Math.round(right),
+    };
+    const key = JSON.stringify(o);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(o);
+  };
+  for (const { drawer, controls } of measured.states) {
+    if (drawer.left < -0.5 || drawer.right > measured.viewport + 0.5)
+      add(drawer);
+    for (const c of controls)
+      if (c.left < drawer.left - 0.5 || c.right > drawer.right + 0.5) add(c);
+  }
+  return out;
+}
+
 export function parseArgs(argv) {
   if (argv.includes("--help") || argv.includes("-h"))
     return { ...parseArgs([]), help: true };
@@ -139,6 +173,7 @@ export function parseArgs(argv) {
     font: "root",
     text: 200,
     pill: false,
+    drawer: false,
     bar: false,
     skipParked: false,
     openDetails: false,
@@ -179,6 +214,7 @@ export function parseArgs(argv) {
         throw new UsageError("--font must be root or browser");
       out.font = font;
     } else if (flag === "--pill") out.pill = true;
+    else if (flag === "--drawer") out.drawer = true;
     else if (flag === "--bar") out.bar = true;
     else if (flag === "--text") {
       const raw = value();
@@ -194,6 +230,8 @@ export function parseArgs(argv) {
     } else throw new UsageError(`unknown flag ${flag}`);
   }
   if (out.pill && !out.header) throw new UsageError("--pill needs --header");
+  if (out.drawer && !out.header)
+    throw new UsageError("--drawer needs --header");
   if (out.bar && !out.pill) throw new UsageError("--bar needs --header --pill");
   if (!out.bar && out.widths.some((w) => typeof w === "string"))
     throw new UsageError("--widths tablet-bar and desktop-bar need --bar");
@@ -238,6 +276,7 @@ export function summarize(rows) {
       r.pageWidth > r.viewportWidth ||
       (r.headerOffenders ?? []).length > 0 ||
       (r.pillOffenders ?? []).length > 0 ||
+      (r.drawerOffenders ?? []).length > 0 ||
       r.barMissing === true,
   }));
   return { rows: out, exitCode: out.some((r) => r.overflow) ? 1 : 0 };
@@ -263,6 +302,11 @@ export function formatTable(rows) {
       for (const h of r.pillOffenders ?? [])
         lines.push(
           `    pill ${h.selector} "${h.text}"  left=${h.left} right=${h.right}`,
+        );
+    if (r.overflow)
+      for (const h of r.drawerOffenders ?? [])
+        lines.push(
+          `    drawer ${h.selector} "${h.text}"  left=${h.left} right=${h.right}`,
         );
     if (r.overflow && r.barMissing) lines.push(`    bar: ${BAR_MISSING}`);
   }
@@ -300,6 +344,10 @@ export function overflowSummary(rows, text) {
     for (const h of r.pillOffenders ?? [])
       lines.push(
         `${at} pill ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
+      );
+    for (const h of r.drawerOffenders ?? [])
+      lines.push(
+        `${at} drawer ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
       );
     if (r.barMissing) lines.push(`${at} ${BAR_MISSING}`);
   }

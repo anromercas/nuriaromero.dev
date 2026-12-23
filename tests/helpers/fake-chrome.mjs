@@ -170,6 +170,7 @@ function measureResult(expression) {
       offenders:
         pw > viewport ? [{ selector: "div.wide", right: pw, width: pw }] : [],
     };
+  if (expression.includes("mobile-menu-close")) return null;
   if (expression.includes("servicios-menu a")) return [];
   return {
     pills: [{ left: 0, right: viewport, top: 0, bottom: 60 }],

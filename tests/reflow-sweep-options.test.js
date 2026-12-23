@@ -19,6 +19,7 @@ import {
 import {
   HEADER_MEASURE,
   PILL_MEASURE,
+  DRAWER_MEASURE,
 } from "../scripts/lib/header-measures.mjs";
 
 const pill = { left: 100, right: 500, top: 10, bottom: 70 };
@@ -312,6 +313,7 @@ test("NRD-554 criterion 3 reflow-sweep scenario «Half a pixel of sub-pixel roun
 test("NRD-554 criterion 3 reflow-sweep scenario «Pill offender label» the pill measure labels controls with the same label rule as HEADER_MEASURE", () => {
   const rule = (measure) => measure.match(/const label = \(el\) =>[^;]+;/)[0];
   assert.equal(rule(PILL_MEASURE), rule(HEADER_MEASURE));
+  assert.equal(rule(DRAWER_MEASURE), rule(HEADER_MEASURE));
 });
 
 test("NRD-589 reflow-sweep scenario «A header inside the page content is not judged against the pill» the measures take the controls of the site header only, never of every header of the page", () => {

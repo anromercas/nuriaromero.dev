@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import {
+  drawerOffenders,
+  formatTable,
+  helpText,
+  overflowSummary,
+  parseArgs,
+  summarize,
+  UsageError,
+} from "../scripts/lib/reflow-sweep.mjs";
 import { chromeAvailable } from "./helpers/chrome-page.mjs";
 import { buildSite, chromeGate, realSweep } from "./helpers/real-sweep.mjs";
 import { ARTICLE_HEADER, headerPage } from "./helpers/header-pages.mjs";
@@ -349,6 +358,241 @@ test(
       );
       const headerOnly = await run("/nonav/", "--header");
       assert.equal(headerOnly.code, 0, headerOnly.stderr);
+    } finally {
+      site.remove();
+    }
+  },
+);
+
+test("NRD-587 SCreflow-sweep-19 --drawer without --header is a usage error and the help names the option", () => {
+  assert.throws(() => parseArgs(["--drawer"]), UsageError);
+  assert.throws(
+    () => parseArgs(["--drawer", "--json"]),
+    /--drawer needs --header/,
+  );
+  assert.equal(parseArgs(["--header", "--drawer"]).drawer, true);
+  assert.equal(parseArgs(["--header"]).drawer, false);
+  assert.match(helpText(), /--drawer\s+with --header, open the mobile menu/);
+});
+
+const box = (selector, left, right, text = "") => ({
+  selector,
+  text,
+  left,
+  right,
+  top: 0,
+  bottom: 40,
+});
+
+test("NRD-587 AC6 SCreflow-sweep-14 drawerOffenders judges the drawer by the window and each control by the drawer, with 0.5 px of tolerance, and lists a repeated element once", () => {
+  const drawer = (left, right) => box("div#mobile-menu", left, right);
+  const state = (d, controls = []) => ({ drawer: d, controls });
+  const of = (states, viewport = 320) => drawerOffenders({ viewport, states });
+  assert.deepEqual(drawerOffenders(null), []);
+  assert.deepEqual(of([state(drawer(48, 320))]), []);
+  assert.deepEqual(of([state(drawer(-0.5, 320.5))]), []);
+  assert.deepEqual(of([state(drawer(-0.6, 320))]), [
+    { selector: "div#mobile-menu", text: "", left: -1, right: 320 },
+  ]);
+  assert.deepEqual(of([state(drawer(48, 320.6))]), [
+    { selector: "div#mobile-menu", text: "", left: 48, right: 321 },
+  ]);
+  const inside = (left, right) => box("button", left, right, "v");
+  assert.deepEqual(
+    of([state(drawer(48, 320), [inside(47.5, 320.5), inside(60, 300)])]),
+    [],
+  );
+  assert.deepEqual(of([state(drawer(48, 320), [inside(60, 320.6)])]), [
+    { selector: "button", text: "v", left: 60, right: 321 },
+  ]);
+  assert.deepEqual(of([state(drawer(48, 320), [inside(47.4, 100)])]), [
+    { selector: "button", text: "v", left: 47, right: 100 },
+  ]);
+  // The same element in both states is listed once, a different one twice.
+  const folded = state(drawer(48, 320), [inside(60, 330)]);
+  const unfolded = state(drawer(48, 320), [
+    inside(60, 330),
+    box("a", 70, 400, "Largo"),
+  ]);
+  assert.deepEqual(
+    of([folded, unfolded]).map((o) => o.selector),
+    ["button", "a"],
+  );
+});
+
+test("NRD-587 AC6 SCreflow-sweep-14 a drawer offender marks the row and has its table line and its summary line, after the pill and before the bar", () => {
+  const row = {
+    path: "/",
+    width: 320,
+    pageWidth: 320,
+    viewportWidth: 320,
+    headerOffenders: [],
+    pillOffenders: [{ selector: "a.p", text: "P", left: 1, right: 9 }],
+    drawerOffenders: [
+      {
+        selector: "button.mobile-accordion-btn",
+        text: "",
+        left: 300,
+        right: 329,
+      },
+    ],
+    barMissing: true,
+  };
+  const { rows, exitCode } = summarize([row]);
+  assert.equal(exitCode, 1);
+  const table = formatTable(rows).split("\n");
+  assert.equal(
+    table[2],
+    '    drawer button.mobile-accordion-btn ""  left=300 right=329',
+  );
+  assert.match(table[3], /^ {4}bar:/);
+  const lines = overflowSummary(rows, 200);
+  assert.equal(
+    lines[1],
+    'reflow-sweep: OVERFLOW / at 320 px, text 200 %: drawer button.mobile-accordion-btn "" left=300 right=329',
+  );
+  assert.match(lines[2], /mobile menu shows instead/);
+  const quiet = summarize([
+    { ...row, drawerOffenders: [], pillOffenders: [], barMissing: false },
+  ]);
+  assert.equal(quiet.exitCode, 0);
+  const without = summarize([{ ...row, drawerOffenders: undefined }]);
+  assert.ok(!formatTable(without.rows).includes("drawer"));
+});
+
+const DRAWER_FLAGS = ["--header", "--drawer", ...CI_TEXT];
+
+test(
+  "NRD-587 AC6 SCreflow-sweep-14 SCreflow-sweep-15 SCreflow-sweep-16 at 320 and 375 px with the text at 200 % the open menu names a drawer wider than the window, a submenu button past the drawer and a link wide only when the submenu is unfolded, and passes a tall drawer that fits",
+  { skip: gate.skip },
+  async () => {
+    assert.ok(gate.ready, "Chrome is installed");
+    const site = buildSite({
+      "/ok/": headerPage(),
+      "/wide/": headerPage({ css: "#mobile-menu { width: 120vw; }" }),
+      "/button/": headerPage({
+        css: ".mobile-accordion-btn { margin-right: -20px; }",
+      }),
+      "/link/": headerPage({
+        css: "#mobile-submenu-servicios a { display: block; width: 600px; }",
+      }),
+      "/folded/": headerPage({
+        css: "#mobile-submenu-servicios:not(.open) a { display: block; width: 600px; }",
+      }),
+      "/tall/": headerPage({ css: "#mobile-menu li { min-height: 900px; }" }),
+    });
+    try {
+      const r = await realSweep(site.dist, [
+        ...DRAWER_FLAGS,
+        "--widths",
+        "320,375",
+      ]);
+      assert.equal(r.code, 1, r.stderr);
+      const names = (p, w) =>
+        byPath(r.rows, p)
+          .find((row) => row.width === w)
+          .drawerOffenders.map((o) => o.selector.split(".")[0]);
+      for (const w of [320, 375]) {
+        for (const p of ["/ok/", "/folded/", "/tall/"]) {
+          assert.deepEqual(names(p, w), [], `${p} ${w}`);
+          assert.equal(
+            byPath(r.rows, p).find((row) => row.width === w).overflow,
+            false,
+          );
+        }
+        assert.deepEqual(names("/wide/", w), ["div#mobile-menu"]);
+        assert.deepEqual(names("/button/", w), ["button"]);
+        assert.deepEqual(names("/link/", w), ["a", "a"]);
+        assert.match(
+          r.stderr,
+          new RegExp(
+            `OVERFLOW /wide/ at ${w} px, text 200 %: drawer div#mobile-menu`,
+          ),
+        );
+        assert.match(
+          r.stderr,
+          new RegExp(
+            `OVERFLOW /button/ at ${w} px, text 200 %: drawer button\\.mobile-accordion-btn`,
+          ),
+        );
+        assert.match(
+          r.stderr,
+          new RegExp(
+            `OVERFLOW /link/ at ${w} px, text 200 %: drawer a "Diseno web"`,
+          ),
+        );
+      }
+      const table = await realSweep(site.dist, [
+        "--header",
+        "--drawer",
+        "--font",
+        "browser",
+        "--text",
+        "200",
+        "--widths",
+        "320",
+        "--only",
+        "/button/",
+      ]);
+      assert.match(
+        table.stdout,
+        /\n {4}drawer button\.mobile-accordion-btn "v"\s+left=\d+ right=\d+/,
+      );
+    } finally {
+      site.remove();
+    }
+  },
+);
+
+test(
+  "NRD-587 SCreflow-sweep-17 SCreflow-sweep-18 a width that shows the bar has an empty drawer list, a menu that does not open and a submenu that does not unfold stop the sweep with exit 2 and their reason",
+  { skip: gate.skip },
+  async () => {
+    assert.ok(gate.ready, "Chrome is installed");
+    const fault = "#mobile-menu { width: 120vw; }";
+    const site = buildSite({
+      "/bar/": headerPage({ css: fault }),
+      "/nomenu/": headerPage({ script: "none" }),
+      "/nosubmenu/": headerPage({ script: "no-submenu" }),
+    });
+    try {
+      const bar = await realSweep(site.dist, [
+        ...DRAWER_FLAGS,
+        "--widths",
+        "1100",
+        "--only",
+        "/bar/,/nomenu/,/nosubmenu/",
+      ]);
+      assert.equal(bar.code, 0, bar.stderr);
+      assert.deepEqual(
+        bar.rows.map((row) => row.drawerOffenders),
+        [[], [], []],
+      );
+      const nomenu = await realSweep(site.dist, [
+        ...DRAWER_FLAGS,
+        "--widths",
+        "320",
+        "--only",
+        "/nomenu/",
+      ]);
+      assert.equal(nomenu.code, 2, nomenu.stderr);
+      assert.match(
+        nomenu.stderr,
+        /stopped on \/nomenu\/ at 320 px: .*mobile menu did not open/,
+      );
+      assert.deepEqual(nomenu.rows, []);
+      const nosub = await realSweep(site.dist, [
+        ...DRAWER_FLAGS,
+        "--widths",
+        "375",
+        "--only",
+        "/nosubmenu/",
+      ]);
+      assert.equal(nosub.code, 2, nosub.stderr);
+      assert.match(
+        nosub.stderr,
+        /stopped on \/nosubmenu\/ at 375 px: .*submenu.*did not unfold/,
+      );
     } finally {
       site.remove();
     }

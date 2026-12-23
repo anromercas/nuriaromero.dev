@@ -28,6 +28,7 @@ import {
   fontPlan,
   rootFontStatement,
   pillOffenders,
+  drawerOffenders,
   skipParkedPages,
   isOffender,
   widerMeasure,
@@ -51,7 +52,11 @@ import {
   finalExit,
 } from "./lib/reflow-sweep.mjs";
 import { narrowestBar } from "./lib/header-bar.mjs";
-import { HEADER_MEASURE, PILL_MEASURE } from "./lib/header-measures.mjs";
+import {
+  HEADER_MEASURE,
+  PILL_MEASURE,
+  DRAWER_MEASURE,
+} from "./lib/header-measures.mjs";
 import { parkedRoutes } from "../src/data/seo-intents.ts";
 
 const MIME = {
@@ -533,6 +538,10 @@ async function main(argv, deadlines) {
         row.pillOffenders = pillOffenders(pills, controls);
         if (args.bar) row.barMissing = !barShown;
       }
+      if (args.drawer)
+        row.drawerOffenders = drawerOffenders(
+          await evaluate(DRAWER_MEASURE, "drawer", p),
+        );
       return { row };
     };
     sweep: for (const [wi, width] of args.widths.entries()) {
