@@ -21,6 +21,7 @@ import {
   dedupeCandidates,
   describeReason,
 } from "./lib/topic-dedup.mjs";
+import { cell, clip } from "./lib/report-text.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
 import {
@@ -170,7 +171,6 @@ try {
 if (!dryRun) await writeFile(queuePath, serializeQueue(result.queue));
 
 const label = Object.fromEntries(PILLARS.map((p) => [p.id, p.label]));
-const cell = (text) => String(text).replace(/\|/g, "\\|");
 const coveredIds = new Set(queuedCovered.map(({ idea }) => idea.id));
 const picked = pickProposals(
   result.queue.ideas.filter((i) => !coveredIds.has(i.id)),
@@ -234,13 +234,13 @@ if (seedFiles.length > 0) {
     lines.push("| Título | URL | Estado |", "| --- | --- | --- |");
     for (const { seed, status } of seedRows)
       lines.push(
-        `| ${[cell(seed.title), cell(seed.url), cell(status)].join(" | ")} |`,
+        `| ${[cell(clip(seed.title)), cell(clip(seed.url)), cell(status)].join(" | ")} |`,
       );
     for (const { title, url, reason } of rejectedRows)
       lines.push(
         `| ${[
-          cell(title ?? ""),
-          cell(url ?? "sin dirección"),
+          cell(clip(title ?? "")),
+          cell(clip(url ?? "sin dirección")),
           cell(`descartada: ${reason}`),
         ].join(" | ")} |`,
       );

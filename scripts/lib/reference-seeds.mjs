@@ -7,6 +7,7 @@ import { normaliseTerm } from "./keyword-ownership.mjs";
 import { questionOf } from "./topic-shortlist.mjs";
 import { classifyTopic } from "./blog-pillars.mjs";
 import { admissionOf } from "./topic-intent.mjs";
+import { clip } from "./report-text.mjs";
 
 export const DEFAULT_REFERENCES_PATH = "seo/contenido/referencias.json";
 
@@ -91,7 +92,8 @@ export function parseSeedFile(json, references, file) {
       });
     if (!isObject(post)) return reject("entrada no válida");
     const extra = Object.keys(post).find((f) => !POST_FIELDS.includes(f));
-    if (extra !== undefined) return reject(`campo «${extra}» no permitido`);
+    if (extra !== undefined)
+      return reject(`campo «${clip(extra)}» no permitido`);
     if (!isText(post.title)) return reject("sin título");
     if (!isText(post.url) || hostOf(post.url) === null)
       return reject("dirección no válida");
