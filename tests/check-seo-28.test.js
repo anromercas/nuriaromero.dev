@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { seoLocalQueryFailures } from "../scripts/lib/seo-local-queries-contract.mjs";
 
 const SITE = {
@@ -333,4 +334,95 @@ test("surplus section close fails both sections (AC5, SCseo-local-page-8)", () =
   const f = run(html);
   assert.ok(f.includes(UNCLOSED_PRICING), f.join("\n"));
   assert.ok(f.includes(UNCLOSED_NAP), f.join("\n"));
+});
+
+const HOME_FORMS = [
+  "consultora SEO en Sevilla",
+  "consultores SEO en Sevilla",
+  "consultoras SEO en Sevilla",
+  "Consultor de SEO en Sevilla",
+];
+
+test("every form of the home term in the experto answer fails AC3 showing the phrase (NRD-557 AC1 AC4 SCseo-local-page-4)", () => {
+  for (const phrase of HOME_FORMS) {
+    const answer = `Soy ${phrase} y lo hago yo.`;
+    const f = run(page({ questions: [[EXPERT_Q, answer]] }));
+    assert.equal(f.length, 1, phrase);
+    assert.match(f[0], /^AC3/, phrase);
+    assert.ok(f[0].includes(phrase), `${phrase}: ${f[0]}`);
+  }
+});
+
+test("every form of the home term anywhere in the NAP block fails AC2 showing the phrase (NRD-557 AC2 AC4 SCseo-local-page-9)", () => {
+  const spots = {
+    heading: (html, p) =>
+      html.replace(
+        "La Rinconada, Sevilla</h2>",
+        `La Rinconada, Sevilla, ${p}</h2>`,
+      ),
+    address: (html, p) =>
+      html.replace(SITE.address.full, `${SITE.address.full} ${p}`),
+    maps: (html, p) =>
+      html.replace(
+        "</div></address>",
+        `<p><a href="https://maps.example/x">${p}</a></p></div></address>`,
+      ),
+    paragraph: (html, p) =>
+      html.replace("</address></section>", `</address><p>${p}</p></section>`),
+  };
+  for (const phrase of [...HOME_FORMS, "consultor SEO en Sevilla"]) {
+    for (const [spot, inject] of Object.entries(spots)) {
+      const f = run(inject(page(), phrase));
+      assert.equal(f.length, 1, `${spot} ${phrase}: ${f.join(" | ")}`);
+      assert.match(f[0], /^AC2/);
+      assert.match(f[0], /NAP section \(nap-title\)/);
+      assert.ok(f[0].includes(phrase), `${spot} ${phrase}: ${f[0]}`);
+    }
+  }
+});
+
+test("home term in the NAP direct answer fails showing the phrase (NRD-557 AC2 SCseo-local-page-5 SCseo-local-page-6)", () => {
+  for (const phrase of [
+    "consultor SEO en Sevilla",
+    "consultora SEO en Sevilla",
+  ]) {
+    const f = run(
+      page({
+        napAnswer: `Soy Nuria Romero, consultora SEO en La Rinconada y ${phrase}.`,
+      }),
+    );
+    assert.equal(f.length, 1, phrase);
+    assert.match(f[0], /NAP section \(nap-title\)/);
+    assert.ok(f[0].includes(phrase), f[0]);
+  }
+});
+
+test("home term only in an aria-label of the NAP block gives no failure (NRD-557 AC2 SCseo-local-page-10)", () => {
+  const html = page().replace(
+    "<address>",
+    '<address aria-label="consultora SEO en Sevilla">',
+  );
+  assert.deepEqual(run(html), []);
+});
+
+test("home link outside the NAP block and the experto answer gives no failure (NRD-557 AC5 SCseo-local-page-8)", () => {
+  const html = page().replace(
+    '<section class="nap"',
+    '<section><p><a href="/">consultor SEO en Sevilla</a></p></section><section class="nap"',
+  );
+  assert.deepEqual(run(html), []);
+});
+
+test("published NAP answer and the real experto entry give no failure (NRD-557 AC3 SCseo-local-page-7)", () => {
+  const services = readFileSync("src/data/services.ts", "utf8");
+  const at = services.indexOf(EXPERT_Q);
+  assert.ok(at > 0, "real experto entry not found");
+  const real = /a:\s*\n?\s*"([^"]+)"/.exec(services.slice(at, at + 1500));
+  assert.ok(real, "real experto answer not found");
+  const html = page({
+    napAnswer:
+      "Soy Nuria Romero, consultora SEO en La Rinconada: desde aquí llevo el SEO local de negocios de Sevilla y de los municipios cercanos.",
+    questions: [[EXPERT_Q, real[1]]],
+  });
+  assert.deepEqual(run(html), []);
 });

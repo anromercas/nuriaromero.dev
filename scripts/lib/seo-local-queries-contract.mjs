@@ -15,8 +15,8 @@ export const RINCONADA_PHRASE = /consultora? SEO en La Rinconada/i;
 export const EXPERT_PHRASE = /experto SEO en Sevilla/i;
 export const PROMISE =
   /garantiz|primera posici|primeros puestos|top ?\d|en \d+ (?:d[ií]as|semanas|meses)|chatgpt|te recomendar|te citar/i;
-const HOME_TERM = /consultor SEO en Sevilla/i;
-const NAP_HOME_TERM = /consultora? SEO en Sevilla/i;
+// The home owns every form of "consultor SEO en Sevilla" (ADR 0012).
+const HOME_TERM = /\bconsultor(?:a|es|as)?\s+(?:de\s+)?SEO\s+en\s+Sevilla/i;
 const MAX_ANSWER_WORDS = 60;
 
 const plainText = (fragment) =>
@@ -108,11 +108,6 @@ function napFailures(html, main, site) {
       `AC2 NAP section (nap-title) direct answer must not promise a position, result or citation: ${JSON.stringify(answer.text)}`,
     );
   }
-  if (answer && NAP_HOME_TERM.test(answer.text)) {
-    failures.push(
-      `AC2 NAP section (nap-title) direct answer must not contain "consultor SEO en Sevilla" or "consultora SEO en Sevilla" (owned by the home /): ${JSON.stringify(answer.text)}`,
-    );
-  }
   const nap = readSection(
     main,
     /<section\b[^>]*aria-labelledby="nap-title"[^>]*>/i,
@@ -120,6 +115,12 @@ function napFailures(html, main, site) {
   if (nap?.closed === false) {
     failures.push("AC2 NAP section (nap-title) has no closing </section>");
     return failures;
+  }
+  const napHome = HOME_TERM.exec(plainText(nap?.html ?? ""));
+  if (napHome) {
+    failures.push(
+      `AC2 NAP section (nap-title) must not contain "${napHome[0]}" (term owned by the home /)`,
+    );
   }
   const address = nap?.html.match(/<address\b[\s\S]*?<\/address>/i)?.[0] ?? "";
   const text = plainText(address);
@@ -176,9 +177,10 @@ function faqFailures(html, main) {
       `AC3 FAQ answer to "${question}" has ${words} words, the limit is ${MAX_ANSWER_WORDS}`,
     );
   }
-  if (HOME_TERM.test(answer)) {
+  const home = HOME_TERM.exec(answer);
+  if (home) {
     failures.push(
-      `AC3 FAQ answer to "${question}" must not contain "consultor SEO en Sevilla"`,
+      `AC3 FAQ answer to "${question}" must not contain "${home[0]}" (term owned by the home /)`,
     );
   }
   const ld = jsonLdEntities(html)
