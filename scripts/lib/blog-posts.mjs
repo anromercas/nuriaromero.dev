@@ -1,6 +1,7 @@
 // Reads the title and draft flag of every blog post (src/content/blog/*.md|mdx).
 import { readdir, readFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
+import { REPO_ROOT, repoPath } from "./repo-root.mjs";
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
@@ -46,9 +47,10 @@ export function wasDraft(source) {
 /**
  * Reads every post of `dir`. `draft` follows the lenient `wasDraft` (anything
  * not clearly published counts as draft) and `source` is the file path
- * relative to `root` (the repository root by default).
+ * relative to `root` (the repository root by default), or its full path when
+ * outside it, always with `/`.
  */
-export async function readPosts(dir, { root = process.cwd() } = {}) {
+export async function readPosts(dir, { root = REPO_ROOT } = {}) {
   const names = (await readdir(dir))
     .filter((name) => /\.mdx?$/.test(name))
     .sort();
@@ -64,7 +66,7 @@ export async function readPosts(dir, { root = process.cwd() } = {}) {
       slug: name.replace(/\.mdx?$/, ""),
       title: title ?? "",
       draft: wasDraft(text),
-      source: relative(root, resolve(dir, name)),
+      source: repoPath(resolve(dir, name), root),
     });
   }
   return posts.sort((a, b) => a.slug.localeCompare(b.slug));
