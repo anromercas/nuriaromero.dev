@@ -17,7 +17,7 @@ None.
 
 ### Modified Capabilities
 
-- `blog-idea-queue`: MODIFIED "Each refresh reports at least four proposals or says why not" and "Seed files hold only titles and URLs of listed blogs"; ADDED one requirement on the rows of the seeds table.
+- `blog-idea-queue`: MODIFIED "Each refresh reports at least four proposals or says why not" and "Seed files hold only titles and URLs of listed blogs"; ADDED "Seed addresses are clean and never expose credentials" and "Each reference post takes one bounded row".
 
 ## Impact
 

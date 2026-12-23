@@ -31,7 +31,7 @@ The refresh SHALL print a section "Ideas para el blog" with the four best `propu
 
 ### Requirement: Seed files hold only titles and URLs of listed blogs
 
-A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) and `posts[]` whose entries hold only `title`, `url` and an optional `keyword`. Every `url` MUST be a clean address: an absolute `https://` URL on the listed blog's site, whatever its path, with no user, password or written port (`:443` included) and no space or line break. A post that breaks a post rule SHALL be skipped and reported with its reason, while the other posts still enter as seeds; the user and password of its address SHALL never be kept or printed, whatever the reason. A file-level problem SHALL fail naming the file.
+A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) and `posts[]` whose entries hold only `title`, `url` and an optional `keyword`. Every `url` MUST be a clean absolute `https://` URL on the listed blog's site, whatever its path. A post that breaks a post rule SHALL be skipped and reported with its reason, while the other posts still enter as seeds. A file-level problem SHALL fail naming the file.
 
 #### Scenario: Seed carries its source
 
@@ -83,6 +83,12 @@ A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) an
 - **WHEN** a seed entry for `danillamazares` (index `https://danillamazares.com/blog/`) has the URL `https://www.danillamazares.com/x/`, and another has `https://blog.danillamazares.com/x/`
 - **THEN** the `www.` post enters as a seed, and the other subdomain post is rejected as «dirección de otro sitio»
 
+## ADDED Requirements
+
+### Requirement: Seed addresses are clean and never expose credentials
+
+A seed address SHALL be clean: no user, password or written port (`:443` included) and no space or line break. A post whose address is not clean SHALL be skipped and reported with its reason. The user and password of a discarded post's address SHALL never be kept or printed, whatever the reason for discarding it.
+
 #### Scenario: Address that is not clean
 
 - **WHEN** the weekly refresh runs with posts of the listed blog's site whose URLs carry a user (`https://ana@danillamazares.com/x/`), a user and password, a port (`:8443` or `:443`), a space or a line break
@@ -102,8 +108,6 @@ A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) an
 
 - **WHEN** the brief test reads the reference blogs step of `.claude/harness/seo.md`
 - **THEN** it finds that valid addresses are those of the reference blog's site, also when they do not start with the index address, with no user, password or port
-
-## ADDED Requirements
 
 ### Requirement: Each reference post takes one bounded row
 
