@@ -1,54 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import {
+  cssBlock,
+  headerBands,
+  headerStyle,
+} from "../scripts/lib/header-bar.mjs";
 
 const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 
-const css = async () => {
-  const header = await read("src/components/Header.astro");
-  return header.slice(header.indexOf("<style>"), header.indexOf("</style>"));
-};
+const css = async () => headerStyle(await read("src/components/Header.astro"));
 
-// Body of the first `{ ... }` block whose opening line matches `open`.
-function block(source, open) {
-  const start = source.search(open);
-  assert.ok(start >= 0, `found ${open}`);
-  let depth = 0;
-  for (let i = source.indexOf("{", start); i < source.length; i++) {
-    if (source[i] === "{") depth++;
-    if (source[i] === "}" && --depth === 0)
-      return source.slice(source.indexOf("{", start) + 1, i);
-  }
-  assert.fail(`unclosed ${open}`);
-}
+const block = cssBlock;
 
 const BANDS = {
   tablet: /@media \(width >= 768px\) and \(width < 1024px\)\s*\{/,
   desktop: /@media \(min-width: 1024px\)\s*\{/,
 };
 
-const bandOf = (style, name) => {
-  const media = block(style, BANDS[name]);
-  return {
-    threshold: Number(
-      media.match(
-        /@container site-header \(min-width: (\d+(?:\.\d+)?)rem\)/,
-      )?.[1],
-    ),
-    inner: block(media, /@container site-header/),
-    outer: media.replace(block(media, /@container site-header/), ""),
-  };
-};
-
 // One threshold per viewport band; both hold the same three rules.
 const condition = async () => {
   const style = await css();
-  const tablet = bandOf(style, "tablet");
-  const desktop = bandOf(style, "desktop");
+  const { tablet, desktop } = headerBands(
+    await read("src/components/Header.astro"),
+  );
   return { style, tablet, desktop, inner: tablet.inner };
 };
 
-test("SCsite-header-4 NRD-555 criterion 4 the header is a named inline-size container and the switch sits in two nested container queries, 43.1rem from 768px (width < 1024px) and 46rem from 1024px", async () => {
+test("SCsite-header-4 SCsite-header-8 NRD-555 criterion 4 the header is a named inline-size container and the switch sits in two nested container queries, 43.1rem from 768px (width < 1024px) and 46rem from 1024px", async () => {
   const header = await read("src/components/Header.astro");
   assert.match(header, /<header class="site-header /);
   const { style, tablet, desktop } = await condition();
@@ -164,7 +143,7 @@ test("SCsite-header-5 NRD-487 criterion 5 the drawer booking label keeps wrappin
 
 const script = () => read("src/scripts/header-mobile-menu.js");
 
-test("SCsite-header-7 NRD-487 criterion 6 the drawer closes through a ResizeObserver on the menu button, not a 768px matchMedia", async () => {
+test("SCsite-header-10 NRD-487 criterion 6 the drawer closes through a ResizeObserver on the menu button, not a 768px matchMedia", async () => {
   const src = await script();
   assert.doesNotMatch(src, /matchMedia\(\s*["']\(min-width: 768px\)["']\s*\)/);
   assert.match(src, /new ResizeObserver\(/);
@@ -184,7 +163,7 @@ test("SCsite-header-7 NRD-487 criterion 6 the drawer closes through a ResizeObse
   assert.match(callback, /if \(!btn \|\| !menu\) return;/);
 });
 
-test("SCsite-header-8 NRD-487 criterion 6 the observation is redone on astro:page-load after disconnecting the previous one", async () => {
+test("SCsite-header-11 NRD-487 criterion 6 the observation is redone on astro:page-load after disconnecting the previous one", async () => {
   const src = await script();
   const fn = block(src, /function observeMenuButton\(/);
   assert.ok(fn.indexOf(".disconnect()") >= 0);
@@ -199,7 +178,7 @@ test("SCsite-header-8 NRD-487 criterion 6 the observation is redone on astro:pag
   assert.doesNotMatch(fn, /new ResizeObserver\(/);
 });
 
-test("SCsite-header-6 NRD-487 criterion 5 focus trap, Escape and the navigation close are untouched", async () => {
+test("SCsite-header-9 NRD-487 criterion 5 focus trap, Escape and the navigation close are untouched", async () => {
   const src = await script();
   assert.match(src, /event\.key === "Escape"\) setMobileMenu\(false, true\)/);
   assert.match(src, /event\.key === "Tab"\) trapTab\(event, menu\)/);
@@ -209,7 +188,7 @@ test("SCsite-header-6 NRD-487 criterion 5 focus trap, Escape and the navigation 
   );
 });
 
-test("SCsite-header-9 NRD-487 criterion 6 focus moves to the logo link only when it was inside the drawer", async () => {
+test("SCsite-header-12 NRD-487 criterion 6 focus moves to the logo link only when it was inside the drawer", async () => {
   const src = await script();
   const callback = block(src, /new ResizeObserver\(/);
   const captured = callback.indexOf("menu.contains(document.activeElement)");
@@ -220,7 +199,7 @@ test("SCsite-header-9 NRD-487 criterion 6 focus moves to the logo link only when
   assert.match(callback, /if \(hadFocus\)/);
 });
 
-test("SCsite-header-6 NRD-487 criterion 5 and NRD-487 criterion 6 the scroll lock keeps the scrollbar gutter so the header width does not change when the drawer opens", async () => {
+test("NRD-487 criterion 5 and NRD-487 criterion 6 the scroll lock keeps the scrollbar gutter so the header width does not change when the drawer opens", async () => {
   const style = await css();
   assert.match(
     style,

@@ -378,6 +378,7 @@ const relatedLinks = internalLinksBySource[url] ?? [];
   }
 
   .post-prose :global(.table-scroll) {
+    --table-hint: var(--sky-signal);
     max-width: 100%;
     margin: 2rem 0;
     overflow-x: auto;
@@ -390,6 +391,52 @@ const relatedLinks = internalLinksBySource[url] ?? [];
   .post-prose :global(.table-scroll:focus-visible) {
     outline: 2px solid var(--sky-signal);
     outline-offset: 4px;
+  }
+
+  /* Scroll hint: a 3px bar just outside the edge where the table continues.
+     Outside the scrolling area, so it never covers text. Without overflow the
+     timeline is inactive and nothing is drawn. */
+  @supports (animation-timeline: scroll()) {
+    .post-prose :global(.table-scroll) {
+      animation: table-scroll-hint linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+
+  @keyframes table-scroll-hint {
+    0%,
+    1% {
+      box-shadow:
+        -3px 0 0 0 transparent,
+        3px 0 0 0 var(--table-hint);
+    }
+    2%,
+    98% {
+      box-shadow:
+        -3px 0 0 0 var(--table-hint),
+        3px 0 0 0 var(--table-hint);
+    }
+    99%,
+    100% {
+      box-shadow:
+        -3px 0 0 0 var(--table-hint),
+        3px 0 0 0 transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .post-prose :global(.table-scroll) {
+      --table-hint: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .post-prose :global(.table-scroll > table) {
+      forced-color-adjust: auto;
+    }
+
+    .post-prose :global(.table-scroll:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .post-prose :global(blockquote) {

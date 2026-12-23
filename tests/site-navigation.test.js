@@ -115,8 +115,16 @@ test("Header active state comes from serviceMenuLinks", () => {
 });
 
 test("Header keeps touch targets", () => {
-  assert.ok(header.includes("flex min-h-12 items-center px-4 py-2.5 text-sm"));
-  assert.ok(header.includes("mobile-accordion-btn flex min-h-11 min-w-11"));
+  assert.ok(
+    header.includes(
+      "flex min-h-12 items-center px-[min(1rem,17px)] py-2.5 text-sm",
+    ),
+  );
+  assert.ok(
+    header.includes(
+      "mobile-accordion-btn flex min-h-11 min-w-[min(2.75rem,46.75px)]",
+    ),
+  );
 });
 
 test("Footer shows Servicios and Por sector from navigation data", () => {

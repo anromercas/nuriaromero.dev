@@ -64,7 +64,7 @@ test("#mobile-menu is a modal dialog with its own close button", () => {
   const drawer = header.slice(header.search(/<div\s+id="mobile-menu"/));
   assert.match(drawer, /id="mobile-menu-close"/);
   assert.match(drawer, /aria-label="Cerrar menú"/);
-  assert.match(drawer, /min-h-11 min-w-11/);
+  assert.match(drawer, /min-h-11 min-w-\[min\(2\.75rem,46\.75px\)\]/);
 });
 
 test("header scripts are external modules (CSP, no inline)", () => {

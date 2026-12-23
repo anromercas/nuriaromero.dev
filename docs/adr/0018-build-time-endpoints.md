@@ -22,4 +22,4 @@ The site is a fully static Astro build (ADR 0001). The invariant "Static output"
 ## Evidence
 
 - `src/pages/rss.xml.ts`, `src/lib/rss.ts`, `scripts/check-seo-22.mjs`, `tests/rss-feed.test.js` (NRD-244).
-- Design: `openspec/changes/nuriaromero-244-blog-rss-feed/design.md`.
+- Design: `openspec/changes/archive/2026-11-17-nuriaromero-244-blog-rss-feed/design.md`.

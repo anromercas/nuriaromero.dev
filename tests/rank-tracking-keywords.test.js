@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { unmeasuredKeywords } from "../scripts/lib/rank-coverage.mjs";
 import { untrackedOwners } from "../scripts/lib/keyword-ownership.mjs";
 
 const config = JSON.parse(
@@ -101,10 +102,8 @@ test("keywords are unique and within maxCallsPerRun", () => {
   );
 });
 
-const unmeasured = (list, cap) => list.slice(cap).map((k) => k.keyword);
-
-test("every configured keyword fits within maxCallsPerRun (AC1, AC2)", () => {
-  const missing = unmeasured(keywords, maxCallsPerRun);
+test("every configured keyword fits within maxCallsPerRun (NRD-569 AC3)", () => {
+  const missing = unmeasuredKeywords(keywords, maxCallsPerRun);
   assert.deepEqual(
     missing,
     [],
@@ -112,9 +111,10 @@ test("every configured keyword fits within maxCallsPerRun (AC1, AC2)", () => {
   );
 });
 
-test("a config over maxCallsPerRun names the keywords left unmeasured (AC2)", () => {
+test("a config over maxCallsPerRun names the keywords left unmeasured (NRD-569 AC3)", () => {
   const simulated = Array.from({ length: 21 }, (_, i) => ({
     keyword: `keyword ${i + 1}`,
   }));
-  assert.deepEqual(unmeasured(simulated, 20), ["keyword 21"]);
+  assert.deepEqual(unmeasuredKeywords(simulated, 20), ["keyword 21"]);
+  assert.deepEqual(unmeasuredKeywords(simulated.slice(0, 20), 20), []);
 });

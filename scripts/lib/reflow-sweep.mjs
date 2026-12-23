@@ -13,7 +13,7 @@ export const OPTIONS = [
   {
     flag: "--widths",
     value: "320,375,768",
-    help: "viewport widths in px (default 320,375,768; 768,1024,1280 with --header)",
+    help: "viewport widths in px (default 320,375,768; 768,1024,1280 with --header); with --bar also tablet-bar and desktop-bar, the narrowest windows that show the header bar",
   },
   { flag: "--only", value: "/a/,/b/", help: "sweep only these page paths" },
   {
@@ -32,19 +32,29 @@ export const OPTIONS = [
     help: "with --header, also measure header controls against the header pill",
   },
   {
+    flag: "--bar",
+    value: null,
+    help: "with --header --pill, hide the scrollbar and fail when the mobile menu shows instead of the header bar",
+  },
+  {
     flag: "--font",
     value: "root|browser",
     help: "enlarge the text through the html font size (default) or the browser default size",
   },
   {
     flag: "--text",
-    value: "125|150|175|200",
+    value: "100|125|150|175|200",
     help: "text size in percent (default 200)",
   },
   {
     flag: "--skip-parked",
     value: null,
     help: "leave out the parked pages (PRD section 5) and list them on stderr",
+  },
+  {
+    flag: "--open-details",
+    value: null,
+    help: "also measure every page with its details elements open",
   },
   { flag: "--help", value: null, help: "print this help and exit 0 (also -h)" },
 ];
@@ -62,7 +72,25 @@ export function helpText() {
   ].join("\n");
 }
 
-const TEXT_SIZES = [125, 150, 175, 200];
+const TEXT_SIZES = [100, 125, 150, 175, 200];
+
+// Words of --widths with --bar: the band of the header whose narrowest window
+// that shows the bar they stand for (NRD-615).
+export const BAR_WIDTHS = { "tablet-bar": "tablet", "desktop-bar": "desktop" };
+
+// Replaces the words of --widths by pixels. `narrowest(band)` gives the width
+// or null when no window of the band shows the bar at this size.
+export function resolveWidths(widths, text, narrowest) {
+  return widths.map((w) => {
+    if (typeof w === "number") return w;
+    const px = narrowest(BAR_WIDTHS[w]);
+    if (px === null)
+      throw new UsageError(
+        `${w} has no window that shows the bar at ${text} %`,
+      );
+    return px;
+  });
+}
 
 export function fontPlan({ font, text }) {
   if (font === "browser")
@@ -109,7 +137,9 @@ export function parseArgs(argv) {
     font: "root",
     text: 200,
     pill: false,
+    bar: false,
     skipParked: false,
+    openDetails: false,
     help: false,
   };
   let widthsGiven = false;
@@ -125,24 +155,34 @@ export function parseArgs(argv) {
     else if (flag === "--widths") {
       const widths = value()
         .split(",")
-        .map((w) => (/^\d+$/.test(w.trim()) ? Number(w) : NaN));
+        .map((w) =>
+          /^\d+$/.test(w.trim())
+            ? Number(w)
+            : Object.hasOwn(BAR_WIDTHS, w.trim())
+              ? w.trim()
+              : NaN,
+        );
       if (!widths.length || widths.some(Number.isNaN))
-        throw new UsageError("--widths needs comma-separated numbers");
+        throw new UsageError(
+          "--widths needs comma-separated numbers, tablet-bar or desktop-bar",
+        );
       out.widths = widths;
       widthsGiven = true;
     } else if (flag === "--header") out.header = true;
     else if (flag === "--skip-parked") out.skipParked = true;
+    else if (flag === "--open-details") out.openDetails = true;
     else if (flag === "--font") {
       const font = value();
       if (font !== "root" && font !== "browser")
         throw new UsageError("--font must be root or browser");
       out.font = font;
     } else if (flag === "--pill") out.pill = true;
+    else if (flag === "--bar") out.bar = true;
     else if (flag === "--text") {
       const raw = value();
       const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
       if (!TEXT_SIZES.includes(n))
-        throw new UsageError("--text must be 125, 150, 175 or 200");
+        throw new UsageError("--text must be 100, 125, 150, 175 or 200");
       out.text = n;
     } else if (flag === "--only") {
       out.only = value()
@@ -152,6 +192,9 @@ export function parseArgs(argv) {
     } else throw new UsageError(`unknown flag ${flag}`);
   }
   if (out.pill && !out.header) throw new UsageError("--pill needs --header");
+  if (out.bar && !out.pill) throw new UsageError("--bar needs --header --pill");
+  if (!out.bar && out.widths.some((w) => typeof w === "string"))
+    throw new UsageError("--widths tablet-bar and desktop-bar need --bar");
   if (out.header && !widthsGiven) out.widths = [768, 1024, 1280];
   return out;
 }
@@ -192,10 +235,13 @@ export function summarize(rows) {
     overflow:
       r.pageWidth > r.viewportWidth ||
       (r.headerOffenders ?? []).length > 0 ||
-      (r.pillOffenders ?? []).length > 0,
+      (r.pillOffenders ?? []).length > 0 ||
+      r.barMissing === true,
   }));
   return { rows: out, exitCode: out.some((r) => r.overflow) ? 1 : 0 };
 }
+
+export const BAR_MISSING = "the mobile menu shows instead of the header bar";
 
 export function formatTable(rows) {
   const lines = [];
@@ -216,6 +262,7 @@ export function formatTable(rows) {
         lines.push(
           `    pill ${h.selector} "${h.text}"  left=${h.left} right=${h.right}`,
         );
+    if (r.overflow && r.barMissing) lines.push(`    bar: ${BAR_MISSING}`);
   }
   return lines.join("\n");
 }
@@ -232,11 +279,16 @@ export function isOffender(rect, visibility, vw) {
   return visibility === "visible" && rect.width > 0 && rect.right > vw + 0.5;
 }
 
-export function overflowSummary(rows) {
+// Injected into the page with toString(): keep it free of outer references.
+export function widerMeasure(closed, opened) {
+  return opened && opened.pageWidth > closed.pageWidth ? opened : closed;
+}
+
+export function overflowSummary(rows, text) {
   const lines = [];
   for (const r of rows) {
     if (!r.overflow) continue;
-    const at = `reflow-sweep: OVERFLOW ${r.path} at ${r.width} px:`;
+    const at = `reflow-sweep: OVERFLOW ${r.path} at ${r.width} px, text ${text} %:`;
     if (r.pageWidth > r.viewportWidth)
       lines.push(`${at} page ${r.pageWidth}/${r.viewportWidth}`);
     for (const h of r.headerOffenders ?? [])
@@ -247,6 +299,7 @@ export function overflowSummary(rows) {
       lines.push(
         `${at} pill ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
       );
+    if (r.barMissing) lines.push(`${at} ${BAR_MISSING}`);
   }
   return lines;
 }
@@ -276,7 +329,15 @@ export function startupFailure({ code, signal, stderr }) {
 }
 
 export const CHROME_START_ATTEMPTS = 3;
+// One deadline for a whole start attempt: debugging port, tab list and connection.
 export const CHROME_PORT_WAIT_MS = 20000;
+
+// The step an attempt was at when its deadline expired (NRD-614).
+export const START_FAILURES = {
+  port: "Chrome did not expose a debugging port",
+  list: "Chrome did not list its tabs",
+  connect: "Chrome did not accept the debugging connection",
+};
 
 export class ChromePortTimeout extends Error {
   constructor(message = "Chrome did not expose a debugging port") {
@@ -297,8 +358,37 @@ export async function startChrome({ attempts, launch, onRetry }) {
   }
 }
 
+export const PROFILE_REMOVE_ATTEMPTS = 5;
+export const PROFILE_REMOVE_DELAY_MS = 200;
+
+// Deletes with our own loop: fs.rm's maxRetries skips some codes (EACCES).
+// Returns null when deleted, else the last error; never throws (NRD-614).
+export async function removeWithRetries({ remove, sleep, attempts, delayMs }) {
+  let last = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      await remove();
+      return null;
+    } catch (e) {
+      last = e;
+      if (i < attempts - 1) await sleep(delayMs);
+    }
+  }
+  return last;
+}
+
 // Exit 2 when the sweep did not measure a page it should (NRD-590).
 export const LOAD_TIMEOUT_MS = 30000;
+export const ANSWER_TIMEOUT_MS = 30000;
+export const CHROME_CLOSE_WAIT_MS = 5000;
+
+// Every wait on Chrome has one of these (NRD-614). Tests pass shorter ones to run().
+export const DEADLINES = Object.freeze({
+  startMs: CHROME_PORT_WAIT_MS,
+  loadMs: LOAD_TIMEOUT_MS,
+  answerMs: ANSWER_TIMEOUT_MS,
+  closeMs: CHROME_CLOSE_WAIT_MS,
+});
 
 // A path with no trailing slash and no extension in its last segment is a
 // directory page: /contacto is /contacto/.
@@ -315,11 +405,33 @@ export function selectRequested(pages, only) {
   };
 }
 
-export function pageFailure({ path: p, status, loaded, width }) {
-  if (loaded === false) return `${p} did not load within 30 s at ${width} px`;
+export function pageFailure({
+  path: p,
+  status,
+  loaded,
+  width,
+  ms = LOAD_TIMEOUT_MS,
+}) {
+  if (loaded === false)
+    return `${p} did not load within ${ms / 1000} s at ${width} px`;
   if (status !== undefined && (status < 200 || status > 299))
     return `${p} answered HTTP ${status}`;
   return null;
+}
+
+// The lines of a sweep that stopped (NRD-614). `at` holds the indexes of the
+// visit that stopped: the pages left after it at its width, then every page of
+// each later width, are named as not measured.
+export function stopFailures({ pages, widths, at, cause }) {
+  const out = [
+    `stopped on ${pages[at.page]} at ${widths[at.width]} px: ${cause}`,
+  ];
+  const left = pages.slice(at.page + 1);
+  if (left.length)
+    out.push(`not measured at ${widths[at.width]} px: ${left.join(", ")}`);
+  for (const w of widths.slice(at.width + 1))
+    out.push(`not measured at ${w} px: ${pages.join(", ")}`);
+  return out;
 }
 
 export function problemLines({ missing = [], failures = [], empty = false }) {

@@ -40,7 +40,7 @@ Context: with the unit tests before the build, every test case that reads `dist/
 - `tests/ci-dist-guard.test.js` fails the suite when `CI=true` and `dist/` is not built, so a build-dependent case can never skip silently in CI; locally (no `CI`) it is skipped.
 - `ci.yml` and its contract test `tests/ci-workflow.test.js` change in the same commit, made by the subtask that owns `ci.yml` (infra). The contract test pins the step order, so editing either file alone leaves a red commit. This is the only `tests/` file an infra subtask edits.
 
-Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `tests/ci-dist-guard.test.js`, `openspec/changes/nuriaromero-311-ci-dist-tests/design.md`.
+Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `tests/ci-dist-guard.test.js`, `openspec/changes/archive/2026-11-19-nuriaromero-311-ci-dist-tests/design.md`.
 
 ## Amendment (2026-12-09, NRD-496)
 
@@ -58,4 +58,4 @@ Context: text-zoom reflow regressions were caught only when QA ran `scripts/refl
 - With `CI=true` the sweep starts Chrome with `--no-sandbox`, because Ubuntu 24.04 restricts the unprivileged user namespaces Chrome's sandbox needs. Chrome there only loads the job's own build from a `127.0.0.1` server in a throwaway profile, so dropping the sandbox exposes nothing beyond the job.
 - The parked pages (PRD section 5) are excluded through `parkedRoutes` in `src/data/seo-intents.ts`, the single list in code, so reopening a parked page puts it under the reflow check by editing one line.
 
-Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `package.json` `check:reflow:dist`, `scripts/reflow-sweep.mjs`, `openspec/changes/nuriaromero-553-ci-reflow-text-zoom/design.md`.
+Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `package.json` `check:reflow:dist`, `scripts/reflow-sweep.mjs`, `openspec/changes/archive/2026-12-14-nuriaromero-553-ci-reflow-text-zoom/design.md`.

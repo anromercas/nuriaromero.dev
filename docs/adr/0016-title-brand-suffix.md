@@ -24,4 +24,4 @@ Answer engines join the signals of an entity by its name. The brand "Nuria Romer
 ## Evidence
 
 - `src/lib/seo-title.ts`, `src/components/seo/SEO.astro`, `scripts/check-seo-11.mjs`, `scripts/check-seo-15.mjs`, `tests/site-identity.test.js` (NRD-241).
-- Design: `openspec/changes/nuriaromero-241-canonical-brand-organization/design.md`.
+- Design: `openspec/changes/archive/2026-11-17-nuriaromero-241-canonical-brand-organization/design.md`.

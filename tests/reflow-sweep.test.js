@@ -24,7 +24,9 @@ test("reflow-sweep scenario «Exit code reflects the result» parseArgs returns 
     font: "root",
     text: 200,
     pill: false,
+    bar: false,
     skipParked: false,
+    openDetails: false,
     help: false,
   });
 });
@@ -54,7 +56,9 @@ test("reflow-sweep scenario «Machine-readable output» parseArgs reads --dist, 
       font: "root",
       text: 200,
       pill: false,
+      bar: false,
       skipParked: false,
+      openDetails: false,
       help: false,
     },
   );

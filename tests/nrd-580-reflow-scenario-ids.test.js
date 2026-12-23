@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   SHARED_SWEEP_TEST_FILES,
   looseIdFindings,
+  testTitles,
+  scenariosNamed,
 } from "./helpers/reflow-name-guard.js";
 
 const read = (file) =>
@@ -50,7 +52,7 @@ const SCENARIO_NAMES = {
   ],
   "ci-verify": [
     "A non-parked page that widens the window fails the check",
-    "A header that pushes «Reservar» out of the window fails the check",
+    "A header that pushes the logo or the menu button out of the window fails the check",
     "A pull request that keeps the reflow passes",
     "A parked page that overflows does not fail the check",
     "The measured text size is the one a 200 % visitor sees",
@@ -110,21 +112,76 @@ test("NRD-580 AC1 a scenario id glued to a letter before it is not counted, a cl
 });
 
 test("NRD-580 AC2 every scenario name stays in at least one test title of the shared sweep files", () => {
-  const titles = [
-    "tests/reflow-sweep.test.js",
-    "tests/reflow-sweep-options.test.js",
-    "tests/reflow-ci.test.js",
-  ]
-    .flatMap((file) => read(file).split("\n"))
-    .filter((line) => line.startsWith("test("));
+  const named = new Set(
+    [
+      "tests/reflow-sweep.test.js",
+      "tests/reflow-sweep-options.test.js",
+      "tests/reflow-ci.test.js",
+    ].flatMap((file) => testTitles(read(file)).flatMap(scenariosNamed)),
+  );
   const missing = Object.entries(SCENARIO_NAMES).flatMap(([cap, names]) =>
     names
-      .filter(
-        (name) => !titles.some((t) => t.includes(`${cap} scenario «${name}»`)),
-      )
-      .map((name) => `${cap} scenario «${name}»`),
+      .map((name) => `${cap} scenario «${name}»`)
+      .filter((full) => !named.has(full)),
   );
   assert.deepEqual(missing, []);
+});
+
+test("NRD-608 AC5 a scenario counts at the start of a title, after the story prefix or joined with «and»", () => {
+  assert.deepEqual(scenariosNamed("reflow-sweep scenario «A» does x"), [
+    "reflow-sweep scenario «A»",
+  ]);
+  assert.deepEqual(
+    scenariosNamed("NRD-554 criterion 4 reflow-sweep scenario «A» does x"),
+    ["reflow-sweep scenario «A»"],
+  );
+  assert.deepEqual(
+    scenariosNamed("NRD-553 criteria 1, 2 and 5 ci-verify scenario «B» y"),
+    ["ci-verify scenario «B»"],
+  );
+  assert.deepEqual(
+    scenariosNamed("(NRD-480 criterion 3) reflow-sweep scenario «A» z"),
+    ["reflow-sweep scenario «A»"],
+  );
+  assert.deepEqual(
+    scenariosNamed(
+      "reflow-sweep scenario «A» and ci-verify scenario «B» both hold",
+    ),
+    ["reflow-sweep scenario «A»", "ci-verify scenario «B»"],
+  );
+  assert.deepEqual(
+    scenariosNamed(
+      "reflow-sweep scenario «The opened «Servicios» panel» is shut",
+    ),
+    ["reflow-sweep scenario «The opened «Servicios» panel»"],
+  );
+});
+
+test("NRD-608 AC5 a scenario name only elsewhere in another title is absent", () => {
+  assert.deepEqual(
+    scenariosNamed("it mentions reflow-sweep scenario «A» in passing"),
+    [],
+  );
+  assert.deepEqual(
+    scenariosNamed(
+      "reflow-sweep scenario «A» then also ci-verify scenario «B»",
+    ),
+    ["reflow-sweep scenario «A»"],
+  );
+});
+
+test("NRD-608 AC5 a title split over several lines still names its scenarios", () => {
+  const source = lines(
+    "test(",
+    '  "NRD-554 criterion 4 reflow-sweep scenario «A» and " +',
+    '    "ci-verify scenario «B» split by the formatter",',
+    "  () => {},",
+    ");",
+  );
+  assert.deepEqual(testTitles(source).flatMap(scenariosNamed), [
+    "reflow-sweep scenario «A»",
+    "ci-verify scenario «B»",
+  ]);
 });
 
 test("NRD-580 AC3 each shared sweep test file keeps at least the tests it had", () => {

@@ -76,14 +76,19 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 - **WHEN** `verify` runs on a push to `develop` or `main`
 - **THEN** the guard step is skipped and the other steps run as before
 
-### Requirement: Verify measures reflow at 200 % and the header pill at 150 % on the build
+### Requirement: Verify measures the reflow and the header bar on the build
 
-The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --widths 320,375,768,1024,1280 --font browser --skip-parked` once and then `scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked` once. Any overflow, pill offender or start-up failure SHALL fail the required `verify` check.
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL measure every page that is not parked, in passes whose order does not matter, with these text sizes and window widths: 200 %: 320, 375, 768, 1024 and 1280 px; 100 %: 768 and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px. The 200 % pass SHALL run `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked`, to which other options may be added. The other three SHALL measure the header bar against its pill with `--header --pill --bar --font browser --skip-parked`; 927 and 1212 px are the narrowest windows that show the bar at that text size and SHALL be computed from the header's CSS, not typed in the script. Any overflow, pill offender, missing bar or start-up failure SHALL fail the required `verify` check.
 
 #### Scenario: A non-parked page that widens the window fails the check
 
 - **WHEN** a pull request makes `/recursos/` wider than the window at 320 px with the text at 200 %
 - **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `/recursos/` and `320 px`
+
+#### Scenario: An open answer that widens the window fails the check
+
+- **WHEN** a pull request makes an open `details` of an in-focus page wider than the window at 320 px with the text at 200 %
+- **THEN** the 200 % pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the page and `320 px`
 
 #### Scenario: A pull request that keeps the reflow passes
 
@@ -97,13 +102,13 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 #### Scenario: The measured text size is the one a 200 % visitor sees
 
-- **WHEN** the first pass measures a page of a build whose root font is `106.25%`
+- **WHEN** the 200 % pass measures a page of a build whose root font is `106.25%`
 - **THEN** Chrome's default font size is 32 px (16 px at 200 %), the `html` font size is left to the site and computes to 34 px, and rem-based media and container queries see the same sizes as in a browser whose text size is set to 200 %
 
 #### Scenario: Time budget
 
 - **WHEN** `verify` runs
-- **THEN** the job has `timeout-minutes: 15` and the reflow step, with both passes, has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
+- **THEN** the job has `timeout-minutes: 15` and the reflow step, with all its passes, has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
 
 #### Scenario: Chrome that does not start fails the check with its reason
 
@@ -122,8 +127,29 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 #### Scenario: A control that leaves the header pill at 150 % fails the check
 
-- **WHEN** a pull request makes a header control, «Reservar» included, end past an edge of the header pill at 1280 px with the text at 150 %, while still inside the window
-- **THEN** the second pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `1280 px` and the control (`pill` line with its selector and text)
+- **WHEN** a pull request makes a header control, «Reservar» included, end past an edge of the header pill at the narrowest window that shows the bar with the text at 150 % (1212 px today), while still inside the window
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width, `text 150 %` and the control (`pill` line with its selector and text)
+
+#### Scenario: A control that leaves the bar on a tablet or at 1024 px fails the check
+
+- **WHEN** a pull request makes a control of the visible header bar end past an edge of the header pill at 768 or 1024 px with the text at 100 %, or at 927 or 1024 px with the text at 125 %
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width, the text size and the control
+
+#### Scenario: The mobile menu where the bar is measured fails the check
+
+- **WHEN** a pull request makes the header show the mobile menu button instead of the bar at one of the widths and text sizes measured for the bar
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width and the text size
+
+#### Scenario: Passes reordered or missing
+
+- **WHEN** the passes of `check:reflow:dist` are reordered without removing any
+- **THEN** the unit suite passes
+- **AND** when a pass is missing, the unit suite fails naming its text size and the widths that are no longer measured
+
+#### Scenario: The documents say what CI measures
+
+- **WHEN** a maintainer reads CLAUDE.md, the comment of the header component and this requirement
+- **THEN** the three state the same text sizes and widths that the check measures, and the name of the CI step cites no percentage
 
 ### Requirement: Verify fails when the reflow sweep did not measure every page it should
 
@@ -138,3 +164,52 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 - **WHEN** `pnpm check:reflow:dist` runs on a build whose sitemap names only parked pages and that has no `/404.html`
 - **THEN** it exits 2 without starting Chrome, `verify` fails, and the step log holds `reflow-sweep: no page left to sweep`
+
+### Requirement: The unit suite checks the published CSS of three rules in a browser
+
+On a built site, the unit suite SHALL measure in Chrome, on every built page that shows them and with the CSS that page loads, the header rule from 768 px and below 1024 px, the hover state of the process byline links, and the table scroll hint. Each failure MUST name the rule and the page. A check that finds no page to measure MUST fail.
+
+#### Scenario: The published header rule covers its whole band
+
+- **WHEN** the suite runs on a built site where, on every page with the site header at 100 % text, the menu and «Reservar» show and the menu button is hidden at 768, 1023, 1023.5 and 1024 px, the opposite holds at 767.5 px, and inside the band the switch follows the `43.1rem` width of the header
+- **THEN** the header check passes
+
+#### Scenario: A build that loses part of the header rule fails
+
+- **WHEN** the published band drops the menu, «Reservar» or the hidden menu button, or covers other widths, such as ending at `max-width: 1023px`, starting at 800 px or using another header width
+- **THEN** the header check fails and its message names the header rule
+
+#### Scenario: Hovering a published byline link changes only its colour
+
+- **WHEN** the suite runs on a built site where hovering each link of the process byline changes its colour and nothing else, and the underline is there at rest and on hover
+- **THEN** the byline check passes
+
+#### Scenario: A build whose hover removes the underline fails
+
+- **WHEN** the published CSS removes the underline of those links on hover, in their own rule or in any other rule that wins over it
+- **THEN** the byline check fails and its message names the process byline links
+
+#### Scenario: The published table hint follows the scroll of its own table
+
+- **WHEN** the suite runs on a built site where each post table that overflows draws the bar on the right at the start, on both sides in the middle and on the left at the end, bound to its own horizontal scroll, and with forced colours the bars use the system text colour, the table keeps the system colours and the focus ring uses the system highlight colour
+- **THEN** the table hint check passes
+
+#### Scenario: A build that loses the table hint or its high-contrast variant fails
+
+- **WHEN** the published CSS drops the hint or its keyframes, binds it to another scroll, resets it with a later declaration or another rule, or loses part of its forced-colours variant
+- **THEN** the table hint check fails and its message names the table scroll hint
+
+#### Scenario: A check with no page to measure fails
+
+- **WHEN** none of the pages given to one of the three checks has the header, a process byline link or a post table
+- **THEN** that check fails, names its rule and says there was no built page to check
+
+#### Scenario: The checks need a build and Chrome
+
+- **WHEN** the build or Chrome is missing
+- **THEN** the checks are skipped with the reason on a local run, and fail with the reason when `CI` is `true`
+
+#### Scenario: Shared test helpers claim no criterion
+
+- **WHEN** the helper files these checks share with other tests are read
+- **THEN** they hold no criterion id and no scenario id, so only the test file of a story claims its criteria

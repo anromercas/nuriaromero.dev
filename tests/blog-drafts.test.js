@@ -2,11 +2,18 @@ import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import {
+  listWordCounts,
+  wordBudgetFailures,
+} from "../scripts/lib/page-contract.mjs";
+import { templatePages } from "../scripts/lib/template-pages.mjs";
 import { isolatedBuild } from "./helpers/isolated-build.mjs";
 
 const DRAFT = "borrador-de-prueba";
 const CONTROL = "publicado-de-prueba";
 const BODY = "## Seccion\n\nTexto neutro del post de prueba.";
+const words = (n) => Array(n).fill("palabra").join(" ");
+const blogEntry = templatePages.find((e) => e.route === "/blog/");
 const base = {
   description: "Descripcion de prueba",
   pubDate: "2026-11-20",
@@ -35,6 +42,7 @@ before(
           frontmatter: {
             ...base,
             title: "Borrador de prueba",
+            description: words(blogEntry.listWords.cardMax + 20),
             pubDate: "2026-11-21",
             draft: true,
           },
@@ -82,6 +90,16 @@ describe("draft post (draft: true) never publishes", () => {
   });
   test("not in llms.txt", () => {
     assert.ok(!llms.includes(url(DRAFT)));
+  });
+});
+
+describe("/blog/ word limits ignore drafts (NRD-622)", () => {
+  test("NRD-622 AC4 SCblog-index-4: the listing has a card for the control, none for the draft, and no failure", () => {
+    const { cards } = listWordCounts(listing, blogEntry.listWords.cardClass);
+    const slugs = cards.map((c) => c.slug);
+    assert.ok(slugs.includes(CONTROL), "card for the published control");
+    assert.ok(!slugs.includes(DRAFT), "no card for the draft");
+    assert.deepEqual(wordBudgetFailures(listing, blogEntry), []);
   });
 });
 

@@ -219,9 +219,9 @@ test("NRD-553 SCci-verify-5 SCci-verify-11 AC7 runs the reflow check once, after
     "the reflow check must run after the SEO checks",
   );
   const step = yml.match(
-    /- name: Reflow at 200 % text\n((?: {8,}.*\n?)+)/,
+    /- name: Reflow and header bar\n((?: {8,}.*\n?)+)/,
   )?.[1];
-  assert.ok(step, "missing `Reflow at 200 % text` step");
+  assert.ok(step, "missing `Reflow and header bar` step");
   assert.match(step, /^\s+timeout-minutes: 5$/m);
   assert.match(step, /^\s+run: pnpm check:reflow:dist$/m);
   assert.match(yml, /^\s{4}timeout-minutes: 15$/m, "job keeps 15 minutes");
@@ -233,4 +233,38 @@ test("NRD-553 AC4 SCci-verify-13 installs no browser in CI: no apt-get, setup-ch
   assert.doesNotMatch(yml, /setup-chrome|browser-actions/);
   assert.doesNotMatch(yml, /\bnpx\b/);
   assert.match(yml, /^\s+runs-on: ubuntu-latest$/m);
+});
+
+test("NRD-541 Prettier step runs once, on pull requests only, with BASE_SHA, between install and build", async () => {
+  const yml = await readSource(workflowPath);
+  const names = yml.match(/- name: Prettier on changed files/g) ?? [];
+  assert.equal(names.length, 1, "expected exactly one Prettier step");
+  const step = yml.match(
+    /- name: Prettier on changed files\n((?: {8,}.*\n)+)/,
+  )?.[1];
+  assert.ok(step, "missing `Prettier on changed files` step");
+  assert.match(step, /if: github\.event_name == 'pull_request'/);
+  assert.match(
+    step,
+    /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
+  );
+  assert.match(
+    step,
+    /run: bash \.github\/workflows\/prettier-changed\.sh "\$BASE_SHA"/,
+  );
+  const at = yml.indexOf("- name: Prettier on changed files");
+  assert.ok(at > yml.indexOf("pnpm install --frozen-lockfile"));
+  assert.ok(at < yml.indexOf("run: pnpm build"));
+});
+
+test("NRD-615 AC3 SCci-verify-14 the reflow step is found by its command, its name has no % and no digit, and it keeps its 5 minute timeout", async () => {
+  const yml = await readSource(workflowPath);
+  const step = yml
+    .match(/- name: ([^\n]+)\n((?: {8,}.*\n?)+)/g)
+    ?.find((s) => /run: pnpm check:reflow:dist$/m.test(s));
+  assert.ok(step, "missing the step that runs `pnpm check:reflow:dist`");
+  const name = step.match(/- name: ([^\n]+)/)[1];
+  assert.doesNotMatch(name, /%/, "the step name has no percentage");
+  assert.doesNotMatch(name, /\d/, "the step name has no digit");
+  assert.match(step, /^\s+timeout-minutes: 5$/m);
 });
