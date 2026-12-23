@@ -7,6 +7,7 @@ import {
   buildGate,
   builtRoutes,
   checkHeaderBand,
+  checkBylineHover,
 } from "./helpers/published-css.mjs";
 import { looseIdFindings } from "./helpers/reflow-name-guard.js";
 
@@ -168,6 +169,74 @@ test(
       const { pages, findings } = await checkHeaderBand(page, ["/robots.txt"]);
       assert.deepEqual(pages, []);
       assert.deepEqual(findings, [`${HEADER}: no built page to check`]);
+    });
+  },
+);
+
+const BYLINE = "process byline links";
+
+test(
+  "NRD-606 AC3 AC8 SCci-verify-3: hovering a published byline link changes only its colour on every built page",
+  opts,
+  async () => {
+    PREREQ();
+    const routes = await builtRoutes(dist);
+    await withChromePage(dist, async (page) => {
+      const { pages, findings } = await checkBylineHover(page, routes);
+      assert.ok(pages.length >= 5, `pages checked: ${pages.length}`);
+      assert.deepEqual(findings, []);
+    });
+  },
+);
+
+const BYLINE_HOVER =
+  /(\.byline\[[^\]]*\] a:hover\{color:var\(--text-strong\))\}/;
+const BYLINE_CASES = [
+  [
+    "underline removed in the hover rule",
+    swap(BYLINE_HOVER, "$1;text-decoration:none}"),
+  ],
+  [
+    "underline removed by a later global a:hover with !important",
+    (body) =>
+      body.replace(
+        "</head>",
+        "<style>a:hover{text-decoration:none!important}</style></head>",
+      ),
+  ],
+  ["font weight changed on hover", swap(BYLINE_HOVER, "$1;font-weight:700}")],
+];
+
+test(
+  "NRD-606 AC4 SCci-verify-4: a build whose hover changes more than the colour fails naming the byline links",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      for (const [name, edit] of BYLINE_CASES) {
+        const rw = rewriter(edit);
+        page.setRewrite(rw.fn);
+        const { findings } = await checkBylineHover(page, [
+          "/seo-local-sevilla/",
+        ]);
+        assert.ok(rw.changed > 0, `${name}: the rewrite matched nothing`);
+        assert.ok(findings.length > 0, `${name}: no finding`);
+        for (const f of findings)
+          assert.ok(f.startsWith(BYLINE), `${name}: ${f}`);
+      }
+    });
+  },
+);
+
+test(
+  "NRD-606 AC8 SCci-verify-7: the byline check fails when no page has a byline link",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const { pages, findings } = await checkBylineHover(page, ["/robots.txt"]);
+      assert.deepEqual(pages, []);
+      assert.deepEqual(findings, [`${BYLINE}: no built page to check`]);
     });
   },
 );

@@ -134,9 +134,77 @@ export async function checkHeaderBand(page, routes) {
   return { pages, findings };
 }
 
-export async function checkBylineHover() {
-  return { pages: [], findings: [] };
+// Computed values of every property of the nth byline link.
+const snapshotLink = (index) => `(async () => {
+  const link = document.querySelectorAll(".byline a")[${index}];
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const cs = getComputedStyle(link);
+  return Object.fromEntries([...cs].map((p) => [p, cs.getPropertyValue(p)]));
+})()`;
+
+// Hover is forced on the link and on its byline (no real pointer, which the
+// consent notice could cover). Every computed property is compared at rest
+// and on hover: it may only differ when it was the link colour before and is
+// the link colour after (`color` itself and what follows `currentcolor`).
+export async function checkBylineHover(page, routes) {
+  const pages = await pagesWith(page, routes, ".byline a");
+  if (!pages.length) return { pages, findings: [`${BYLINE_RULE}: ${NO_PAGE}`] };
+  const findings = [];
+  await page.send("DOM.enable");
+  await page.send("CSS.enable");
+  for (const route of pages) {
+    await page.open(route, { width: 1280, height: 900, fontPx: 16 });
+    const { root } = await page.send("DOM.getDocument", { depth: 0 });
+    const query = async (selector) =>
+      (
+        await page.send("DOM.querySelectorAll", {
+          nodeId: root.nodeId,
+          selector,
+        })
+      ).nodeIds;
+    const links = await query(".byline a");
+    const bylines = await query(".byline");
+    for (let i = 0; i < links.length; i++) {
+      const where = `${route}, link ${i + 1}`;
+      const rest = await page.evaluate(snapshotLink(i));
+      const forced = [links[i], ...bylines];
+      for (const nodeId of forced)
+        await page.send("CSS.forcePseudoState", {
+          nodeId,
+          forcedPseudoClasses: ["hover"],
+        });
+      const hover = await page.evaluate(snapshotLink(i));
+      for (const nodeId of forced)
+        await page.send("CSS.forcePseudoState", {
+          nodeId,
+          forcedPseudoClasses: [],
+        });
+      if (rest.color === hover.color)
+        findings.push(
+          `${BYLINE_RULE}: ${where}: the colour does not change on hover (${rest.color})`,
+        );
+      for (const prop of Object.keys(rest)) {
+        if (rest[prop] === hover[prop]) continue;
+        const followsColour =
+          rest[prop] === rest.color && hover[prop] === hover.color;
+        if (!followsColour)
+          findings.push(
+            `${BYLINE_RULE}: ${where}: ${prop} changes on hover from ${rest[prop]} to ${hover[prop]}`,
+          );
+      }
+      for (const [state, snap] of [
+        ["at rest", rest],
+        ["on hover", hover],
+      ])
+        if (!snap["text-decoration-line"].split(" ").includes("underline"))
+          findings.push(
+            `${BYLINE_RULE}: ${where}: no underline ${state} (text-decoration-line ${snap["text-decoration-line"]})`,
+          );
+    }
+  }
+  return { pages, findings };
 }
+
 export async function checkTableHint() {
   return { pages: [], findings: [] };
 }
