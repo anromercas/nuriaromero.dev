@@ -8,6 +8,8 @@ import {
   builtRoutes,
   checkHeaderBand,
   checkBylineHover,
+  checkTableHint,
+  pagesWith,
 } from "./helpers/published-css.mjs";
 import { looseIdFindings } from "./helpers/reflow-name-guard.js";
 
@@ -237,6 +239,108 @@ test(
       const { pages, findings } = await checkBylineHover(page, ["/robots.txt"]);
       assert.deepEqual(pages, []);
       assert.deepEqual(findings, [`${BYLINE}: no built page to check`]);
+    });
+  },
+);
+
+const TABLE = "table scroll hint";
+
+test(
+  "NRD-606 AC6 AC8 SCci-verify-5: the published table hint and its high-contrast variant hold on every built post table",
+  opts,
+  async () => {
+    PREREQ();
+    const routes = await builtRoutes(dist);
+    await withChromePage(dist, async (page) => {
+      const { pages, findings } = await checkTableHint(page, routes);
+      assert.ok(pages.length >= 4, `pages checked: ${pages.length}`);
+      assert.deepEqual(findings, []);
+    });
+  },
+);
+
+const injected = (css) => (body) =>
+  body.replace("</head>", `<style>${css}</style></head>`);
+const TABLE_CASES = [
+  [
+    "the animation removed",
+    swap("animation:table-scroll-hint linear both;", ""),
+  ],
+  [
+    "the keyframes removed",
+    swap(/@keyframes table-scroll-hint\{(?:[^{}]*\{[^}]*\})+\}/, ""),
+  ],
+  [
+    "animation-timeline before animation",
+    swap(
+      "animation:table-scroll-hint linear both;animation-timeline:scroll(self inline)",
+      "animation-timeline:scroll(self inline);animation:table-scroll-hint linear both",
+    ),
+  ],
+  ["scroll(root block)", swap("scroll(self inline)", "scroll(root block)")],
+  [
+    "animation: none !important from another rule",
+    injected(".table-scroll{animation:none!important}"),
+  ],
+  [
+    "box-shadow: none !important from another rule",
+    injected(".table-scroll{box-shadow:none!important}"),
+  ],
+  [
+    "forced colours without CanvasText",
+    swap("--table-hint: CanvasText", "--table-hint: red"),
+  ],
+  [
+    "forced colours without forced-color-adjust: none",
+    swap(
+      "--table-hint: CanvasText;forced-color-adjust:none",
+      "--table-hint: CanvasText",
+    ),
+  ],
+  [
+    "forced colours without auto on the table",
+    swap(/\.table-scroll>table\{forced-color-adjust:auto\}/, ""),
+  ],
+  [
+    "forced colours without Highlight",
+    swap("outline-color:Highlight", "outline-color:red"),
+  ],
+];
+
+test(
+  "NRD-606 AC7 SCci-verify-6: a build that loses the table hint or its high-contrast variant fails naming it",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const [route] = await pagesWith(
+        page,
+        await builtRoutes(dist),
+        ".table-scroll",
+      );
+      assert.ok(route, "a built post with a table");
+      for (const [name, edit] of TABLE_CASES) {
+        const rw = rewriter(edit);
+        page.setRewrite(rw.fn);
+        const { findings } = await checkTableHint(page, [route]);
+        assert.ok(rw.changed > 0, `${name}: the rewrite matched nothing`);
+        assert.ok(findings.length > 0, `${name}: no finding`);
+        for (const f of findings)
+          assert.ok(f.startsWith(TABLE), `${name}: ${f}`);
+      }
+    });
+  },
+);
+
+test(
+  "NRD-606 AC8 SCci-verify-7: the table hint check fails when no page has a table",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const { pages, findings } = await checkTableHint(page, ["/robots.txt"]);
+      assert.deepEqual(pages, []);
+      assert.deepEqual(findings, [`${TABLE}: no built page to check`]);
     });
   },
 );

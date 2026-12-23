@@ -205,6 +205,165 @@ export async function checkBylineHover(page, routes) {
   return { pages, findings };
 }
 
-export async function checkTableHint() {
-  return { pages: [], findings: [] };
+const SHADOWS = String.raw`[...text.matchAll(/(rgba?\([^)]*\))\s+(-?\d+)px/g)]`;
+
+// In the page: the hint animation of the nth table and what it draws at the
+// start, middle and end of the scroll once the table is narrowed to 100 px so
+// that it overflows. Each shadow is { x, visible }.
+const measureTable = (index) => `(async () => {
+  const el = document.querySelectorAll(".table-scroll")[${index}];
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  el.style.setProperty("width", "100px", "important");
+  await frame();
+  const anim = el.getAnimations().find((a) => a.animationName === "table-scroll-hint");
+  const timeline = anim?.timeline;
+  const out = {
+    overflows: el.scrollWidth > el.clientWidth,
+    animation: anim
+      ? {
+          scroll: typeof ScrollTimeline !== "undefined" && timeline instanceof ScrollTimeline,
+          own: timeline?.source === el,
+          axis: timeline?.axis,
+        }
+      : null,
+    shadows: {},
+  };
+  const max = el.scrollWidth - el.clientWidth;
+  for (const [name, left] of [["start", 0], ["middle", max / 2], ["end", max]]) {
+    el.scrollLeft = left;
+    await frame();
+    const text = getComputedStyle(el).boxShadow;
+    out.shadows[name] = ${SHADOWS}.map((m) => {
+      const alpha = m[1].startsWith("rgba") ? Number(m[1].split(",")[3].replace(")", "")) : 1;
+      return { x: Number(m[2]), visible: alpha > 0 };
+    });
+  }
+  el.scrollLeft = 0;
+  el.style.removeProperty("width");
+  return out;
+})()`;
+
+// Same table with forced colours emulated and focus-visible forced. System
+// colours are resolved here, in the page, never written as literals: they
+// differ between macOS and the Linux runner.
+const measureForced = (index) => `(async () => {
+  const el = document.querySelectorAll(".table-scroll")[${index}];
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const resolve = (keyword) => {
+    const probe = document.createElement("span");
+    probe.style.cssText = "forced-color-adjust:none;color:" + keyword;
+    document.body.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+  el.style.setProperty("width", "100px", "important");
+  await frame();
+  el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  await frame();
+  const cs = getComputedStyle(el);
+  const text = cs.boxShadow;
+  const out = {
+    canvasText: resolve("CanvasText"),
+    highlight: resolve("Highlight"),
+    bars: ${SHADOWS}.map((m) => m[1]),
+    container: cs.forcedColorAdjust,
+    table: getComputedStyle(el.querySelector(":scope > table")).forcedColorAdjust,
+    outlineStyle: cs.outlineStyle,
+    outlineColor: cs.outlineColor,
+  };
+  el.scrollLeft = 0;
+  el.style.removeProperty("width");
+  return out;
+})()`;
+
+// Expected [left bar, right bar] visible at the three scroll positions.
+const HINT_STATES = {
+  start: [false, true],
+  middle: [true, true],
+  end: [true, false],
+};
+
+export async function checkTableHint(page, routes) {
+  const pages = await pagesWith(page, routes, ".table-scroll");
+  if (!pages.length) return { pages, findings: [`${TABLE_RULE}: ${NO_PAGE}`] };
+  const findings = [];
+  await page.send("DOM.enable");
+  await page.send("CSS.enable");
+  for (const route of pages) {
+    await page.open(route, { width: 375, height: 800, fontPx: 16 });
+    const { root } = await page.send("DOM.getDocument", { depth: 0 });
+    const { nodeIds } = await page.send("DOM.querySelectorAll", {
+      nodeId: root.nodeId,
+      selector: ".table-scroll",
+    });
+    for (let i = 0; i < nodeIds.length; i++) {
+      const where = `${route}, table ${i + 1}`;
+      const m = await page.evaluate(measureTable(i));
+      if (!m.overflows) {
+        findings.push(
+          `${TABLE_RULE}: ${where}: the table does not overflow when narrowed`,
+        );
+        continue;
+      }
+      if (!m.animation) {
+        findings.push(
+          `${TABLE_RULE}: ${where}: no table-scroll-hint animation is running`,
+        );
+      } else {
+        if (!m.animation.scroll || !m.animation.own)
+          findings.push(
+            `${TABLE_RULE}: ${where}: the animation is not bound to the scroll of the table itself`,
+          );
+        if (m.animation.axis !== "inline")
+          findings.push(
+            `${TABLE_RULE}: ${where}: the animation axis is ${m.animation.axis}, expected inline`,
+          );
+      }
+      for (const [state, [left, right]] of Object.entries(HINT_STATES)) {
+        const shadows = m.shadows[state];
+        const ok =
+          shadows.length === 2 &&
+          shadows[0].x === -3 &&
+          shadows[1].x === 3 &&
+          shadows[0].visible === left &&
+          shadows[1].visible === right;
+        if (!ok)
+          findings.push(
+            `${TABLE_RULE}: ${where}: at the ${state} of the scroll the bars are ${JSON.stringify(shadows)}, expected left ${left} and right ${right}`,
+          );
+      }
+      await page.send("Emulation.setEmulatedMedia", {
+        features: [{ name: "forced-colors", value: "active" }],
+      });
+      await page.send("CSS.forcePseudoState", {
+        nodeId: nodeIds[i],
+        forcedPseudoClasses: ["focus-visible"],
+      });
+      const f = await page.evaluate(measureForced(i));
+      await page.send("CSS.forcePseudoState", {
+        nodeId: nodeIds[i],
+        forcedPseudoClasses: [],
+      });
+      await page.send("Emulation.setEmulatedMedia", { features: [] });
+      const forced = `${where}, forced colours`;
+      if (f.bars.length !== 2 || f.bars.some((c) => c !== f.canvasText))
+        findings.push(
+          `${TABLE_RULE}: ${forced}: the bars are ${JSON.stringify(f.bars)}, expected CanvasText ${f.canvasText}`,
+        );
+      if (f.container !== "none")
+        findings.push(
+          `${TABLE_RULE}: ${forced}: the container has forced-color-adjust ${f.container}, expected none`,
+        );
+      if (f.table !== "auto")
+        findings.push(
+          `${TABLE_RULE}: ${forced}: the table has forced-color-adjust ${f.table}, expected auto`,
+        );
+      if (f.outlineStyle !== "solid" || f.outlineColor !== f.highlight)
+        findings.push(
+          `${TABLE_RULE}: ${forced}: the focus outline is ${f.outlineStyle} ${f.outlineColor}, expected solid Highlight ${f.highlight}`,
+        );
+    }
+  }
+  return { pages, findings };
 }
