@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -40,7 +41,7 @@ test("NRD-568 AC2 SCblog-topic-dedup-6: POSIX inside, outside and sibling with s
   assert.equal(repoPath("/repo-2/a.md", "/repo", p), "/repo-2/a.md");
 });
 
-const repo = new URL("..", import.meta.url).pathname;
+const repo = fileURLToPath(new URL("..", import.meta.url));
 const fixtures = path.join(repo, "tests/fixtures/blog-pipeline/dedup");
 
 test("NRD-568 AC2 SCblog-topic-dedup-1 SCblog-topic-dedup-6: the shortlist names a draft outside the repository with its full path", (t) => {

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   normaliseKeywordData,
   isQuestion,
@@ -237,7 +238,7 @@ test("limit keeps the first candidates", () => {
 
 const cli = (...args) =>
   spawnSync(process.execPath, [
-    new URL("../scripts/blog-shortlist.mjs", import.meta.url).pathname,
+    fileURLToPath(new URL("../scripts/blog-shortlist.mjs", import.meta.url)),
     ...args,
   ]);
 

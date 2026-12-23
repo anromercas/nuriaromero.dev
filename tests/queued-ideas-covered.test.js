@@ -134,7 +134,7 @@ test("AC1, SCblog-topic-dedup-5: refresh lists the covered idea with the draft p
   const result = refresh(ws);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.includes(SECTION));
-  assert.ok(result.stdout.includes(`Ya tiene un borrador en `));
+  assert.ok(result.stdout.includes(`Ya tiene un borrador en ${file}`));
   assert.equal(rows(result.stdout).length, 0);
   const saved = parseIdeaQueue(JSON.parse(readFileSync(ws.queue, "utf8")));
   assert.equal(saved.ideas[0].status, "propuesta");

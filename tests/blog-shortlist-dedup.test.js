@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   IDEA_STATUSES,
   DEFAULT_QUEUE_PATH,
@@ -42,7 +43,7 @@ const context = (status, extra = {}) => ({
 test("idea queue constants", () => {
   assert.equal(
     DEFAULT_QUEUE_PATH,
-    new URL("../seo/contenido/ideas.json", import.meta.url).pathname,
+    fileURLToPath(new URL("../seo/contenido/ideas.json", import.meta.url)),
   );
   assert.deepEqual(IDEA_STATUSES, [
     "propuesta",
