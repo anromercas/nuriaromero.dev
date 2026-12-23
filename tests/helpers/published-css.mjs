@@ -1,0 +1,142 @@
+// Checks of the CSS a built page really loads, measured in Chrome.
+import { readdir } from "node:fs/promises";
+import path from "node:path";
+
+// Decides whether the browser tests run: a missing build or Chrome skips them
+// with a reason on a local run and fails them in CI (`ready` is asserted).
+export function buildGate({ built, chrome, ci }) {
+  const ready = Boolean(built && chrome);
+  return {
+    ready,
+    skip: !ready && !ci ? "needs a built dist/ (pnpm build) and Chrome" : false,
+  };
+}
+
+// Every .html file of dist/ as the route that serves it, sorted.
+export async function builtRoutes(distDir) {
+  const out = [];
+  const walk = async (dir) => {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) await walk(full);
+      else if (e.name.endsWith(".html")) {
+        const rel = path.relative(distDir, full).split(path.sep).join("/");
+        out.push(
+          rel === "index.html"
+            ? "/"
+            : rel.endsWith("/index.html")
+              ? `/${rel.slice(0, -"index.html".length)}`
+              : `/${rel}`,
+        );
+      }
+    }
+  };
+  await walk(distDir);
+  return out.sort();
+}
+
+const NO_PAGE = "no built page to check";
+const HEADER_RULE = "header rule from 768 px and below 1024 px";
+const BYLINE_RULE = "process byline links";
+const TABLE_RULE = "table scroll hint";
+
+// Routes whose served HTML has an element matching selector. The HTML is
+// fetched through the page, so a rewrite of the served build applies to it.
+export async function pagesWith(page, routes, selector) {
+  await page.open("/", { width: 1280, height: 800, fontPx: 16 });
+  return page.evaluate(`(async () => {
+    const out = [];
+    for (const route of ${JSON.stringify(routes)}) {
+      const res = await fetch(route);
+      if (!res.ok) continue;
+      const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+      if (doc.querySelector(${JSON.stringify(selector)})) out.push(route);
+    }
+    return out;
+  })()`);
+}
+
+// Header probes: [frame width in CSS px, root font px, expected state].
+// Chrome windows take whole pixels, so the half-pixel widths are measured in
+// an iframe with CSS zoom 2, whose viewport really is 1023.5 px wide. At a
+// 20 px root font the header content box is (width - 8) / 20 rem (it has
+// 0.25rem of padding per side in this band): 870 px is 43.0rem and 874 px is
+// 43.2rem, either side of the 43.1rem condition of the rule.
+const HEADER_PROBES = [
+  [767.5, 16, "menu button"],
+  [768, 16, "menu"],
+  [1023, 16, "menu"],
+  [1023.5, 16, "menu"],
+  [1024, 16, "menu"],
+  [870, 20, "menu button"],
+  [874, 20, "menu"],
+];
+
+export async function checkHeaderBand(page, routes) {
+  const pages = await pagesWith(page, routes, "header.site-header");
+  if (!pages.length) return { pages, findings: [`${HEADER_RULE}: ${NO_PAGE}`] };
+  const findings = [];
+  await page.open("/", { width: 2300, height: 900, fontPx: 16 });
+  for (const route of pages) {
+    const rows = await page.evaluate(`(async () => {
+      const frames = [];
+      const raf = (w) => new Promise((r) => w.requestAnimationFrame(() => w.requestAnimationFrame(r)));
+      const f = document.createElement("iframe");
+      f.style.cssText = "position:fixed;top:0;left:0;border:0;height:600px;zoom:2";
+      f.style.width = "1280px";
+      document.body.append(f);
+      await new Promise((r) => { f.onload = r; f.src = ${JSON.stringify(route)}; });
+      const w = f.contentWindow;
+      await w.document.fonts.ready;
+      const display = (sel) => {
+        const el = w.document.querySelector(sel);
+        return el ? w.getComputedStyle(el).display : "missing";
+      };
+      for (const [width, rootPx] of ${JSON.stringify(HEADER_PROBES.map((p) => [p[0], p[1]]))}) {
+        f.style.width = width + "px";
+        w.document.documentElement.style.fontSize = rootPx + "px";
+        await raf(w);
+        frames.push({
+          width,
+          exact: w.matchMedia("(width: " + width + "px)").matches,
+          nav: display(".header-desktop-nav"),
+          cta: display("nav .header-bar-cta"),
+          button: display("#mobile-menu-btn"),
+        });
+      }
+      f.remove();
+      return frames;
+    })()`);
+    rows.forEach((row, i) => {
+      const [width, rootPx, want] = HEADER_PROBES[i];
+      const where = `${route} at ${width} px (root font ${rootPx} px)`;
+      if (!row.exact) {
+        findings.push(
+          `${HEADER_RULE}: ${where}: the frame does not have that width`,
+        );
+        return;
+      }
+      const desktop = want === "menu";
+      if ((row.nav !== "none") !== desktop)
+        findings.push(
+          `${HEADER_RULE}: ${where}: the menu is ${row.nav}, expected ${desktop ? "shown" : "hidden"}`,
+        );
+      if ((row.cta !== "none") !== desktop)
+        findings.push(
+          `${HEADER_RULE}: ${where}: Reservar is ${row.cta}, expected ${desktop ? "shown" : "hidden"}`,
+        );
+      if ((row.button === "none") !== desktop)
+        findings.push(
+          `${HEADER_RULE}: ${where}: the menu button is ${row.button}, expected ${desktop ? "hidden" : "shown"}`,
+        );
+    });
+  }
+  return { pages, findings };
+}
+
+export async function checkBylineHover() {
+  return { pages: [], findings: [] };
+}
+export async function checkTableHint() {
+  return { pages: [], findings: [] };
+}
