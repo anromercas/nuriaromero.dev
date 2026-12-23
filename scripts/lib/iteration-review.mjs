@@ -222,3 +222,36 @@ export function pendingProblems(section) {
     );
   return problems;
 }
+
+const normalize = (text) =>
+  text.replace(/\.$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Reasons to keep a page and admitted «Pendiente:» entries per measurement line, read from the
+ * routine `## Revisión de iteración` of the document (NRD-658 D1, D2).
+ * @param {string} markdown
+ * @returns {{ reasons: string[], pending: Map<string, string[]> }}
+ */
+export function reviewRules(markdown) {
+  const start = markdown.search(/^## Revisión de iteración\s*$/m);
+  const rest = start === -1 ? "" : markdown.slice(start + 1);
+  const next = rest.search(/^## /m);
+  const routine = next === -1 ? rest : rest.slice(0, next);
+  const reasons = [...routine.matchAll(/^- «([^»]+)»:/gm)].map((m) => m[1]);
+  const pending = new Map();
+  const table =
+    /^\| Línea de la página\s*\| Entradas «Pendiente:» que valen\s*\|[ \t]*\n((?:\|.*\n?)*)/m.exec(
+      routine,
+    );
+  if (table) {
+    for (const row of table[1].split("\n")) {
+      const cells = row
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim());
+      if (cells.length !== 2 || /^-+$/.test(cells[0])) continue;
+      pending.set(cells[0], cells[1].split(";").map(normalize).filter(Boolean));
+    }
+  }
+  return { reasons, pending };
+}
