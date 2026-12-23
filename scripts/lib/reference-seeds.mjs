@@ -3,12 +3,18 @@
 // the keyword exports of the same run. Only title and URL of a reference post
 // are ever kept. Pure functions except readReferences.
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { REPO_ROOT } from "./repo-root.mjs";
 import { normaliseTerm } from "./keyword-ownership.mjs";
 import { questionOf } from "./topic-shortlist.mjs";
 import { classifyTopic } from "./blog-pillars.mjs";
 import { admissionOf } from "./topic-intent.mjs";
+import { clip } from "./report-text.mjs";
 
-export const DEFAULT_REFERENCES_PATH = "seo/contenido/referencias.json";
+export const DEFAULT_REFERENCES_PATH = join(
+  REPO_ROOT,
+  "seo/contenido/referencias.json",
+);
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -64,6 +70,76 @@ export function sameSite(url, blogUrl) {
   return host !== null && host === hostOf(blogUrl);
 }
 
+// What follows `https:` and any `/` or `\` up to the next `/`, `\`, `?` or
+// `#`, as browsers read it. `new URL()` silently drops tabs, line breaks and
+// `:443`, so spaces, users and ports are read from the raw text.
+const rawAuthority = (url) =>
+  /^https?:[/\\]*([^/\\?#]*)/i.exec(url)?.[1] ?? null;
+
+// Everything between the scheme and the first `/` or `\`: a raw `?` or `#`
+// there can hide userinfo from `rawAuthority`, so the `@` check reads this.
+const beforePath = (url) => /^https?:[/\\]*([^/\\]*)/i.exec(url)?.[1] ?? "";
+
+const UNSAFE = /[\s\u0000-\u001f\u007f]/;
+
+const parsed = (url) => {
+  try {
+    return new URL(url);
+  } catch {
+    return null;
+  }
+};
+
+const hasPort = (authority) => {
+  const rest = authority.startsWith("[")
+    ? authority.slice(authority.indexOf("]") + 1)
+    : authority;
+  return authority.startsWith("[") ? rest.startsWith(":") : rest.includes(":");
+};
+
+/**
+ * The first reason an address is not clean, or null when it is: no space or
+ * line break, a readable https URL, no user or password, no written port and
+ * the same site as `blogUrl`.
+ */
+export function addressProblem(url, blogUrl) {
+  if (UNSAFE.test(url)) return "dirección con espacios o saltos de línea";
+  if (hostOf(url) === null) return "dirección no válida";
+  const authority = rawAuthority(url);
+  if (authority === null) return "dirección no válida";
+  const address = parsed(url);
+  if (beforePath(url).includes("@") || address.username || address.password)
+    return "dirección con usuario o contraseña";
+  if (hasPort(authority) || address.port) return "dirección con puerto";
+  if (!sameSite(url, blogUrl))
+    return `dirección de otro sitio (se esperaba ${hostOf(blogUrl)})`;
+  return null;
+}
+
+/**
+ * The address as it may be shown or kept: untouched without `@` or when the
+ * `@` is in the path of a readable http(s) address with no user, password or
+ * port; otherwise only the scheme and what follows the last `@`.
+ */
+export function withoutCredentials(url) {
+  if (!url.includes("@")) return url;
+  const scheme = /^https?:[/\\]*/i.exec(url)?.[0] ?? "";
+  const authority = rawAuthority(url);
+  const address = parsed(url);
+  if (
+    scheme !== "" &&
+    authority !== null &&
+    address !== null &&
+    !UNSAFE.test(url) &&
+    !address.username &&
+    !address.password &&
+    !beforePath(url).includes("@") &&
+    !hasPort(authority)
+  )
+    return url;
+  return `${scheme}[credenciales omitidas]@${url.slice(url.lastIndexOf("@") + 1)}`;
+}
+
 /**
  * File-level problems throw naming the file; post-level problems become
  * entries of `rejected` ({ index, title, url, reason }). The value of a field
@@ -86,19 +162,20 @@ export function parseSeedFile(json, references, file) {
       rejected.push({
         index,
         title: isObject(post) && isText(post.title) ? post.title : null,
-        url: isObject(post) && isText(post.url) ? post.url : null,
+        url:
+          isObject(post) && isText(post.url)
+            ? withoutCredentials(post.url)
+            : null,
         reason,
       });
     if (!isObject(post)) return reject("entrada no válida");
     const extra = Object.keys(post).find((f) => !POST_FIELDS.includes(f));
-    if (extra !== undefined) return reject(`campo «${extra}» no permitido`);
+    if (extra !== undefined)
+      return reject(`campo «${clip(extra)}» no permitido`);
     if (!isText(post.title)) return reject("sin título");
-    if (!isText(post.url) || hostOf(post.url) === null)
-      return reject("dirección no válida");
-    if (!sameSite(post.url, blog.url))
-      return reject(
-        `dirección de otro sitio (se esperaba ${hostOf(blog.url)})`,
-      );
+    if (!isText(post.url)) return reject("dirección no válida");
+    const problem = addressProblem(post.url, blog.url);
+    if (problem !== null) return reject(problem);
     if (post.keyword !== undefined && !isText(post.keyword))
       return reject("palabra clave vacía");
     seeds.push({

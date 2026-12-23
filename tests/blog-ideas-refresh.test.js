@@ -91,7 +91,7 @@ test("empty queue and no exports says there is nothing to approve", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stdout,
-    /Sin ideas propuestas con datos: no hay nada que aprobar\./,
+    /Sin ideas propuestas con datos: no hay nada que aprobar y no se inventa ninguna\./,
   );
   assert.equal(rows(result.stdout).length, 0);
 });
@@ -101,7 +101,7 @@ test("a queue with proposals and no exports lists them", () => {
   const result = refresh(ws, ["--date", "2026-11-23"]);
   assert.equal(rows(result.stdout).length, 1);
   assert.match(result.stdout, /que-es-un-chatbot-clinica/);
-  assert.match(result.stdout, /Solo hay 1 ideas? con datos/);
+  assert.match(result.stdout, /Solo hay 1 idea con datos/);
 });
 
 test("--dry-run leaves the queue file untouched", () => {
