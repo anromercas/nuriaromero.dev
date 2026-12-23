@@ -78,7 +78,14 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 
 ### Requirement: Verify measures the reflow and the header bar on the build
 
-The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL measure every page that is not parked, in passes whose order does not matter, with these text sizes and window widths: 200 %: 320, 375, 768, 1024 and 1280 px; 100 %: 768 and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px. The 200 % pass SHALL run `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked`, to which other options may be added. The other three SHALL measure the header bar against its pill with `--header --pill --bar --font browser --skip-parked`; 927 and 1212 px are the narrowest windows that show the bar at that text size and SHALL be computed from the header's CSS, not typed in the script. Any overflow, pill offender, missing bar or start-up failure SHALL fail the required `verify` check.
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout, measuring every page that is not parked in passes whose order does not matter. Any overflow, pill offender, missing bar or start-up failure SHALL fail the required `verify` check.
+
+#### Scenario: The passes measure these text sizes and widths
+
+- **WHEN** the passes of `check:reflow:dist` are read
+- **THEN** they measure 200 %: 320, 375, 768, 1024 and 1280 px; 100 %: 768 and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px
+- **AND** the 200 % pass runs `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked`, to which other options may be added
+- **AND** the other three measure the header bar against its pill with `--header --pill --bar --font browser --skip-parked`, and 927 and 1212 px, the narrowest windows that show the bar at that text size, are computed from the header's CSS, not typed in the script
 
 #### Scenario: A non-parked page that widens the window fails the check
 
