@@ -16,11 +16,13 @@ import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { requirementText } from "./helpers/spec-requirement.mjs";
 import { chromeAvailable } from "./helpers/chrome-page.mjs";
 import { SHARED_SWEEP_TEST_FILES } from "./helpers/reflow-name-guard.js";
 import {
   CHROME_START_ATTEMPTS,
   DEADLINES,
+  PROFILE_REMOVE_ATTEMPTS,
   START_FAILURES,
   pageFailure,
   removeWithRetries,
@@ -382,12 +384,19 @@ test(
 
 const startsOf = (r) => r.entries.filter((e) => e.type === "start");
 
-test("NRD-614 AC1 SCreflow-sweep-13 Chrome that never opens its port is tried three times, each with its own profile, and nothing is left behind", async () => {
+// NRD-660: per-attempt deadline of the three-starts test. A fake Chrome that
+// takes 800 ms to note its start still fits with room for a loaded machine,
+// and attempts * deadline stays inside the 10 s budget (no real time is
+// measured, that would be flaky under load).
+const START_MS = 2500;
+
+test("NRD-614 AC1 SCreflow-sweep-13 NRD-660 AC1 AC2 AC3 Chrome that never opens its port is tried three times, each with its own profile, and nothing is left behind", async () => {
   const dist = makeBuild(["/"]);
   const r = await sweep(dist, ["--widths", "320"], {
-    plan: { starts: ["no-port", "no-port", "no-port"] },
-    deadlines: { startMs: 300 },
+    plan: { starts: ["no-port", "no-port", "no-port"], startDelayMs: 800 },
+    deadlines: { startMs: START_MS },
   });
+  assert.ok(CHROME_START_ATTEMPTS * START_MS <= 8000);
   const why = START_FAILURES.port;
   assert.equal(
     r.stderr,
@@ -645,22 +654,111 @@ test("NRD-614 AC10 SCreflow-sweep-2 SCreflow-sweep-4 each failure is written onc
   assert.equal(r.code, 2);
 });
 
-test("NRD-614 AC4 the change delta states the start deadline, the attempts, the deletion tries and the stop", () => {
-  const base = path.join(ROOT, "openspec/changes");
-  const dirs = [base, path.join(base, "archive")]
-    .filter(existsSync)
-    .flatMap((d) => readdirSync(d).map((n) => path.join(d, n)))
-    .filter((d) => d.endsWith("nuriaromero-614-reflow-deadlines"));
-  assert.equal(dirs.length, 1);
-  const specs = path.join(dirs[0], "specs");
-  const text = readdirSync(specs, { recursive: true })
-    .filter((f) => f.endsWith("spec.md"))
-    .map((f) => readFileSync(path.join(specs, f), "utf8"))
-    .join("\n");
-  assert.match(text, /single 20-second deadline/);
-  assert.match(text, /up to 3 attempts in total/);
-  assert.match(text, /trying up to 5 times/);
-  assert.match(text, /sweep stops when Chrome stops answering/i);
+const SPEC_START = "Chrome's start has one deadline and three attempts";
+const SPEC_CLOSE = "The sweep closes Chrome before it deletes its profile";
+const SPEC_STOP = "The sweep stops when Chrome stops answering";
+
+/** What the sweep spec must say, with the values the sweep uses. */
+function specProblems(root, values) {
+  const problems = [];
+  const check = (heading, label, phrase, expected) => {
+    const text = requirementText(root, "reflow-sweep", heading);
+    if (text === null) return problems.push(`no requirement "${heading}"`);
+    const found = text.match(phrase);
+    if (!found) return problems.push(`${label}: phrase not found`);
+    if (expected !== undefined && Number(found[1]) !== expected)
+      problems.push(`${label}: spec says ${found[1]}, sweep uses ${expected}`);
+  };
+  check(
+    SPEC_START,
+    "start deadline",
+    /single (\d+)-second deadline/,
+    values.startMs / 1000,
+  );
+  check(
+    SPEC_START,
+    "start attempts",
+    /up to (\d+) attempts in total/,
+    values.attempts,
+  );
+  check(
+    SPEC_CLOSE,
+    "deletion tries",
+    /trying up to (\d+) times/,
+    values.removeAttempts,
+  );
+  check(SPEC_STOP, "stop", /stop without visiting another page/i);
+  return problems;
+}
+
+function specRoot(files) {
+  const root = scratch();
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), text);
+  }
+  return root;
+}
+const req = (heading, body) => `### Requirement: ${heading}\n\n${body}\n\n`;
+const SPEC = "openspec/specs/reflow-sweep/spec.md";
+const ACTIVE = "openspec/changes/some-change/specs/reflow-sweep/spec.md";
+const ARCHIVED =
+  "openspec/changes/archive/2026-01-01-old/specs/reflow-sweep/spec.md";
+const GOOD = { startMs: 20000, attempts: 3, removeAttempts: 5 };
+const fullSpec = (
+  start = "single 20-second deadline, up to 3 attempts in total",
+  close = "trying up to 5 times",
+  stop = "SHALL stop without visiting another page",
+) => req(SPEC_START, start) + req(SPEC_CLOSE, close) + req(SPEC_STOP, stop);
+
+test("NRD-660 AC4 the requirement comes from an active change, else from the current spec, never from the archive", () => {
+  const both = specRoot({
+    [SPEC]: req("A", "from the spec"),
+    [ACTIVE]: req("A", "from the change"),
+    [ARCHIVED]: req("A", "from the archive"),
+  });
+  assert.match(requirementText(both, "reflow-sweep", "A"), /from the change/);
+  const current = specRoot({
+    [SPEC]: req("A", "from the spec"),
+    [ARCHIVED]: req("A", "from the archive"),
+  });
+  assert.match(requirementText(current, "reflow-sweep", "A"), /from the spec/);
+  const archivedOnly = specRoot({ [ARCHIVED]: req("A", "from the archive") });
+  assert.equal(requirementText(archivedOnly, "reflow-sweep", "A"), null);
+  const next = specRoot({ [SPEC]: req("A", "one") + req("B", "two") });
+  assert.doesNotMatch(requirementText(next, "reflow-sweep", "A"), /two/);
+});
+
+test("NRD-660 AC4 the spec problems name each missing phrase and each value that differs from the sweep", () => {
+  assert.deepEqual(specProblems(specRoot({ [SPEC]: fullSpec() }), GOOD), []);
+  const wrong = specRoot({
+    [SPEC]: fullSpec(
+      "single 30-second deadline, up to 4 attempts in total",
+      "trying up to 6 times",
+    ),
+  });
+  assert.equal(specProblems(wrong, GOOD).length, 3);
+  const missing = specRoot({
+    [SPEC]: fullSpec("no deadline here", "no tries", "it keeps going"),
+  });
+  assert.equal(specProblems(missing, GOOD).length, 4);
+  assert.deepEqual(specProblems(specRoot({ [ARCHIVED]: fullSpec() }), GOOD), [
+    `no requirement "${SPEC_START}"`,
+    `no requirement "${SPEC_START}"`,
+    `no requirement "${SPEC_CLOSE}"`,
+    `no requirement "${SPEC_STOP}"`,
+  ]);
+});
+
+test("NRD-614 AC4 NRD-660 AC4 the sweep spec in force states the start deadline, the attempts, the deletion tries and the stop with the sweep's own values", () => {
+  assert.deepEqual(
+    specProblems(ROOT, {
+      startMs: DEADLINES.startMs,
+      attempts: CHROME_START_ATTEMPTS,
+      removeAttempts: PROFILE_REMOVE_ATTEMPTS,
+    }),
+    [],
+  );
 });
 
 const realChrome = chromeAvailable();
