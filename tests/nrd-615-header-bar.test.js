@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { narrowestBar } from "../scripts/lib/header-bar.mjs";
 import {
@@ -12,6 +13,15 @@ import {
   overflowSummary,
   UsageError,
 } from "../scripts/lib/reflow-sweep.mjs";
+import {
+  missingMeasures,
+  passAt,
+  pixelWidths,
+  reflowPasses,
+  statedMeasures,
+} from "./helpers/reflow-passes.mjs";
+import { unknownScenarios } from "./helpers/reflow-name-guard.js";
+import { requirementText } from "./helpers/spec-requirement.mjs";
 import { chromeAvailable } from "./helpers/chrome-page.mjs";
 import { buildSite, chromeGate, realSweep } from "./helpers/real-sweep.mjs";
 
@@ -263,3 +273,139 @@ test(
     }
   },
 );
+
+const resolved = (band, text) => narrowestBar({ header, layout, band, text });
+// What CI must measure of the header, from the sources: size -> windows.
+const EXPECTED = [
+  { text: 200, widths: [320, 375, 768, 1024, 1280] },
+  { text: 100, widths: [768, 1024] },
+  { text: 125, widths: [resolved("tablet", 125), resolved("desktop", 125)] },
+  { text: 150, widths: [resolved("desktop", 150)] },
+];
+
+const permutations = (list) =>
+  list.length < 2
+    ? [list]
+    : list.flatMap((item, i) =>
+        permutations([...list.slice(0, i), ...list.slice(i + 1)]).map(
+          (rest) => [item, ...rest],
+        ),
+      );
+
+test("NRD-615 AC1 AC6 SCci-verify-13 the passes of the script miss no measure, in any order, and a removed pass names its size and widths", () => {
+  const all = reflowPasses();
+  assert.deepEqual(missingMeasures(all, EXPECTED), []);
+  for (const order of permutations(all))
+    assert.deepEqual(missingMeasures(order, EXPECTED), []);
+  for (const gone of all) {
+    const text = gone.args.text;
+    const left = all.filter((p) => p !== gone);
+    assert.deepEqual(
+      missingMeasures(left, EXPECTED),
+      EXPECTED.find((e) => e.text === text).widths.map(
+        (w) => `text ${text} %: ${w} px not measured`,
+      ),
+    );
+  }
+  assert.throws(
+    () =>
+      passAt(
+        all.filter((p) => p.args.text !== 150),
+        150,
+      ),
+    /text 150 %/,
+  );
+});
+
+test("NRD-615 AC1 SCci-verify-9 SCci-verify-10 SCci-verify-11 SCci-verify-12 the three bar passes measure the header against the pill with the bar check, and the 200 % pass has no --bar", () => {
+  const all = reflowPasses();
+  assert.equal(all.length, 4);
+  for (const text of [100, 125, 150]) {
+    const { args } = passAt(all, text);
+    assert.deepEqual(
+      [args.header, args.pill, args.bar, args.skipParked, args.font],
+      [true, true, true, true, "browser"],
+      `text ${text} %`,
+    );
+  }
+  const { args } = passAt(all, 200);
+  assert.equal(args.bar, false);
+  assert.equal(args.header, true);
+  assert.equal(args.skipParked, true);
+  assert.deepEqual(passAt(all, 100).args.widths, [768, 1024]);
+  assert.deepEqual(passAt(all, 125).args.widths, ["tablet-bar", 1024]);
+  assert.deepEqual(passAt(all, 150).args.widths, ["desktop-bar"]);
+});
+
+test("NRD-615 AC3 SCci-verify-14 CLAUDE.md, the header comment and the spec state the measures the passes take", () => {
+  const measured = {};
+  for (const pass of reflowPasses())
+    measured[pass.args.text] = [
+      ...new Set([...(measured[pass.args.text] ?? []), ...pixelWidths(pass)]),
+    ].sort((a, b) => a - b);
+  assert.deepEqual(measured, {
+    100: [768, 1024],
+    125: [927, 1024],
+    150: [1212],
+    200: [320, 375, 768, 1024, 1280],
+  });
+  const root = new URL("..", import.meta.url).pathname;
+  const documents = {
+    "CLAUDE.md": read("CLAUDE.md"),
+    "Header.astro": header.slice(header.indexOf("<style>")),
+    "ci-verify spec": requirementText(
+      root,
+      "ci-verify",
+      "Verify measures the reflow and the header bar on the build",
+    ),
+  };
+  for (const [name, text] of Object.entries(documents)) {
+    assert.ok(text, `${name} found`);
+    assert.deepEqual(statedMeasures(text), measured, name);
+  }
+});
+
+const SHARED = [
+  "tests/reflow-sweep.test.js",
+  "tests/reflow-sweep-options.test.js",
+  "tests/reflow-ci.test.js",
+];
+
+// "capability scenario «name»" of the living specs and of every open change.
+function knownScenarios() {
+  const root = new URL("../openspec/", import.meta.url).pathname;
+  const files = [];
+  const specs = path.join(root, "specs");
+  for (const cap of readdirSync(specs))
+    files.push([cap, path.join(specs, cap, "spec.md")]);
+  const changes = path.join(root, "changes");
+  for (const change of readdirSync(changes, { withFileTypes: true })) {
+    if (!change.isDirectory() || change.name === "archive") continue;
+    const dir = path.join(changes, change.name, "specs");
+    if (!existsSync(dir)) continue;
+    for (const cap of readdirSync(dir))
+      files.push([cap, path.join(dir, cap, "spec.md")]);
+  }
+  const known = new Set();
+  for (const [cap, file] of files) {
+    if (!existsSync(file)) continue;
+    for (const m of readFileSync(file, "utf8").matchAll(
+      /^#### Scenario: (.+)$/gm,
+    ))
+      known.add(`${cap} scenario «${m[1].trim()}»`);
+  }
+  return known;
+}
+
+test("NRD-615 AC4 SCreflow-sweep-17 every scenario a shared title cites exists in the specs or an open change, and a made-up one is a finding", () => {
+  const known = knownScenarios();
+  const sources = Object.fromEntries(SHARED.map((f) => [f, read(f)]));
+  assert.deepEqual(unknownScenarios(sources, known), []);
+  const made = {
+    "tests/x.test.js":
+      'test("reflow-sweep scenario «Made up name» does x", () => {\n});\n',
+  };
+  assert.deepEqual(unknownScenarios(made, known), [
+    "tests/x.test.js: reflow-sweep scenario «Made up name»",
+  ]);
+});
