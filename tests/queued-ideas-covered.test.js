@@ -178,7 +178,7 @@ test("AC6, SCblog-topic-dedup-10: a short list says how many remain and how many
   ]);
   writeDraft(ws);
   const out = refresh(ws).stdout;
-  assert.match(out, /Queda 1 propuesta;/);
+  assert.match(out, /Solo hay 1 idea con datos; no se inventa ninguna\./);
   assert.match(out, /2 ideas de la cola salen de pendientes/);
 });
 

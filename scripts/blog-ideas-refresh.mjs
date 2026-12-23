@@ -21,6 +21,7 @@ import {
   dedupeCandidates,
   describeReason,
 } from "./lib/topic-dedup.mjs";
+import { cell, clip } from "./lib/report-text.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
 import { readPosts } from "./lib/blog-posts.mjs";
 import {
@@ -170,7 +171,6 @@ try {
 if (!dryRun) await writeFile(queuePath, serializeQueue(result.queue));
 
 const label = Object.fromEntries(PILLARS.map((p) => [p.id, p.label]));
-const cell = (text) => String(text).replace(/\|/g, "\\|");
 const coveredIds = new Set(queuedCovered.map(({ idea }) => idea.id));
 const picked = pickProposals(
   result.queue.ideas.filter((i) => !coveredIds.has(i.id)),
@@ -178,7 +178,9 @@ const picked = pickProposals(
 );
 const lines = [`## Ideas para el blog (${date})`, ""];
 if (picked.length === 0) {
-  lines.push("Sin ideas propuestas con datos: no hay nada que aprobar.");
+  lines.push(
+    "Sin ideas propuestas con datos: no hay nada que aprobar y no se inventa ninguna.",
+  );
 } else {
   lines.push(
     "| # | Pregunta | Pilar | Volumen | Página destino | Fuente |",
@@ -199,7 +201,7 @@ if (picked.length === 0) {
   if (picked.length < TOP)
     lines.push(
       "",
-      `Solo hay ${picked.length} ideas con datos; no se inventa ninguna.`,
+      `Solo hay ${picked.length} ${picked.length === 1 ? "idea" : "ideas"} con datos; no se inventa ninguna.`,
     );
 }
 if (queuedCovered.length > 0) {
@@ -216,15 +218,12 @@ if (queuedCovered.length > 0) {
     );
   if (picked.length < TOP) {
     const k = queuedCovered.length;
-    const left =
-      picked.length === 1
-        ? "Queda 1 propuesta"
-        : `Quedan ${picked.length} propuestas`;
-    const gone =
+    lines.push(
+      "",
       k === 1
-        ? "1 idea de la cola sale de pendientes porque ya la cubre"
-        : `${k} ideas de la cola salen de pendientes porque ya las cubre`;
-    lines.push("", `${left}; ${gone} un borrador o un post publicado.`);
+        ? "1 idea de la cola sale de pendientes porque ya la cubre un borrador o un post publicado."
+        : `${k} ideas de la cola salen de pendientes porque ya las cubre un borrador o un post publicado.`,
+    );
   }
 }
 if (seedFiles.length > 0) {
@@ -234,13 +233,13 @@ if (seedFiles.length > 0) {
     lines.push("| Título | URL | Estado |", "| --- | --- | --- |");
     for (const { seed, status } of seedRows)
       lines.push(
-        `| ${[cell(seed.title), cell(seed.url), cell(status)].join(" | ")} |`,
+        `| ${[cell(clip(seed.title)), cell(clip(seed.url)), cell(status)].join(" | ")} |`,
       );
     for (const { title, url, reason } of rejectedRows)
       lines.push(
         `| ${[
-          cell(title ?? ""),
-          cell(url ?? "sin dirección"),
+          cell(clip(title ?? "")),
+          cell(clip(url ?? "sin dirección")),
           cell(`descartada: ${reason}`),
         ].join(" | ")} |`,
       );

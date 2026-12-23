@@ -274,7 +274,10 @@ const navLinkClass =
      text is unchanged at every width.
      The bar needs a fixed width in root rem at every text size, and each
      threshold leaves room for it, so a shown bar never uses its own end
-     padding. CI measures the built header with check:reflow:dist. The two
+     padding. CI measures the built header with check:reflow:dist at 100 %: 768
+     and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px; 200 %: 320, 375, 768,
+     1024 and 1280 px; at 200 % it also measures every control against its pill
+     and the open mobile menu, folded and unfolded. The two
      media bands meet at 1024px ((width >= 768px) and (width < 1024px), then
      min-width: 1024px), so a fractional zoomed width falls in exactly one.
      From 768 to 1023px the header keeps 0.25rem of side padding (md:px-1;

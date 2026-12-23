@@ -169,3 +169,39 @@ export function missingWordedCriteria(sources) {
       }),
   );
 }
+
+const STORY_PREFIX =
+  /^\(?NRD-\d+(?: criterion \d+| criteria \d+(?:, \d+)*(?: and \d+)?)?\)?\s+/;
+const SCENARIO_HEAD = /^([a-z][a-z0-9-]*) scenario «/;
+
+// The scenarios a title names in their place: at its start, after the story
+// prefix, or chained with « and ». Names may hold nested « » pairs.
+export function scenariosNamed(title) {
+  const found = [];
+  let rest = title.replace(STORY_PREFIX, "");
+  for (;;) {
+    const head = SCENARIO_HEAD.exec(rest);
+    if (head === null) return found;
+    let depth = 1;
+    let at = head[0].length;
+    for (; at < rest.length && depth > 0; at++) {
+      if (rest[at] === "«") depth++;
+      else if (rest[at] === "»") depth--;
+    }
+    if (depth > 0) return found;
+    found.push(rest.slice(0, at));
+    if (!rest.startsWith(" and ", at)) return found;
+    rest = rest.slice(at + " and ".length);
+  }
+}
+
+// sources: { [file]: text }; known: Set of "capability scenario «name»".
+// One finding per scenario a title cites that is not in `known`.
+export function unknownScenarios(sources, known) {
+  return Object.entries(sources).flatMap(([file, source]) =>
+    testTitles(source)
+      .flatMap(scenariosNamed)
+      .filter((full) => !known.has(full))
+      .map((full) => `${file}: ${full}`),
+  );
+}
