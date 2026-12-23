@@ -13,6 +13,7 @@ import {
 import { chromeAvailable } from "./helpers/chrome-page.mjs";
 import { buildSite, chromeGate, realSweep } from "./helpers/real-sweep.mjs";
 import { ARTICLE_HEADER, headerPage } from "./helpers/header-pages.mjs";
+import { passAt, pixelWidths, reflowPasses } from "./helpers/reflow-passes.mjs";
 
 // NRD-587: the header, pill and panel measures of the reflow sweep run in the
 // installed Chrome on sample pages, and each test fails when the measure
@@ -593,6 +594,52 @@ test(
         nosub.stderr,
         /stopped on \/nosubmenu\/ at 375 px: .*submenu.*did not unfold/,
       );
+    } finally {
+      site.remove();
+    }
+  },
+);
+
+test(
+  "NRD-587 AC5 AC6 SCci-verify-1 SCci-verify-2 the 200 % pass of check:reflow:dist measures the pill and the open menu at its five widths, and its own arguments name the page, the width and the control of a fault",
+  { skip: gate.skip },
+  async () => {
+    assert.ok(gate.ready, "Chrome is installed");
+    const pass = passAt(reflowPasses(), 200);
+    const { args } = pass;
+    assert.deepEqual(
+      [args.header, args.pill, args.drawer, args.skipParked, args.font],
+      [true, true, true, true, "browser"],
+    );
+    assert.deepEqual(pixelWidths(pass), [320, 375, 768, 1024, 1280]);
+    const site = buildSite({
+      "/a/": headerPage({
+        css: "#mobile-menu-btn { position: absolute; right: -10px; top: 0; }",
+      }),
+      "/b/": headerPage({
+        css: ".mobile-accordion-btn { margin-right: -20px; }",
+      }),
+      "/c/": headerPage(),
+    });
+    try {
+      const r = await realSweep(site.dist, pass.argv);
+      assert.equal(r.code, 1, r.stderr);
+      for (const w of [320, 375, 768]) {
+        assert.match(
+          r.stderr,
+          new RegExp(
+            `OVERFLOW /a/ at ${w} px, text 200 %: pill button#mobile-menu-btn "Menu"`,
+          ),
+        );
+        assert.match(
+          r.stderr,
+          new RegExp(
+            `OVERFLOW /b/ at ${w} px, text 200 %: drawer button\\.mobile-accordion-btn "v"`,
+          ),
+        );
+      }
+      assert.doesNotMatch(r.stderr, /OVERFLOW \/c\//);
+      assert.doesNotMatch(r.stderr, /OVERFLOW \/[ab]\/ at 1(024|280) px/);
     } finally {
       site.remove();
     }
