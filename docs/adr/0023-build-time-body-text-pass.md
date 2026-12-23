@@ -32,5 +32,5 @@ The first rule is "keep a price figure and its euro sign on one line" (a figure,
 
 - `src/middleware.ts`, `src/lib/price-text.ts` (NRD-579).
 - `src/components/seo-local/SectionHeading.astro` (uses `keepPricesTogether`).
-- `tests/nrd-579-price-no-wrap.test.js`, `tests/nrd-592-blog-price-no-wrap.test.js`, `tests/nrd-611-price-middleware.test.js`, `tests/nrd-640-price-markup.test.js`.
+- `tests/nrd-579-price-no-wrap.test.js`, `tests/nrd-592-blog-price-no-wrap.test.js`, `tests/nrd-611-price-middleware.test.js`, `tests/helpers/load-middleware.mjs`, `tests/nrd-640-price-markup.test.js`.
 - `scripts/check-seo-29.mjs` (fails when a built blog price can break), `scripts/lib/blog-price-contract.mjs` (`visibleBodyText`).
