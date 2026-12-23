@@ -14,6 +14,7 @@ import {
   reviewRules,
   pageProblems,
   decisionProblems,
+  pendingLineProblems,
 } from "../scripts/lib/iteration-review.mjs";
 
 const WINDOW = { from: "2026-11-14", to: "2026-12-11" };
@@ -540,4 +541,136 @@ test("NRD-658 AC8 SCseo-iteration-review-14: every review of the document has re
     assert.deepEqual(pageProblems(s), [], s.date);
     assert.deepEqual(decisionProblems(s, RULES), [], s.date);
   }
+});
+
+// ---- Figures first, Hueco and pending lines (NRD-658, task 1.3) ----
+
+const FIG = "41 impresiones, 2 clics, CTR 4,88 %, posición 16,0";
+const FIG_BAD = "41 impresiones, 2 clics, CTR 4,88 %, posición 17,0";
+
+function one(sc) {
+  return section({ pages: [{ url: "/a/", sc }] });
+}
+
+test("NRD-658 AC6 SCseo-iteration-review-7: figures are compared even when an expression without figures is also written", () => {
+  const lines = [
+    (f) => `revisión ${f}; revisión sin impresiones en otra ventana`,
+    (f) => `sin línea base ni captura de la previa; revisión ${f}`,
+    (f) => `revisión ${f}; sin línea base ni captura`,
+    (f) =>
+      `ventana ${WINDOW.from} a ${WINDOW.to}, ${f}; revisión sin impresiones`,
+    (f) =>
+      `sin línea base ni captura; ventana ${WINDOW.from} a ${WINDOW.to}, ${f}`,
+  ];
+  for (const build of lines) {
+    assert.deepEqual(outputProblems(one(build(FIG)), OUTPUT), [], build(FIG));
+    const bad = outputProblems(one(build(FIG_BAD)), OUTPUT);
+    assert.equal(bad.length, 1, build(FIG_BAD));
+    assert.match(bad[0], /posición 17,0 en el documento, 16,0/);
+  }
+  const half = outputProblems(
+    one("revisión 41 impresiones; sin línea base ni captura"),
+    OUTPUT,
+  );
+  assert.equal(half.length, 1);
+  assert.match(half[0], /^2026-12-14 \/a\/: no se puede leer/);
+});
+
+test("NRD-658 AC6 SCseo-iteration-review-5 SCseo-iteration-review-4: without figures both expressions behave as before", () => {
+  assert.deepEqual(
+    pageFigures(
+      "- **Search Console, 28 días:** revisión sin impresiones",
+      WINDOW,
+    ),
+    { kind: "none" },
+  );
+  assert.deepEqual(
+    pageFigures(
+      "- **Search Console, 28 días:** sin línea base ni captura",
+      WINDOW,
+    ),
+    { kind: "uncaptured" },
+  );
+});
+
+test("NRD-658 AC4 SCseo-iteration-review-10: «Hueco:» fails and asks for «Pendiente:»", () => {
+  for (const line of [
+    "- **Hueco:** x",
+    "Hueco: x",
+    "- **Reservas GA4:** Hueco: x",
+  ]) {
+    const problems = pendingLineProblems(raw("### `/a/`", "", line, ""), RULES);
+    assert.equal(problems.length, 1, line);
+    assert.match(problems[0], /^2026-12-14: «Hueco:»/);
+    assert.match(problems[0], /«Pendiente:»/);
+  }
+  assert.deepEqual(
+    pendingLineProblems(
+      raw("**Contactos y huecos de toda la revisión:**", "", "### `/a/`", ""),
+      RULES,
+    ),
+    [],
+  );
+});
+
+test("NRD-658 AC5 SCseo-iteration-review-11: a pending line needs one of the entries the routine admits", () => {
+  const entry = (name) =>
+    `- **Pendiente: ${name}.** Qué se medirá: x. Fuente: y. Por qué está pendiente: z.`;
+  const page = (line) => ["### `/a/`", "", line, ""];
+  const citas = "- **Citas en IA:** pendientes; ver el resumen.";
+
+  for (const name of [
+    "citas en el AI Overview de Google",
+    "citas en ChatGPT y Perplexity",
+  ])
+    assert.deepEqual(
+      pendingLineProblems(raw(entry(name), "", ...page(citas)), RULES),
+      [],
+      name,
+    );
+
+  const none = pendingLineProblems(raw(...page(citas)), RULES);
+  assert.equal(none.length, 1);
+  assert.match(none[0], /^2026-12-14 \/a\/: «Citas en IA»/);
+
+  const other = pendingLineProblems(
+    raw(
+      entry("citas en el AI Overview de Google"),
+      "",
+      ...page("- **Cosa rara:** pendiente."),
+    ),
+    RULES,
+  );
+  assert.equal(other.length, 1);
+  assert.match(other[0], /«Cosa rara»/);
+
+  const unlabeled = pendingLineProblems(
+    raw(...page("- Algo pendiente.")),
+    RULES,
+  );
+  assert.equal(unlabeled.length, 1);
+
+  assert.deepEqual(
+    pendingLineProblems(
+      raw(
+        ...page(
+          "- **Decisión:** mantener, motivo «historia abierta»; pendiente de la historia.",
+        ),
+      ),
+      RULES,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    pendingLineProblems(
+      raw(...page("- **Posiciones seguidas:** sin posición.")),
+      RULES,
+    ),
+    [],
+  );
+});
+
+test("NRD-658 AC8 SCseo-iteration-review-14: every review of the document has no Hueco and admitted pending entries", () => {
+  for (const s of sections)
+    assert.deepEqual(pendingLineProblems(s, RULES), [], s.date);
 });

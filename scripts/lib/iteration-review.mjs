@@ -88,8 +88,6 @@ export function pageFigures(text, window) {
   const line = /^- \*\*Search Console, 28 días:\*\* (.*)$/m.exec(text);
   if (!line) return null;
   const content = line[1];
-  if (/revisión sin impresiones/.test(content)) return { kind: "none" };
-  if (/sin línea base ni captura/.test(content)) return { kind: "uncaptured" };
   const review = new RegExp(`revisión ${FIGURES}`).exec(content);
   if (review) return figuresFrom(review);
   if (window) {
@@ -97,7 +95,15 @@ export function pageFigures(text, window) {
       `ventana ${window.from} a ${window.to}, ${FIGURES}`,
     ).exec(content);
     if (own) return figuresFrom(own);
+    // Half-written figures of the review's own window are unreadable, not "no figures".
+    if (content.includes(`ventana ${window.from} a ${window.to}, `)) {
+      const after = content.split(`ventana ${window.from} a ${window.to}, `)[1];
+      if (/^\d/.test(after)) return null;
+    }
   }
+  if (/revisión \d/.test(content)) return null;
+  if (/revisión sin impresiones/.test(content)) return { kind: "none" };
+  if (/sin línea base ni captura/.test(content)) return { kind: "uncaptured" };
   return null;
 }
 
@@ -316,6 +322,56 @@ export function decisionProblems(section, rules) {
       problems.push(
         `${at}: «mantener» sin un motivo admitido${reason ? ` («${reason[1]}»)` : ""}. Motivos admitidos: ${listed}`,
       );
+  }
+  return problems;
+}
+
+const HUECO = /^(?:[ \t]*- )?(?:\*\*[^*\n]*:\*\* ?)?(?:\*\*)?Huecos?:/im;
+const UNCHECKED_LABELS =
+  /^(?:Decisión|Promoción que mide la ventana|Corrección.*)$/;
+
+/**
+ * «Hueco:» is not used, and a line that gives its measurement as pending needs one of the
+ * «Pendiente:» entries the routine admits for it (AC4, AC5).
+ * @param {{ date: string, body: string }} section
+ * @param {{ pending: Map<string, string[]> }} rules
+ */
+export function pendingLineProblems(section, rules) {
+  const problems = [];
+  if (HUECO.test(section.body))
+    problems.push(
+      `${section.date}: «Hueco:» no se comprueba; anótalo como «Pendiente:» con qué se medirá, la fuente y el motivo`,
+    );
+  const entries = new Set(
+    [...section.body.matchAll(/^- \*\*Pendiente: ([^*]*?)\*\*/gm)].map((m) =>
+      normalize(m[1]),
+    ),
+  );
+  for (const { url, text } of pageParts(section.body)) {
+    const at = `${section.date} ${url}`;
+    for (const bullet of text
+      .split(/^(?=- )/m)
+      .filter((b) => b.startsWith("- "))) {
+      if (!/\bpendientes?\b/i.test(bullet)) continue;
+      const label = /^- \*\*([^*]+?):\*\*/.exec(bullet)?.[1];
+      if (label === undefined) {
+        problems.push(
+          `${at}: una línea dice «pendiente» y no tiene etiqueta «**Línea:**»`,
+        );
+        continue;
+      }
+      if (UNCHECKED_LABELS.test(label)) continue;
+      const admitted = rules.pending.get(label);
+      if (!admitted) {
+        problems.push(
+          `${at}: «${label}» está pendiente y no figura en la tabla de mediciones de la rutina`,
+        );
+      } else if (!admitted.some((entry) => entries.has(entry))) {
+        problems.push(
+          `${at}: «${label}» está pendiente y la revisión no tiene ninguna de estas entradas «Pendiente:»: ${admitted.join("; ")}`,
+        );
+      }
+    }
   }
   return problems;
 }
