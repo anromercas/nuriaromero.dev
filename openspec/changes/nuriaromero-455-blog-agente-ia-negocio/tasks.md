@@ -1,6 +1,6 @@
 ## 1. Pipeline input
 
-- [ ] 1.1 [NRD-663 app] The skill accepts an approved calendar entry in step 1; tests: design Test plan 1 first
+- [x] 1.1 [NRD-663 app] The skill accepts an approved calendar entry in step 1; tests: design Test plan 1 first
 
 ## 2. Topic (stop: Aprobación 1)
 
