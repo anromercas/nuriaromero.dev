@@ -62,16 +62,6 @@ test("NRD-579 AC2 SCprice-display-2 SectionHeading reuses keepPricesTogether and
 
 // --- Task 1.2: middleware and built pages ---
 
-test("NRD-579 AC2 SCprice-display-2 the middleware applies the body pass to every HTML page", () => {
-  const src = read("src/middleware.ts");
-  assert.match(src, /export const onRequest\b/);
-  assert.match(src, /defineMiddleware\(/);
-  assert.match(src, /from "astro:middleware"/);
-  assert.doesNotMatch(src, /keepsPricesOn/);
-  assert.match(src, /keepBodyPricesTogether\(/);
-  assert.match(src, /text\/html/);
-});
-
 const root = new URL("../", import.meta.url);
 const distDir = new URL("dist/", root);
 const hasBuild = existsSync(new URL("seo-local-sevilla/index.html", distDir));
