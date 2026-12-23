@@ -234,3 +234,25 @@ test("NRD-553 AC4 SCci-verify-13 installs no browser in CI: no apt-get, setup-ch
   assert.doesNotMatch(yml, /\bnpx\b/);
   assert.match(yml, /^\s+runs-on: ubuntu-latest$/m);
 });
+
+test("NRD-541 Prettier step runs once, on pull requests only, with BASE_SHA, between install and build", async () => {
+  const yml = await readSource(workflowPath);
+  const names = yml.match(/- name: Prettier on changed files/g) ?? [];
+  assert.equal(names.length, 1, "expected exactly one Prettier step");
+  const step = yml.match(
+    /- name: Prettier on changed files\n((?: {8,}.*\n)+)/,
+  )?.[1];
+  assert.ok(step, "missing `Prettier on changed files` step");
+  assert.match(step, /if: github\.event_name == 'pull_request'/);
+  assert.match(
+    step,
+    /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
+  );
+  assert.match(
+    step,
+    /run: bash \.github\/workflows\/prettier-changed\.sh "\$BASE_SHA"/,
+  );
+  const at = yml.indexOf("- name: Prettier on changed files");
+  assert.ok(at > yml.indexOf("pnpm install --frozen-lockfile"));
+  assert.ok(at < yml.indexOf("run: pnpm build"));
+});
