@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const { blogPriceFailures } = await import(
+const { blogPriceFailures, visibleBodyText } = await import(
   new URL("../scripts/lib/blog-price-contract.mjs", import.meta.url)
 );
 const script = new URL("../scripts/check-seo-29.mjs", import.meta.url).pathname;
@@ -89,4 +89,50 @@ test("NRD-592 AC5 SCprice-display-13 the script exits 1 when dist/blog is missin
   );
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /check-seo-29:/);
+});
+
+const ATTRIBUTES = [
+  '<img alt="x > 300 €">',
+  "<img alt='x > 300 €'>",
+  '<a href="/x" title = "x > 300 €">ok</a>',
+  '<img alt="<!-- 300 €">',
+  '<code title="</code> 5 €">4 €</code>',
+  '<img alt="<code> 300 €">',
+];
+
+test("NRD-640 AC2 AC5 SCprice-display-2 SCprice-display-6 blogPriceFailures does not report prices inside attributes", () => {
+  for (const body of ATTRIBUTES)
+    assert.deepEqual(blogPriceFailures(page(body)), [], body);
+});
+
+test("NRD-640 AC2 AC5 SCprice-display-2 SCprice-display-6 blogPriceFailures still reports the visible price next to a code tag in an attribute", () => {
+  assert.deepEqual(
+    blogPriceFailures(
+      page('<img alt="<code> 1 €"><p>300 €</p><code>2 €</code>'),
+    ),
+    ["300 €"],
+  );
+});
+
+test("NRD-640 AC2 AC5 SCprice-display-2 SCprice-display-6 the script exits 0 for attributes only and 1 for a visible price after them", () => {
+  const ok = run((d) => post(d, "uno", page(ATTRIBUTES.join(""))));
+  assert.equal(ok.status, 0, ok.stderr);
+  const bad = run((d) =>
+    post(d, "uno", page('<img alt="<code> 1 €"><p>300 €</p><code>2 €</code>')),
+  );
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /300 €/);
+  assert.doesNotMatch(bad.stderr, /"[12] €"/);
+});
+
+test("NRD-640 AC2 SCprice-display-2 visibleBodyText deletes inline tags and separates everything else that is not text", () => {
+  assert.equal(
+    visibleBodyText("<p>a <strong>b</strong> c</p>"),
+    "\u0001a b c\u0001",
+  );
+  assert.equal(
+    visibleBodyText('<img alt="x > y">z<!-- c -->w<code>q</code>v'),
+    "\u0001z\u0001w\u0001v",
+  );
+  assert.equal(visibleBodyText("head<body>a</body>"), "\u0001a\u0001");
 });
