@@ -236,7 +236,10 @@ test("limit keeps the first candidates", () => {
 });
 
 const cli = (...args) =>
-  spawnSync(process.execPath, ["scripts/blog-shortlist.mjs", ...args]);
+  spawnSync(process.execPath, [
+    new URL("../scripts/blog-shortlist.mjs", import.meta.url).pathname,
+    ...args,
+  ]);
 
 test("CLI prints the markdown table and the skipped summary", () => {
   const r = cli(

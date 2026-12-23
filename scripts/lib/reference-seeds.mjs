@@ -3,13 +3,18 @@
 // the keyword exports of the same run. Only title and URL of a reference post
 // are ever kept. Pure functions except readReferences.
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { REPO_ROOT } from "./repo-root.mjs";
 import { normaliseTerm } from "./keyword-ownership.mjs";
 import { questionOf } from "./topic-shortlist.mjs";
 import { classifyTopic } from "./blog-pillars.mjs";
 import { admissionOf } from "./topic-intent.mjs";
 import { clip } from "./report-text.mjs";
 
-export const DEFAULT_REFERENCES_PATH = "seo/contenido/referencias.json";
+export const DEFAULT_REFERENCES_PATH = join(
+  REPO_ROOT,
+  "seo/contenido/referencias.json",
+);
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;

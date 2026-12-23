@@ -40,7 +40,10 @@ const context = (status, extra = {}) => ({
 });
 
 test("idea queue constants", () => {
-  assert.equal(DEFAULT_QUEUE_PATH, "seo/contenido/ideas.json");
+  assert.equal(
+    DEFAULT_QUEUE_PATH,
+    new URL("../seo/contenido/ideas.json", import.meta.url).pathname,
+  );
   assert.deepEqual(IDEA_STATUSES, [
     "propuesta",
     "aprobada",

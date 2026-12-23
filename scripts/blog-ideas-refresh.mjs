@@ -3,7 +3,8 @@
 //   [--seeds <file>]... [--dry-run] [export.json...]
 // Merges new question ideas from saved exports into the idea queue (never
 // calls an API), rewrites the queue file unless --dry-run, and prints the
-// "Ideas para el blog" report section.
+// "Ideas para el blog" report section. Without path options the files come
+// from the repository root; a typed path is relative to the launch folder.
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
@@ -23,7 +24,7 @@ import {
 } from "./lib/topic-dedup.mjs";
 import { cell, clip } from "./lib/report-text.mjs";
 import { PILLARS } from "./lib/blog-pillars.mjs";
-import { readPosts } from "./lib/blog-posts.mjs";
+import { DEFAULT_POSTS_DIR, readPosts } from "./lib/blog-posts.mjs";
 import {
   DEFAULT_QUEUE_PATH,
   IDEA_STATUSES,
@@ -44,7 +45,7 @@ function fail(message) {
 const files = [];
 let date;
 let queuePath = DEFAULT_QUEUE_PATH;
-let postsDir = "src/content/blog";
+let postsDir = DEFAULT_POSTS_DIR;
 let referencesPath = DEFAULT_REFERENCES_PATH;
 const seedFiles = [];
 let dryRun = false;

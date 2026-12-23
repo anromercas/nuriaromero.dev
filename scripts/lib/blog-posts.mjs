@@ -3,6 +3,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { REPO_ROOT, repoPath } from "./repo-root.mjs";
 
+export const DEFAULT_POSTS_DIR = join(REPO_ROOT, "src/content/blog");
+
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
 // Frontmatter body of a post; a leading BOM does not hide it (YAML and Astro
