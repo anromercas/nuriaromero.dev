@@ -4,7 +4,10 @@
 // Serves a build over node:http and drives the installed Chrome over CDP.
 // Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 every page measured and fits, 1 overflow,
 // 2 usage/setup error, a requested page missing from the build, a page that does
-// not answer 2xx or does not load in 30 s, or no page left to measure (2 wins).
+// not answer 2xx or does not load in 30 s, Chrome stops answering or closes (the
+// sweep stops and names what is left), or no page left to measure (2 wins).
+// Every wait on Chrome has a deadline (DEADLINES); each failure is written to
+// stderr when found. Tests call run() with short deadlines (NRD-614).
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -41,6 +44,7 @@ import {
   PROFILE_REMOVE_DELAY_MS,
   removeWithRetries,
   selectRequested,
+  stopFailures,
   pageFailure,
   problemLines,
   finalExit,
@@ -220,6 +224,7 @@ function cdp(wsUrl) {
   let id = 0;
   const pending = new Map();
   const waiters = [];
+  const loaded = new Set();
   const closedError = () => new Error("Chrome closed the connection");
   ws.addEventListener("message", (ev) => {
     const msg = JSON.parse(ev.data);
@@ -227,14 +232,20 @@ function cdp(wsUrl) {
       const { resolve, reject } = pending.get(msg.id);
       pending.delete(msg.id);
       msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
-    } else if (msg.method) {
-      for (const w of [...waiters]) if (w.method === msg.method) w.resolve(msg);
+    } else if (
+      msg.method === "Page.lifecycleEvent" &&
+      msg.params.name === "load"
+    ) {
+      loaded.add(msg.params.loaderId);
+      for (const w of [...waiters])
+        if (w.loaderId === msg.params.loaderId) w.resolve();
     }
   });
   // A closed socket answers nothing again: reject every command waiting for it.
   ws.addEventListener("close", () => {
     for (const { reject } of pending.values()) reject(closedError());
     pending.clear();
+    for (const w of [...waiters]) w.reject(closedError());
   });
   const ready = new Promise((resolve, reject) => {
     ws.addEventListener("open", resolve);
@@ -262,18 +273,27 @@ function cdp(wsUrl) {
         pending.set(n, { resolve: settle(resolve), reject: settle(reject) });
         ws.send(JSON.stringify({ id: n, method, params }));
       }),
-    once: (method, ms = 30000) =>
+    // True when the load of that navigation arrives, false when ms pass.
+    // A load of another navigation never counts; a closed socket rejects.
+    waitLoad: (loaderId, ms) =>
       new Promise((resolve, reject) => {
+        if (loaded.has(loaderId)) return resolve(true);
+        if (ws.readyState > 1) return reject(closedError());
         const w = {
-          method,
-          resolve: (m) => (waiters.splice(waiters.indexOf(w), 1), resolve(m)),
+          loaderId,
+          resolve: () => (clear(), resolve(true)),
+          reject: (e) => (clear(), reject(e)),
         };
-        waiters.push(w);
-        setTimeout(() => {
+        const timer = setTimeout(
+          () => (clear(), resolve(false)),
+          Math.max(0, ms),
+        );
+        const clear = () => {
+          clearTimeout(timer);
           const i = waiters.indexOf(w);
           if (i >= 0) waiters.splice(i, 1);
-          reject(new Error(`timeout waiting for ${method}`));
-        }, ms).unref();
+        };
+        waiters.push(w);
       }),
     close: () => ws.close(),
   };
@@ -407,11 +427,17 @@ async function main(argv, deadlines) {
   } catch (e) {
     fail(e.message);
   }
-  let missing = [];
+  // Every failure goes to stderr the moment it is found, once; `problems`
+  // only feeds finalExit.
+  const problems = [];
+  const report = (lines) => {
+    for (const line of lines) process.stderr.write(`${line}\n`);
+    problems.push(...lines);
+  };
   if (args.only.length) {
     const sel = selectRequested(pages, args.only);
     pages = sel.pages;
-    missing = sel.missing;
+    report(problemLines({ missing: sel.missing }));
   }
   if (args.skipParked) {
     const r = skipParkedPages(pages, parkedRoutes);
@@ -421,18 +447,16 @@ async function main(argv, deadlines) {
     );
   }
 
-  if (!pages.length) {
-    for (const line of problemLines({ missing, empty: true }))
-      process.stderr.write(`${line}\n`);
+  const noPage = () => {
+    report(problemLines({ empty: true }));
     process.exitCode = 2;
-    return;
-  }
+  };
+  if (!pages.length) return noPage();
 
   const bin = chromePath(process.env, process.platform);
   const profile = await mkdtemp(path.join(tmpdir(), "reflow-sweep-"));
   let server, chrome, client;
   const rows = [];
-  const failures = [];
   try {
     server = await serve(args.dist);
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -441,16 +465,11 @@ async function main(argv, deadlines) {
       const res = await fetch(origin + p);
       await res.arrayBuffer();
       const failure = pageFailure({ path: p, status: res.status });
-      if (failure) failures.push(failure);
+      if (failure) report(problemLines({ failures: [failure] }));
       else answered.push(p);
     }
     pages = answered;
-    if (!pages.length) {
-      for (const line of problemLines({ missing, failures, empty: true }))
-        process.stderr.write(`${line}\n`);
-      process.exitCode = 2;
-      return;
-    }
+    if (!pages.length) return noPage();
     try {
       chrome = await startChrome({
         attempts: CHROME_START_ATTEMPTS,
@@ -470,9 +489,11 @@ async function main(argv, deadlines) {
       fail(`cannot start Chrome at ${bin}: ${e.message}`);
     }
     client = chrome.client;
+    const send = (method, params) =>
+      client.send(method, params, deadlines.answerMs);
     if (plan.kind === "browser") {
       try {
-        await client.send("Page.setFontSizes", {
+        await send("Page.setFontSizes", {
           fontSizes: { standard: plan.standardPx },
         });
       } catch (e) {
@@ -480,62 +501,90 @@ async function main(argv, deadlines) {
       }
     }
     const measure = measureScript(plan, args.openDetails);
-    for (const width of args.widths) {
-      await client.send("Emulation.setDeviceMetricsOverride", {
-        width,
-        height: 800,
-        deviceScaleFactor: 1,
-        mobile: false,
+    // One visit: the row, a slow-page failure (the sweep goes on) or a throw
+    // (the sweep stops). The width is set inside the visit of its first page.
+    const visit = async (width, p, first) => {
+      if (first)
+        await send("Emulation.setDeviceMetricsOverride", {
+          width,
+          height: 800,
+          deviceScaleFactor: 1,
+          mobile: false,
+        });
+      const began = Date.now();
+      const nav = await client.send(
+        "Page.navigate",
+        { url: origin + p },
+        deadlines.loadMs,
+      );
+      if (!nav.loaderId)
+        throw new Error(`Page.navigate to ${p} started no load`);
+      const loaded = await client.waitLoad(
+        nav.loaderId,
+        deadlines.loadMs - (Date.now() - began),
+      );
+      if (!loaded) {
+        // A busy page still answers the browser process; no answer means Chrome is gone.
+        await send("Page.getNavigationHistory");
+        return {
+          failure: pageFailure({
+            path: p,
+            loaded: false,
+            width,
+            ms: deadlines.loadMs,
+          }),
+        };
+      }
+      const { result, exceptionDetails } = await send("Runtime.evaluate", {
+        expression: measure,
+        awaitPromise: true,
+        returnByValue: true,
       });
-      for (const p of pages) {
-        const loaded = client.once("Page.loadEventFired", deadlines.loadMs);
-        await client.send("Page.navigate", { url: origin + p });
+      if (exceptionDetails) throw new Error(`measure failed on ${p}`);
+      const row = { path: p, width, ...result.value };
+      if (args.header) {
+        const h = await send("Runtime.evaluate", {
+          expression: HEADER_MEASURE,
+          awaitPromise: true,
+          returnByValue: true,
+        });
+        if (h.exceptionDetails)
+          throw new Error(`header measure failed on ${p}`);
+        row.headerOffenders = h.result.value;
+      }
+      if (args.pill) {
+        const q = await send("Runtime.evaluate", {
+          expression: PILL_MEASURE,
+          awaitPromise: true,
+          returnByValue: true,
+        });
+        if (q.exceptionDetails) throw new Error(`pill measure failed on ${p}`);
+        const { pill, controls } = q.result.value;
+        if (!pill) throw new Error(`header pill not found on ${p}`);
+        row.pillOffenders = pillOffenders(pill, controls);
+      }
+      return { row };
+    };
+    sweep: for (const [wi, width] of args.widths.entries()) {
+      for (const [pi, p] of pages.entries()) {
         try {
-          await loaded;
-        } catch {
-          failures.push(
-            pageFailure({
-              path: p,
-              loaded: false,
-              width,
-              ms: deadlines.loadMs,
+          const visited = await visit(width, p, pi === 0);
+          if (visited.failure)
+            report(problemLines({ failures: [visited.failure] }));
+          else rows.push(visited.row);
+        } catch (e) {
+          report(
+            problemLines({
+              failures: stopFailures({
+                pages,
+                widths: args.widths,
+                at: { width: wi, page: pi },
+                cause: e.message,
+              }),
             }),
           );
-          continue;
+          break sweep;
         }
-        const { result, exceptionDetails } = await client.send(
-          "Runtime.evaluate",
-          {
-            expression: measure,
-            awaitPromise: true,
-            returnByValue: true,
-          },
-        );
-        if (exceptionDetails) throw new Error(`measure failed on ${p}`);
-        const row = { path: p, width, ...result.value };
-        if (args.header) {
-          const h = await client.send("Runtime.evaluate", {
-            expression: HEADER_MEASURE,
-            awaitPromise: true,
-            returnByValue: true,
-          });
-          if (h.exceptionDetails)
-            throw new Error(`header measure failed on ${p}`);
-          row.headerOffenders = h.result.value;
-        }
-        if (args.pill) {
-          const q = await client.send("Runtime.evaluate", {
-            expression: PILL_MEASURE,
-            awaitPromise: true,
-            returnByValue: true,
-          });
-          if (q.exceptionDetails)
-            throw new Error(`pill measure failed on ${p}`);
-          const { pill, controls } = q.result.value;
-          if (!pill) throw new Error(`header pill not found on ${p}`);
-          row.pillOffenders = pillOffenders(pill, controls);
-        }
-        rows.push(row);
       }
     }
   } finally {
@@ -559,8 +608,6 @@ async function main(argv, deadlines) {
   const { rows: out, exitCode } = summarize(rows);
   console.log(args.json ? JSON.stringify(out, null, 2) : formatTable(out));
   for (const line of overflowSummary(out)) process.stderr.write(`${line}\n`);
-  const problems = problemLines({ missing, failures });
-  for (const line of problems) process.stderr.write(`${line}\n`);
   process.exitCode = finalExit(exitCode, problems);
 }
 

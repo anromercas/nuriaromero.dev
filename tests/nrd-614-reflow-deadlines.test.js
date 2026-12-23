@@ -11,16 +11,21 @@ import {
   readdirSync,
   symlinkSync,
 } from "node:fs";
+import http from "node:http";
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { chromeAvailable } from "./helpers/chrome-page.mjs";
+import { SHARED_SWEEP_TEST_FILES } from "./helpers/reflow-name-guard.js";
 import {
   CHROME_START_ATTEMPTS,
   DEADLINES,
   START_FAILURES,
   pageFailure,
   removeWithRetries,
+  stopFailures,
+  chromePath,
 } from "../scripts/lib/reflow-sweep.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -59,16 +64,17 @@ function chmodRecursive(dir) {
 }
 
 // A build with a sitemap and one index.html per page.
-function makeBuild(pages, { notFound = false } = {}) {
+function makeBuild(pages, { notFound = false, noFile = [], html = {} } = {}) {
   const dist = path.join(scratch(), "dist");
   mkdirSync(dist);
   const locs = pages.map((p) => `<url><loc>http://x${p}</loc></url>`).join("");
   writeFileSync(path.join(dist, "sitemap-0.xml"), `<urlset>${locs}</urlset>`);
   for (const p of pages) {
+    if (noFile.includes(p)) continue;
     mkdirSync(path.join(dist, p), { recursive: true });
     writeFileSync(
       path.join(dist, p, "index.html"),
-      "<html><body>x</body></html>",
+      html[p] ?? "<html><body>x</body></html>",
     );
   }
   if (notFound)
@@ -78,7 +84,11 @@ function makeBuild(pages, { notFound = false } = {}) {
 
 // Runs the sweep through the helper with the fake Chrome. Resolves with the
 // output, the exit code, the fake's log entries and the scratch folder.
-function sweep(dist, args, { plan = {}, deadlines = {}, env = {} } = {}) {
+function sweep(
+  dist,
+  args,
+  { plan = {}, deadlines = {}, env = {}, onStderr = () => {} } = {},
+) {
   const work = scratch();
   const tmp = path.join(work, "tmp");
   mkdirSync(tmp);
@@ -107,7 +117,10 @@ function sweep(dist, args, { plan = {}, deadlines = {}, env = {} } = {}) {
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => (stdout += d));
-    child.stderr.on("data", (d) => (stderr += d));
+    child.stderr.on("data", (d) => {
+      stderr += d;
+      onStderr(stderr);
+    });
     const killer = setTimeout(() => child.kill("SIGKILL"), 30000);
     child.on("close", (code) => {
       clearTimeout(killer);
@@ -441,4 +454,269 @@ test("NRD-614 AC1 AC2 SCreflow-sweep-13 there are three start attempts and the f
     list: "Chrome did not list its tabs",
     connect: "Chrome did not accept the debugging connection",
   });
+});
+
+const lines = (...l) => l.map((x) => `reflow-sweep: ${x}\n`).join("");
+
+test("NRD-614 AC7 SCreflow-sweep-8 stopFailures names the stop and what is left at each width", () => {
+  const pages = ["/", "/b/", "/c/"];
+  const widths = [320, 375];
+  const at = (width, page) => ({
+    pages,
+    widths,
+    at: { width, page },
+    cause: "boom",
+  });
+  assert.deepEqual(stopFailures(at(0, 1)), [
+    "stopped on /b/ at 320 px: boom",
+    "not measured at 320 px: /c/",
+    "not measured at 375 px: /, /b/, /c/",
+  ]);
+  assert.deepEqual(stopFailures(at(0, 2)), [
+    "stopped on /c/ at 320 px: boom",
+    "not measured at 375 px: /, /b/, /c/",
+  ]);
+  assert.deepEqual(stopFailures(at(1, 2)), ["stopped on /c/ at 375 px: boom"]);
+});
+
+test("NRD-614 AC7 SCreflow-sweep-8 a navigation Chrome does not answer stops the sweep, names what is left and leaves nothing behind", async () => {
+  const dist = makeBuild(["/", "/b/", "/c/"]);
+  const r = await sweep(dist, ["--widths", "320,375"], {
+    plan: { pages: { "/b/": "no-navigate" } },
+  });
+  assert.equal(r.stdout, pad("/", 320, "320/320  OK") + "\n");
+  assert.equal(
+    r.stderr,
+    lines(
+      "stopped on /b/ at 320 px: Chrome did not answer Page.navigate within 1 s",
+      "not measured at 320 px: /c/",
+      "not measured at 375 px: /, /b/, /c/",
+    ),
+  );
+  assert.equal(r.code, 2);
+  assert.deepEqual(
+    r.entries.filter((e) => e.type === "navigate").map((e) => e.path),
+    ["/", "/b/"],
+  );
+  for (const s of startsOf(r)) assert.equal(alive(s.pid), false);
+  assert.deepEqual(readdirSync(r.tmp), []);
+});
+
+test("NRD-614 AC9 SCreflow-sweep-9 Chrome closing while a page is measured stops the sweep with exit 2 even after an overflow", async () => {
+  const dist = makeBuild(["/", "/b/"]);
+  const r = await sweep(dist, ["--widths", "320"], {
+    plan: {
+      pages: { "/b/": "exit-on-measure" },
+      pageWidth: { "/": { 320: 500 } },
+    },
+  });
+  assert.match(r.stdout, /500\/320  OVERFLOW/);
+  assert.match(
+    r.stderr,
+    /reflow-sweep: stopped on \/b\/ at 320 px: Chrome closed the connection\n/,
+  );
+  assert.equal(r.code, 2);
+  assert.deepEqual(readdirSync(r.tmp), []);
+});
+
+test("NRD-614 AC9 SCreflow-sweep-9 a Chrome that does not answer the measure stops the sweep naming the command", async () => {
+  const dist = makeBuild(["/", "/b/"]);
+  const r = await sweep(dist, ["--widths", "320"], {
+    plan: { pages: { "/b/": "hang-on-measure" } },
+  });
+  assert.match(
+    r.stderr,
+    /reflow-sweep: stopped on \/b\/ at 320 px: Chrome did not answer Runtime\.evaluate within 1 s\n/,
+  );
+  assert.equal(r.code, 2);
+  assert.deepEqual(readdirSync(r.tmp), []);
+});
+
+test("NRD-614 AC9 SCreflow-sweep-9 Chrome that hangs or exits after a navigation stops the sweep and the page is not called slow", async () => {
+  const dist = makeBuild(["/", "/b/"]);
+  for (const [how, cause] of [
+    [
+      "hang-after-navigate",
+      "Chrome did not answer Page.getNavigationHistory within 1 s",
+    ],
+    ["exit-after-navigate", "Chrome closed the connection"],
+  ]) {
+    const r = await sweep(dist, ["--widths", "320"], {
+      plan: { pages: { "/b/": how } },
+    });
+    assert.match(
+      r.stderr,
+      new RegExp(`reflow-sweep: stopped on /b/ at 320 px: ${cause}\\n`),
+      how,
+    );
+    assert.doesNotMatch(r.stderr, /did not load/, how);
+    assert.equal(r.code, 2, how);
+    assert.deepEqual(readdirSync(r.tmp), [], how);
+  }
+});
+
+test("NRD-614 AC9 SCreflow-sweep-9 Chrome failing while the next width is prepared names the first page of that width", async () => {
+  const dist = makeBuild(["/", "/b/"]);
+  const r = await sweep(dist, ["--widths", "320,375"], {
+    plan: { hangOnWidth: 375 },
+  });
+  assert.equal(
+    r.stderr,
+    lines(
+      "stopped on / at 375 px: Chrome did not answer Emulation.setDeviceMetricsOverride within 1 s",
+      "not measured at 375 px: /b/",
+    ),
+  );
+  assert.equal(
+    r.stdout,
+    pad("/", 320, "320/320  OK") + "\n" + pad("/b/", 320, "320/320  OK") + "\n",
+  );
+  assert.equal(r.code, 2);
+});
+
+test("NRD-614 AC8 SCreflow-sweep-10 a late load of one page does not count for the next page", async () => {
+  const dist = makeBuild(["/late/", "/b/"]);
+  const r = await sweep(dist, ["--widths", "320"], {
+    plan: {
+      pages: { "/late/": "late" },
+      pageWidth: { "/b/": { 320: 310 } },
+    },
+  });
+  assert.equal(r.stdout, pad("/b/", 320, "310/320  OK") + "\n");
+  assert.equal(r.stderr, lines("/late/ did not load within 1 s at 320 px"));
+  assert.equal(r.code, 2);
+});
+
+test("NRD-614 AC8 SCreflow-sweep-11 a late load of a page does not count for the same page at the next width", async () => {
+  const dist = makeBuild(["/late/"]);
+  const r = await sweep(dist, ["--widths", "320,375"], {
+    plan: {
+      pages: { "/late/": ["late", "ok"] },
+      pageWidth: { "/late/": { 375: 360 } },
+    },
+  });
+  assert.equal(r.stdout, pad("/late/", 375, "360/375  OK") + "\n");
+  assert.equal(r.stderr, lines("/late/ did not load within 1 s at 320 px"));
+  assert.equal(r.code, 2);
+});
+
+test("NRD-614 AC10 SCreflow-sweep-12 a failure is on stderr while the sweep is still working on later pages", async () => {
+  const dist = makeBuild(["/slow/", "/hang/"]);
+  let seen = null;
+  const running = sweep(dist, ["--widths", "320"], {
+    plan: { pages: { "/slow/": "slow", "/hang/": "hang-on-measure" } },
+    deadlines: { answerMs: 60000 },
+    onStderr: (text) => {
+      if (seen === null && text.includes("/slow/ did not load")) {
+        seen = { text, running: running.child.exitCode === null };
+        running.child.kill("SIGKILL");
+      }
+    },
+  });
+  const r = await running;
+  for (const s of startsOf(r)) {
+    try {
+      process.kill(s.pid, "SIGKILL");
+    } catch {}
+  }
+  assert.ok(seen, r.stderr);
+  assert.ok(seen.running);
+  assert.match(
+    seen.text,
+    /reflow-sweep: \/slow\/ did not load within 1 s at 320 px\n/,
+  );
+});
+
+test("NRD-614 AC10 SCreflow-sweep-2 SCreflow-sweep-4 each failure is written once, in the order it was found", async () => {
+  const dist = makeBuild(["/", "/gone/"], { noFile: ["/gone/"] });
+  const r = await sweep(dist, ["--only", "/,/gone/,/nope/"], {
+    env: { CHROME_PATH: "/nonexistent" },
+  });
+  const at = (needle) => r.stderr.indexOf(needle);
+  const missing = "reflow-sweep: /nope/ is not in the build sitemap\n";
+  const http = "reflow-sweep: /gone/ answered HTTP 404\n";
+  const start = "reflow-sweep: cannot start Chrome at /nonexistent: ";
+  assert.ok(
+    at(missing) >= 0 && at(missing) < at(http) && at(http) < at(start),
+    r.stderr,
+  );
+  for (const line of [missing, http, start])
+    assert.equal(r.stderr.split(line).length, 2, line);
+  assert.equal(r.code, 2);
+});
+
+test("NRD-614 AC4 the change delta states the start deadline, the attempts, the deletion tries and the stop", () => {
+  const base = path.join(ROOT, "openspec/changes");
+  const dirs = [base, path.join(base, "archive")]
+    .filter(existsSync)
+    .flatMap((d) => readdirSync(d).map((n) => path.join(d, n)))
+    .filter((d) => d.endsWith("nuriaromero-614-reflow-deadlines"));
+  assert.equal(dirs.length, 1);
+  const specs = path.join(dirs[0], "specs");
+  const text = readdirSync(specs, { recursive: true })
+    .filter((f) => f.endsWith("spec.md"))
+    .map((f) => readFileSync(path.join(specs, f), "utf8"))
+    .join("\n");
+  assert.match(text, /single 20-second deadline/);
+  assert.match(text, /up to 3 attempts in total/);
+  assert.match(text, /trying up to 5 times/);
+  assert.match(text, /sweep stops when Chrome stops answering/i);
+});
+
+const realChrome = chromeAvailable();
+test(
+  "NRD-614 AC5 AC8 SCreflow-sweep-4 SCreflow-sweep-7 the installed Chrome measures the pages that load and names the one that waits for an image",
+  { skip: !realChrome && process.env.CI !== "true" },
+  async () => {
+    assert.ok(realChrome, "Chrome is required when CI=true");
+    const never = http.createServer(() => {});
+    await new Promise((r) => never.listen(0, "127.0.0.1", r));
+    try {
+      const page = (body) =>
+        `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0}</style></head><body>${body}</body></html>`;
+      const dist = makeBuild(["/", "/slow/", "/after/"], {
+        html: {
+          "/": page("<p>fits</p>"),
+          "/slow/": page(
+            `<img src="http://127.0.0.1:${never.address().port}/never.png" alt="">`,
+          ),
+          "/after/": page('<div style="width:500px;height:10px"></div>'),
+        },
+      });
+      const r = await sweep(dist, ["--widths", "320"], {
+        deadlines: { loadMs: 3000, answerMs: 10000, startMs: 20000 },
+        env: {
+          CHROME_PATH:
+            process.env.CHROME_PATH ??
+            chromePath(process.env, process.platform),
+          CI: process.env.CI ?? "",
+        },
+      });
+      assert.match(
+        r.stdout,
+        new RegExp(`^${"/".padEnd(48)} +320  320/320  OK`, "m"),
+      );
+      assert.match(
+        r.stdout,
+        new RegExp(`^${"/after/".padEnd(48)} +320  500/320  OVERFLOW`, "m"),
+      );
+      assert.doesNotMatch(r.stdout, /\/slow\//);
+      assert.match(
+        r.stderr,
+        /reflow-sweep: \/slow\/ did not load within 3 s at 320 px\n/,
+      );
+      assert.equal(r.code, 2);
+    } finally {
+      never.closeAllConnections();
+      never.close();
+    }
+  },
+);
+
+test("NRD-614 AC5 no shared sweep test file mentions this story", () => {
+  for (const file of SHARED_SWEEP_TEST_FILES)
+    assert.ok(
+      !readFileSync(path.join(ROOT, file), "utf8").includes("NRD-614"),
+      file,
+    );
 });

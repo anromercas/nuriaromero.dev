@@ -356,20 +356,16 @@ test("NRD-590 SCreflow-sweep-8 chromeArgs adds --no-sandbox only with CI=true", 
   assert.ok(!chromeArgs("/p", { CI: "false" }).includes("--no-sandbox"));
 });
 
-test("NRD-590 AC2 the script prints the problem lines after the overflow summary and sets the exit code through finalExit", () => {
+test("NRD-590 AC2 the script sets the exit code through finalExit over the problems it reported", () => {
   const src = read("scripts/reflow-sweep.mjs");
-  assert.match(src, /overflowSummary\([\s\S]*problemLines\(/);
+  assert.match(src, /overflowSummary\([\s\S]*finalExit\(/);
   assert.match(src, /process\.exitCode = finalExit\(/);
 });
 
-test("NRD-590 AC4 the script waits for the load with LOAD_TIMEOUT_MS and the CDP wait drops its waiter on timeout", () => {
+test("NRD-590 AC4 the script waits for the load with the load deadline, which is LOAD_TIMEOUT_MS", () => {
   const src = read("scripts/reflow-sweep.mjs");
   assert.equal(DEADLINES.loadMs, LOAD_TIMEOUT_MS);
-  assert.match(
-    src,
-    /client\.once\("Page\.loadEventFired", deadlines\.loadMs\)/,
-  );
-  assert.match(src, /setTimeout\(\s*\(\) => \{[\s\S]{0,200}waiters\.splice/);
+  assert.match(src, /waitLoad\(\s*nav\.loaderId,\s*deadlines\.loadMs/);
 });
 
 function changeDir() {

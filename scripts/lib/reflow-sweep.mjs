@@ -378,6 +378,21 @@ export function pageFailure({
   return null;
 }
 
+// The lines of a sweep that stopped (NRD-614). `at` holds the indexes of the
+// visit that stopped: the pages left after it at its width, then every page of
+// each later width, are named as not measured.
+export function stopFailures({ pages, widths, at, cause }) {
+  const out = [
+    `stopped on ${pages[at.page]} at ${widths[at.width]} px: ${cause}`,
+  ];
+  const left = pages.slice(at.page + 1);
+  if (left.length)
+    out.push(`not measured at ${widths[at.width]} px: ${left.join(", ")}`);
+  for (const w of widths.slice(at.width + 1))
+    out.push(`not measured at ${w} px: ${pages.join(", ")}`);
+  return out;
+}
+
 export function problemLines({ missing = [], failures = [], empty = false }) {
   return [
     ...missing.map((p) => `reflow-sweep: ${p} is not in the build sitemap`),
