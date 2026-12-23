@@ -1,42 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { headerBands, headerStyle } from "../scripts/lib/header-bar.mjs";
 
 const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 
-const styleOf = async () => {
-  const header = await read("src/components/Header.astro");
-  return header.slice(header.indexOf("<style>"), header.indexOf("</style>"));
-};
-
-function block(source, open) {
-  const start = source.search(open);
-  assert.ok(start >= 0, `found ${open}`);
-  let depth = 0;
-  for (let i = source.indexOf("{", start); i < source.length; i++) {
-    if (source[i] === "{") depth++;
-    if (source[i] === "}" && --depth === 0)
-      return source.slice(source.indexOf("{", start) + 1, i);
-  }
-  assert.fail(`unclosed ${open}`);
-}
+const styleOf = async () => headerStyle(await read("src/components/Header.astro"));
 
 const TABLET = /@media \(width >= 768px\) and \(width < 1024px\)\s*\{/;
 const DESKTOP = /@media \(min-width: 1024px\)\s*\{/;
 
-const threshold = (media) =>
-  Number(
-    media.match(
-      /@container site-header \(min-width: (\d+(?:\.\d+)?)rem\)/,
-    )?.[1],
-  );
-
 const thresholds = async () => {
-  const style = await styleOf();
-  return {
-    tablet: threshold(block(style, TABLET)),
-    desktop: threshold(block(style, DESKTOP)),
-  };
+  const bands = headerBands(await read("src/components/Header.astro"));
+  return { tablet: bands.tablet.threshold, desktop: bands.desktop.threshold };
 };
 
 test("SCsite-header-6 NRD-555 criterion 1 the two viewport bands meet at 1024px with no gap, so 1023.5px shows the desktop menu", async () => {
