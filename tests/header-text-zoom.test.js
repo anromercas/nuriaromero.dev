@@ -1,50 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import {
+  cssBlock,
+  headerBands,
+  headerStyle,
+} from "../scripts/lib/header-bar.mjs";
 
 const read = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
 
-const css = async () => {
-  const header = await read("src/components/Header.astro");
-  return header.slice(header.indexOf("<style>"), header.indexOf("</style>"));
-};
+const css = async () => headerStyle(await read("src/components/Header.astro"));
 
-// Body of the first `{ ... }` block whose opening line matches `open`.
-function block(source, open) {
-  const start = source.search(open);
-  assert.ok(start >= 0, `found ${open}`);
-  let depth = 0;
-  for (let i = source.indexOf("{", start); i < source.length; i++) {
-    if (source[i] === "{") depth++;
-    if (source[i] === "}" && --depth === 0)
-      return source.slice(source.indexOf("{", start) + 1, i);
-  }
-  assert.fail(`unclosed ${open}`);
-}
+const block = cssBlock;
 
 const BANDS = {
   tablet: /@media \(width >= 768px\) and \(width < 1024px\)\s*\{/,
   desktop: /@media \(min-width: 1024px\)\s*\{/,
 };
 
-const bandOf = (style, name) => {
-  const media = block(style, BANDS[name]);
-  return {
-    threshold: Number(
-      media.match(
-        /@container site-header \(min-width: (\d+(?:\.\d+)?)rem\)/,
-      )?.[1],
-    ),
-    inner: block(media, /@container site-header/),
-    outer: media.replace(block(media, /@container site-header/), ""),
-  };
-};
-
 // One threshold per viewport band; both hold the same three rules.
 const condition = async () => {
   const style = await css();
-  const tablet = bandOf(style, "tablet");
-  const desktop = bandOf(style, "desktop");
+  const { tablet, desktop } = headerBands(
+    await read("src/components/Header.astro"),
+  );
   return { style, tablet, desktop, inner: tablet.inner };
 };
 

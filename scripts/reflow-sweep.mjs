@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // QA reflow sweep (NRD-478): page width vs viewport width with the text enlarged
-// (200 % by default; --text 125|150|175|200).
+// (200 % by default; --text 100|125|150|175|200).
 // Serves a build over node:http and drives the installed Chrome over CDP.
 // Node built-ins only; CI runs it through `pnpm check:reflow:dist`. Exit: 0 every page measured and fits, 1 overflow,
 // 2 usage/setup error, a requested page missing from the build, a page that does
@@ -12,7 +12,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +32,7 @@ import {
   isOffender,
   widerMeasure,
   overflowSummary,
+  resolveWidths,
   chromeArgs,
   startupFailure,
   startChrome,
@@ -49,6 +50,7 @@ import {
   problemLines,
   finalExit,
 } from "./lib/reflow-sweep.mjs";
+import { narrowestBar } from "./lib/header-bar.mjs";
 import { parkedRoutes } from "../src/data/seo-intents.ts";
 
 const MIME = {
@@ -381,7 +383,12 @@ const PILL_MEASURE = `(async () => {
   const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
     (el.classList.length ? "." + el.classList[0] : "");
   const nav = document.querySelector("header nav");
-  if (!nav) return { pill: null, controls: [] };
+  const barShown =
+    !!document.querySelector("header .header-desktop-nav") &&
+    rendered(document.querySelector("header .header-desktop-nav")) &&
+    !(document.querySelector("#mobile-menu-btn") &&
+      rendered(document.querySelector("#mobile-menu-btn")));
+  if (!nav) return { pill: null, controls: [], barShown };
   const site = nav.closest("header");
   const box = (el) => {
     const r = el.getBoundingClientRect();
@@ -404,7 +411,7 @@ const PILL_MEASURE = `(async () => {
       inDropdown: !!el.closest("#servicios-menu"),
     }));
   if (trigger) trigger.click();
-  return { pill, controls };
+  return { pill, controls, barShown };
 })()`;
 
 async function main(argv, deadlines) {
@@ -418,6 +425,21 @@ async function main(argv, deadlines) {
   if (args.help) {
     console.log(helpText());
     return;
+  }
+  // The words of --widths become pixels before anything else (NRD-615).
+  if (args.widths.some((w) => typeof w === "string")) {
+    const source = (rel) =>
+      readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
+    const header = source("src/components/Header.astro");
+    const layout = source("src/layouts/Layout.astro");
+    try {
+      args.widths = resolveWidths(args.widths, args.text, (band) =>
+        narrowestBar({ header, layout, band, text: args.text }),
+      );
+    } catch (e) {
+      if (e instanceof UsageError) fail(`${e.message}. ${usageLine()}`);
+      throw e;
+    }
   }
   const plan = fontPlan(args);
   if (!existsSync(args.dist)) fail(`build directory not found: ${args.dist}`);
@@ -500,6 +522,13 @@ async function main(argv, deadlines) {
         fail(`cannot set the browser font size over CDP: ${e.message}`);
       }
     }
+    if (args.bar) {
+      try {
+        await send("Emulation.setScrollbarsHidden", { hidden: true });
+      } catch (e) {
+        fail(`cannot hide the scrollbar over CDP: ${e.message}`);
+      }
+    }
     const measure = measureScript(plan, args.openDetails);
     // One visit: the row, a slow-page failure (the sweep goes on) or a throw
     // (the sweep stops). The width is set inside the visit of its first page.
@@ -559,9 +588,10 @@ async function main(argv, deadlines) {
           returnByValue: true,
         });
         if (q.exceptionDetails) throw new Error(`pill measure failed on ${p}`);
-        const { pill, controls } = q.result.value;
+        const { pill, controls, barShown } = q.result.value;
         if (!pill) throw new Error(`header pill not found on ${p}`);
         row.pillOffenders = pillOffenders(pill, controls);
+        if (args.bar) row.barMissing = !barShown;
       }
       return { row };
     };
@@ -607,7 +637,8 @@ async function main(argv, deadlines) {
   }
   const { rows: out, exitCode } = summarize(rows);
   console.log(args.json ? JSON.stringify(out, null, 2) : formatTable(out));
-  for (const line of overflowSummary(out)) process.stderr.write(`${line}\n`);
+  for (const line of overflowSummary(out, args.text))
+    process.stderr.write(`${line}\n`);
   process.exitCode = finalExit(exitCode, problems);
 }
 

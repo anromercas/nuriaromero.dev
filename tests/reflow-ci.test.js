@@ -22,6 +22,7 @@ import {
   chromeArgs,
   startupFailure,
 } from "../scripts/lib/reflow-sweep.mjs";
+import { passAt, reflowPasses } from "./helpers/reflow-passes.mjs";
 
 const read = (rel) =>
   readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
@@ -79,7 +80,7 @@ test("NRD-553 reflow-sweep scenario «Hidden off-screen elements are not listed 
   assert.equal(isOffender({ width: 50, right: 337 }, "visible", 320), true);
 });
 
-test("NRD-553 criteria 1 and 2 reflow-sweep scenario «Page and header overflows in the summary» and ci-verify scenario «A non-parked page that widens the window fails the check» and ci-verify scenario «A header that pushes «Reservar» out of the window fails the check» overflowSummary names page, width and header control", () => {
+test("NRD-553 criteria 1 and 2 reflow-sweep scenario «Page and header overflows in the summary» and ci-verify scenario «A non-parked page that widens the window fails the check» and ci-verify scenario «A header that pushes the logo or the menu button out of the window fails the check» overflowSummary names page, width and header control", () => {
   const { rows } = summarize([
     {
       path: "/recursos/",
@@ -103,10 +104,21 @@ test("NRD-553 criteria 1 and 2 reflow-sweep scenario «Page and header overflows
         },
       ],
     },
+    {
+      path: "/",
+      width: 320,
+      pageWidth: 320,
+      viewportWidth: 320,
+      offenders: [],
+      headerOffenders: [
+        { selector: "button#mobile-menu-btn", text: "", left: 300, right: 348 },
+      ],
+    },
   ]);
-  assert.deepEqual(overflowSummary(rows), [
-    "reflow-sweep: OVERFLOW /recursos/ at 320 px: page 337/320",
-    'reflow-sweep: OVERFLOW / at 1024 px: header a.header-bar-cta "Reservar" left=990 right=1050',
+  assert.deepEqual(overflowSummary(rows, 200), [
+    "reflow-sweep: OVERFLOW /recursos/ at 320 px, text 200 %: page 337/320",
+    'reflow-sweep: OVERFLOW / at 1024 px, text 200 %: header a.header-bar-cta "Reservar" left=990 right=1050',
+    'reflow-sweep: OVERFLOW / at 320 px, text 200 %: header button#mobile-menu-btn "" left=300 right=348',
   ]);
 });
 
@@ -128,7 +140,7 @@ test("NRD-553 criterion 3 ci-verify scenario «A pull request that keeps the ref
     },
   ]);
   assert.equal(exitCode, 0);
-  assert.deepEqual(overflowSummary(rows), []);
+  assert.deepEqual(overflowSummary(rows, 200), []);
 });
 
 test("NRD-553 reflow-sweep scenario «Chrome flags in CI» chromeArgs adds --no-sandbox only when CI is true", () => {
@@ -230,9 +242,7 @@ test("NRD-553 criterion 8 reflow-sweep scenario «Chrome that exits at start-up 
 test("NRD-553 criterion 6 ci-verify scenario «The measured text size is the one a 200 % visitor sees» check:reflow:dist measures the 200 % visitor size: 32 px browser default, 34 px html", () => {
   const pkg = JSON.parse(read("package.json"));
   const script = pkg.scripts["check:reflow:dist"];
-  const [first] = script.split(" && ");
-  assert.match(first, /^node scripts\/reflow-sweep\.mjs /);
-  const args = parseArgs(first.split(/\s+/).slice(2));
+  const { args } = passAt(reflowPasses(script), 200);
   assert.equal(args.header, true);
   assert.deepEqual(args.widths, [320, 375, 768, 1024, 1280]);
   assert.equal(args.font, "browser");
@@ -312,8 +322,8 @@ test("NRD-553 reflow-sweep scenario «Pill overflows in the summary» overflowSu
     },
   ]);
   assert.equal(withPill.exitCode, 1);
-  assert.deepEqual(overflowSummary(withPill.rows), [
-    'reflow-sweep: OVERFLOW / at 1280 px: pill a.header-bar-cta "Reservar" left=400 right=510',
+  assert.deepEqual(overflowSummary(withPill.rows, 150), [
+    'reflow-sweep: OVERFLOW / at 1280 px, text 150 %: pill a.header-bar-cta "Reservar" left=400 right=510',
   ]);
   const without = summarize([
     {
@@ -328,7 +338,9 @@ test("NRD-553 reflow-sweep scenario «Pill overflows in the summary» overflowSu
       ],
     },
   ]);
-  assert.ok(overflowSummary(without.rows).every((l) => !l.includes(" pill ")));
+  assert.ok(
+    overflowSummary(without.rows, 150).every((l) => !l.includes(" pill ")),
+  );
 });
 
 test("NRD-553 reflow-sweep scenario «No parked page in the build» --skip-parked states the skip even when no page of the build is parked", () => {

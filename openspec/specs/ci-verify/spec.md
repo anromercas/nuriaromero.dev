@@ -76,9 +76,9 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 - **WHEN** `verify` runs on a push to `develop` or `main`
 - **THEN** the guard step is skipped and the other steps run as before
 
-### Requirement: Verify measures reflow at 200 % and the header pill at 150 % on the build
+### Requirement: Verify measures the reflow and the header bar on the build
 
-The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL run `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked` once and then `scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked` once. Any overflow, pill offender or start-up failure SHALL fail the required `verify` check.
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL measure every page that is not parked, in passes whose order does not matter, with these text sizes and window widths: 200 %: 320, 375, 768, 1024 and 1280 px; 100 %: 768 and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px. The 200 % pass SHALL run `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked`, to which other options may be added. The other three SHALL measure the header bar against its pill with `--header --pill --bar --font browser --skip-parked`; 927 and 1212 px are the narrowest windows that show the bar at that text size and SHALL be computed from the header's CSS, not typed in the script. Any overflow, pill offender, missing bar or start-up failure SHALL fail the required `verify` check.
 
 #### Scenario: A non-parked page that widens the window fails the check
 
@@ -88,7 +88,7 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 #### Scenario: An open answer that widens the window fails the check
 
 - **WHEN** a pull request makes an open `details` of an in-focus page wider than the window at 320 px with the text at 200 %
-- **THEN** the first pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the page and `320 px`
+- **THEN** the 200 % pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the page and `320 px`
 
 #### Scenario: A pull request that keeps the reflow passes
 
@@ -102,13 +102,13 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 #### Scenario: The measured text size is the one a 200 % visitor sees
 
-- **WHEN** the first pass measures a page of a build whose root font is `106.25%`
+- **WHEN** the 200 % pass measures a page of a build whose root font is `106.25%`
 - **THEN** Chrome's default font size is 32 px (16 px at 200 %), the `html` font size is left to the site and computes to 34 px, and rem-based media and container queries see the same sizes as in a browser whose text size is set to 200 %
 
 #### Scenario: Time budget
 
 - **WHEN** `verify` runs
-- **THEN** the job has `timeout-minutes: 15` and the reflow step, with both passes, has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
+- **THEN** the job has `timeout-minutes: 15` and the reflow step, with all its passes, has `timeout-minutes: 5`, so the whole job ends within 15 minutes and the reflow measure adds at most 5
 
 #### Scenario: Chrome that does not start fails the check with its reason
 
@@ -127,8 +127,29 @@ The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job
 
 #### Scenario: A control that leaves the header pill at 150 % fails the check
 
-- **WHEN** a pull request makes a header control, «Reservar» included, end past an edge of the header pill at 1280 px with the text at 150 %, while still inside the window
-- **THEN** the second pass of `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names `1280 px` and the control (`pill` line with its selector and text)
+- **WHEN** a pull request makes a header control, «Reservar» included, end past an edge of the header pill at the narrowest window that shows the bar with the text at 150 % (1212 px today), while still inside the window
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width, `text 150 %` and the control (`pill` line with its selector and text)
+
+#### Scenario: A control that leaves the bar on a tablet or at 1024 px fails the check
+
+- **WHEN** a pull request makes a control of the visible header bar end past an edge of the header pill at 768 or 1024 px with the text at 100 %, or at 927 or 1024 px with the text at 125 %
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width, the text size and the control
+
+#### Scenario: The mobile menu where the bar is measured fails the check
+
+- **WHEN** a pull request makes the header show the mobile menu button instead of the bar at one of the widths and text sizes measured for the bar
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the width and the text size
+
+#### Scenario: Passes reordered or missing
+
+- **WHEN** the passes of `check:reflow:dist` are reordered without removing any
+- **THEN** the unit suite passes
+- **AND** when a pass is missing, the unit suite fails naming its text size and the widths that are no longer measured
+
+#### Scenario: The documents say what CI measures
+
+- **WHEN** a maintainer reads CLAUDE.md, the comment of the header component and this requirement
+- **THEN** the three state the same text sizes and widths that the check measures, and the name of the CI step cites no percentage
 
 ### Requirement: Verify fails when the reflow sweep did not measure every page it should
 
