@@ -134,6 +134,7 @@ export const ARTICLE_HEADER = `
 //   nav          false: the site header has no `nav`
 //   script       "ok" | "none" | "no-submenu"
 //   inHeader     extra markup at the end of the site header
+//   noClose      true: the drawer has no close button
 //   body         extra markup at the end of the body
 export function headerPage({
   css = "",
@@ -144,6 +145,7 @@ export function headerPage({
   nav = true,
   script = "ok",
   inHeader = "",
+  noClose = false,
   body = "",
 } = {}) {
   const header = !siteHeader
@@ -155,7 +157,7 @@ export function headerPage({
 <title>Muestra</title>
 <style>${BASE_CSS}${css}</style></head><body>
 ${articleBefore ? ARTICLE_HEADER : ""}${header}${articleAfter ? ARTICLE_HEADER : ""}
-${DRAWER}${body}
+${noClose ? DRAWER.replace(/<button id="mobile-menu-close"[^>]*>[^<]*<\/button>/, "") : DRAWER}${body}
 <script>${SCRIPTS[script]}</script>
 </body></html>`;
 }

@@ -556,6 +556,7 @@ test(
       "/bar/": headerPage({ css: fault }),
       "/nomenu/": headerPage({ script: "none" }),
       "/nosubmenu/": headerPage({ script: "no-submenu" }),
+      "/noclose/": headerPage({ noClose: true }),
     });
     try {
       const bar = await realSweep(site.dist, [
@@ -563,12 +564,24 @@ test(
         "--widths",
         "1100",
         "--only",
-        "/bar/,/nomenu/,/nosubmenu/",
+        "/bar/,/nomenu/,/nosubmenu/,/noclose/",
       ]);
       assert.equal(bar.code, 0, bar.stderr);
       assert.deepEqual(
         bar.rows.map((row) => row.drawerOffenders),
-        [[], [], []],
+        [[], [], [], []],
+      );
+      const noclose = await realSweep(site.dist, [
+        ...DRAWER_FLAGS,
+        "--widths",
+        "320",
+        "--only",
+        "/noclose/",
+      ]);
+      assert.equal(noclose.code, 2, noclose.stderr);
+      assert.match(
+        noclose.stderr,
+        /close button of the mobile menu was not found/,
       );
       const nomenu = await realSweep(site.dist, [
         ...DRAWER_FLAGS,

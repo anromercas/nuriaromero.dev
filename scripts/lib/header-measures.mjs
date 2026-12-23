@@ -136,7 +136,9 @@ export const DRAWER_MEASURE = `(async () => {
   if (submenu.hasAttribute("inert"))
     throw new Error("the Servicios submenu of the mobile menu did not unfold");
   states.push(state());
-  (document.getElementById("mobile-menu-close") || button).click();
+  const close = document.getElementById("mobile-menu-close");
+  if (!close) throw new Error("the close button of the mobile menu was not found");
+  close.click();
   await frames();
   still.remove();
   return { viewport: window.innerWidth, states };
