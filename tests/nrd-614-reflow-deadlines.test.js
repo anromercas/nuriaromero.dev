@@ -382,12 +382,19 @@ test(
 
 const startsOf = (r) => r.entries.filter((e) => e.type === "start");
 
-test("NRD-614 AC1 SCreflow-sweep-13 Chrome that never opens its port is tried three times, each with its own profile, and nothing is left behind", async () => {
+// NRD-660: per-attempt deadline of the three-starts test. A fake Chrome that
+// takes 800 ms to note its start still fits with room for a loaded machine,
+// and attempts * deadline stays inside the 10 s budget (no real time is
+// measured, that would be flaky under load).
+const START_MS = 2500;
+
+test("NRD-614 AC1 SCreflow-sweep-13 NRD-660 AC1 AC2 AC3 Chrome that never opens its port is tried three times, each with its own profile, and nothing is left behind", async () => {
   const dist = makeBuild(["/"]);
   const r = await sweep(dist, ["--widths", "320"], {
-    plan: { starts: ["no-port", "no-port", "no-port"] },
-    deadlines: { startMs: 300 },
+    plan: { starts: ["no-port", "no-port", "no-port"], startDelayMs: 800 },
+    deadlines: { startMs: START_MS },
   });
+  assert.ok(CHROME_START_ATTEMPTS * START_MS <= 8000);
   const why = START_FAILURES.port;
   assert.equal(
     r.stderr,

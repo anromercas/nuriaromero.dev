@@ -5,7 +5,7 @@
 //
 // Plan fields (all optional): log (file, one JSON line per start/navigation),
 // starts[] per attempt: ok | no-port | no-list | no-connect | exit-after-port,
-// portDelayMs, pages{path: behaviour | behaviour[]} (the last one repeats):
+// portDelayMs, startDelayMs (synchronous wait before the start is logged), pages{path: behaviour | behaviour[]} (the last one repeats):
 // ok | slow | late | no-navigate | hang-after-navigate | exit-after-navigate |
 // hang-on-measure | exit-on-measure, pageWidth (width -> px, or path -> width
 // -> px), hangOnWidth, ignoreSigterm, lockProfile (until-closed | always).
@@ -24,6 +24,15 @@ import {
 } from "node:fs";
 
 const plan = JSON.parse(readFileSync(process.env.FAKE_CHROME_PLAN, "utf8"));
+// startDelayMs: a slow start. Block before reading the log and noting the
+// start, as a loaded machine does while Node boots.
+if (plan.startDelayMs)
+  Atomics.wait(
+    new Int32Array(new SharedArrayBuffer(4)),
+    0,
+    0,
+    plan.startDelayMs,
+  );
 const profileArg = process.argv.find((a) => a.startsWith("--user-data-dir="));
 const profile = profileArg.slice("--user-data-dir=".length);
 const log = (entry) => {
