@@ -1,14 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import {
   listWordCounts,
   wordBudgetFailures,
 } from "../scripts/lib/page-contract.mjs";
+import { templatePages } from "../scripts/lib/template-pages.mjs";
 
 const words = (n, w = "palabra") => Array(n).fill(w).join(" ");
 
 /** A page whose <main> has `own` own words and one post card per entry of `cards`. */
-export function blogPage({ own, cards, cardClass = "post-row" }) {
+function blogPage({ own, cards, cardClass = "post-row" }) {
   const items = cards
     .map(
       (n, i) =>
@@ -18,10 +32,61 @@ export function blogPage({ own, cards, cardClass = "post-row" }) {
   return `<html><body><header>${words(40, "cabecera")}</header><main><p>${words(own)}</p><ul>${items}</ul></main></body></html>`;
 }
 
-const list = { min: 150, ownMax: 130, cardMax: 60, cardClass: "post-row" };
+// Limits of the function tests: not the real ones, so the tests do not move with them.
+const list = { min: 40, ownMax: 30, cardMax: 12, cardClass: "post-row" };
 const entry = { route: "/blog/", listWords: list };
 
-test("NRD-622 AC2: listWordCounts returns total, own and cards", () => {
+const registry = templatePages.find((e) => e.route === "/blog/");
+const rl = registry.listWords;
+const repo = new URL("../", import.meta.url);
+
+/** Cards of at most `max` words that add up to `total` words; none for 0. */
+function cardsFor(total, max) {
+  const cards = Array(Math.floor(total / max)).fill(max);
+  if (total % max) cards.push(total % max);
+  return cards;
+}
+
+/**
+ * One page per limit, computed from the limits themselves. Each case breaks at most
+ * one limit when ownMax < min <= ownMax + 8 * cardMax; `expected` is what
+ * wordBudgetFailures reports for the "/blog/" route.
+ */
+function limitCases({ min, ownMax, cardMax }) {
+  const full = Array(8).fill(cardMax);
+  const words = (own, cards) => own + cards.reduce((s, n) => s + n, 0);
+  const outside = (cards) => `${cards.length} post cards`;
+  const shortCards = cardsFor(min - 1 - ownMax, cardMax);
+  return [
+    { name: "ok", own: ownMax, cards: full, expected: [] },
+    {
+      name: "own",
+      own: ownMax + 1,
+      cards: full,
+      expected: [
+        `/blog/: ${ownMax + 1} own words outside ${outside(full)}, max ${ownMax}`,
+      ],
+    },
+    {
+      name: "card",
+      own: ownMax,
+      cards: [cardMax + 1, ...full.slice(1)],
+      expected: [
+        `/blog/: post "post-1" card has ${cardMax + 1} words, max ${cardMax}`,
+      ],
+    },
+    {
+      name: "min",
+      own: ownMax,
+      cards: shortCards,
+      expected: [
+        `/blog/: ${words(ownMax, shortCards)} visible words, expected at least ${min}`,
+      ],
+    },
+  ];
+}
+
+test("NRD-622 criterion 2: listWordCounts returns total, own and cards", () => {
   const html = blogPage({ own: 100, cards: [50, 40] });
   const counts = listWordCounts(html, "post-row");
   assert.equal(counts.total, 190);
@@ -36,7 +101,7 @@ test("NRD-622 AC2: listWordCounts returns total, own and cards", () => {
   );
 });
 
-test("NRD-622 AC2: listWordCounts ignores excluded blocks, outside-main cards and similar classes", () => {
+test("NRD-622 criterion 2: listWordCounts ignores excluded blocks, outside-main cards and similar classes", () => {
   const html = `<html><body>
 <ul><li class="post-row"><a href="/blog/fuera/">${words(30)}</a></li></ul>
 <main><p>${words(10)}</p>
@@ -53,61 +118,55 @@ test("NRD-622 AC2: listWordCounts ignores excluded blocks, outside-main cards an
   assert.equal(counts.own, 17);
 });
 
-test("NRD-622 AC2 SCblog-index-2: own words at the maximum pass, one more fails", () => {
+test("NRD-622 criterion 2 SCblog-index-2: own words at the maximum pass, one more fails", () => {
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 130, cards: [50] }), entry),
+    wordBudgetFailures(blogPage({ own: 30, cards: [10] }), entry),
     [],
   );
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 131, cards: [50] }), entry),
-    ["/blog/: 131 own words outside 1 post cards, max 130"],
+    wordBudgetFailures(blogPage({ own: 31, cards: [10] }), entry),
+    ["/blog/: 31 own words outside 1 post cards, max 30"],
   );
 });
 
-test("NRD-622 AC3 SCblog-index-3: card at the maximum passes, one more fails with its slug", () => {
+test("NRD-622 criterion 3 SCblog-index-3: card at the maximum passes, one more fails with its slug", () => {
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 100, cards: [60] }), entry),
+    wordBudgetFailures(blogPage({ own: 30, cards: [12] }), entry),
     [],
   );
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 100, cards: [60, 61] }), entry),
-    ['/blog/: post "post-2" card has 61 words, max 60'],
+    wordBudgetFailures(blogPage({ own: 30, cards: [12, 13] }), entry),
+    ['/blog/: post "post-2" card has 13 words, max 12'],
   );
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 100, cards: [70, 61] }), entry),
+    wordBudgetFailures(blogPage({ own: 30, cards: [14, 13] }), entry),
     [
-      '/blog/: post "post-1" card has 70 words, max 60',
-      '/blog/: post "post-2" card has 61 words, max 60',
+      '/blog/: post "post-1" card has 14 words, max 12',
+      '/blog/: post "post-2" card has 13 words, max 12',
     ],
   );
 });
 
-test("NRD-622 AC7 SCblog-index-7: total under the minimum fails, the minimum passes", () => {
+test("NRD-622 criterion 7 SCblog-index-7: total under the minimum fails, the minimum passes", () => {
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 100, cards: [49] }), entry),
-    ["/blog/: 149 visible words, expected at least 150"],
+    wordBudgetFailures(blogPage({ own: 30, cards: [9] }), entry),
+    ["/blog/: 39 visible words, expected at least 40"],
   );
   assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 100, cards: [50] }), entry),
+    wordBudgetFailures(blogPage({ own: 30, cards: [10] }), entry),
     [],
   );
 });
 
-test("NRD-622 AC5 SCblog-index-5: words range keeps its text, no field gives no failure", () => {
-  const e = { route: "/contacto/", words: [150, 450] };
-  assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 150, cards: [] }), e),
-    [],
-  );
-  assert.deepEqual(
-    wordBudgetFailures(blogPage({ own: 450, cards: [] }), e),
-    [],
-  );
-  assert.deepEqual(wordBudgetFailures(blogPage({ own: 149, cards: [] }), e), [
-    "/contacto/: 149 visible words, expected 150-450",
+test("NRD-622 criterion 5 SCblog-index-5: words range keeps its text, no field gives no failure", () => {
+  const e = { route: "/otra/", words: [20, 70] };
+  assert.deepEqual(wordBudgetFailures(blogPage({ own: 20, cards: [] }), e), []);
+  assert.deepEqual(wordBudgetFailures(blogPage({ own: 70, cards: [] }), e), []);
+  assert.deepEqual(wordBudgetFailures(blogPage({ own: 19, cards: [] }), e), [
+    "/otra/: 19 visible words, expected 20-70",
   ]);
-  assert.deepEqual(wordBudgetFailures(blogPage({ own: 451, cards: [] }), e), [
-    "/contacto/: 451 visible words, expected 150-450",
+  assert.deepEqual(wordBudgetFailures(blogPage({ own: 71, cards: [] }), e), [
+    "/otra/: 71 visible words, expected 20-70",
   ]);
   assert.deepEqual(
     wordBudgetFailures(blogPage({ own: 9000, cards: [] }), { route: "/x/" }),
@@ -115,27 +174,14 @@ test("NRD-622 AC5 SCblog-index-5: words range keeps its text, no field gives no 
   );
 });
 
-test("NRD-622 AC2: a page with no card found fails on own words", () => {
-  const html = blogPage({ own: 100, cards: [50], cardClass: "renamed" });
+test("NRD-622 criterion 2: a page with no card found fails on own words", () => {
+  const html = blogPage({ own: 25, cards: [15], cardClass: "renamed" });
   assert.deepEqual(wordBudgetFailures(html, entry), [
-    "/blog/: 150 own words outside 0 post cards, max 130",
+    "/blog/: 40 own words outside 0 post cards, max 30",
   ]);
 });
 
-// --- Registry, check script and spec (task 1.2) ------------------------------
-
-import { mkdtemp, mkdir, cp, writeFile, rm, readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { spawnSync } from "node:child_process";
-import { templatePages } from "../scripts/lib/template-pages.mjs";
-
-const registry = templatePages.find((e) => e.route === "/blog/");
-const rl = registry.listWords;
-const repo = new URL("../", import.meta.url);
-
-test("NRD-622 AC5 SCblog-index-5: only /blog/ declares listWords, without words, and min > ownMax", () => {
+test("NRD-622 criterion 5 SCblog-index-5: only /blog/ declares listWords, without words, and min > ownMax", () => {
   const withList = templatePages.filter((e) => e.listWords);
   assert.deepEqual(
     withList.map((e) => e.route),
@@ -147,7 +193,7 @@ test("NRD-622 AC5 SCblog-index-5: only /blog/ declares listWords, without words,
     assert.ok(Array.isArray(e.words), `${e.route} keeps words`);
 });
 
-test("NRD-622 AC1 SCblog-index-1: 8, 12 and 20 full cards give no failure", () => {
+test("NRD-622 criterion 1 SCblog-index-1: 8, 12 and 20 full cards give no failure", () => {
   for (const n of [8, 12, 20])
     assert.deepEqual(
       wordBudgetFailures(
@@ -163,8 +209,12 @@ test("NRD-622 AC1 SCblog-index-1: 8, 12 and 20 full cards give no failure", () =
     );
 });
 
+/**
+ * Runs scripts/check-seo-17.mjs in a temporary copy of the scripts whose registry holds
+ * only the real /blog/ entry, against a dist with `html` as the /blog/ page.
+ */
 async function runCheck(html) {
-  const dir = await mkdtemp(join(tmpdir(), "nrd622-"));
+  const dir = await mkdtemp(join(tmpdir(), "nrd638-"));
   try {
     await mkdir(join(dir, "scripts"));
     await cp(
@@ -174,6 +224,14 @@ async function runCheck(html) {
     await cp(new URL("scripts/lib", repo), join(dir, "scripts/lib"), {
       recursive: true,
     });
+    await rename(
+      join(dir, "scripts/lib/template-pages.mjs"),
+      join(dir, "scripts/lib/all-pages.mjs"),
+    );
+    await writeFile(
+      join(dir, "scripts/lib/template-pages.mjs"),
+      `import { templatePages as all } from "./all-pages.mjs";\nexport const templatePages = all.filter((e) => e.route === "/blog/");\n`,
+    );
     await mkdir(join(dir, "dist/blog"), { recursive: true });
     await writeFile(join(dir, "dist/blog/index.html"), html);
     const r = spawnSync(
@@ -181,40 +239,60 @@ async function runCheck(html) {
       [join(dir, "scripts/check-seo-17.mjs")],
       { encoding: "utf8" },
     );
-    return {
-      code: r.status,
-      lines: r.stderr.split("\n").filter((l) => l.includes("/blog/:")),
-    };
+    return { code: r.status, stderr: r.stderr };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
 
-test("NRD-622 AC1 AC2 AC3 AC7: check-seo-17 reports word limits of /blog/ from the registry", async () => {
-  const page = (o) => blogPage({ cardClass: rl.cardClass, ...o });
-  const ok = await runCheck(
-    page({ own: rl.ownMax, cards: Array(20).fill(rl.cardMax) }),
-  );
-  assert.deepEqual(
-    ok.lines.filter((l) => /words|card/.test(l)),
-    [],
-  );
-  const own = await runCheck(page({ own: rl.ownMax + 1, cards: [50] }));
-  assert.equal(own.code, 1);
-  assert.ok(
-    own.lines.some((l) => /own words outside 1 post cards, max 130/.test(l)),
-  );
-  const card = await runCheck(page({ own: 100, cards: [rl.cardMax + 1] }));
-  assert.ok(
-    card.lines.some((l) => /post "post-1" card has 61 words, max 60/.test(l)),
-  );
-  const short = await runCheck(page({ own: 100, cards: [10] }));
-  assert.ok(
-    short.lines.some((l) => /110 visible words, expected at least 150/.test(l)),
-  );
+const realPage = (c) =>
+  blogPage({ own: c.own, cards: c.cards, cardClass: rl.cardClass });
+
+test("NRD-638 AC2: check-seo-17 with only the real /blog/ entry ends without error when every limit is met", async () => {
+  const ok = limitCases(rl).find((c) => c.name === "ok");
+  assert.deepEqual(await runCheck(realPage(ok)), { code: 0, stderr: "" });
 });
 
-test("NRD-622 AC5 SCblog-index-5: the blog-index spec states the registry limits", async () => {
+for (const name of ["own", "card", "min"])
+  test(`NRD-638 AC3: check-seo-17 with only the real /blog/ entry fails only on the ${name} limit`, async () => {
+    const c = limitCases(rl).find((x) => x.name === name);
+    assert.equal(c.expected.length, 1);
+    assert.deepEqual(await runCheck(realPage(c)), {
+      code: 1,
+      stderr: `check-seo-17: ${c.expected[0]}\n`,
+    });
+  });
+
+test("NRD-638 AC1: each computed case breaks only its own limit for the real limits, changed limits and the range edges", () => {
+  const valid = ({ min, ownMax, cardMax }) =>
+    min > ownMax && min <= ownMax + 8 * cardMax;
+  const sets = [
+    rl,
+    { ...rl, min: rl.min - 1 },
+    { ...rl, min: rl.min + 1 },
+    { ...rl, ownMax: rl.ownMax - 1 },
+    { ...rl, ownMax: rl.ownMax + 1 },
+    { ...rl, cardMax: rl.cardMax - 1 },
+    { ...rl, cardMax: rl.cardMax + 1 },
+    { min: 40, ownMax: 30, cardMax: 12 },
+    { min: 31, ownMax: 30, cardMax: 12 },
+    { min: 30 + 8 * 12, ownMax: 30, cardMax: 12 },
+    { min: 7, ownMax: 6, cardMax: 1 },
+  ].filter(valid);
+  assert.ok(sets.length >= 8, "enough valid limit sets");
+  for (const limits of sets)
+    for (const c of limitCases(limits))
+      assert.deepEqual(
+        wordBudgetFailures(
+          blogPage({ own: c.own, cards: c.cards, cardClass: "post-row" }),
+          { route: "/blog/", listWords: { ...limits, cardClass: "post-row" } },
+        ),
+        c.expected,
+        `${c.name} with ${JSON.stringify(limits)}`,
+      );
+});
+
+test("NRD-622 criterion 5 SCblog-index-5: the blog-index spec states the registry limits", async () => {
   const candidates = [
     "openspec/changes/nuriaromero-622-blog-word-limits/specs/blog-index/spec.md",
     "openspec/specs/blog-index/spec.md",
@@ -226,4 +304,12 @@ test("NRD-622 AC5 SCblog-index-5: the blog-index spec states the registry limits
   assert.ok(section, "requirement found");
   for (const n of [rl.min, rl.ownMax, rl.cardMax])
     assert.match(section, new RegExp(`\\b${n}\\b`));
+});
+
+test("NRD-638 AC4: all imports sit before the first test and nothing is exported", async () => {
+  const source = await readFile(new URL(import.meta.url), "utf8");
+  const firstTest = source.search(/^test\(/m);
+  assert.ok(firstTest > 0, "file has tests");
+  assert.doesNotMatch(source.slice(firstTest), /^import\s/m, "late import");
+  assert.doesNotMatch(source, /^export\s/m, "export");
 });
