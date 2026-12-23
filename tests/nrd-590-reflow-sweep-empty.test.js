@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   LOAD_TIMEOUT_MS,
+  DEADLINES,
   normalizeRequested,
   selectRequested,
   pageFailure,
@@ -363,7 +364,11 @@ test("NRD-590 AC2 the script prints the problem lines after the overflow summary
 
 test("NRD-590 AC4 the script waits for the load with LOAD_TIMEOUT_MS and the CDP wait drops its waiter on timeout", () => {
   const src = read("scripts/reflow-sweep.mjs");
-  assert.match(src, /client\.once\("Page\.loadEventFired", LOAD_TIMEOUT_MS\)/);
+  assert.equal(DEADLINES.loadMs, LOAD_TIMEOUT_MS);
+  assert.match(
+    src,
+    /client\.once\("Page\.loadEventFired", deadlines\.loadMs\)/,
+  );
   assert.match(src, /setTimeout\(\s*\(\) => \{[\s\S]{0,200}waiters\.splice/);
 });
 

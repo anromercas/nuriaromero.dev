@@ -311,6 +311,16 @@ export async function startChrome({ attempts, launch, onRetry }) {
 
 // Exit 2 when the sweep did not measure a page it should (NRD-590).
 export const LOAD_TIMEOUT_MS = 30000;
+export const ANSWER_TIMEOUT_MS = 30000;
+export const CHROME_CLOSE_WAIT_MS = 5000;
+
+// Every wait on Chrome has one of these (NRD-614). Tests pass shorter ones to run().
+export const DEADLINES = Object.freeze({
+  startMs: CHROME_PORT_WAIT_MS,
+  loadMs: LOAD_TIMEOUT_MS,
+  answerMs: ANSWER_TIMEOUT_MS,
+  closeMs: CHROME_CLOSE_WAIT_MS,
+});
 
 // A path with no trailing slash and no extension in its last segment is a
 // directory page: /contacto is /contacto/.
@@ -327,8 +337,15 @@ export function selectRequested(pages, only) {
   };
 }
 
-export function pageFailure({ path: p, status, loaded, width }) {
-  if (loaded === false) return `${p} did not load within 30 s at ${width} px`;
+export function pageFailure({
+  path: p,
+  status,
+  loaded,
+  width,
+  ms = LOAD_TIMEOUT_MS,
+}) {
+  if (loaded === false)
+    return `${p} did not load within ${ms / 1000} s at ${width} px`;
   if (status !== undefined && (status < 200 || status > 299))
     return `${p} answered HTTP ${status}`;
   return null;

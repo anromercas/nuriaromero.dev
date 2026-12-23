@@ -9,9 +9,10 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   parseArgs,
   listPages,
@@ -33,8 +34,7 @@ import {
   startChrome,
   ChromePortTimeout,
   CHROME_START_ATTEMPTS,
-  CHROME_PORT_WAIT_MS,
-  LOAD_TIMEOUT_MS,
+  DEADLINES,
   selectRequested,
   pageFailure,
   problemLines,
@@ -287,10 +287,10 @@ const PILL_MEASURE = `(async () => {
   return { pill, controls };
 })()`;
 
-async function main() {
+async function main(argv, deadlines) {
   let args;
   try {
-    args = parseArgs(process.argv.slice(2));
+    args = parseArgs(argv);
   } catch (e) {
     if (e instanceof UsageError) fail(`${e.message}. ${usageLine()}`);
     throw e;
@@ -358,7 +358,7 @@ async function main() {
           launchChrome(
             bin,
             await mkdtemp(path.join(profile, "attempt-")),
-            CHROME_PORT_WAIT_MS,
+            deadlines.startMs,
           ),
         onRetry: (attempt, attempts, message) =>
           process.stderr.write(
@@ -393,12 +393,19 @@ async function main() {
         mobile: false,
       });
       for (const p of pages) {
-        const loaded = client.once("Page.loadEventFired", LOAD_TIMEOUT_MS);
+        const loaded = client.once("Page.loadEventFired", deadlines.loadMs);
         await client.send("Page.navigate", { url: origin + p });
         try {
           await loaded;
         } catch {
-          failures.push(pageFailure({ path: p, loaded: false, width }));
+          failures.push(
+            pageFailure({
+              path: p,
+              loaded: false,
+              width,
+              ms: deadlines.loadMs,
+            }),
+          );
           continue;
         }
         const { result, exceptionDetails } = await client.send(
@@ -451,7 +458,15 @@ async function main() {
   process.exitCode = finalExit(exitCode, problems);
 }
 
-main().catch((e) => {
-  process.stderr.write(`reflow-sweep: ${e.message}\n`);
-  process.exit(2);
-});
+// Tests call run() with short deadlines; the CLI uses the defaults (NRD-614).
+export function run(argv = process.argv.slice(2), deadlines = DEADLINES) {
+  return main(argv, deadlines).catch((e) => {
+    process.stderr.write(`reflow-sweep: ${e.message}\n`);
+    process.exit(2);
+  });
+}
+
+const isEntry =
+  process.argv[1] !== undefined &&
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntry) await run();
