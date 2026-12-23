@@ -316,3 +316,48 @@ test("NRD-582 AC6 SCblog-idea-queue-2: with four proposals neither sentence appe
     /Solo hay|Sin ideas propuestas|de pendientes porque ya/,
   );
 });
+
+const HIDDEN = [
+  "https:\t//ana:clave@danillamazares.com/x/",
+  "https:\n//ana:clave@danillamazares.com/x/",
+  "https:\r\n//ana:clave@danillamazares.com/x/",
+  "\u0001https://ana:clave@danillamazares.com/x/",
+  "https://ana:clave@danillamazares.com/x/\u0007",
+];
+
+test("NRD-582 AC3 SCblog-idea-queue-16: control characters and hidden credentials make the address unclean", () => {
+  assert.notEqual(
+    addressProblem("\u0001https://danillamazares.com/x/", SITE),
+    null,
+  );
+  assert.notEqual(
+    addressProblem("https://danillamazares.com/x/\u007f", SITE),
+    null,
+  );
+  for (const url of HIDDEN)
+    assert.notEqual(addressProblem(url, SITE), null, JSON.stringify(url));
+});
+
+test("NRD-582 AC3 SCblog-idea-queue-17: credentials hidden by tabs, line breaks or control characters are never kept", () => {
+  for (const url of HIDDEN)
+    assert.doesNotMatch(
+      withoutCredentials(url),
+      /\bana\b|clave/,
+      JSON.stringify(url),
+    );
+  const { seeds, rejected } = parseSeedFile(
+    {
+      version: 1,
+      blog: "danillamazares",
+      date: "2026-11-30",
+      posts: HIDDEN.map((url) => ({ title: "T", url })),
+    },
+    parseReferences(referencesJson),
+    "f",
+  );
+  assert.equal(seeds.length, 0);
+  assert.equal(rejected.length, HIDDEN.length);
+  assert.doesNotMatch(JSON.stringify(rejected), /\bana\b|clave/);
+  const out = refresh(HIDDEN.map((url) => ({ title: "T", url })));
+  assert.doesNotMatch(out, /\bana\b|clave/);
+});

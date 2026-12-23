@@ -68,7 +68,18 @@ export function sameSite(url, blogUrl) {
 // What follows `https:` and any `/` or `\` up to the next `/`, `\`, `?` or
 // `#`, as browsers read it. `new URL()` silently drops tabs, line breaks and
 // `:443`, so spaces, users and ports are read from the raw text.
-const rawAuthority = (url) => /^https?:[/\\]*([^/\\?#]*)/i.exec(url)?.[1] ?? "";
+const rawAuthority = (url) =>
+  /^https?:[/\\]*([^/\\?#]*)/i.exec(url)?.[1] ?? null;
+
+const UNSAFE = /[\s\u0000-\u001f\u007f]/;
+
+const parsed = (url) => {
+  try {
+    return new URL(url);
+  } catch {
+    return null;
+  }
+};
 
 const hasPort = (authority) => {
   const rest = authority.startsWith("[")
@@ -83,11 +94,14 @@ const hasPort = (authority) => {
  * the same site as `blogUrl`.
  */
 export function addressProblem(url, blogUrl) {
-  if (/\s/.test(url)) return "dirección con espacios o saltos de línea";
+  if (UNSAFE.test(url)) return "dirección con espacios o saltos de línea";
   if (hostOf(url) === null) return "dirección no válida";
   const authority = rawAuthority(url);
-  if (authority.includes("@")) return "dirección con usuario o contraseña";
-  if (hasPort(authority)) return "dirección con puerto";
+  if (authority === null) return "dirección no válida";
+  const address = parsed(url);
+  if (authority.includes("@") || address.username || address.password)
+    return "dirección con usuario o contraseña";
+  if (hasPort(authority) || address.port) return "dirección con puerto";
   if (!sameSite(url, blogUrl))
     return `dirección de otro sitio (se esperaba ${hostOf(blogUrl)})`;
   return null;
@@ -101,16 +115,19 @@ export function addressProblem(url, blogUrl) {
 export function withoutCredentials(url) {
   if (!url.includes("@")) return url;
   const scheme = /^https?:[/\\]*/i.exec(url)?.[0] ?? "";
-  if (scheme !== "") {
-    const authority = rawAuthority(url);
-    let readable = true;
-    try {
-      new URL(url);
-    } catch {
-      readable = false;
-    }
-    if (readable && !authority.includes("@") && !hasPort(authority)) return url;
-  }
+  const authority = rawAuthority(url);
+  const address = parsed(url);
+  if (
+    scheme !== "" &&
+    authority !== null &&
+    address !== null &&
+    !UNSAFE.test(url) &&
+    !address.username &&
+    !address.password &&
+    !authority.includes("@") &&
+    !hasPort(authority)
+  )
+    return url;
   return `${scheme}[credenciales omitidas]@${url.slice(url.lastIndexOf("@") + 1)}`;
 }
 
