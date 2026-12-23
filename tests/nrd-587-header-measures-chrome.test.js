@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
   drawerOffenders,
@@ -645,3 +646,72 @@ test(
     }
   },
 );
+
+test(
+  "NRD-587 SCreflow-sweep-4 SCreflow-sweep-7 a control outside the pill but inside the window marks the row and is named with --pill, and the same page without --pill has no pill key, no pill line and exit 0",
+  { skip: gate.skip },
+  async () => {
+    assert.ok(gate.ready, "Chrome is installed");
+    const site = buildSite({
+      "/": headerPage({
+        css: "#mobile-menu-btn { position: absolute; right: -10px; top: 0; }",
+      }),
+    });
+    try {
+      const withPill = await realSweep(site.dist, [
+        "--header",
+        "--pill",
+        ...CI_TEXT,
+        "--widths",
+        "320",
+      ]);
+      assert.equal(withPill.code, 1, withPill.stderr);
+      const [row] = withPill.rows;
+      assert.equal(row.overflow, true);
+      assert.deepEqual(row.headerOffenders, []);
+      assert.equal(row.pillOffenders.length, 1);
+      const [o] = row.pillOffenders;
+      assert.equal(o.selector, "button#mobile-menu-btn");
+      assert.equal(o.text, "Menu");
+      assert.ok(o.right <= row.viewportWidth, "inside the window");
+      assert.ok(o.right > row.pill.right, "past the pill");
+      const without = await realSweep(site.dist, [
+        "--header",
+        ...CI_TEXT,
+        "--widths",
+        "320",
+      ]);
+      assert.equal(without.code, 0, without.stderr);
+      assert.equal("pillOffenders" in without.rows[0], false);
+      assert.equal("pill" in without.rows[0], false);
+      const table = await realSweep(site.dist, [
+        "--header",
+        "--font",
+        "browser",
+        "--text",
+        "200",
+        "--widths",
+        "320",
+      ]);
+      assert.doesNotMatch(table.stdout + table.stderr, /pill/);
+    } finally {
+      site.remove();
+    }
+  },
+);
+
+test("NRD-587 SCreflow-sweep-8 --pill without --header exits 2 with a one-line usage reason on stderr, before Chrome starts", () => {
+  const r = spawnSync(
+    process.execPath,
+    ["scripts/reflow-sweep.mjs", "--pill"],
+    {
+      cwd: new URL("..", import.meta.url).pathname,
+      env: { ...process.env, CHROME_PATH: "/nonexistent" },
+      encoding: "utf8",
+    },
+  );
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--pill needs --header/);
+  assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr);
+  assert.doesNotMatch(r.stderr, /cannot start Chrome/);
+});
