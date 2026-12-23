@@ -54,3 +54,9 @@ export function rankCoverage(keywords, lines, path = "history") {
     missing: keywords.filter((k) => !seen.has(k)),
   };
 }
+
+// Keywords of the configured list that a run capped at `cap` queries would
+// leave unmeasured (the ones past the cap).
+export function unmeasuredKeywords(keywords, cap) {
+  return keywords.slice(cap).map((k) => k.keyword);
+}
