@@ -37,7 +37,11 @@ const measure = (expand) => `(async () => {
     .filter((a) => a.scrollWidth > a.clientWidth + 0.5)
     .map((a) => a.textContent.trim());
   const b = btn.getBoundingClientRect();
+  const pl = (el) => (el ? parseFloat(getComputedStyle(el).paddingLeft) : null);
   return {
+    rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    listPl: pl(drawer.querySelector("ul")),
+    subLinkPl: pl(drawer.querySelector("#mobile-submenu-servicios a")),
     drawerRight: d.right, drawerWidth: d.width,
     scrollW: drawer.scrollWidth, clientW: drawer.clientWidth,
     over, clipped, btnW: b.width, btnH: b.height,
@@ -104,6 +108,10 @@ test(
           `${width}: button ${m.btnW}`,
         );
         assert.deepEqual(m.over, []);
+        // Root is 106.25 % (17 px): old px-3 = 12.75 px, old px-4 = 17 px.
+        assert.equal(m.rootPx, 17, `${width}: root ${m.rootPx}`);
+        assert.equal(m.listPl, 12.75, `${width}: list padding ${m.listPl}`);
+        assert.equal(m.subLinkPl, 17, `${width}: submenu link ${m.subLinkPl}`);
       }
     });
   },
