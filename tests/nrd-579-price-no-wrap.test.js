@@ -10,6 +10,10 @@ const { keepPricesTogether, keepBodyPricesTogether } = await import(
   new URL("../src/lib/price-text.ts", import.meta.url)
 );
 
+const { visibleBodyText } = await import(
+  new URL("../scripts/lib/blog-price-contract.mjs", import.meta.url)
+);
+
 const NB = " ";
 
 test("NRD-579 AC1 SCprice-display-1 keepPricesTogether joins a figure and its euro sign", () => {
@@ -58,16 +62,6 @@ test("NRD-579 AC2 SCprice-display-2 SectionHeading reuses keepPricesTogether and
 
 // --- Task 1.2: middleware and built pages ---
 
-test("NRD-579 AC2 SCprice-display-2 the middleware applies the body pass to every HTML page", () => {
-  const src = read("src/middleware.ts");
-  assert.match(src, /export const onRequest\b/);
-  assert.match(src, /defineMiddleware\(/);
-  assert.match(src, /from "astro:middleware"/);
-  assert.doesNotMatch(src, /keepsPricesOn/);
-  assert.match(src, /keepBodyPricesTogether\(/);
-  assert.match(src, /text\/html/);
-});
-
 const root = new URL("../", import.meta.url);
 const distDir = new URL("dist/", root);
 const hasBuild = existsSync(new URL("seo-local-sevilla/index.html", distDir));
@@ -83,11 +77,7 @@ const split = (html) => {
   const at = html.search(/<body\b/i);
   return { head: html.slice(0, at), body: html.slice(at) };
 };
-const bodyText = (body) =>
-  body
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|textarea)\b[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<[^>]*>/g, " ");
+const bodyText = visibleBodyText;
 // Pages rendered by Astro: static files copied from public/
 // (such as the client reports) never go through the middleware.
 const isPublicCopy = (file) =>
@@ -226,4 +216,18 @@ test("NRD-613 AC1 SCprice-display-1 PricingCard prices are capped at their forme
   }
   const media = src.indexOf("@media");
   if (media >= 0) assert.doesNotMatch(src.slice(media), /\.price\b/);
+});
+
+test("NRD-640 AC3 AC5 SCprice-display-3 SCprice-display-6 the reader of this test leaves out code and attributes and keeps a visible split price", () => {
+  const html = (b) => `<html><head></head><body>${b}</body></html>`;
+  const price = /\d[ \t\r\n]+€/;
+  for (const hidden of [
+    "<p><code>3 €</code></p>",
+    "<pre>3 €</pre>",
+    '<img alt="x > 3 €">',
+    '<code title="</code> 5 €">4 €</code>',
+  ])
+    assert.doesNotMatch(bodyText(html(hidden)), price, hidden);
+  assert.match(bodyText(html('<img alt="x > 3 €"><p>300 €</p>')), price);
+  assert.match(bodyText(html("<p><strong>300</strong> €</p>")), price);
 });

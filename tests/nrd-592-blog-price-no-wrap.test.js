@@ -8,6 +8,10 @@ const { keepBodyPricesTogether } = await import(
   new URL("../src/lib/price-text.ts", import.meta.url)
 );
 
+const { visibleBodyText } = await import(
+  new URL("../scripts/lib/blog-price-contract.mjs", import.meta.url)
+);
+
 const NB = "\u00a0";
 const page = (body, head = "<title>Ok</title>") =>
   `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
@@ -89,18 +93,15 @@ const posts = () =>
       slug: f.replace(/\.md$/, ""),
       src: read(`src/content/blog/${f}`),
     }))
-    .filter(({ src }) => frontmatter(src).draft !== "true")
-    .filter(({ src }) => /\d [€]/.test(src.replace(/^---[\s\S]*?\n---/, "")));
+    .filter(({ src }) => frontmatter(src).draft !== "true");
 const built = (slug) => read(`dist/blog/${slug}/index.html`);
-const bodyText = (html) =>
-  bodyOf(html)
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|textarea|code|pre)\b[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(
-      /<(a|abbr|b|cite|del|em|i|ins|mark|q|s|small|span|strong|u)\b[^>]*>|<\/(a|abbr|b|cite|del|em|i|ins|mark|q|s|small|span|strong|u)>/gi,
-      "",
-    )
-    .replace(/<[^>]*>/g, " ");
+// Fails on a visible price with an ordinary space; true when the page holds a
+// joined one (NRD-640: a post may have its only prices in code or attributes).
+const holdsJoinedPrices = (html, label) => {
+  const text = visibleBodyText(html);
+  assert.doesNotMatch(text, /\d[ \t\r\n]+€/, label);
+  return new RegExp(`\\d${NB}€`).test(text);
+};
 
 test(
   "NRD-592 AC1 AC2 SCprice-display-1 SCprice-display-7 the middleware has no path exclusion and built posts hold their prices joined",
@@ -108,12 +109,11 @@ test(
   () => {
     assert.doesNotMatch(read("src/middleware.ts"), /keepsPricesOn|pathname/);
     const list = posts();
-    assert.ok(list.length > 0, "some post has a price");
-    for (const { slug } of list) {
-      const text = bodyText(built(slug));
-      assert.match(text, new RegExp(`\\d${NB}€`), slug);
-      assert.doesNotMatch(text, /\d[ \t\r\n]+€/, slug);
-    }
+    assert.ok(list.length > 0, "some post exists");
+    const holding = list.filter(({ slug }) =>
+      holdsJoinedPrices(built(slug), slug),
+    );
+    assert.ok(holding.length > 0, "some post holds a joined price");
   },
 );
 
@@ -157,6 +157,21 @@ test(
     );
     const priced = cells.filter((c) => /€/.test(c));
     assert.ok(priced.length > 0);
-    for (const c of priced) assert.doesNotMatch(c, /\d[ \t\r\n]+€/);
+    for (const c of priced) holdsJoinedPrices(c, "price table cell");
   },
 );
+
+test("NRD-640 AC3 AC5 SCprice-display-3 SCprice-display-6 holdsJoinedPrices ignores prices in code and attributes, accepts joined ones and throws for a split one", () => {
+  for (const only of [
+    "<p>a <code>3 €</code></p>",
+    "<pre>3 €</pre>",
+    "<table><tr><td><code>3 €</code></td></tr></table>",
+    '<img alt="x > 3 €">',
+  ])
+    assert.equal(holdsJoinedPrices(page(only), only), false, only);
+  assert.equal(holdsJoinedPrices(page(`<p>3${NB}€</p>`), "joined"), true);
+  assert.throws(() => holdsJoinedPrices(page("<p>3 €</p>"), "split"));
+  assert.throws(() =>
+    holdsJoinedPrices(page('<img alt="x > 3 €"><p>3 €</p>'), "split"),
+  );
+});

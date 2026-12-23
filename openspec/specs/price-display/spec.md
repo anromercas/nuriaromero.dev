@@ -106,3 +106,66 @@ The SEO checks run in CI SHALL include one that reads every HTML page under `dis
 
 - **WHEN** `dist/blog/` is missing or holds no HTML page
 - **THEN** the check exits with code 1 and says so
+
+### Requirement: Prices are read by the real limits of tags and code
+
+The price pass, the blog price check and the price tests SHALL end a tag at its first `>` outside a quoted attribute value. They SHALL read a `<code>` or `<pre>` as code only when it closes before another of the same name opens; otherwise what follows is visible text. The pass SHALL keep every tag and word once and in order, and a second pass SHALL change nothing. A price in code or in an attribute SHALL NOT make a check or a test fail.
+
+#### Scenario: An attribute with «>» before a price
+
+- **WHEN** a page is built with an image whose alternative text is `x > 300 €`, or a link whose title holds that text, next to a visible `300 €`
+- **THEN** the attribute is identical to what was written, with its ordinary spaces, and the visible price holds U+00A0 between `300` and `€`
+
+#### Scenario: The blog check with a price or a code tag inside an attribute
+
+- **WHEN** a page under `dist/blog/` holds an attribute such as `x > 300 €` or `<code> 300 €`
+- **THEN** the check does not report that attribute, and it still exits with code 1 and names the price when a visible price of the same page has an ordinary space before `€`, also between that attribute and a real code element
+
+#### Scenario: A post whose only price is in code
+
+- **WHEN** a published post has its only price in inline code, in a code block, in a table cell with code or in an attribute with `>`, and the price checks and tests run on the built site
+- **THEN** none of them fails because of that price
+
+#### Scenario: Broken markup
+
+- **WHEN** a body with uppercase, crossed or unclosed tags, an unclosed code block or an unclosed attribute quote goes through the pass
+- **THEN** the result differs from the input only in white space next to a price's `€`, and a second pass returns the same text
+
+#### Scenario: Prices after an unclosed code block
+
+- **WHEN** a body holds a `<pre>` or `<code>` that is never closed, then `300 €`, and later another code element that is closed
+- **THEN** the pass joins that `300 €`, the check reports it when it has an ordinary space, and the closed code element is not changed
+
+#### Scenario: One fix is undone
+
+- **WHEN** only one of these is undone: the attribute reading in the pass, the attribute reading in the blog check, the text reader of the NRD-579 test or that of the NRD-592 test
+- **THEN** at least one test fails
+
+### Requirement: The price pass keeps every response valid
+
+The price pass SHALL change only responses that have content and declare the HTML type. Any other response SHALL be returned as it came, with the same status, headers and content. A changed page SHALL keep its status and headers, except its declared size, which MUST equal the size in bytes of the content sent. The pass SHALL NOT add a declared size to a page that had none.
+
+#### Scenario: A response with no content
+
+- **WHEN** a response with no content and status 200, 204, 301 or 304 goes through the pass, whether or not it declares the HTML type
+- **THEN** it comes out as it went in, with no error, no content and no new header
+
+#### Scenario: A page that declares its size
+
+- **WHEN** an HTML page that holds `399 €` and declares its size goes through the pass
+- **THEN** the declared size equals the number of bytes of the page with the joined price
+
+#### Scenario: A page that does not declare its size
+
+- **WHEN** an HTML page that holds `399 €` and declares no size goes through the pass
+- **THEN** the price is joined and the response still declares no size
+
+#### Scenario: HTML pages inside and outside the blog
+
+- **WHEN** a service page and a blog post that hold `399 €` go through the pass
+- **THEN** both come out with `399\u00a0€`, and keep their status and every header except the declared size
+
+#### Scenario: Content that is not HTML or does not declare its type
+
+- **WHEN** a JSON response, or a response with content and no declared type, holds `399 €` and goes through the pass
+- **THEN** it comes out unchanged, with an ordinary space and the same status and headers
