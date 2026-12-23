@@ -288,7 +288,15 @@ export function startupFailure({ code, signal, stderr }) {
 }
 
 export const CHROME_START_ATTEMPTS = 3;
+// One deadline for a whole start attempt: debugging port, tab list and connection.
 export const CHROME_PORT_WAIT_MS = 20000;
+
+// The step an attempt was at when its deadline expired (NRD-614).
+export const START_FAILURES = {
+  port: "Chrome did not expose a debugging port",
+  list: "Chrome did not list its tabs",
+  connect: "Chrome did not accept the debugging connection",
+};
 
 export class ChromePortTimeout extends Error {
   constructor(message = "Chrome did not expose a debugging port") {
@@ -309,8 +317,37 @@ export async function startChrome({ attempts, launch, onRetry }) {
   }
 }
 
+export const PROFILE_REMOVE_ATTEMPTS = 5;
+export const PROFILE_REMOVE_DELAY_MS = 200;
+
+// Deletes with our own loop: fs.rm's maxRetries skips some codes (EACCES).
+// Returns null when deleted, else the last error; never throws (NRD-614).
+export async function removeWithRetries({ remove, sleep, attempts, delayMs }) {
+  let last = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      await remove();
+      return null;
+    } catch (e) {
+      last = e;
+      if (i < attempts - 1) await sleep(delayMs);
+    }
+  }
+  return last;
+}
+
 // Exit 2 when the sweep did not measure a page it should (NRD-590).
 export const LOAD_TIMEOUT_MS = 30000;
+export const ANSWER_TIMEOUT_MS = 30000;
+export const CHROME_CLOSE_WAIT_MS = 5000;
+
+// Every wait on Chrome has one of these (NRD-614). Tests pass shorter ones to run().
+export const DEADLINES = Object.freeze({
+  startMs: CHROME_PORT_WAIT_MS,
+  loadMs: LOAD_TIMEOUT_MS,
+  answerMs: ANSWER_TIMEOUT_MS,
+  closeMs: CHROME_CLOSE_WAIT_MS,
+});
 
 // A path with no trailing slash and no extension in its last segment is a
 // directory page: /contacto is /contacto/.
@@ -327,11 +364,33 @@ export function selectRequested(pages, only) {
   };
 }
 
-export function pageFailure({ path: p, status, loaded, width }) {
-  if (loaded === false) return `${p} did not load within 30 s at ${width} px`;
+export function pageFailure({
+  path: p,
+  status,
+  loaded,
+  width,
+  ms = LOAD_TIMEOUT_MS,
+}) {
+  if (loaded === false)
+    return `${p} did not load within ${ms / 1000} s at ${width} px`;
   if (status !== undefined && (status < 200 || status > 299))
     return `${p} answered HTTP ${status}`;
   return null;
+}
+
+// The lines of a sweep that stopped (NRD-614). `at` holds the indexes of the
+// visit that stopped: the pages left after it at its width, then every page of
+// each later width, are named as not measured.
+export function stopFailures({ pages, widths, at, cause }) {
+  const out = [
+    `stopped on ${pages[at.page]} at ${widths[at.width]} px: ${cause}`,
+  ];
+  const left = pages.slice(at.page + 1);
+  if (left.length)
+    out.push(`not measured at ${widths[at.width]} px: ${left.join(", ")}`);
+  for (const w of widths.slice(at.width + 1))
+    out.push(`not measured at ${w} px: ${pages.join(", ")}`);
+  return out;
 }
 
 export function problemLines({ missing = [], failures = [], empty = false }) {
