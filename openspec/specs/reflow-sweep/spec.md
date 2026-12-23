@@ -51,7 +51,13 @@ A QA tool measures, on a built site, whether each public page fits the viewport 
 
 ### Requirement: QA checks header controls against the viewport with `--header`
 
-With `--header` the sweep SHALL also measure, at the text size of `--text` (200 % by default), every rendered control of the site header (links, buttons and the logo of `header.site-header`) and, after opening the «Servicios» dropdown when its button is rendered, every dropdown link, against the viewport, at 768, 1024 and 1280 px by default. A row with any of them outside the viewport SHALL be an overflow. Controls of any other `header` element, such as a blog post's own header, SHALL NOT be measured.
+With `--header` the sweep SHALL also measure every rendered control of the site header and the links of its opened «Servicios» dropdown against the viewport. A row with any of them outside the viewport SHALL be an overflow.
+
+#### Scenario: What the header sweep measures
+
+- **WHEN** QA runs the sweep with `--header`
+- **THEN** it measures, at the text size of `--text` (200 % by default), every rendered control of the site header (links, buttons and the logo of `header.site-header`) and, after opening the «Servicios» dropdown when its button is rendered, every dropdown link, against the viewport, at 768, 1024 and 1280 px by default
+- **AND** controls of any other `header` element, such as a blog post's own header, are not measured
 
 #### Scenario: Header controls outside the viewport fail the sweep
 
@@ -114,7 +120,14 @@ With `--text 100`, `--text 125`, `--text 150` or `--text 175` the sweep SHALL me
 
 ### Requirement: QA checks header controls against the header pill with `--pill`
 
-With `--header --pill` the sweep SHALL also measure every rendered header control (links, buttons and the logo image) against the border box of its header pill and SHALL mark a row as an overflow when one of them passes any edge of the pill, naming it, even inside the window. The pill of a control SHALL be the `nav` of the site header that contains it, or the first rendered one for a control outside every `nav`. The opened «Servicios» panel and its links SHALL be measured against the left and right edges of the pill only. `--pill` without `--header` SHALL be a usage error.
+With `--header --pill` the sweep SHALL also measure every rendered header control against the border box of its header pill and SHALL mark a row as an overflow when one of them passes an edge of the pill, naming it. `--pill` without `--header` SHALL be a usage error.
+
+#### Scenario: Which pill and which edges are judged
+
+- **WHEN** QA runs the sweep with `--header --pill`
+- **THEN** every rendered header control (links, buttons and the logo image) is measured against the border box of its header pill, and one that passes any edge of it marks the row as an overflow and is named, even inside the window
+- **AND** the pill of a control is the `nav` of the site header that contains it, or the first rendered one for a control outside every `nav`
+- **AND** the opened «Servicios» panel and its links are measured against the left and right edges of the pill only
 
 #### Scenario: A control outside the pill but inside the window
 
