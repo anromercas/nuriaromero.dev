@@ -37,12 +37,18 @@ const measure = (expand) => `(async () => {
     .filter((a) => a.scrollWidth > a.clientWidth + 0.5)
     .map((a) => a.textContent.trim());
   const b = btn.getBoundingClientRect();
+  // What 1vw resolves to: with classic scrollbars (Linux CI) it is narrower than the window.
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;visibility:hidden;width:100vw;height:0";
+  document.body.appendChild(probe);
+  const vw100 = probe.getBoundingClientRect().width;
+  probe.remove();
   const pl = (el) => (el ? parseFloat(getComputedStyle(el).paddingLeft) : null);
   return {
     rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
     listPl: pl(drawer.querySelector("ul")),
     subLinkPl: pl(drawer.querySelector("#mobile-submenu-servicios a")),
-    drawerRight: d.right, drawerWidth: d.width,
+    vw100, drawerRight: d.right, drawerWidth: d.width,
     scrollW: drawer.scrollWidth, clientW: drawer.clientWidth,
     over, clipped, btnW: b.width, btnH: b.height,
     expanded: btn.getAttribute("aria-expanded"),
@@ -98,7 +104,12 @@ test(
       for (const [width, height] of WINDOWS) {
         await open("/", { width, height, fontPx: 16 });
         const m = await evaluate(measure(false));
-        const expected = Math.min(340, width * 0.85);
+        // w-[min(340px,85vw)]: derive 85vw from the real vw, not the window width.
+        assert.ok(
+          m.vw100 <= width && m.vw100 >= width - 20,
+          `${width}: 100vw is ${m.vw100}`,
+        );
+        const expected = Math.min(340, m.vw100 * 0.85);
         assert.ok(
           Math.abs(m.drawerWidth - expected) <= 0.5,
           `${width}: ${m.drawerWidth}`,
