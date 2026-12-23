@@ -178,7 +178,9 @@ const picked = pickProposals(
 );
 const lines = [`## Ideas para el blog (${date})`, ""];
 if (picked.length === 0) {
-  lines.push("Sin ideas propuestas con datos: no hay nada que aprobar.");
+  lines.push(
+    "Sin ideas propuestas con datos: no hay nada que aprobar y no se inventa ninguna.",
+  );
 } else {
   lines.push(
     "| # | Pregunta | Pilar | Volumen | Página destino | Fuente |",
@@ -199,7 +201,7 @@ if (picked.length === 0) {
   if (picked.length < TOP)
     lines.push(
       "",
-      `Solo hay ${picked.length} ideas con datos; no se inventa ninguna.`,
+      `Solo hay ${picked.length} ${picked.length === 1 ? "idea" : "ideas"} con datos; no se inventa ninguna.`,
     );
 }
 if (queuedCovered.length > 0) {
@@ -216,15 +218,12 @@ if (queuedCovered.length > 0) {
     );
   if (picked.length < TOP) {
     const k = queuedCovered.length;
-    const left =
-      picked.length === 1
-        ? "Queda 1 propuesta"
-        : `Quedan ${picked.length} propuestas`;
-    const gone =
+    lines.push(
+      "",
       k === 1
-        ? "1 idea de la cola sale de pendientes porque ya la cubre"
-        : `${k} ideas de la cola salen de pendientes porque ya las cubre`;
-    lines.push("", `${left}; ${gone} un borrador o un post publicado.`);
+        ? "1 idea de la cola sale de pendientes porque ya la cubre un borrador o un post publicado."
+        : `${k} ideas de la cola salen de pendientes porque ya las cubre un borrador o un post publicado.`,
+    );
   }
 }
 if (seedFiles.length > 0) {

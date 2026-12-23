@@ -212,3 +212,107 @@ test("NRD-582 AC4 SCblog-idea-queue-8 SCblog-idea-queue-18: clean addresses give
     clean,
   );
 });
+
+const mk = (id, question, pillar = "web") => ({
+  id,
+  question,
+  keyword: question.replace(/[¿?]/g, "").toLowerCase(),
+  intent: "informacional",
+  volume: 100,
+  difficulty: 20,
+  target: "/blog/",
+  pillar,
+  score: 0.5,
+  source: { name: "paa", date: "2026-11-09" },
+  status: "propuesta",
+  added: "2026-11-09",
+});
+const PROPOSALS = [
+  mk("p1", "¿Qué es un chatbot para una clínica?", "ia"),
+  mk("p2", "¿Cuánto cuesta una tienda online?"),
+  mk("p3", "¿Cómo automatizar facturas con Odoo?", "servicios"),
+  mk("p4", "¿Cuánto cuesta un logotipo profesional?"),
+];
+const COVERED = [
+  [
+    mk("c1", "¿Cómo elegir un hosting para mi web?"),
+    "Cómo elegir hosting para una web pequeña",
+  ],
+  [
+    mk("c2", "¿Qué es el SEO local en Sevilla?", "seo"),
+    "Qué es el SEO local en Sevilla",
+  ],
+];
+
+function shortList(proposals, covered) {
+  const dir = mkdtempSync(join(tmpdir(), "nrd582-short-"));
+  const posts = join(dir, "posts");
+  mkdirSync(posts);
+  covered.forEach(([, title], i) =>
+    writeFileSync(
+      join(posts, `borrador-${i}.md`),
+      `---\ntitle: ${title}\ndraft: true\n---\n`,
+    ),
+  );
+  const queue = join(dir, "ideas.json");
+  writeFileSync(
+    queue,
+    JSON.stringify({
+      version: 1,
+      ideas: [...proposals, ...covered.map(([i]) => i)],
+    }),
+  );
+  const result = spawnSync(
+    "node",
+    [
+      "scripts/blog-ideas-refresh.mjs",
+      "--dry-run",
+      "--date",
+      "2026-12-14",
+      "--queue",
+      queue,
+      "--posts",
+      posts,
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+const count = (text, part) => text.split(part).length - 1;
+
+test("NRD-582 AC6 SCblog-idea-queue-2 SCblog-idea-queue-3 SCblog-idea-queue-4 SCblog-idea-queue-5: each short-list sentence appears once and in no other form", () => {
+  for (let n = 0; n <= 3; n++)
+    for (let k = 0; k <= 2; k++) {
+      const out = shortList(PROPOSALS.slice(0, n), COVERED.slice(0, k));
+      const where = `${n} proposals, ${k} leaving`;
+      const proposals =
+        n === 0
+          ? "Sin ideas propuestas con datos: no hay nada que aprobar y no se inventa ninguna."
+          : `Solo hay ${n} ${n === 1 ? "idea" : "ideas"} con datos; no se inventa ninguna.`;
+      const leaving =
+        k === 0
+          ? null
+          : k === 1
+            ? "1 idea de la cola sale de pendientes porque ya la cubre un borrador o un post publicado."
+            : "2 ideas de la cola salen de pendientes porque ya las cubre un borrador o un post publicado.";
+      assert.equal(count(out, proposals), 1, where);
+      assert.equal(count(out, "Solo hay"), n === 0 ? 0 : 1, where);
+      assert.equal(count(out, "Sin ideas propuestas"), n === 0 ? 1 : 0, where);
+      assert.equal(
+        count(out, "de pendientes porque ya"),
+        k === 0 ? 0 : 1,
+        where,
+      );
+      if (leaving) assert.equal(count(out, leaving), 1, where);
+      assert.doesNotMatch(out, /Quedan?\b/, where);
+    }
+});
+
+test("NRD-582 AC6 SCblog-idea-queue-2: with four proposals neither sentence appears", () => {
+  const out = shortList(PROPOSALS, COVERED);
+  assert.doesNotMatch(
+    out,
+    /Solo hay|Sin ideas propuestas|de pendientes porque ya/,
+  );
+});
