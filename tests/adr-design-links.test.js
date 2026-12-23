@@ -125,3 +125,27 @@ test("NRD-639 AC4 the ADR index says the path is corrected in the same closing c
   const readme = await readFile(join(root, "docs/adr/README.md"), "utf8");
   assert.match(readme, /same commit that archives/i);
 });
+
+test("NRD-639 AC3 every archived design link in the real ADRs differs from the original path only by the archive/<date>- insertion", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const files = (await readdir(join(root, "docs/adr"))).filter((f) =>
+    /^\d{4}-.*\.md$/.test(f),
+  );
+  const archived = [];
+  for (const file of files) {
+    const text = await readFile(join(root, "docs/adr", file), "utf8");
+    for (const cited of designPaths(text)) {
+      if (cited.startsWith("openspec/changes/archive/")) archived.push(cited);
+    }
+  }
+  const shape = /^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\/(.*)$/;
+  for (const cited of archived) {
+    const [, name, rest] = cited.match(shape);
+    const original = `openspec/changes/${name}/${rest}`;
+    assert.equal(archivedPath(root, original), cited, cited);
+  }
+  assert.ok(
+    archived.length >= 11,
+    `expected at least 11, got ${archived.length}`,
+  );
+});
