@@ -2,7 +2,7 @@
 
 ### Requirement: Topics that already have a draft are dropped
 
-`dedupeCandidates` in `scripts/lib/topic-dedup.mjs` SHALL drop a candidate covered by the title of a post in `src/content/blog/` that is not clearly published (`wasDraft` in `scripts/lib/blog-posts.mjs` returns true), with reason `draft-post` referencing the draft's file and described as «Ya tiene un borrador en <path>», never a `/blog/<slug>/` URL. `<path>` SHALL be relative to the repository root when the file is inside the repository and the file's full path when it is outside, whatever folder the command is launched from, and SHALL separate folders with `/` on every operating system. The draft check SHALL run after the published-post check and before the queued-idea check.
+`dedupeCandidates` in `scripts/lib/topic-dedup.mjs` SHALL drop a candidate covered by the title of a post in `src/content/blog/` that is not clearly published (`wasDraft` in `scripts/lib/blog-posts.mjs` returns true), with reason `draft-post` referencing the draft's file and described as «Ya tiene un borrador en <path>», never a `/blog/<slug>/` URL. The draft check SHALL run after the published-post check and before the queued-idea check.
 
 #### Scenario: Draft drops a shortlist candidate with its file
 
@@ -23,6 +23,12 @@
 
 - **WHEN** the only post covering a candidate has `draft: "true"`, `draft: True` or two `draft` lines in its frontmatter
 - **THEN** the candidate is dropped with reason `draft-post`, never `published-post`
+
+## ADDED Requirements
+
+### Requirement: The draft reason names the file the same way from any folder
+
+The `<path>` in «Ya tiene un borrador en <path>» SHALL be relative to the repository root when the draft is inside the repository and the file's full path when it is outside, whatever folder the command is launched from. It SHALL separate folders with `/` on every operating system.
 
 #### Scenario: Command launched from another folder
 

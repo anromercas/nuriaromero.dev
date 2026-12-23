@@ -16,7 +16,7 @@ None.
 
 ### Modified Capabilities
 
-- `blog-topic-dedup`: MODIFIED "Topics that already have a draft are dropped" (which path the reason names).
+- `blog-topic-dedup`: MODIFIED "Topics that already have a draft are dropped" (the reason references the draft's file); ADDED "The draft reason names the file the same way from any folder" (which path the reason names).
 - `blog-idea-queue`: ADDED one requirement: the commands use the repository's files from any folder.
 
 ## Impact
