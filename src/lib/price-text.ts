@@ -15,10 +15,21 @@ export function keepPricesTogether(text: string): string {
 // every other tag ends it, so a figure and a euro sign in two blocks or cells
 // are never joined.
 const INLINE = "a|abbr|b|cite|del|em|i|ins|mark|q|s|small|span|strong|u";
+// A tag ends at its first ">" outside a quoted attribute value (NRD-640). A
+// quote counts only right after "=", as in HTML, and a quote that never closes
+// is an ordinary character. The negative lookahead keeps the two readings of
+// "=" apart: without it a long tag with no ">" backtracks exponentially.
+const VALUE = `\\s*(?:"[^"]*"|'[^']*')`;
+const REST = `[^>=]*(?:=(?:${VALUE}|(?!${VALUE}))[^>=]*)*>`;
+// script/style/textarea hold raw text, so they close at the first closing tag.
+// code/pre close only before another element of the same name opens: an
+// unclosed one is visible text, not a hole up to the next closed block.
 const TOKEN = new RegExp(
-  `(<!--[\\s\\S]*?-->|<(script|style|textarea|code|pre)\\b[\\s\\S]*?<\\/\\2\\s*>)` +
-    `|(<\\/?(?:${INLINE})(?=[\\s/>])[^>]*>)` +
-    `|(<[^>]*>|<)` +
+  `(<!--[\\s\\S]*?-->` +
+    `|<(script|style|textarea)(?=[\\s/>])${REST}[\\s\\S]*?<\\/\\2\\s*>` +
+    `|<(code|pre)(?=[\\s/>])${REST}(?:(?!<\\3[\\s/>])[\\s\\S])*?<\\/\\3\\s*>)` +
+    `|(<\\/?(?:${INLINE})(?=[\\s/>])${REST})` +
+    `|(<${REST}|<)` +
     `|([^<]+)`,
   "gi",
 );
@@ -51,7 +62,7 @@ export function keepBodyPricesTogether(html: string): string {
     run = [];
   };
   for (const m of html.slice(bodyAt).matchAll(TOKEN)) {
-    const [token, kept, , inline, other] = m;
+    const [token, kept, , , inline, other] = m;
     if (inline !== undefined) run.push({ tag: true, value: token });
     else if (kept !== undefined || other !== undefined) {
       flush();
