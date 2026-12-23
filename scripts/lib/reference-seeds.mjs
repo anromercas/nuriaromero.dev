@@ -71,6 +71,10 @@ export function sameSite(url, blogUrl) {
 const rawAuthority = (url) =>
   /^https?:[/\\]*([^/\\?#]*)/i.exec(url)?.[1] ?? null;
 
+// Everything between the scheme and the first `/` or `\`: a raw `?` or `#`
+// there can hide userinfo from `rawAuthority`, so the `@` check reads this.
+const beforePath = (url) => /^https?:[/\\]*([^/\\]*)/i.exec(url)?.[1] ?? "";
+
 const UNSAFE = /[\s\u0000-\u001f\u007f]/;
 
 const parsed = (url) => {
@@ -99,7 +103,7 @@ export function addressProblem(url, blogUrl) {
   const authority = rawAuthority(url);
   if (authority === null) return "dirección no válida";
   const address = parsed(url);
-  if (authority.includes("@") || address.username || address.password)
+  if (beforePath(url).includes("@") || address.username || address.password)
     return "dirección con usuario o contraseña";
   if (hasPort(authority) || address.port) return "dirección con puerto";
   if (!sameSite(url, blogUrl))
@@ -124,7 +128,7 @@ export function withoutCredentials(url) {
     !UNSAFE.test(url) &&
     !address.username &&
     !address.password &&
-    !authority.includes("@") &&
+    !beforePath(url).includes("@") &&
     !hasPort(authority)
   )
     return url;

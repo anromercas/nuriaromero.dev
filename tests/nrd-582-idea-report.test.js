@@ -361,3 +361,32 @@ test("NRD-582 AC3 SCblog-idea-queue-17: credentials hidden by tabs, line breaks 
   const out = refresh(HIDDEN.map((url) => ({ title: "T", url })));
   assert.doesNotMatch(out, /\bana\b|clave/);
 });
+
+const QUERY_USERINFO = [
+  "https://ana#x:clave@danillamazares.com/x/",
+  "https://ana?x:clave@danillamazares.com/x/",
+];
+
+test("NRD-582 AC3 SCblog-idea-queue-16 SCblog-idea-queue-17: userinfo with a raw ? or # is rejected and never kept", () => {
+  for (const url of QUERY_USERINFO) {
+    assert.notEqual(addressProblem(url, SITE), null, url);
+    assert.doesNotMatch(withoutCredentials(url), /\bana\b|clave/, url);
+  }
+  const posts = QUERY_USERINFO.map((url) => ({ title: "T", url }));
+  const { seeds, rejected } = parseSeedFile(
+    { version: 1, blog: "danillamazares", date: "2026-11-30", posts },
+    parseReferences(referencesJson),
+    "f",
+  );
+  assert.equal(seeds.length, 0);
+  assert.doesNotMatch(JSON.stringify(rejected), /\bana\b|clave/);
+  assert.doesNotMatch(refresh(posts), /\bana\b|clave/);
+  for (const url of [
+    "https://danillamazares.com/x/",
+    "https://danillamazares.com/@ana/post/",
+    "https://danillamazares.com/x/?a=1#f",
+  ]) {
+    assert.equal(addressProblem(url, SITE), null, url);
+    assert.equal(withoutCredentials(url), url);
+  }
+});
