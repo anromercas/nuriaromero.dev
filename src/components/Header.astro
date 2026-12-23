@@ -157,17 +157,17 @@ const navLinkClass =
   aria-modal="true"
   aria-label="Menú de navegación"
 >
-  <div class="flex justify-end px-3 pb-2">
+  <div class="flex justify-end px-[min(0.75rem,13px)] pb-2">
     <button
       id="mobile-menu-close"
       type="button"
-      class="flex min-h-11 min-w-11 items-center justify-center"
+      class="flex min-h-11 min-w-[min(2.75rem,46.75px)] items-center justify-center"
       aria-label="Cerrar menú"
     >
       <X class="size-5" />
     </button>
   </div>
-  <ul class="flex flex-1 flex-col gap-0.5 px-3">
+  <ul class="flex flex-1 flex-col gap-0.5 px-[min(0.75rem,13px)]">
     <li class="mb-2 border-b border-gray-700 pb-3">
       <BookingButton class="w-full" />
     </li>
@@ -177,7 +177,7 @@ const navLinkClass =
           <div class="flex items-stretch">
             <span
               class:list={[
-                "flex min-h-12 flex-1 items-center px-4 py-3 leading-[1.5rem]",
+                "flex min-h-12 flex-1 items-center px-[min(1rem,17px)] py-3 leading-[1.5rem]",
                 { "text-blue-500": isServiciosActive },
               ]}
               aria-current={isServiciosActive ? "page" : undefined}
@@ -186,7 +186,7 @@ const navLinkClass =
             </span>
             <button
               type="button"
-              class="mobile-accordion-btn flex min-h-11 min-w-11 items-center justify-center text-gray-400 transition hover:text-blue-500"
+              class="mobile-accordion-btn flex min-h-11 min-w-[min(2.75rem,46.75px)] items-center justify-center text-gray-400 transition hover:text-blue-500"
               aria-expanded="false"
               aria-controls="mobile-submenu-servicios"
               aria-label="Mostrar submenú de Servicios"
@@ -207,7 +207,7 @@ const navLinkClass =
           </div>
           <div
             id="mobile-submenu-servicios"
-            class="mobile-accordion-panel ml-3 border-l border-gray-700"
+            class="mobile-accordion-panel ml-[min(0.75rem,13px)] border-l border-gray-700"
             inert
           >
             <ul class="min-h-0 overflow-hidden">
@@ -216,7 +216,7 @@ const navLinkClass =
                   <p
                     id={`servicios-movil-grupo-${i}`}
                     class:list={[
-                      "px-4 pb-1 text-xs font-semibold text-gray-300",
+                      "px-[min(1rem,17px)] pb-1 text-xs font-semibold text-gray-300",
                       i === 0 ? "pt-2" : "pt-3",
                     ]}
                   >
@@ -227,7 +227,7 @@ const navLinkClass =
                       <li>
                         <a
                           href={item.url}
-                          class="flex min-h-12 items-center px-4 py-2.5 text-sm text-gray-400 hover:text-blue-500"
+                          class="flex min-h-12 items-center px-[min(1rem,17px)] py-2.5 text-sm hyphens-auto [overflow-wrap:anywhere] text-gray-400 hover:text-blue-500"
                         >
                           {item.title}
                         </a>
@@ -243,7 +243,7 @@ const navLinkClass =
         <li>
           <a
             class:list={[
-              "block min-h-12 px-4 py-3 leading-[1.5rem] flex items-center",
+              "block min-h-12 px-[min(1rem,17px)] py-3 leading-[1.5rem] flex items-center",
               "hover:text-blue-500",
               { "text-blue-500": isActive(link.url) },
             ]}
