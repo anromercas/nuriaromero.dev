@@ -6,15 +6,20 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
 const page = read("src/pages/blog/index.astro");
-const templatePages = read("scripts/lib/template-pages.mjs");
+const { templatePages } = await import(
+  new URL("scripts/lib/template-pages.mjs", root).href
+);
+const { listWordCounts, wordBudgetFailures } = await import(
+  new URL("scripts/lib/page-contract.mjs", root).href
+);
+const blogEntry = templatePages.find((e) => e.route === "/blog/");
 
 // --- /blog/ on the template (NRD-221 / NRD-224) ------------------------------
 
 test("/blog/ is registered as a template page without Service", () => {
-  assert.match(
-    templatePages,
-    /route:\s*"\/blog\/",\s*words:\s*\[150,\s*450\],\s*service:\s*false/,
-  );
+  assert.ok(blogEntry);
+  assert.equal(blogEntry.service, false);
+  assert.ok(blogEntry.listWords);
 });
 
 test("main uses the ink ground and the sections come in order", () => {
@@ -111,13 +116,15 @@ test(
 );
 
 test(
-  "SCblog-index-1 built page keeps main between 150 and 450 words",
+  "NRD-622 AC1 AC6 SCblog-index-1 SCblog-index-6 built page is inside its list limits with one card per published post",
   { skip: !built },
-  async () => {
-    const { mainWordCount } = await import(
-      new URL("scripts/lib/page-contract.mjs", root).href
+  () => {
+    const html = read("dist/blog/index.html");
+    assert.deepEqual(wordBudgetFailures(html, blogEntry), []);
+    const { cards } = listWordCounts(html, blogEntry.listWords.cardClass);
+    assert.deepEqual(
+      cards.map((c) => c.slug),
+      publishedPosts().map((p) => p.slug),
     );
-    const words = mainWordCount(read("dist/blog/index.html"));
-    assert.ok(words >= 150 && words <= 450, `${words} words`);
   },
 );

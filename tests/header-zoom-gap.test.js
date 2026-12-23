@@ -73,7 +73,7 @@ test("SCsite-header-7 NRD-555 criterion 2 a 768px window with a 20px classic scr
   );
 });
 
-test("SCsite-header-8 NRD-555 criterion 4 the header keeps px-3 at 375px and lg:px-3 from 1024px", async () => {
+test("NRD-555 criterion 4 the header keeps px-3 at 375px and lg:px-3 from 1024px", async () => {
   const header = await read("src/components/Header.astro");
   const cls = header.match(/<header class="([^"]*)"/)[1].split(/\s+/);
   assert.ok(cls.includes("px-3"));

@@ -6,8 +6,13 @@ import { fileURLToPath } from "node:url";
 
 const read = (rel) =>
   readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
-const { keepPricesTogether, keepBodyPricesTogether, keepsPricesOn } =
-  await import(new URL("../src/lib/price-text.ts", import.meta.url));
+const { keepPricesTogether, keepBodyPricesTogether } = await import(
+  new URL("../src/lib/price-text.ts", import.meta.url)
+);
+
+const { visibleBodyText } = await import(
+  new URL("../scripts/lib/blog-price-contract.mjs", import.meta.url)
+);
 
 const NB = " ";
 
@@ -45,14 +50,6 @@ test("NRD-579 SCprice-display-6 keepBodyPricesTogether only touches body text no
   assert.equal(keepBodyPricesTogether(out), out);
 });
 
-test("NRD-579 SCprice-display-5 keepsPricesOn excludes blog posts only", () => {
-  assert.equal(keepsPricesOn("/blog/que-es-geo/"), false);
-  assert.equal(keepsPricesOn("/blog/que-es-geo"), false);
-  for (const p of ["/blog/", "/", "/diseno-web-sevilla/", "/404"]) {
-    assert.equal(keepsPricesOn(p), true, p);
-  }
-});
-
 test("NRD-579 AC2 SCprice-display-2 SectionHeading reuses keepPricesTogether and has no regex of its own", () => {
   const src = read("src/components/seo-local/SectionHeading.astro");
   assert.match(
@@ -65,12 +62,12 @@ test("NRD-579 AC2 SCprice-display-2 SectionHeading reuses keepPricesTogether and
 
 // --- Task 1.2: middleware and built pages ---
 
-test("NRD-579 AC2 SCprice-display-2 the middleware applies the body pass to non-blog HTML only", () => {
+test("NRD-579 AC2 SCprice-display-2 the middleware applies the body pass to every HTML page", () => {
   const src = read("src/middleware.ts");
   assert.match(src, /export const onRequest\b/);
   assert.match(src, /defineMiddleware\(/);
   assert.match(src, /from "astro:middleware"/);
-  assert.match(src, /keepsPricesOn\(/);
+  assert.doesNotMatch(src, /keepsPricesOn/);
   assert.match(src, /keepBodyPricesTogether\(/);
   assert.match(src, /text\/html/);
 });
@@ -86,30 +83,22 @@ function* htmlFiles(dir) {
     else if (entry.name.endsWith(".html")) yield full;
   }
 }
-const isBlogPost = (file) =>
-  /\/dist\/blog\/[^/]+\/index\.html$/.test(file.split(path.sep).join("/"));
 const split = (html) => {
   const at = html.search(/<body\b/i);
   return { head: html.slice(0, at), body: html.slice(at) };
 };
-const bodyText = (body) =>
-  body
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|textarea)\b[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<[^>]*>/g, " ");
-// Pages rendered by Astro: blog posts and static files copied from public/
+const bodyText = visibleBodyText;
+// Pages rendered by Astro: static files copied from public/
 // (such as the client reports) never go through the middleware.
 const isPublicCopy = (file) =>
   existsSync(
     new URL(`public/${path.relative(fileURLToPath(distDir), file)}`, root),
   );
 const pages = () =>
-  [...htmlFiles(fileURLToPath(distDir))].filter(
-    (f) => !isBlogPost(f) && !isPublicCopy(f),
-  );
+  [...htmlFiles(fileURLToPath(distDir))].filter((f) => !isPublicCopy(f));
 
 test(
-  "NRD-579 AC1 AC2 SCprice-display-1 no non-blog page body text has a figure and a euro sign apart, and data prices appear joined",
+  "NRD-579 AC1 AC2 SCprice-display-1 no page body text has a figure and a euro sign apart, and data prices appear joined",
   { skip: !hasBuild },
   async () => {
     const offenders = [];
@@ -154,19 +143,6 @@ test(
     const text = bodyText(split(html).body);
     assert.ok(text.includes(`300${NB}€/mes + IVA`));
     assert.ok(text.includes(`500${NB}€/mes + IVA`));
-  },
-);
-
-test(
-  "NRD-579 SCprice-display-5 a blog post keeps its ordinary space before the euro sign",
-  { skip: !hasBuild },
-  (t) => {
-    const slug = "diferencia-entre-seo-y-sem";
-    const file = new URL(`dist/blog/${slug}/index.html`, root);
-    if (!existsSync(file)) return t.skip("no blog post build with a price");
-    const text = bodyText(split(readFileSync(file, "utf8")).body);
-    assert.match(text, /\d [€]/);
-    assert.doesNotMatch(text, /\d €/);
   },
 );
 
@@ -250,4 +226,18 @@ test("NRD-613 AC1 SCprice-display-1 PricingCard prices are capped at their forme
   }
   const media = src.indexOf("@media");
   if (media >= 0) assert.doesNotMatch(src.slice(media), /\.price\b/);
+});
+
+test("NRD-640 AC3 AC5 SCprice-display-3 SCprice-display-6 the reader of this test leaves out code and attributes and keeps a visible split price", () => {
+  const html = (b) => `<html><head></head><body>${b}</body></html>`;
+  const price = /\d[ \t\r\n]+€/;
+  for (const hidden of [
+    "<p><code>3 €</code></p>",
+    "<pre>3 €</pre>",
+    '<img alt="x > 3 €">',
+    '<code title="</code> 5 €">4 €</code>',
+  ])
+    assert.doesNotMatch(bodyText(html(hidden)), price, hidden);
+  assert.match(bodyText(html('<img alt="x > 3 €"><p>300 €</p>')), price);
+  assert.match(bodyText(html("<p><strong>300</strong> €</p>")), price);
 });

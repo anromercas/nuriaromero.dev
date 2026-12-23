@@ -9,6 +9,10 @@
 //   words:   optional [min, max] visible word range of <main>, without elements marked
 //            data-word-budget="exclude" (the live Google review quote of RealProof):
 //            owner-controlled text only (ADR 0015)
+//   listWords: instead of words, for a page that lists a growing collection (ADR 0015):
+//            { min, ownMax, cardMax, cardClass }: at least min visible words in total, at most
+//            ownMax outside the cards, at most cardMax in each element with class cardClass.
+//            An entry declares words or listWords, never both
 //   termCaps: optional { [term]: max }: visible <main> words (same exclusions as words)
 //            containing the term, case and accent insensitive, must not exceed max
 export const templatePages = [
@@ -115,5 +119,13 @@ export const templatePages = [
   { route: "/sobre-mi/", words: [550, 600], service: false },
   { route: "/portfolio/", words: [100, 250], service: false },
   { route: "/recursos/", words: [100, 250], service: false },
-  { route: "/blog/", words: [150, 450], service: false },
+  {
+    route: "/blog/",
+    // NRD-622: the page lists a growing collection, so it limits its own text and each
+    // card, not the total. A card is an element with class post-row (src/pages/blog/index.astro).
+    // If that class is renamed no card is found, all text counts as own and, with min above
+    // ownMax, the check fails instead of passing silently (keep min > ownMax).
+    listWords: { min: 150, ownMax: 130, cardMax: 60, cardClass: "post-row" },
+    service: false,
+  },
 ];

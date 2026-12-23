@@ -23,3 +23,10 @@ ADR 0014 gives every template page a visible word range in `<main>`, checked on 
 ## Evidence
 
 - `scripts/lib/page-contract.mjs` (`WORD_BUDGET_EXCLUDE`, `withoutWordBudgetExcluded`, `mainWordCount`), `src/components/seo-local/RealProof.astro` (`figure.quote`), `scripts/lib/template-pages.mjs` (header comment), `tests/page-contract.test.js`, `tests/template-components.test.js` (NRD-212).
+
+## Amendment (2026-12-22, NRD-622)
+
+- A page that lists a growing collection has no maximum on its total words. It declares `listWords` instead of `words` in `scripts/lib/template-pages.mjs`: a minimum on the total, a maximum for the page's own text (total minus the listed items) and a maximum per item. Today only `/blog/` does.
+- Items are found by the class named in `cardClass`. `min` stays above `ownMax`, so a renamed class makes the check fail instead of passing unnoticed.
+- Limits are never raised because an item was added; the item or the own text is shortened.
+- Evidence: `listWordCounts` and `wordBudgetFailures` in `scripts/lib/page-contract.mjs`, `tests/blog-word-limits.test.js`; design `openspec/changes/nuriaromero-622-blog-word-limits/design.md`.

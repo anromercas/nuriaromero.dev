@@ -1,0 +1,133 @@
+{
+  "requestedDays": 28,
+  "lastFinalDay": "2026-12-11",
+  "window": {
+    "from": "2026-11-14",
+    "to": "2026-12-11"
+  },
+  "daysReturned": 28,
+  "dataState": "final",
+  "source": "Search Console API (gsc_query), búsqueda web, todos los países y dispositivos",
+  "pages": {
+    "/": {
+      "clicks": 2,
+      "impressions": 41,
+      "ctr": 4.88,
+      "position": 16
+    },
+    "/automatizaciones/": {
+      "clicks": 1,
+      "impressions": 51,
+      "ctr": 1.96,
+      "position": 25.1
+    },
+    "/contacto/": {
+      "clicks": 1,
+      "impressions": 9,
+      "ctr": 11.11,
+      "position": 6.6
+    },
+    "/aviso-legal/": {
+      "clicks": 0,
+      "impressions": 6,
+      "ctr": 0,
+      "position": 6.3
+    },
+    "/blog/": {
+      "clicks": 0,
+      "impressions": 11,
+      "ctr": 0,
+      "position": 40.4
+    },
+    "/blog/como-aparecer-en-google-maps-negocio-sevilla/": {
+      "clicks": 0,
+      "impressions": 68,
+      "ctr": 0,
+      "position": 14.2
+    },
+    "/blog/cuanto-cuesta-una-pagina-web-en-sevilla/": {
+      "clicks": 0,
+      "impressions": 8,
+      "ctr": 0,
+      "position": 27.6
+    },
+    "/blog/pagina-web-para-restaurantes-que-necesita/": {
+      "clicks": 0,
+      "impressions": 4,
+      "ctr": 0,
+      "position": 9
+    },
+    "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/": {
+      "clicks": 0,
+      "impressions": 17,
+      "ctr": 0,
+      "position": 35.9
+    },
+    "/desarrollo-software-medida/": {
+      "clicks": 0,
+      "impressions": 214,
+      "ctr": 0,
+      "position": 42
+    },
+    "/diseno-web-sevilla/": {
+      "clicks": 0,
+      "impressions": 195,
+      "ctr": 0,
+      "position": 63.8
+    },
+    "/inteligencia-artificial/": {
+      "clicks": 0,
+      "impressions": 35,
+      "ctr": 0,
+      "position": 33.7
+    },
+    "/seo-local-sevilla/": {
+      "clicks": 0,
+      "impressions": 515,
+      "ctr": 0,
+      "position": 49.2
+    },
+    "/seo-para-clinicas-capilares-sevilla/": {
+      "clicks": 0,
+      "impressions": 25,
+      "ctr": 0,
+      "position": 48.4
+    },
+    "/seo-para-ia/": {
+      "clicks": 0,
+      "impressions": 15,
+      "ctr": 0,
+      "position": 62.9
+    },
+    "/sobre-mi/": {
+      "clicks": 0,
+      "impressions": 22,
+      "ctr": 0,
+      "position": 9.6
+    },
+    "/web-para-abogados-gestorias-sevilla/": {
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 53.5
+    },
+    "/web-para-clinicas-sevilla/": {
+      "clicks": 0,
+      "impressions": 6,
+      "ctr": 0,
+      "position": 6.2
+    },
+    "/web-para-comercios-sevilla/": {
+      "clicks": 0,
+      "impressions": 41,
+      "ctr": 0,
+      "position": 24.2
+    },
+    "/web-para-restaurantes-sevilla/": {
+      "clicks": 0,
+      "impressions": 14,
+      "ctr": 0,
+      "position": 18.6
+    }
+  }
+}
