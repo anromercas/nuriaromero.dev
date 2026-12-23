@@ -23,4 +23,4 @@ ADR 0020 built `blog-pipeline` for new posts only: the scaffold refuses an exist
 
 ## Evidence
 
-- `scripts/blog-revise.mjs`, `scripts/lib/post-revise.mjs`, `tests/blog-revise.test.js`, `scripts/lib/publish-approval.mjs`, `tests/publish-approval.test.js`, `.claude/skills/blog-pipeline/SKILL.md` (NRD-403, `openspec/changes/nuriaromero-403-blog-pipeline-revise-mode/`).
+- `scripts/blog-revise.mjs`, `scripts/lib/post-revise.mjs`, `tests/blog-revise.test.js`, `scripts/lib/publish-approval.mjs`, `tests/publish-approval.test.js`, `.claude/skills/blog-pipeline/SKILL.md` (NRD-403, `openspec/changes/archive/2026-11-29-nuriaromero-403-blog-pipeline-revise-mode/`).

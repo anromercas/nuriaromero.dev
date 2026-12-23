@@ -26,4 +26,4 @@ Answer engines favour pages with a verifiable update date, and the GEO rules of 
 ## Evidence
 
 - `src/lib/freshness.ts`, `src/data/page-freshness.ts`, `src/components/PageUpdated.astro`, `src/layouts/Layout.astro`, `scripts/check-seo-21.mjs`, `tests/freshness.test.js`, `tests/page-freshness.test.js` (NRD-242).
-- Design: `openspec/changes/nuriaromero-242-real-date-modified/design.md`.
+- Design: `openspec/changes/archive/2026-11-17-nuriaromero-242-real-date-modified/design.md`.

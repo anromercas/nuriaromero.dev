@@ -28,4 +28,4 @@ The owner rule recorded in epic NRD-162 (2026-11-16) says every public page foll
 - `src/components/seo-local/*`, `src/components/seo-local/types.ts`, `src/components/seo-local/SectionHeading.astro`, `src/components/seo-local/BentoTile.astro` (NRD-163).
 - `src/styles/template.css`, `src/layouts/ServiceLayout.astro` (`variant`), `src/pages/seo-local-sevilla.astro`.
 - `scripts/lib/page-contract.mjs`, `scripts/lib/template-pages.mjs`, `scripts/check-seo-16.mjs`, `scripts/check-seo-17.mjs`, `tests/template-components.test.js`.
-- Design: `openspec/changes/nuriaromero-163-reusable-local-components/design.md`.
+- Design: `openspec/changes/archive/2026-11-16-nuriaromero-163-reusable-local-components/design.md`.

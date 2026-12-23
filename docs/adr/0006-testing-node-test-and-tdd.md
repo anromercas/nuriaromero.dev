@@ -36,4 +36,4 @@ Context: tests that read source CSS as text stay green when the build loses a ru
 - A check of the published site proves it can fail: the same function runs on a build altered while it is served, never on edited files in `dist/`.
 - Browser checks that need judgement stay with QA.
 
-Evidence: `tests/helpers/chrome-page.mjs`, `tests/nrd-631-consent-zoom-render.test.js`, `openspec/changes/nuriaromero-606-published-css-tests/design.md`.
+Evidence: `tests/helpers/chrome-page.mjs`, `tests/nrd-631-consent-zoom-render.test.js`, `openspec/changes/archive/2026-12-23-nuriaromero-606-published-css-tests/design.md`.
