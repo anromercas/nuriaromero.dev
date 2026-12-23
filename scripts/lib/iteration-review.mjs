@@ -20,13 +20,34 @@ export function reviewSections(markdown) {
   return sections;
 }
 
+const PAGE_HEADING = /^### `(\/(?:[a-z0-9-]+\/)*)`[ \t]*$/;
+
+/** Parts of a review that start with a line of exactly three "#" (with or without a space). */
+function headingParts(body) {
+  return body.split(/^(?=###(?!#))/m).filter((t) => /^###(?!#)/.test(t));
+}
+
 /** @param {string} body @returns {{ url: string, text: string }[]} */
 export function pageParts(body) {
-  return body
-    .split(/^(?=### )/m)
-    .map((text) => ({ text, match: /^### `([^`]+)`/.exec(text) }))
+  return headingParts(body)
+    .map((text) => ({ text, match: PAGE_HEADING.exec(text.split("\n", 1)[0]) }))
     .filter((p) => p.match)
     .map((p) => ({ url: p.match[1], text: p.text }));
+}
+
+/** No readable page, or a third-level heading that is not a page address (AC3, AC9). */
+export function pageProblems(section) {
+  const problems = [];
+  for (const text of headingParts(section.body)) {
+    const heading = text.split("\n", 1)[0].trimEnd();
+    if (!PAGE_HEADING.test(heading))
+      problems.push(
+        `${section.date}: el título «${heading}» no es la dirección de una página (### \`/ruta/\`)`,
+      );
+  }
+  if (pageParts(section.body).length === 0)
+    problems.push(`${section.date}: no se ha comprobado ninguna página`);
+  return problems;
 }
 
 /** @param {string} body */
@@ -254,4 +275,47 @@ export function reviewRules(markdown) {
     }
   }
   return { reasons, pending };
+}
+
+const DECISIONS = ["mantener", "ajustar", "escalar"];
+
+/**
+ * Every page has exactly one decision; «mantener» needs a reason of the routine (AC1, AC2).
+ * @param {{ date: string, body: string }} section
+ * @param {{ reasons: string[] }} rules
+ */
+export function decisionProblems(section, rules) {
+  const problems = [];
+  for (const { url, text } of pageParts(section.body)) {
+    const at = `${section.date} ${url}`;
+    const lines = [...text.matchAll(/^- \*\*Decisión:\*\* (.*)$/gm)].map(
+      (m) => m[1],
+    );
+    if (lines.length === 0) {
+      problems.push(`${at}: falta la decisión (mantener, ajustar o escalar)`);
+      continue;
+    }
+    if (lines.length > 1) {
+      problems.push(
+        `${at}: tiene ${lines.length} líneas de decisión y debe tener una`,
+      );
+      continue;
+    }
+    const value = lines[0];
+    const word = DECISIONS.find((d) => new RegExp(`^${d}\\b`).test(value));
+    if (!word) {
+      problems.push(
+        `${at}: la decisión «${value}» no es mantener, ajustar o escalar`,
+      );
+      continue;
+    }
+    if (word !== "mantener") continue;
+    const reason = /^mantener, motivo «([^»]*)»/.exec(value);
+    const listed = rules.reasons.map((r) => `«${r}»`).join(", ");
+    if (!reason || !rules.reasons.includes(reason[1]))
+      problems.push(
+        `${at}: «mantener» sin un motivo admitido${reason ? ` («${reason[1]}»)` : ""}. Motivos admitidos: ${listed}`,
+      );
+  }
+  return problems;
 }

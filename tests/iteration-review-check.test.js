@@ -11,6 +11,9 @@ import {
   outputProblems,
   reviewDateProblems,
   pendingProblems,
+  reviewRules,
+  pageProblems,
+  decisionProblems,
 } from "../scripts/lib/iteration-review.mjs";
 
 const WINDOW = { from: "2026-11-14", to: "2026-12-11" };
@@ -429,5 +432,112 @@ test("NRD-563 AC7 SCseo-iteration-review-5: the comparison with the saved output
   } else {
     assert.match(line[0], /cifras corregidas en su página\.$/);
     assert.ok(corrections.length >= 1);
+  }
+});
+
+// ---- Pages and decisions (NRD-658, task 1.2) ----
+
+const RULES = reviewRules(doc);
+
+function raw(...lines) {
+  return {
+    date: "2026-12-14",
+    body: [
+      "## Línea base 2026-12-14 (revisión de iteración)",
+      "",
+      ...lines,
+    ].join("\n"),
+  };
+}
+
+function decisionOf(value) {
+  return raw("### `/a/`", "", `- **Decisión:** ${value}`, "");
+}
+
+test("NRD-658 AC1 SCseo-iteration-review-12: a page needs exactly one decision of mantener, ajustar or escalar", () => {
+  for (const bad of ["observar.", "Mantener, motivo «sin empeorar»."]) {
+    const problems = decisionProblems(decisionOf(bad), RULES);
+    assert.equal(problems.length, 1, bad);
+    assert.match(problems[0], /^2026-12-14 \/a\/: /);
+  }
+  const none = decisionProblems(
+    raw("### `/a/`", "", "- **Otro:** x", ""),
+    RULES,
+  );
+  assert.equal(none.length, 1);
+  assert.match(none[0], /^2026-12-14 \/a\/: falta la decisión/);
+
+  const two = decisionProblems(
+    raw(
+      "### `/a/`",
+      "",
+      "- **Decisión:** ajustar.",
+      "- **Decisión:** escalar.",
+      "",
+    ),
+    RULES,
+  );
+  assert.equal(two.length, 1);
+
+  assert.deepEqual(
+    decisionProblems(decisionOf("ajustar, nueva historia."), RULES),
+    [],
+  );
+  assert.deepEqual(decisionProblems(decisionOf("escalar al PO."), RULES), []);
+});
+
+test("NRD-658 AC2 SCseo-iteration-review-13: mantener needs a reason listed in the routine", () => {
+  for (const bad of [
+    "mantener.",
+    "mantener por prudencia.",
+    "mantener, motivo «prudencia».",
+  ]) {
+    const problems = decisionProblems(decisionOf(bad), RULES);
+    assert.equal(problems.length, 1, bad);
+    assert.match(problems[0], /\/a\//);
+    for (const reason of RULES.reasons) assert.ok(problems[0].includes(reason));
+  }
+  for (const reason of RULES.reasons)
+    assert.deepEqual(
+      decisionProblems(decisionOf(`mantener, motivo «${reason}».`), RULES),
+      [],
+      reason,
+    );
+
+  const noDate = raw(
+    "### `/a/`",
+    "",
+    "- **Promoción que mide la ventana:** 2026-12-09 (x); 5 días.",
+    "- **Decisión:** mantener, motivo «cambio en ventana».",
+    "",
+  );
+  assert.equal(reviewDateProblems(noDate).length, 1);
+});
+
+test("NRD-658 AC3 SCseo-iteration-review-15: a review without readable pages checked no page", () => {
+  const problems = pageProblems(raw("Texto sin páginas.", ""));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^2026-12-14: no se ha comprobado ninguna página/);
+});
+
+test("NRD-658 AC9 SCseo-iteration-review-16: a third-level heading must be a page address in backticks", () => {
+  const bads = ["### /a/", "### `a/`", "### `/a`", "###`/a/`", "### Notas"];
+  for (const heading of bads) {
+    const problems = pageProblems(raw("### `/ok/`", "", heading, ""));
+    assert.equal(problems.length, 1, heading);
+    assert.match(problems[0], /^2026-12-14: /);
+    assert.ok(problems[0].includes(heading), heading);
+  }
+  assert.deepEqual(
+    pageProblems(raw("### `/`", "", "### `/blog/x-1/`", "")),
+    [],
+  );
+});
+
+test("NRD-658 AC8 SCseo-iteration-review-14: every review of the document has readable pages and decisions", () => {
+  assert.ok(sections.length > 0);
+  for (const s of sections) {
+    assert.deepEqual(pageProblems(s), [], s.date);
+    assert.deepEqual(decisionProblems(s, RULES), [], s.date);
   }
 });
