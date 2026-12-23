@@ -598,6 +598,9 @@ test("NRD-658 AC4 SCseo-iteration-review-10: «Hueco:» fails and asks for «Pen
     "- **Hueco:** x",
     "Hueco: x",
     "- **Reservas GA4:** Hueco: x",
+    "- **Reservas GA4:** N/D. Hueco: x",
+    "- **Hueco**: x",
+    "* Hueco: x",
   ]) {
     const problems = pendingLineProblems(raw("### `/a/`", "", line, ""), RULES);
     assert.equal(problems.length, 1, line);
@@ -611,6 +614,33 @@ test("NRD-658 AC4 SCseo-iteration-review-10: «Hueco:» fails and asks for «Pen
     ),
     [],
   );
+});
+
+test("NRD-658 AC5 SCseo-iteration-review-11: a «Pendiente:» entry after a page heading is not a pending line without label", () => {
+  const entry =
+    "- **Pendiente: citas en ChatGPT y Perplexity.** Qué se medirá: x. Fuente: y. Por qué está pendiente: z.";
+  assert.deepEqual(
+    pendingLineProblems(raw("### `/a/`", "", entry, ""), RULES),
+    [],
+  );
+});
+
+test("NRD-658 AC6 SCseo-iteration-review-4: half-written figures of the own window cannot be read", () => {
+  assert.equal(
+    pageFigures(
+      `- **Search Console, 28 días:** ventana ${WINDOW.from} a ${WINDOW.to}, 41 impresiones; sin línea base ni captura`,
+      WINDOW,
+    ),
+    null,
+  );
+  const half = outputProblems(
+    one(
+      `ventana ${WINDOW.from} a ${WINDOW.to}, 41 impresiones; sin línea base ni captura`,
+    ),
+    OUTPUT,
+  );
+  assert.equal(half.length, 1);
+  assert.match(half[0], /no se puede leer/);
 });
 
 test("NRD-658 AC5 SCseo-iteration-review-11: a pending line needs one of the entries the routine admits", () => {

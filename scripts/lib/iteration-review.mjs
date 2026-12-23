@@ -326,7 +326,7 @@ export function decisionProblems(section, rules) {
   return problems;
 }
 
-const HUECO = /^(?:[ \t]*- )?(?:\*\*[^*\n]*:\*\* ?)?(?:\*\*)?Huecos?:/im;
+const HUECO = /\bHuecos?(?:\*\*)?:/i;
 const UNCHECKED_LABELS =
   /^(?:Decisión|Promoción que mide la ventana|Corrección.*)$/;
 
@@ -352,6 +352,7 @@ export function pendingLineProblems(section, rules) {
     for (const bullet of text
       .split(/^(?=- )/m)
       .filter((b) => b.startsWith("- "))) {
+      if (/^- \*\*Pendiente: /.test(bullet)) continue;
       if (!/\bpendientes?\b/i.test(bullet)) continue;
       const label = /^- \*\*([^*]+?):\*\*/.exec(bullet)?.[1];
       if (label === undefined) {
