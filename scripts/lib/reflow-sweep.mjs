@@ -13,7 +13,7 @@ export const OPTIONS = [
   {
     flag: "--widths",
     value: "320,375,768",
-    help: "viewport widths in px (default 320,375,768; 768,1024,1280 with --header)",
+    help: "viewport widths in px (default 320,375,768; 768,1024,1280 with --header); with --bar also tablet-bar and desktop-bar, the narrowest windows that show the header bar",
   },
   { flag: "--only", value: "/a/,/b/", help: "sweep only these page paths" },
   {
@@ -32,13 +32,18 @@ export const OPTIONS = [
     help: "with --header, also measure header controls against the header pill",
   },
   {
+    flag: "--bar",
+    value: null,
+    help: "with --header --pill, hide the scrollbar and fail when the mobile menu shows instead of the header bar",
+  },
+  {
     flag: "--font",
     value: "root|browser",
     help: "enlarge the text through the html font size (default) or the browser default size",
   },
   {
     flag: "--text",
-    value: "125|150|175|200",
+    value: "100|125|150|175|200",
     help: "text size in percent (default 200)",
   },
   {
@@ -67,7 +72,25 @@ export function helpText() {
   ].join("\n");
 }
 
-const TEXT_SIZES = [125, 150, 175, 200];
+const TEXT_SIZES = [100, 125, 150, 175, 200];
+
+// Words of --widths with --bar: the band of the header whose narrowest window
+// that shows the bar they stand for (NRD-615).
+export const BAR_WIDTHS = { "tablet-bar": "tablet", "desktop-bar": "desktop" };
+
+// Replaces the words of --widths by pixels. `narrowest(band)` gives the width
+// or null when no window of the band shows the bar at this size.
+export function resolveWidths(widths, text, narrowest) {
+  return widths.map((w) => {
+    if (typeof w === "number") return w;
+    const px = narrowest(BAR_WIDTHS[w]);
+    if (px === null)
+      throw new UsageError(
+        `${w} has no window that shows the bar at ${text} %`,
+      );
+    return px;
+  });
+}
 
 export function fontPlan({ font, text }) {
   if (font === "browser")
@@ -114,6 +137,7 @@ export function parseArgs(argv) {
     font: "root",
     text: 200,
     pill: false,
+    bar: false,
     skipParked: false,
     openDetails: false,
     help: false,
@@ -131,9 +155,17 @@ export function parseArgs(argv) {
     else if (flag === "--widths") {
       const widths = value()
         .split(",")
-        .map((w) => (/^\d+$/.test(w.trim()) ? Number(w) : NaN));
+        .map((w) =>
+          /^\d+$/.test(w.trim())
+            ? Number(w)
+            : Object.hasOwn(BAR_WIDTHS, w.trim())
+              ? w.trim()
+              : NaN,
+        );
       if (!widths.length || widths.some(Number.isNaN))
-        throw new UsageError("--widths needs comma-separated numbers");
+        throw new UsageError(
+          "--widths needs comma-separated numbers, tablet-bar or desktop-bar",
+        );
       out.widths = widths;
       widthsGiven = true;
     } else if (flag === "--header") out.header = true;
@@ -145,11 +177,12 @@ export function parseArgs(argv) {
         throw new UsageError("--font must be root or browser");
       out.font = font;
     } else if (flag === "--pill") out.pill = true;
+    else if (flag === "--bar") out.bar = true;
     else if (flag === "--text") {
       const raw = value();
       const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
       if (!TEXT_SIZES.includes(n))
-        throw new UsageError("--text must be 125, 150, 175 or 200");
+        throw new UsageError("--text must be 100, 125, 150, 175 or 200");
       out.text = n;
     } else if (flag === "--only") {
       out.only = value()
@@ -159,6 +192,9 @@ export function parseArgs(argv) {
     } else throw new UsageError(`unknown flag ${flag}`);
   }
   if (out.pill && !out.header) throw new UsageError("--pill needs --header");
+  if (out.bar && !out.pill) throw new UsageError("--bar needs --header --pill");
+  if (!out.bar && out.widths.some((w) => typeof w === "string"))
+    throw new UsageError("--widths tablet-bar and desktop-bar need --bar");
   if (out.header && !widthsGiven) out.widths = [768, 1024, 1280];
   return out;
 }
@@ -199,10 +235,13 @@ export function summarize(rows) {
     overflow:
       r.pageWidth > r.viewportWidth ||
       (r.headerOffenders ?? []).length > 0 ||
-      (r.pillOffenders ?? []).length > 0,
+      (r.pillOffenders ?? []).length > 0 ||
+      r.barMissing === true,
   }));
   return { rows: out, exitCode: out.some((r) => r.overflow) ? 1 : 0 };
 }
+
+export const BAR_MISSING = "the mobile menu shows instead of the header bar";
 
 export function formatTable(rows) {
   const lines = [];
@@ -223,6 +262,7 @@ export function formatTable(rows) {
         lines.push(
           `    pill ${h.selector} "${h.text}"  left=${h.left} right=${h.right}`,
         );
+    if (r.overflow && r.barMissing) lines.push(`    bar: ${BAR_MISSING}`);
   }
   return lines.join("\n");
 }
@@ -244,11 +284,11 @@ export function widerMeasure(closed, opened) {
   return opened && opened.pageWidth > closed.pageWidth ? opened : closed;
 }
 
-export function overflowSummary(rows) {
+export function overflowSummary(rows, text) {
   const lines = [];
   for (const r of rows) {
     if (!r.overflow) continue;
-    const at = `reflow-sweep: OVERFLOW ${r.path} at ${r.width} px:`;
+    const at = `reflow-sweep: OVERFLOW ${r.path} at ${r.width} px, text ${text} %:`;
     if (r.pageWidth > r.viewportWidth)
       lines.push(`${at} page ${r.pageWidth}/${r.viewportWidth}`);
     for (const h of r.headerOffenders ?? [])
@@ -259,6 +299,7 @@ export function overflowSummary(rows) {
       lines.push(
         `${at} pill ${h.selector} "${h.text}" left=${h.left} right=${h.right}`,
       );
+    if (r.barMissing) lines.push(`${at} ${BAR_MISSING}`);
   }
   return lines;
 }

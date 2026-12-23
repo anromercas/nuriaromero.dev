@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { passAt, reflowPasses } from "./helpers/reflow-passes.mjs";
 import {
   parseArgs,
   helpText,
@@ -46,8 +47,8 @@ test("NRD-617 AC2 a 326/320 row of /automatizaciones/ is an overflow with exit 1
     },
   ]);
   assert.equal(exitCode, 1);
-  assert.deepEqual(overflowSummary(rows), [
-    "reflow-sweep: OVERFLOW /automatizaciones/ at 320 px: page 326/320",
+  assert.deepEqual(overflowSummary(rows, 200), [
+    "reflow-sweep: OVERFLOW /automatizaciones/ at 320 px, text 200 %: page 326/320",
   ]);
 });
 
@@ -79,14 +80,10 @@ test("NRD-617 AC1 the answer of the FAQ may break a word that does not fit the l
 
 test("NRD-617 AC2 AC4 the first reflow pass opens the details, keeps its widths and options, and the CI step keeps its 5-minute limit", () => {
   const script = JSON.parse(read("package.json")).scripts["check:reflow:dist"];
-  const [first, second] = script.split(" && ");
+  const { command } = passAt(reflowPasses(script), 200);
   assert.equal(
-    first,
+    command,
     "node scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked",
-  );
-  assert.equal(
-    second,
-    "node scripts/reflow-sweep.mjs --header --pill --widths 1280 --font browser --text 150 --skip-parked",
   );
   assert.match(
     read(".github/workflows/ci.yml"),

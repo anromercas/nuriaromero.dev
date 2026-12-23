@@ -78,6 +78,6 @@ jobs:
       - run: node --test tests/*.test.js
       - name: SEO build checks
         run: pnpm check:seo:dist
-      - name: Reflow at 200 % text
+      - name: Reflow and header bar
         timeout-minutes: 5
         run: pnpm check:reflow:dist

@@ -146,6 +146,64 @@ test("before side treats ambiguous draft values as draft", () => {
   );
 });
 
+// Each case must list the post with its reason, block without the label and
+// pass with it. The message names the path and the label either way.
+function assertGuardReason({ before, after, reason, name }) {
+  const changes = [{ path: A, before, after }];
+  assert.deepEqual(publishedPosts(changes), [{ path: A, reason }], name);
+  const blocked = checkPublishApproval({ changes, labels: [] });
+  assert.equal(blocked.ok, false, name);
+  assert.ok(blocked.message.includes(A), name);
+  assert.ok(blocked.message.includes(PUBLISH_LABEL), name);
+  const approved = checkPublishApproval({ changes, labels: [PUBLISH_LABEL] });
+  assert.equal(approved.ok, true, name);
+}
+
+test("NRD-577 AC1 SCpublish-approval-guard-1", () => {
+  const post = (line) => `---\ntitle: A\n${line}\n---\nBody\n`;
+  for (const key of ['"draft"', "'draft'"]) {
+    const before = post(`${key}: false`);
+    const cases = [
+      {
+        name: `${key} kept`,
+        after: `${post(`${key}: false`)}More body\n`,
+        reason: "draft-removed",
+      },
+      {
+        name: `${key} removed`,
+        after: "---\ntitle: A\n---\nBody\nMore body\n",
+        reason: "draft-removed",
+      },
+      {
+        name: `${key} turned into plain draft: false`,
+        after: `${post("draft: false")}More body\n`,
+        reason: "flipped",
+      },
+    ];
+    for (const c of cases) assertGuardReason({ before, ...c });
+  }
+});
+
+test("NRD-577 AC2 SCpublish-approval-guard-2", () => {
+  const bom = "\uFEFF";
+  const post = (line) =>
+    `${bom}---\ntitle: A\n${line ? `${line}\n` : ""}---\nBody\n`;
+  const cases = [
+    { line: "draft: false", reason: "revised" },
+    { line: "", reason: "revised" },
+    { line: '"draft": false', reason: "draft-removed" },
+    { line: "'draft': false", reason: "draft-removed" },
+  ];
+  for (const { line, reason } of cases) {
+    assertGuardReason({
+      before: post(line),
+      after: `${post(line)}More body\n`,
+      reason,
+      name: `BOM with ${line || "no draft key"}`,
+    });
+  }
+});
+
 test("parseLabels handles JSON, empty and null", () => {
   assert.deepEqual(parseLabels('["a","publish-approved"]'), [
     "a",

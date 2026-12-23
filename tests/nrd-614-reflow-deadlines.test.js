@@ -247,7 +247,7 @@ test("NRD-614 AC5 SCreflow-sweep-7 pages that load keep the table, an empty stde
   );
   assert.equal(
     wide.stderr,
-    "reflow-sweep: OVERFLOW /a/ at 320 px: page 500/320\n",
+    "reflow-sweep: OVERFLOW /a/ at 320 px, text 200 %: page 500/320\n",
   );
   assert.equal(wide.code, 1);
 });

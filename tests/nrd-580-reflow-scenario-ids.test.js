@@ -5,37 +5,13 @@ import {
   SHARED_SWEEP_TEST_FILES,
   looseIdFindings,
   testTitles,
+  scenariosNamed,
 } from "./helpers/reflow-name-guard.js";
 
 const read = (file) =>
   readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
 const lines = (...rows) => rows.join("\n") + "\n";
-
-const STORY_PREFIX =
-  /^\(?NRD-\d+(?: criterion \d+| criteria \d+(?:, \d+)*(?: and \d+)?)?\)?\s+/;
-const SCENARIO_HEAD = /^([a-z][a-z0-9-]*) scenario «/;
-
-// The scenarios a title names in their place: at its start, after the story
-// prefix, or chained with « and ». Names may hold nested « » pairs.
-function scenariosNamed(title) {
-  const found = [];
-  let rest = title.replace(STORY_PREFIX, "");
-  for (;;) {
-    const head = SCENARIO_HEAD.exec(rest);
-    if (head === null) return found;
-    let depth = 1;
-    let at = head[0].length;
-    for (; at < rest.length && depth > 0; at++) {
-      if (rest[at] === "«") depth++;
-      else if (rest[at] === "»") depth--;
-    }
-    if (depth > 0) return found;
-    found.push(rest.slice(0, at));
-    if (!rest.startsWith(" and ", at)) return found;
-    rest = rest.slice(at + " and ".length);
-  }
-}
 
 // Scenario names the NRD-596 renaming put in the titles, by capability.
 const SCENARIO_NAMES = {
@@ -76,7 +52,7 @@ const SCENARIO_NAMES = {
   ],
   "ci-verify": [
     "A non-parked page that widens the window fails the check",
-    "A header that pushes «Reservar» out of the window fails the check",
+    "A header that pushes the logo or the menu button out of the window fails the check",
     "A pull request that keeps the reflow passes",
     "A parked page that overflows does not fail the check",
     "The measured text size is the one a 200 % visitor sees",
