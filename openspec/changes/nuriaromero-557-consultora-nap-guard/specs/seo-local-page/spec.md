@@ -2,7 +2,7 @@
 
 ### Requirement: A build check guards the three answers
 
-A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a message naming the missing item when `/seo-local-sevilla/` loses the "plan SEO" pricing H2, the La Rinconada direct answer with the site NAP, or the single "experto SEO en Sevilla" FAQ entry with its at-most-60-word answer in the visible FAQ and the FAQPage JSON-LD. It SHALL also fail, showing the phrase found, when that answer contains a form of the home term: "consultor", "consultora", "consultores" or "consultoras", then "SEO en Sevilla" or "de SEO en Sevilla", case-insensitive.
+A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a message naming the missing item when `/seo-local-sevilla/` loses the "plan SEO" pricing H2, the La Rinconada direct answer with the site NAP, or the single "experto SEO en Sevilla" FAQ entry with its at-most-60-word answer in the visible FAQ and the FAQPage JSON-LD. It SHALL also fail, showing the phrase found, when that answer contains the home term, in any of the forms the last scenario of this requirement lists.
 
 #### Scenario: Missing plan SEO heading fails
 
@@ -22,7 +22,7 @@ A check on the built site, part of `pnpm check:seo:dist`, SHALL fail with a mess
 #### Scenario: Every form of the home term in the experto answer fails
 
 - **WHEN** the answer to the "experto SEO en Sevilla" question contains "consultora SEO en Sevilla", "consultores SEO en Sevilla", "consultoras SEO en Sevilla" or "Consultor de SEO en Sevilla"
-- **THEN** the check exits non-zero with a message that shows the phrase as it is written in the answer
+- **THEN** the check exits non-zero with a message that shows the phrase as it is written in the answer; the home term is "consultor", "consultora", "consultores" or "consultoras", then "SEO en Sevilla" or "de SEO en Sevilla", case-insensitive
 
 ## ADDED Requirements
 
