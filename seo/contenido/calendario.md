@@ -44,14 +44,13 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 ### 2027-01-19, 10:00: Qué es un agente de IA y qué puede hacer en un negocio pequeño
 
 - Historia: NRD-455
-- Slug: que-es-un-agente-de-ia (propuesto; se confirma en la Aprobación 1)
+- Slug: que-es-un-agente-de-ia
 - Tema: qué es un agente de IA, qué puede hacer en un negocio pequeño y qué no
 - Búsqueda principal: agente de ia para empresas
 - Volumen: 110 al mes en España (DataForSEO Labs, medición 2026-12-12, dato 2026-11-15; `.claude/state/seo/2026-12-12.md`)
 - Página de servicio: /inteligencia-artificial/
-- Paso del pipeline: 1 (tema), pendiente de tu aprobación
+- Paso del pipeline: 2 (esquema), pendiente de tu aprobación
 - Último día de cada aprobación pendiente:
-  - Aprobación 1 (tema): 2027-01-05
   - Aprobación 2 (esquema): 2027-01-08
   - Aprobación 3 (portada): 2027-01-11
   - Aprobación 4 (borrador): 2027-01-14

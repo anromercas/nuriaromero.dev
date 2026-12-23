@@ -4,7 +4,7 @@
 
 ## 2. Topic (stop: Aprobación 1)
 
-- [ ] 2.1 [NRD-664 app] `tema.md` with the saved measurement and its notice, and the slug in the calendar entry; tests: design Test plan 2
+- [x] 2.1 [NRD-664 app] `tema.md` with the saved measurement and its notice, and the slug in the calendar entry; tests: design Test plan 2
 
 ## 3. Outline (stop: Aprobación 2)
 

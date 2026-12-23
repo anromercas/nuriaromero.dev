@@ -8,7 +8,7 @@
 - Pilar: ia
 - Página destino: /inteligencia-artificial/
 - Fuentes: seo/contenido/calendario.md (entrada del 2027-01-19, calendario aprobado el 2026-12-22); .claude/state/seo/2026-12-12.md (consultado 2026-12-23); .claude/state/seo/questions/2026-11-16.md (consultado 2026-12-23); historia NRD-455, sección Evidencia; src/data/services.ts (`AI_FROM`, fuente única del precio publicado); src/data/seo-intents.ts (fila de /inteligencia-artificial/ y `keywordOwners`)
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-12-23)
 
 ## De dónde sale el tema
 
