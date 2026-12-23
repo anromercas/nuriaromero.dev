@@ -25,3 +25,14 @@ test("it says the run does not commit and adds no paid service", () => {
   assert.match(section, /no paid service/i);
   assert.ok(section.includes("aprueba idea"));
 });
+
+test("NRD-582 AC5 SCblog-idea-queue-19: the reference blogs step states the address rule", () => {
+  const step = section
+    .split("\n")
+    .find((line) => /^\d+\. /.test(line) && line.includes("referencias.json"));
+  assert.ok(step, "step naming referencias.json");
+  assert.match(step, /on the reference blog's own site/);
+  assert.match(step, /even when it does not start with the index address/);
+  assert.match(step, /no user, password or port/);
+  assert.match(step, /no spaces/);
+});
