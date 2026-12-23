@@ -8,7 +8,7 @@
 
 ## 3. Outline (stop: Aprobación 2)
 
-- [ ] 3.1 [NRD-665 app] `esquema.md` with the D5 outline; tests: design Test plan 3
+- [x] 3.1 [NRD-665 app] `esquema.md` with the D5 outline; tests: design Test plan 3
 
 ## 4. Cover (stop: Aprobación 3)
 
