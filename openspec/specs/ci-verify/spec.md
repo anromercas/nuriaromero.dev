@@ -78,7 +78,14 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 
 ### Requirement: Verify measures the reflow and the header bar on the build
 
-The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout. The script SHALL measure every page that is not parked, in passes whose order does not matter, with these text sizes and window widths: 200 %: 320, 375, 768, 1024 and 1280 px; 100 %: 768 and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px. The 200 % pass SHALL run `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked`, to which other options may be added. The other three SHALL measure the header bar against its pill with `--header --pill --bar --font browser --skip-parked`; 927 and 1212 px are the narrowest windows that show the bar at that text size and SHALL be computed from the header's CSS, not typed in the script. Any overflow, pill offender, missing bar or start-up failure SHALL fail the required `verify` check.
+The `verify` job SHALL run `pnpm check:reflow:dist` on the build of the same job, within a 5-minute step timeout, measuring every page that is not parked in passes whose order does not matter. Any overflow, pill offender, missing bar or start-up failure SHALL fail the required `verify` check.
+
+#### Scenario: The passes measure these text sizes and widths
+
+- **WHEN** the passes of `check:reflow:dist` are read
+- **THEN** they measure 200 %: 320, 375, 768, 1024 and 1280 px; 100 %: 768 and 1024 px; 125 %: 927 and 1024 px; 150 %: 1212 px
+- **AND** the 200 % pass runs `scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked`, to which other options may be added
+- **AND** the other three measure the header bar against its pill with `--header --pill --bar --font browser --skip-parked`, and 927 and 1212 px, the narrowest windows that show the bar at that text size, are computed from the header's CSS, not typed in the script
 
 #### Scenario: A non-parked page that widens the window fails the check
 
@@ -213,3 +220,22 @@ On a built site, the unit suite SHALL measure in Chrome, on every built page tha
 
 - **WHEN** the helper files these checks share with other tests are read
 - **THEN** they hold no criterion id and no scenario id, so only the test file of a story claims its criteria
+
+### Requirement: Verify measures the header pill and the open mobile menu at 200 %
+
+The 200 % pass of `pnpm check:reflow:dist` SHALL also carry `--pill --drawer`, so at each of its widths every page that is not parked has its header controls measured against the pill and, where the menu button shows, its open mobile menu measured against the window and the drawer. Any of them outside SHALL fail the required `verify` check.
+
+#### Scenario: A header control leaves the pill at 200 %
+
+- **WHEN** a pull request makes a header control, the button that opens the mobile menu (`#mobile-menu-btn`) included, end past an edge of the header pill on a page that is not parked, with the text at 200 %
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the page, the width and the control
+
+#### Scenario: The open mobile menu does not fit at 200 %
+
+- **WHEN** a pull request makes the drawer leave the window, or one of its controls leave the drawer, at 320 or 375 px with the text at 200 %, with the «Servicios» submenu folded or unfolded
+- **THEN** `pnpm check:reflow:dist` exits 1, `verify` fails, and the step log names the page, the width and the control
+
+#### Scenario: The menu fits at 200 %
+
+- **WHEN** `verify` runs on a pull request that changes no layout
+- **THEN** the pass exits 0 and the whole reflow step ends within its 5-minute limit

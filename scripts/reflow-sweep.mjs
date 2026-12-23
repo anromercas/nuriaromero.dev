@@ -28,6 +28,7 @@ import {
   fontPlan,
   rootFontStatement,
   pillOffenders,
+  drawerOffenders,
   skipParkedPages,
   isOffender,
   widerMeasure,
@@ -51,6 +52,11 @@ import {
   finalExit,
 } from "./lib/reflow-sweep.mjs";
 import { narrowestBar } from "./lib/header-bar.mjs";
+import {
+  HEADER_MEASURE,
+  PILL_MEASURE,
+  DRAWER_MEASURE,
+} from "./lib/header-measures.mjs";
 import { parkedRoutes } from "../src/data/seo-intents.ts";
 
 const MIME = {
@@ -336,84 +342,6 @@ const measureScript = (plan, openDetails) => `(async () => {
   }
 })()`;
 
-// Header controls (NRD-487): rendered links, buttons and images of the fixed
-// header, plus the opened «Servicios» dropdown links, against the viewport.
-const HEADER_MEASURE = `(async () => {
-  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const vw = window.innerWidth;
-  const rendered = (el) =>
-    el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
-  const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
-    (el.classList.length ? "." + el.classList[0] : "");
-  const seen = new Set();
-  const out = [];
-  const collect = (els) => {
-    for (const el of els) {
-      if (seen.has(el) || !rendered(el)) continue;
-      seen.add(el);
-      const r = el.getBoundingClientRect();
-      if (r.left < -0.5 || r.right > vw + 0.5)
-        out.push({
-          selector: label(el),
-          text: (el.textContent || el.getAttribute("alt") || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 40),
-          left: Math.round(r.left),
-          right: Math.round(r.right),
-        });
-    }
-  };
-  collect(document.querySelectorAll("header a, header button, header img"));
-  const trigger = [...document.querySelectorAll("header button")].find(
-    (b) => /servicios/i.test(b.textContent || "") && rendered(b),
-  );
-  if (trigger) {
-    trigger.click();
-    await frames();
-    collect(document.querySelectorAll("#servicios-menu a"));
-    trigger.click();
-  }
-  return out;
-})()`;
-
-// Header pill (NRD-554): border box of `header nav` and every rendered header
-// control, with the «Servicios» dropdown links flagged so they are not judged.
-const PILL_MEASURE = `(async () => {
-  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const rendered = (el) =>
-    el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
-  const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
-    (el.classList.length ? "." + el.classList[0] : "");
-  const nav = document.querySelector("header nav");
-  const barShown =
-    !!document.querySelector("header .header-desktop-nav") &&
-    rendered(document.querySelector("header .header-desktop-nav")) &&
-    !(document.querySelector("#mobile-menu-btn") &&
-      rendered(document.querySelector("#mobile-menu-btn")));
-  if (!nav) return { pill: null, controls: [], barShown };
-  const site = nav.closest("header");
-  const box = (el) => {
-    const r = el.getBoundingClientRect();
-    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-  };
-  const trigger = [...site.querySelectorAll("button")].find(
-    (b) => /servicios/i.test(b.textContent || "") && rendered(b),
-  );
-  if (trigger) {
-    trigger.click();
-    await frames();
-  }
-  const pill = box(nav);
-  const controls = [...site.querySelectorAll("a, button, img")]
-    .filter(rendered)
-    .map((el) => ({
-      selector: label(el),
-      text: (el.textContent || el.getAttribute("alt") || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 40),
-      ...box(el),
-      inDropdown: !!el.closest("#servicios-menu"),
-    }));
-  if (trigger) trigger.click();
-  return { pill, controls, barShown };
-})()`;
-
 async function main(argv, deadlines) {
   let args;
   try {
@@ -530,6 +458,28 @@ async function main(argv, deadlines) {
       }
     }
     const measure = measureScript(plan, args.openDetails);
+    // Runs a header measure in the page; a throw inside it stops the sweep with
+    // its reason (`site header not found`).
+    const evaluate = async (expression, what, p) => {
+      const { result, exceptionDetails } = await send("Runtime.evaluate", {
+        expression,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      if (exceptionDetails) {
+        const reason = (
+          exceptionDetails.exception?.description ??
+          exceptionDetails.text ??
+          ""
+        )
+          .split("\n")[0]
+          .replace(/^Error: /, "");
+        throw new Error(
+          `${what} measure failed on ${p}${reason ? `: ${reason}` : ""}`,
+        );
+      }
+      return result.value;
+    };
     // One visit: the row, a slow-page failure (the sweep goes on) or a throw
     // (the sweep stops). The width is set inside the visit of its first page.
     const visit = async (width, p, first) => {
@@ -572,27 +522,26 @@ async function main(argv, deadlines) {
       if (exceptionDetails) throw new Error(`measure failed on ${p}`);
       const row = { path: p, width, ...result.value };
       if (args.header) {
-        const h = await send("Runtime.evaluate", {
-          expression: HEADER_MEASURE,
-          awaitPromise: true,
-          returnByValue: true,
-        });
-        if (h.exceptionDetails)
-          throw new Error(`header measure failed on ${p}`);
-        row.headerOffenders = h.result.value;
+        row.headerOffenders = await evaluate(HEADER_MEASURE, "header", p);
       }
       if (args.pill) {
-        const q = await send("Runtime.evaluate", {
-          expression: PILL_MEASURE,
-          awaitPromise: true,
-          returnByValue: true,
-        });
-        if (q.exceptionDetails) throw new Error(`pill measure failed on ${p}`);
-        const { pill, controls, barShown } = q.result.value;
-        if (!pill) throw new Error(`header pill not found on ${p}`);
-        row.pillOffenders = pillOffenders(pill, controls);
+        const { pills, controls, barShown } = await evaluate(
+          PILL_MEASURE,
+          "pill",
+          p,
+        );
+        if (!pills.length) throw new Error(`header pill not found on ${p}`);
+        row.pill = {
+          left: Math.round(pills[0].left),
+          right: Math.round(pills[0].right),
+        };
+        row.pillOffenders = pillOffenders(pills, controls);
         if (args.bar) row.barMissing = !barShown;
       }
+      if (args.drawer)
+        row.drawerOffenders = drawerOffenders(
+          await evaluate(DRAWER_MEASURE, "drawer", p),
+        );
       return { row };
     };
     sweep: for (const [wi, width] of args.widths.entries()) {

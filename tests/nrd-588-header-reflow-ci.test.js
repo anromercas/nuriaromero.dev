@@ -272,7 +272,7 @@ test("NRD-588 SCreflow-sweep-1 the summary names each page and header overflow a
   assert.deepEqual(overflowSummary(ok.rows, 200), []);
 });
 
-test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a pass with --pill, so the first pass of check:reflow:dist writes none", () => {
+test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a row with pill offenders, which a pass with --pill produces", () => {
   const scenario = sweepScenario("Pill overflows in the summary");
   assert.match(scenario, /such as the first pass of `check:reflow:dist`/);
   const line =
@@ -289,7 +289,7 @@ test("NRD-588 SCreflow-sweep-2 the summary writes pill lines only for a pass wit
   ]);
   assert.equal(withPill.exitCode, 1);
   assert.deepEqual(overflowSummary(withPill.rows, 150), [line]);
-  assert.equal(passAt(reflowPasses(), 200).args.pill, false);
+  assert.equal(passAt(reflowPasses(), 200).args.pill, true);
   assert.match(
     read("scripts/reflow-sweep.mjs"),
     /if \(args\.pill\) \{[\s\S]{0,600}row\.pillOffenders =/,
