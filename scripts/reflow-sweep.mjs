@@ -35,6 +35,9 @@ import {
   ChromePortTimeout,
   CHROME_START_ATTEMPTS,
   DEADLINES,
+  PROFILE_REMOVE_ATTEMPTS,
+  PROFILE_REMOVE_DELAY_MS,
+  removeWithRetries,
   selectRequested,
   pageFailure,
   problemLines,
@@ -93,7 +96,7 @@ function serve(root) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function launchChrome(bin, profile, waitMs) {
+async function launchChrome(bin, profile, waitMs, closeMs) {
   const child = spawn(bin, chromeArgs(profile, process.env), {
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -118,19 +121,34 @@ async function launchChrome(bin, profile, waitMs) {
     }
     await Promise.race([sleep(100), failed]);
   }
-  await discard(child);
+  await closeChrome(child, closeMs);
   throw new ChromePortTimeout();
 }
 
-// A hung Chrome may ignore SIGTERM, and its open stderr pipe would keep this
-// process alive: force it down and wait up to 2 s before the next start.
-async function discard(child) {
-  if (child.exitCode === null && child.signalCode === null) {
-    const exited = once(child, "exit", { signal: AbortSignal.timeout(2000) });
-    child.kill("SIGKILL");
-    await exited.catch(() => {});
+// Asks Chrome to close, waits closeMs, forces it down and waits up to 2 s more.
+// A child that never spawned (no pid) or already exited returns at once; the
+// stderr pipe is destroyed and the child unref'd so nothing holds the process.
+async function closeChrome(child, closeMs) {
+  if (
+    child.pid !== undefined &&
+    child.exitCode === null &&
+    child.signalCode === null
+  ) {
+    const exits = (ms) =>
+      once(child, "exit", { signal: AbortSignal.timeout(ms) }).then(
+        () => true,
+        () => false,
+      );
+    const closed = exits(closeMs);
+    child.kill("SIGTERM");
+    if (!(await closed)) {
+      const forced = exits(2000);
+      child.kill("SIGKILL");
+      await forced;
+    }
   }
-  child.stderr.destroy();
+  child.stderr?.destroy();
+  child.unref();
 }
 
 function cdp(wsUrl) {
@@ -359,6 +377,7 @@ async function main(argv, deadlines) {
             bin,
             await mkdtemp(path.join(profile, "attempt-")),
             deadlines.startMs,
+            deadlines.closeMs,
           ),
         onRetry: (attempt, attempts, message) =>
           process.stderr.write(
@@ -445,10 +464,21 @@ async function main(argv, deadlines) {
     }
   } finally {
     client?.close();
-    chrome?.child.kill();
-    await new Promise((r) => (server ? server.close(r) : r()));
-    await sleep(200);
-    await rm(profile, { recursive: true, force: true });
+    if (chrome) await closeChrome(chrome.child, deadlines.closeMs);
+    if (server) {
+      server.closeAllConnections();
+      await new Promise((r) => server.close(r));
+    }
+    const stuck = await removeWithRetries({
+      remove: () => rm(profile, { recursive: true, force: true }),
+      sleep,
+      attempts: PROFILE_REMOVE_ATTEMPTS,
+      delayMs: PROFILE_REMOVE_DELAY_MS,
+    });
+    if (stuck)
+      process.stderr.write(
+        `reflow-sweep: could not delete the temporary profile ${profile}: ${stuck.message}\n`,
+      );
   }
   const { rows: out, exitCode } = summarize(rows);
   console.log(args.json ? JSON.stringify(out, null, 2) : formatTable(out));

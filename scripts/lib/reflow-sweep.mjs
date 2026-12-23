@@ -309,6 +309,25 @@ export async function startChrome({ attempts, launch, onRetry }) {
   }
 }
 
+export const PROFILE_REMOVE_ATTEMPTS = 5;
+export const PROFILE_REMOVE_DELAY_MS = 200;
+
+// Deletes with our own loop: fs.rm's maxRetries skips some codes (EACCES).
+// Returns null when deleted, else the last error; never throws (NRD-614).
+export async function removeWithRetries({ remove, sleep, attempts, delayMs }) {
+  let last = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      await remove();
+      return null;
+    } catch (e) {
+      last = e;
+      if (i < attempts - 1) await sleep(delayMs);
+    }
+  }
+  return last;
+}
+
 // Exit 2 when the sweep did not measure a page it should (NRD-590).
 export const LOAD_TIMEOUT_MS = 30000;
 export const ANSWER_TIMEOUT_MS = 30000;

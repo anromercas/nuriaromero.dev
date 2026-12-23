@@ -15,7 +15,11 @@ import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEADLINES, pageFailure } from "../scripts/lib/reflow-sweep.mjs";
+import {
+  DEADLINES,
+  pageFailure,
+  removeWithRetries,
+} from "../scripts/lib/reflow-sweep.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SCRIPT = path.join(ROOT, "scripts/reflow-sweep.mjs");
@@ -274,3 +278,89 @@ test("NRD-614 AC5 SCreflow-sweep-1 SCreflow-sweep-3 a missing page and only park
   assert.equal(parked.code, 2);
   assert.equal(existsSync(parked.log), false);
 });
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const isRoot = process.getuid?.() === 0;
+
+test("NRD-614 AC3 SCreflow-sweep-15 SCreflow-sweep-16 removeWithRetries returns null once a try works and the last error after five failures", async () => {
+  let calls = 0;
+  const sleeps = [];
+  const sleep = async (ms) => sleeps.push(ms);
+  const flaky = await removeWithRetries({
+    remove: async () => {
+      if (++calls < 3) throw new Error(`busy ${calls}`);
+    },
+    sleep,
+    attempts: 5,
+    delayMs: 200,
+  });
+  assert.equal(flaky, null);
+  assert.equal(calls, 3);
+  assert.deepEqual(sleeps, [200, 200]);
+
+  calls = 0;
+  const never = await removeWithRetries({
+    remove: async () => {
+      throw new Error(`busy ${++calls}`);
+    },
+    sleep,
+    attempts: 5,
+    delayMs: 200,
+  });
+  assert.equal(calls, 5);
+  assert.equal(never.message, "busy 5");
+});
+
+test(
+  "NRD-614 AC3 SCreflow-sweep-15 a Chrome that ignores SIGTERM is forced down and a profile file busy until then is deleted on a later try",
+  { skip: isRoot },
+  async () => {
+    const dist = makeBuild(["/"]);
+    const r = await sweep(dist, ["--widths", "320"], {
+      plan: { ignoreSigterm: true, lockProfile: "until-closed" },
+    });
+    assert.equal(r.code, 0);
+    assert.equal(r.stderr, "");
+    assert.equal(r.stdout, pad("/", 320, "320/320  OK") + "\n");
+    const [start] = r.entries.filter((e) => e.type === "start");
+    assert.equal(alive(start.pid), false);
+    assert.deepEqual(readdirSync(r.tmp), []);
+  },
+);
+
+test(
+  "NRD-614 AC3 SCreflow-sweep-16 a profile that cannot be deleted is a warning that keeps the table and the exit code",
+  { skip: isRoot },
+  async () => {
+    const dist = makeBuild(["/"]);
+    const r = await sweep(dist, ["--widths", "320"], {
+      plan: { lockProfile: "always", pageWidth: { "/": { 320: 500 } } },
+    });
+    const left = readdirSync(r.tmp);
+    try {
+      assert.equal(left.length, 1);
+      assert.match(r.stdout, /500\/320  OVERFLOW/);
+      assert.equal(r.code, 1);
+      const warning = r.stderr
+        .split("\n")
+        .find((l) =>
+          l.startsWith("reflow-sweep: could not delete the temporary profile "),
+        );
+      assert.ok(warning, r.stderr);
+      const named = warning.slice(
+        "reflow-sweep: could not delete the temporary profile ".length,
+      );
+      assert.ok(named.startsWith(path.join(r.tmp, left[0])), named);
+      assert.ok(existsSync(path.join(r.tmp, left[0])));
+    } finally {
+      chmodRecursive(r.tmp);
+    }
+  },
+);
