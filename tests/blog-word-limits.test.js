@@ -5,6 +5,7 @@ import {
   cp,
   mkdir,
   mkdtemp,
+  readdir,
   readFile,
   rename,
   rm,
@@ -84,6 +85,63 @@ function limitCases({ min, ownMax, cardMax }) {
       ],
     },
   ];
+}
+
+/**
+ * Every phrase of the requirement "The blog index stays short" that states a limit, its
+ * scenarios included. `scope` is "" for the requirement text or the start of a scenario
+ * title; the first pattern of each limit reads the limit itself. Lazy `[^.]*?`: a greedy
+ * one would let "own text" reach the card limit further on in the sentence.
+ */
+const phrases = {
+  min: [
+    { scope: "", pattern: /at least (\d+) in total/ },
+    { scope: "Total under the minimum", pattern: /fewer than (\d+) visible/ },
+  ],
+  ownMax: [
+    { scope: "", pattern: /own text[^.]*?at most (\d+) words/ },
+    { scope: "Word cap", pattern: /own text at most (\d+)/ },
+    {
+      scope: "Own text over its maximum",
+      pattern: /own text of the page has more than (\d+) words/,
+    },
+    { scope: "Own text over its maximum", pattern: /the maximum, (\d+)/ },
+  ],
+  cardMax: [
+    { scope: "", pattern: /each post card[^.]*?at most (\d+) words/ },
+    { scope: "Word cap", pattern: /each card has at most (\d+) words/ },
+    {
+      scope: "A post card over its maximum",
+      pattern: /card of one post has more than (\d+) words/,
+    },
+    { scope: "A post card over its maximum", pattern: /the maximum, (\d+)/ },
+    {
+      scope: "Drafts do not count",
+      pattern: /card would have more than (\d+) words/,
+    },
+  ],
+};
+
+/** One line per limit phrase of `section` that differs from `limits`, starting with the limit name. */
+function mismatches(section, limits) {
+  const [body, ...scenarios] = section.split("#### Scenario:");
+  const lines = [];
+  for (const [limit, list] of Object.entries(phrases))
+    for (const { scope, pattern } of list) {
+      const text = scope
+        ? scenarios.find((s) => s.trimStart().startsWith(scope))
+        : body;
+      const found = text?.match(pattern);
+      if (!found)
+        lines.push(
+          `${limit}: phrase ${pattern} not found in "${scope || "requirement"}"`,
+        );
+      else if (Number(found[1]) !== limits[limit])
+        lines.push(
+          `${limit}: spec says ${found[1]} in "${scope || "requirement"}", source has ${limits[limit]}`,
+        );
+    }
+  return lines;
 }
 
 test("NRD-622 criterion 2: listWordCounts returns total, own and cards", () => {
@@ -292,18 +350,52 @@ test("NRD-638 AC1: each computed case breaks only its own limit for the real lim
       );
 });
 
-test("NRD-622 criterion 5 SCblog-index-5: the blog-index spec states the registry limits", async () => {
-  const candidates = [
-    "openspec/changes/nuriaromero-622-blog-word-limits/specs/blog-index/spec.md",
-    "openspec/specs/blog-index/spec.md",
-  ].filter((p) => existsSync(new URL(p, repo)));
-  const spec = await readFile(new URL(candidates[0], repo), "utf8");
-  const section = spec
-    .split("### Requirement:")
-    .find((s) => s.startsWith(" The blog index stays short"));
-  assert.ok(section, "requirement found");
-  for (const n of [rl.min, rl.ownMax, rl.cardMax])
-    assert.match(section, new RegExp(`\\b${n}\\b`));
+/** The requirement of the blog index spec that states the limits, from the active spec. */
+async function specSection() {
+  const heading = "The blog index stays short";
+  const changes = new URL("openspec/changes/", repo);
+  const active = (await readdir(changes, { withFileTypes: true }))
+    .filter((d) => d.isDirectory() && d.name !== "archive")
+    .map((d) => `openspec/changes/${d.name}/specs/blog-index/spec.md`);
+  for (const path of [...active, "openspec/specs/blog-index/spec.md"]) {
+    if (!existsSync(new URL(path, repo))) continue;
+    const spec = await readFile(new URL(path, repo), "utf8");
+    const section = spec
+      .split("### Requirement:")
+      .find((s) => s.startsWith(` ${heading}`));
+    if (section) return section;
+  }
+  assert.fail(`requirement "${heading}" not found in an active spec`);
+}
+
+test("NRD-638 AC5: the spec states every limit of the registry in each of its phrases", async () => {
+  assert.deepEqual(mismatches(await specSection(), rl), []);
+});
+
+test("NRD-638 AC5: a limit changed to the value of another one is named, whatever the other uses it for", async () => {
+  const section = await specSection();
+  const fromSpec = Object.fromEntries(
+    Object.keys(phrases).map((limit) => {
+      const [{ pattern }] = phrases[limit];
+      return [limit, Number(section.match(pattern)[1])];
+    }),
+  );
+  assert.deepEqual(mismatches(section, fromSpec), []);
+  for (const limit of Object.keys(phrases))
+    for (const other of Object.keys(phrases).filter((o) => o !== limit)) {
+      const lines = mismatches(section, {
+        ...fromSpec,
+        [limit]: fromSpec[other],
+      });
+      assert.equal(lines.length, phrases[limit].length, `${limit} as ${other}`);
+      for (const line of lines)
+        assert.ok(line.startsWith(`${limit}: `), `${line} names ${limit}`);
+    }
+  const gone = section.replace("the maximum, ", "the limit, ");
+  assert.ok(
+    mismatches(gone, fromSpec).some((l) => l.startsWith("ownMax: ")),
+    "a phrase not found is a difference",
+  );
 });
 
 test("NRD-638 AC4: all imports sit before the first test and nothing is exported", async () => {
