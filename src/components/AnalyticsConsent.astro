@@ -1,14 +1,32 @@
-<aside id="analytics-consent" class="consent-panel" role="region" aria-labelledby="consent-title" aria-describedby="consent-description" hidden>
+<aside
+  id="analytics-consent"
+  class="consent-panel"
+  role="region"
+  aria-labelledby="consent-title"
+  aria-describedby="consent-description"
+  hidden
+>
   <div>
     <h2 id="consent-title">Tu privacidad importa</h2>
-    <p id="consent-description">Usamos Google Analytics solo si lo aceptas para entender cómo se utiliza esta web. Puedes rechazarlo sin que ello afecte a la navegación. <a href="/cookies/">Más información</a>.</p>
+    <p id="consent-description">
+      Usamos Google Analytics solo si lo aceptas para entender cómo se utiliza
+      esta web. Puedes rechazarlo sin que ello afecte a la navegación.{" "}
+      <a href="/cookies/">Más información</a>.
+    </p>
     <div id="consent-settings" hidden>
-      <label><input id="analytics-toggle" type="checkbox" /> Permitir analítica (Google Analytics)</label>
+      <label>
+        <input id="analytics-toggle" type="checkbox" /> Permitir analítica
+        (Google Analytics)
+      </label>
     </div>
   </div>
   <div class="consent-actions">
-    <button id="consent-accept" type="button">Aceptar</button>
-    <button id="consent-reject" type="button">Rechazar</button>
+    <button id="consent-accept" type="button">
+      Aceptar
+    </button>
+    <button id="consent-reject" type="button">
+      Rechazar
+    </button>
     <button
       id="consent-customize"
       type="button"
@@ -31,7 +49,9 @@
         <circle cx="12" cy="12" r="3" />
       </svg>
     </button>
-    <button id="consent-save" type="button" hidden>Guardar preferencias</button>
+    <button id="consent-save" type="button" hidden>
+      Guardar preferencias
+    </button>
   </div>
 </aside>
 
@@ -43,96 +63,298 @@
     createConsentPanel,
     createGtag,
     placementFor,
-  } from "../scripts/analytics-consent.js"
-  import { bookingUrl } from "@/data/site"
+  } from "../scripts/analytics-consent.js";
+  import { bookingUrl } from "@/data/site";
 
-  const configuredMeasurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID
-  const measurementId = configuredMeasurementId || "G-NCV98R3HW7"
+  const configuredMeasurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
+  const measurementId = configuredMeasurementId || "G-NCV98R3HW7";
 
-  const gtag = createGtag(window)
+  const gtag = createGtag(window);
   const controller = createConsentController({
     storage: window.localStorage,
     gtag,
     appendScript: (src: string) => {
-      const script = document.createElement("script")
-      script.async = true
-      script.src = src
-      document.head.append(script)
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = src;
+      document.head.append(script);
     },
     measurementId,
     global: window,
     cookies: {
       read: () => document.cookie,
       expire: (name: string, domain: string | null) => {
-        const scope = domain ? `; Domain=${domain}` : ""
-        document.cookie = `${name}=; Max-Age=0; Path=/${scope}`
+        const scope = domain ? `; Domain=${domain}` : "";
+        document.cookie = `${name}=; Max-Age=0; Path=/${scope}`;
       },
     },
-  })
+  });
 
-  controller.initialize()
-  const panel = createConsentPanel({ doc: document, storage: window.localStorage, controller })
-  panel.sync()
+  controller.initialize();
+  const panel = createConsentPanel({
+    doc: document,
+    storage: window.localStorage,
+    controller,
+  });
+  panel.sync();
 
   document.addEventListener("focusin", (event) => {
-    if (event.target instanceof Element) panel.handleFocus(event.target)
-  })
-  window.addEventListener("resize", () => panel.resize())
+    if (event.target instanceof Element) panel.handleFocus(event.target);
+  });
+  window.addEventListener("resize", () => panel.resize());
   document.addEventListener("click", (event) => {
-    if (event.target instanceof Element) panel.handleClick(event.target)
-  })
+    if (event.target instanceof Element) panel.handleClick(event.target);
+  });
   document.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element)) return
-    const link = event.target.closest<HTMLAnchorElement>("a[href]")
-    if (!link) return
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (!link) return;
     const found = analyticsEventForLink({
       href: link.getAttribute("href")!,
       placement: placementFor(link),
       bookingUrl,
-    })
-    if (found) controller.trackEvent(found.name, found.params)
-  })
+    });
+    if (found) controller.trackEvent(found.name, found.params);
+  });
   document.addEventListener(ANALYTICS_DOM_EVENT, (event) => {
-    const { name, params } = (event as CustomEvent).detail ?? {}
-    controller.trackEvent(name, params)
-  })
+    const { name, params } = (event as CustomEvent).detail ?? {};
+    controller.trackEvent(name, params);
+  });
   document.addEventListener("astro:page-load", () => {
-    panel.sync()
-    controller.trackPageView()
-  })
+    panel.sync();
+    controller.trackPageView();
+  });
 </script>
 
 <style is:global>
-  html { scroll-padding-bottom: var(--consent-offset, 0px); scroll-padding-top: var(--consent-offset-top, 0px); }
-  body { padding-bottom: var(--consent-offset, 0px); }
+  html {
+    scroll-padding-bottom: var(--consent-offset, 0px);
+    scroll-padding-top: var(--consent-offset-top, 0px);
+  }
+  body {
+    padding-bottom: var(--consent-offset, 0px);
+  }
 </style>
 
 <style>
-  .consent-panel { position: fixed; z-index: 100; inset: auto 1rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; max-width: 64rem; margin-inline: auto; padding: 1rem; border: 1px solid #9ca3af; border-radius: .75rem; background: #fff; color: #111827; box-shadow: 0 10px 30px #0003; }
-  .consent-panel[hidden] { display: none; }
-  .consent-panel[data-position="top"] { bottom: auto; }
-  .consent-panel h2 { margin: 0 0 .35rem; font-size: 1.1rem; }
-  .consent-panel p { max-width: 42rem; margin: 0; font-size: .9rem; }
-  .consent-panel a { text-decoration: underline; }
-  .consent-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .consent-actions button { min-height: 3rem; padding: .5rem .75rem; border: 1px solid #111827; border-radius: .4rem; background: #fff; color: #111827; font: inherit; font-weight: 600; cursor: pointer; }
-  .consent-actions button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-  #consent-accept { background: #111827; color: #fff; }
-  #consent-save[hidden] { display: none; }
-  #consent-settings { flex-basis: 100%; padding-top: .5rem; }
-  .consent-settings-icon { display: none; width: 1.15rem; height: 1.15rem; }
-  @media (max-width: 600px) { .consent-panel { inset: auto .5rem max(.5rem, env(safe-area-inset-bottom)); max-height: min(35vh, 18.5rem); overflow-y: auto; overscroll-behavior: contain; align-items: stretch; padding: .5rem; gap: .4rem; } .consent-panel p { font-size: .875rem; } .consent-actions { display: grid; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), max-content)); justify-content: start; width: 100%; gap: .25rem; } .consent-panel > div:first-child { min-width: 0; } .consent-actions button { min-width: 0; white-space: normal; padding-inline: .25rem; font-size: .875rem; } .consent-settings-label { display: none; } .consent-settings-icon { display: inline-block; width: 1.25rem; height: 1.25rem; } #consent-customize { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; padding: 0; border: 0; background: transparent; box-shadow: none; } #consent-customize:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; } #consent-save:not([hidden]) { grid-column: 1 / -1; } }
-  @media (max-width: 320px) { .consent-panel { inset-inline: .35rem; padding: .4rem; } .consent-actions { gap: .15rem; } .consent-actions button { padding-inline: .15rem; font-size: .8rem; } #consent-customize { min-width: 2.25rem; } }
+  .consent-panel {
+    position: fixed;
+    z-index: 100;
+    inset: auto 1rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: 1rem;
+    border: 1px solid #9ca3af;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: #111827;
+    box-shadow: 0 10px 30px #0003;
+  }
+  .consent-panel[hidden] {
+    display: none;
+  }
+  .consent-panel[data-position="top"] {
+    bottom: auto;
+  }
+  .consent-panel h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+  }
+  .consent-panel p {
+    max-width: 42rem;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  .consent-panel a {
+    text-decoration: underline;
+  }
+  .consent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .consent-actions button {
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #111827;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .consent-actions button:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+  #consent-accept {
+    background: #111827;
+    color: #fff;
+  }
+  #consent-save[hidden] {
+    display: none;
+  }
+  #consent-settings {
+    flex-basis: 100%;
+    padding-top: 0.5rem;
+  }
+  .consent-settings-icon {
+    display: none;
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  @media (max-width: 600px) {
+    .consent-panel {
+      inset: auto 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+      max-height: min(35vh, 18.5rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      align-items: stretch;
+      padding: 0.5rem;
+      gap: 0.4rem;
+    }
+    .consent-panel p {
+      font-size: 0.875rem;
+    }
+    .consent-actions {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 5.5em), max-content)
+      );
+      justify-content: start;
+      width: 100%;
+      gap: 0.25rem;
+    }
+    .consent-panel > div:first-child {
+      min-width: 0;
+    }
+    .consent-actions button {
+      min-width: 0;
+      white-space: normal;
+      padding-inline: 0.25rem;
+      font-size: 0.875rem;
+    }
+    .consent-settings-label {
+      display: none;
+    }
+    .consent-settings-icon {
+      display: inline-block;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    #consent-customize {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    #consent-customize:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+    #consent-save:not([hidden]) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 320px) {
+    .consent-panel {
+      inset-inline: 0.35rem;
+      padding: 0.4rem;
+    }
+    .consent-actions {
+      gap: 0.15rem;
+    }
+    .consent-actions button {
+      padding-inline: 0.15rem;
+      font-size: 0.8rem;
+    }
+    #consent-customize {
+      min-width: 2.25rem;
+    }
+  }
   /* NRD-618, NRD-631: with enlarged text (em in a media query follows the browser text size; at 100 % it applies in windows of 304 px or less). Text scrolls, Aceptar/Rechazar stay in view, Configurar wraps to a second row. */
   @media (max-width: 19em) {
-    .consent-panel:not(:has(#consent-save:not([hidden]))) { flex-flow: column nowrap; overflow: hidden; }
-    .consent-panel { bottom: max(8px, env(safe-area-inset-bottom)); padding: 8px; gap: 6px; }
-    .consent-panel:not(:has(#consent-save:not([hidden]))) > div:first-child { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-    .consent-panel h2 { margin-bottom: 4px; font-size: 1rem; line-height: 1.2; }
-    .consent-panel p { line-height: 1.35; }
-    .consent-actions { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-    .consent-actions button { min-width: 0; min-height: 44px; padding: 4px; line-height: 1.2; overflow-wrap: anywhere; }
-    .consent-actions #consent-customize { grid-column: 1 / -1; justify-self: start; width: 44px; min-height: 32px; padding: 0; }
-    .consent-actions #consent-save:not([hidden]) { grid-column: 1 / -1; }
+    .consent-panel:not(:has(#consent-save:not([hidden]))) {
+      flex-flow: column nowrap;
+      overflow: hidden;
+    }
+    .consent-panel {
+      bottom: max(8px, env(safe-area-inset-bottom));
+      padding: 8px;
+      gap: 6px;
+    }
+    .consent-panel:not(:has(#consent-save:not([hidden]))) > div:first-child {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .consent-panel h2 {
+      margin-bottom: 4px;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+    .consent-panel p {
+      line-height: 1.35;
+    }
+    .consent-actions {
+      display: grid;
+      flex: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .consent-actions button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .consent-actions #consent-customize {
+      grid-column: 1 / -1;
+      justify-self: start;
+      width: 44px;
+      min-height: 32px;
+      padding: 0;
+    }
+    .consent-actions #consent-save:not([hidden]) {
+      grid-column: 1 / -1;
+    }
+  }
+  /* NRD-684: with the settings open the text scrolls and the four buttons
+     stay fixed. Needs a window tall enough to leave room for the text. */
+  @media (max-width: 19em) and (min-height: 480px) and (min-height: 15em) {
+    .consent-panel:has(#consent-save:not([hidden])) {
+      flex-flow: column nowrap;
+      max-height: calc(50vh - 8px);
+      max-height: calc(50svh - 8px);
+      overflow: hidden;
+    }
+    .consent-panel:has(#consent-save:not([hidden])) > div:first-child {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .consent-panel:has(#consent-save:not([hidden])) #consent-customize {
+      grid-row: 2;
+      min-width: 44px;
+    }
+    .consent-actions #consent-save:not([hidden]) {
+      grid-row: 2;
+      margin-inline-start: 48px;
+    }
   }
 </style>
