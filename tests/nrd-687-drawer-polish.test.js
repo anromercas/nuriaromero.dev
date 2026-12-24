@@ -218,3 +218,182 @@ test(
     });
   },
 );
+
+// Accessible name and expanded state of the Servicios button, from Chrome's accessibility tree.
+async function axButton(send) {
+  const { root } = await send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: ".mobile-accordion-btn",
+  });
+  const { nodes } = await send("Accessibility.getPartialAXTree", {
+    nodeId,
+    fetchRelatives: false,
+  });
+  const n = nodes[0];
+  const expanded = n.properties?.find((p) => p.name === "expanded");
+  return { name: n.name?.value, expanded: expanded?.value?.value };
+}
+
+test(
+  "NRD-687 AC3 SCsite-navigation-1: the Servicios button is always «Submenú de Servicios» with its state",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async ({ open, evaluate, send }) => {
+      for (const [width, height] of WINDOWS) {
+        await open("/", { width, height, fontPx: 16 });
+        await evaluate(openDrawer);
+        const folded = await axButton(send);
+        assert.deepEqual(folded, {
+          name: "Submenú de Servicios",
+          expanded: false,
+        });
+        await evaluate(unfold);
+        const open_ = await axButton(send);
+        assert.deepEqual(open_, {
+          name: "Submenú de Servicios",
+          expanded: true,
+        });
+      }
+    });
+  },
+);
+
+const KEYS = {
+  Tab: { key: "Tab", code: "Tab", vk: 9 },
+  Enter: { key: "Enter", code: "Enter", vk: 13, text: "\r" },
+  Space: { key: " ", code: "Space", vk: 32, text: " " },
+};
+const press = async (send, name, shift = false) => {
+  const k = KEYS[name];
+  const base = {
+    key: k.key,
+    code: k.code,
+    windowsVirtualKeyCode: k.vk,
+    modifiers: shift ? 8 : 0,
+  };
+  await send("Input.dispatchKeyEvent", {
+    type: k.text ? "keyDown" : "rawKeyDown",
+    ...base,
+    ...(k.text ? { text: k.text } : {}),
+  });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+  await new Promise((r) => setTimeout(r, 450));
+};
+
+// Describes the focused control: where it is, whether it shows a ring against its
+// own unfocused look, and whether that ring is cut by an overflow-clipping ancestor.
+const focusState = `(() => {
+  const el = document.activeElement;
+  const drawer = document.querySelector("#mobile-menu");
+  const label = el.getAttribute("aria-label") || el.textContent.trim().replace(/\\s+/g, " ");
+  const cs = getComputedStyle(el);
+  const base = window.__base.get(el);
+  const outlineShown = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+  const changed = cs.outline !== base.outline || cs.boxShadow !== base.boxShadow;
+  const r = el.getBoundingClientRect();
+  const d = drawer.getBoundingClientRect();
+  const box = {
+    l: Math.max(d.left, 0), r: Math.min(d.right, innerWidth),
+    t: Math.max(d.top, 0), b: Math.min(d.bottom, innerHeight),
+  };
+  // Outline box: border box grown by width + offset on each side (offset may be negative).
+  const grow = outlineShown ? parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset) : 0;
+  const o = { l: r.left - grow, r: r.right + grow, t: r.top - grow, b: r.bottom + grow };
+  const cut = [];
+  for (let p = el.parentElement; p && p !== drawer; p = p.parentElement) {
+    const pc = getComputedStyle(p);
+    if (pc.overflowX === "visible" && pc.overflowY === "visible") continue;
+    const pr = p.getBoundingClientRect();
+    if (o.l < pr.left - 0.5) cut.push("left");
+    if (o.t < pr.top - 0.5) cut.push("top");
+    if (o.b > pr.bottom + 0.5) cut.push("bottom");
+    if (o.r > pr.right + 0.5) cut.push("right");
+  }
+  return {
+    label, inDrawer: drawer.contains(el), outlineShown,
+    shadow: cs.boxShadow !== "none", changed,
+    inside: r.left >= box.l - 1 && r.right <= box.r + 1 && r.top >= box.t - 1 && r.bottom <= box.b + 1,
+    cutSides: [...new Set(cut)],
+    expanded: document.querySelector(".mobile-accordion-btn").getAttribute("aria-expanded"),
+  };
+})()`;
+
+test(
+  "NRD-687 AC4 SCsite-navigation-2: at 200 % text the keyboard route keeps a visible, in-view focus and folds back",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async ({ open, evaluate, send }) => {
+      for (const [width, height] of WINDOWS) {
+        await open("/", { width, height, fontPx: 32 });
+        // Unfocused look of every drawer control, before opening (opening focuses one).
+        await evaluate(`(() => {
+          window.__base = new WeakMap();
+          for (const el of document.querySelectorAll("#mobile-menu a, #mobile-menu button")) {
+            const cs = getComputedStyle(el);
+            window.__base.set(el, { outline: cs.outline, boxShadow: cs.boxShadow });
+          }
+          document.querySelector("#mobile-menu-btn").focus();
+          return true;
+        })()`);
+        await press(send, "Enter");
+        const steps = [];
+        const step = async (what) => {
+          const s = await evaluate(focusState);
+          steps.push({ what, ...s });
+          return s;
+        };
+        let s = await step("open");
+        assert.equal(s.label, "Cerrar menú", `${width}: focus after opening`);
+        await press(send, "Tab");
+        await step("booking");
+        await press(send, "Tab");
+        s = await step("servicios");
+        assert.equal(s.label, "Submenú de Servicios", `${width}`);
+        await press(send, "Enter");
+        s = await step("unfolded");
+        assert.equal(s.expanded, "true");
+        const links = await evaluate(
+          `document.querySelectorAll("#mobile-submenu-servicios a").length`,
+        );
+        assert.equal(links, 7);
+        for (let i = 0; i < links; i++) {
+          await press(send, "Tab");
+          await step(`link ${i + 1}`);
+        }
+        for (let i = 0; i < links; i++) await press(send, "Tab", true);
+        s = await step("back");
+        assert.equal(
+          s.label,
+          "Submenú de Servicios",
+          `${width}: back on button`,
+        );
+        await press(send, "Space");
+        s = await step("folded");
+        assert.equal(s.expanded, "false");
+        await press(send, "Tab");
+        s = await step("after fold");
+        assert.equal(
+          s.label,
+          "Casos de éxito",
+          `${width}: Tab skips folded links`,
+        );
+        await press(send, "Tab", true);
+        s = await step("shift after fold");
+        assert.equal(s.label, "Submenú de Servicios", `${width}: Shift+Tab`);
+        for (const st of steps) {
+          const at = `${width} ${st.what} «${st.label}»`;
+          assert.ok(st.inDrawer, `${at}: focus left the drawer`);
+          assert.ok(
+            st.changed && (st.outlineShown || st.shadow),
+            `${at}: no visible focus`,
+          );
+          assert.ok(st.inside, `${at}: outside the visible drawer`);
+          assert.deepEqual(st.cutSides, [], `${at}: focus ring clipped`);
+        }
+      }
+    });
+  },
+);
