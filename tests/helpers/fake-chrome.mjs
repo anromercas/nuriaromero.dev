@@ -4,7 +4,8 @@
 // tells it. node:http and node:crypto only.
 //
 // Plan fields (all optional): log (file, one JSON line per start/navigation),
-// starts[] per attempt: ok | no-port | no-list | no-connect | exit-after-port,
+// starts[] per attempt: ok | no-port | no-list | no-connect | exit-after-port |
+// exit-on-list (exits on /json/list) | exit-mid-list (cuts the /json/list body short, then exits),
 // portDelayMs, startDelayMs (synchronous wait before the start is logged), pages{path: behaviour | behaviour[]} (the last one repeats):
 // ok | slow | late | no-navigate | hang-after-navigate | exit-after-navigate |
 // hang-on-measure | exit-on-measure, pageWidth (width -> px, or path -> width
@@ -244,6 +245,15 @@ if (mode !== "no-port") {
   const server = http.createServer((req, res) => {
     if (req.url === "/json/list") {
       if (mode === "no-list") return;
+      if (mode === "exit-on-list") return process.exit(1);
+      if (mode === "exit-mid-list") {
+        res.writeHead(200, {
+          "content-type": "application/json",
+          "content-length": 1000,
+        });
+        res.write("[{");
+        return void setTimeout(() => process.exit(1), 50);
+      }
       const { port } = server.address();
       res.setHeader("content-type", "application/json");
       return res.end(
