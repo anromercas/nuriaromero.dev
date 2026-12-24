@@ -13,6 +13,7 @@ import {
   startupFailure,
   CHROME_START_ATTEMPTS,
   CHROME_PORT_WAIT_MS,
+  ChromePortTimeout,
   LOAD_TIMEOUT_MS,
 } from "../../scripts/lib/reflow-sweep.mjs";
 
@@ -94,8 +95,9 @@ function waitForExit(child) {
   });
 }
 
-async function launch(bin, profile) {
-  const child = spawn(bin, chromeArgs(profile, process.env), {
+async function launch(bin, profile, env, portWaitMs) {
+  const child = spawn(bin, chromeArgs(profile, env), {
+    env,
     stdio: ["ignore", "ignore", "pipe"],
   });
   let stderr = "";
@@ -108,7 +110,7 @@ async function launch(bin, profile) {
   });
   failed.catch(() => {});
   const portFile = path.join(profile, "DevToolsActivePort");
-  const deadline = Date.now() + CHROME_PORT_WAIT_MS;
+  const deadline = Date.now() + portWaitMs;
   while (Date.now() < deadline) {
     if (existsSync(portFile)) {
       const [port] = (await readFile(portFile, "utf8")).split("\n");
@@ -116,8 +118,10 @@ async function launch(bin, profile) {
     }
     await Promise.race([sleep(100), failed]);
   }
+  const exited = waitForExit(child);
   child.kill("SIGKILL");
-  throw new Error("Chrome did not expose a debugging port");
+  await exited;
+  throw new ChromePortTimeout();
 }
 
 function cdp(wsUrl) {
@@ -172,7 +176,11 @@ function cdp(wsUrl) {
 //   setRewrite((body, ext) => body): applied to every .html and .css response
 //     (identity by default); dist/ is never touched.
 // Chrome, the server and the temporary profile are always cleaned up.
-export async function withChromePage(distDir, fn) {
+export async function withChromePage(
+  distDir,
+  fn,
+  { env = process.env, portWaitMs = CHROME_PORT_WAIT_MS } = {},
+) {
   const profile = await mkdtemp(path.join(tmpdir(), "nrd-chrome-page-"));
   let server, chrome, client;
   let rewriteFn = (body) => body;
@@ -183,10 +191,15 @@ export async function withChromePage(distDir, fn) {
       attempts: CHROME_START_ATTEMPTS,
       launch: async () =>
         launch(
-          chromePath(process.env, process.platform),
+          chromePath(env, process.platform),
           await mkdtemp(path.join(profile, "attempt-")),
+          env,
+          portWaitMs,
         ),
-      onRetry: () => {},
+      onRetry: (n, total, reason) =>
+        process.stderr.write(
+          `chrome-page: Chrome start attempt ${n} of ${total} failed: ${reason}; retrying\n`,
+        ),
     });
     const targets = await (
       await fetch(`http://127.0.0.1:${chrome.port}/json/list`)
