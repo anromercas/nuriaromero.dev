@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { withChromePage, chromeAvailable } from "./helpers/chrome-page.mjs";
+import {
+  openMobileMenu,
+  closeMobileMenu,
+  setWidth,
+} from "./helpers/mobile-menu.mjs";
 
 // NRD-709: the booking button's accessible name, as Chrome computes it from the built dist/,
 // must contain its visible text at every width (WCAG 2.5.3 Label in Name).
@@ -21,6 +26,7 @@ const bookingUrl = readFileSync(
 
 const MOBILE_DEFAULT = "Reserva una sesión";
 const FULL_DEFAULT = "Reserva una primera sesión";
+const NO_PAGE_DEFAULT = "/seo-local-sevilla/";
 
 const htmlFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -41,21 +47,11 @@ const pagesWithBooking = () =>
         .sort()
     : [];
 
-const resize = (send, width, height = 800) =>
-  send("Emulation.setDeviceMetricsOverride", {
-    width,
-    height,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
 // Marks the visible booking links and returns their visible text (whitespace folded).
-const markVisible = (url) => `(() => {
+const markVisible = (url, selector) => `(() => {
   const out = [];
   document.querySelectorAll("a[data-nrd709]").forEach((a) => a.removeAttribute("data-nrd709"));
-  for (const a of document.querySelectorAll("a[href]")) {
+  for (const a of document.querySelectorAll(${JSON.stringify(selector)})) {
     if (a.getAttribute("href") !== ${JSON.stringify(url)}) continue;
     if (!a.checkVisibility({ visibilityProperty: true })) continue;
     a.setAttribute("data-nrd709", String(out.length));
@@ -65,8 +61,10 @@ const markVisible = (url) => `(() => {
 })()`;
 
 // [{ name, text }] of every visible booking button, name from Chrome's accessibility tree.
-async function buttons({ evaluate, send }) {
-  const texts = await evaluate(markVisible(bookingUrl));
+// scope "page": the links of the page; "menu": only those inside the open mobile menu.
+async function buttons({ evaluate, send }, scope = "page") {
+  const selector = scope === "menu" ? "#mobile-menu a[href]" : "a[href]";
+  const texts = await evaluate(markVisible(bookingUrl, selector));
   const { root } = await send("DOM.getDocument", { depth: 0 });
   const found = [];
   for (let i = 0; i < texts.length; i++) {
@@ -83,14 +81,6 @@ async function buttons({ evaluate, send }) {
   return found;
 }
 
-const openMenu = `(async () => {
-  const b = document.querySelector("#mobile-menu-btn");
-  if (!b || !b.checkVisibility()) return false;
-  b.click();
-  await new Promise((r) => setTimeout(r, 500));
-  return true;
-})()`;
-
 // Every violation of "the name contains the visible text", page by page, width by width.
 async function audit(page, pages, widths) {
   const problems = [];
@@ -98,11 +88,13 @@ async function audit(page, pages, widths) {
   for (const pathname of pages) {
     await page.open(pathname, { width: widths[0], height: 800, fontPx: 16 });
     for (const width of widths) {
-      await resize(page.send, width);
-      await wait(150);
+      await setWidth(page, width);
       const found = await buttons(page);
-      if (width <= 400 && (await page.evaluate(openMenu)))
-        found.push(...(await buttons(page)));
+      if (width <= 400) {
+        await openMobileMenu(page, { pathname, width });
+        found.push(...(await buttons(page, "menu")));
+        await closeMobileMenu(page, { pathname, width });
+      }
       for (const { name, text } of found) {
         count++;
         if (!name.includes(text))
@@ -116,15 +108,14 @@ async function audit(page, pages, widths) {
 }
 
 test(
-  "NRD-709 AC1 AC2: the default booking button is named by the text visible at each width, header drawer included",
+  "NRD-709 criterion 1 and 2: the default booking button is named by the text visible at each width, header drawer included",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
     await withChromePage(dist, async (page) => {
       const cases = [
         [320, MOBILE_DEFAULT],
-        [369, MOBILE_DEFAULT],
-        [370, FULL_DEFAULT],
+        [374, MOBILE_DEFAULT],
         [375, FULL_DEFAULT],
         [1280, FULL_DEFAULT],
       ];
@@ -136,30 +127,27 @@ test(
       ]) {
         await page.open(pathname, { width: 1280, height: 800, fontPx: 16 });
         for (const [width, expected] of cases) {
-          await resize(page.send, width);
-          await wait(150);
+          await setWidth(page, width);
           const found = await buttons(page);
-          let drawerOpened = false;
           if (width <= 400) {
-            drawerOpened = await page.evaluate(openMenu);
-            assert.ok(drawerOpened, `${pathname} @${width}px: menu opens`);
-            found.push(...(await buttons(page)));
+            await openMobileMenu(page, { pathname, width });
+            found.push(...(await buttons(page, "menu")));
+            await closeMobileMenu(page, { pathname, width });
           }
           const defaults = found.filter((b) =>
             b.text.startsWith("Reserva una"),
           );
-          assert.ok(
-            defaults.length > 0,
-            `${pathname} @${width}px: no default button`,
-          );
+          // /seo-local-sevilla/ has no default button outside the menu: above the
+          // mobile widths it has none to check.
+          if (width <= 400 || pathname !== NO_PAGE_DEFAULT)
+            assert.ok(
+              defaults.length > 0,
+              `${pathname} @${width}px: no default button`,
+            );
           for (const b of defaults)
             assert.ok(
               b.name.includes(expected),
               `${pathname} @${width}px: name «${b.name}» lacks «${expected}»`,
-            );
-          if (drawerOpened)
-            await page.evaluate(
-              `document.querySelector("#mobile-menu-btn").click(); true`,
             );
         }
       }
@@ -168,14 +156,18 @@ test(
 );
 
 test(
-  "NRD-709 AC3: every booking button on every built page has a name containing its visible text",
+  "NRD-709 criterion 3: every booking button on every built page has a name containing its visible text",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
     const pages = pagesWithBooking();
     assert.ok(pages.length > 0, "no built page links to bookingUrl");
     await withChromePage(dist, async (page) => {
-      const { problems, count } = await audit(page, pages, [320, 370, 1280]);
+      const { problems, count } = await audit(
+        page,
+        pages,
+        [320, 374, 375, 1280],
+      );
       assert.ok(count > 0, "found no booking button on any page");
       assert.deepEqual(problems, []);
     });
@@ -183,7 +175,44 @@ test(
 );
 
 test(
-  "NRD-709 AC3: the audit detects a booking button whose name lacks its visible text",
+  "NRD-723 AC1 AC2: the drawer booking button reads on one line at every width from 320 to 430 px",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.send("Emulation.setScrollbarsHidden", { hidden: true });
+      await page.open("/", { width: 320, height: 800, fontPx: 16 });
+      const problems = [];
+      for (let width = 320; width <= 430; width++) {
+        await setWidth(page, width);
+        await openMobileMenu(page, { pathname: "/", width });
+        const { text, lines } = await page.evaluate(`(() => {
+          const a = document.querySelector("#mobile-menu ul a");
+          const tops = new Set();
+          const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            if (!n.textContent.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const t of range.getClientRects())
+              if (t.width > 0) tops.add(Math.round(t.top));
+          }
+          return { text: a.innerText.replace(/\\s+/g, " ").trim(), lines: tops.size };
+        })()`);
+        const expected = width < 375 ? MOBILE_DEFAULT : FULL_DEFAULT;
+        if (lines !== 1)
+          problems.push(`@${width}px: «${text}» takes ${lines} lines`);
+        if (text !== expected)
+          problems.push(`@${width}px: reads «${text}», expected «${expected}»`);
+        await closeMobileMenu(page, { pathname: "/", width });
+      }
+      assert.deepEqual(problems, []);
+    });
+  },
+);
+
+test(
+  "NRD-709 criterion 3: the audit detects a booking button whose name lacks its visible text",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
