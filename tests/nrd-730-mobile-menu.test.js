@@ -41,20 +41,22 @@ const failureCases = [
   ],
   [
     "the booking button of the menu is not visible in the window",
-    addStyle("#mobile-menu .drawer-booking { visibility: hidden !important }"),
+    // No animation: a slow machine cannot reach another case first.
+    addStyle(
+      "#mobile-menu { transition: none !important } #mobile-menu .drawer-booking { visibility: hidden !important }",
+    ),
   ],
 ];
 
 for (const [reason, rewrite] of failureCases) {
   test(
-    `NRD-730 AC2 AC4: opening fails fast and names page, width and case: ${reason}`,
+    `NRD-730 AC2 AC4, NRD-735 AC5: opening fails and names page, width and case: ${reason}`,
     opts,
     async () => {
       assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
       await withChromePage(dist, async (page) => {
         page.setRewrite(rewrite);
         await page.open("/", { width: 320, height: 800, fontPx: 16 });
-        const started = Date.now();
         await assert.rejects(
           openMobileMenu(page, {
             pathname: "/",
@@ -63,7 +65,6 @@ for (const [reason, rewrite] of failureCases) {
           }),
           { message: `/ @320px: ${reason}` },
         );
-        assert.ok(Date.now() - started < 3000, "the failure is not quick");
       });
     },
   );

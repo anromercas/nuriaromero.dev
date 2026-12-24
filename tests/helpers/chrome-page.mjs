@@ -14,7 +14,7 @@ import {
   CHROME_START_ATTEMPTS,
   CHROME_PORT_WAIT_MS,
   ChromePortTimeout,
-  LOAD_TIMEOUT_MS,
+  ANSWER_TIMEOUT_MS,
 } from "../../scripts/lib/reflow-sweep.mjs";
 
 const MIME = {
@@ -124,11 +124,40 @@ async function launch(bin, profile, env, portWaitMs) {
   throw new ChromePortTimeout();
 }
 
-function cdp(wsUrl) {
+const seconds = (ms) => ms / 1000;
+
+// Every wait on Chrome has a deadline (answerMs) and is cut as soon as the
+// connection drops, so a closed or frozen Chrome fails the test with a message
+// instead of leaving it waiting. onBroken() tells the caller that Chrome can no
+// longer be trusted to exit on SIGTERM.
+function cdp(wsUrl, answerMs, onBroken = () => {}) {
   const ws = new WebSocket(wsUrl);
   let id = 0;
+  let lost = false;
+  let done = false;
   const pending = new Map();
   const waiters = [];
+  const timers = new Set();
+  const timer = (fn, ms) => {
+    const t = setTimeout(() => {
+      timers.delete(t);
+      fn();
+    }, ms);
+    t.unref();
+    timers.add(t);
+    return t;
+  };
+  const lostError = () => new Error("The connection with Chrome was lost");
+  const cut = () => {
+    if (lost || done) return;
+    lost = true;
+    onBroken();
+    for (const { reject } of [...pending.values()]) reject(lostError());
+    pending.clear();
+    for (const w of [...waiters]) w.reject(lostError());
+  };
+  ws.addEventListener("close", cut);
+  ws.addEventListener("error", cut);
   ws.addEventListener("message", (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.id && pending.has(msg.id)) {
@@ -140,31 +169,91 @@ function cdp(wsUrl) {
     }
   });
   const ready = new Promise((resolve, reject) => {
-    ws.addEventListener("open", resolve);
-    ws.addEventListener("error", () =>
-      reject(new Error("CDP connection failed")),
-    );
+    const t = timer(() => {
+      onBroken();
+      reject(
+        new Error(
+          `Chrome did not answer the connection within ${seconds(answerMs)} s`,
+        ),
+      );
+    }, answerMs);
+    ws.addEventListener("open", () => {
+      clearTimeout(t);
+      timers.delete(t);
+      resolve();
+    });
+    ws.addEventListener("error", () => {
+      clearTimeout(t);
+      timers.delete(t);
+      reject(lostError());
+    });
   });
+  ready.catch(() => {});
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
+      if (lost) return reject(lostError());
       const n = ++id;
-      pending.set(n, { resolve, reject });
+      const t = timer(() => {
+        pending.delete(n);
+        onBroken();
+        reject(
+          new Error(
+            `Chrome did not answer ${method} within ${seconds(answerMs)} s`,
+          ),
+        );
+      }, answerMs);
+      const settle = (fn) => (v) => {
+        clearTimeout(t);
+        timers.delete(t);
+        fn(v);
+      };
+      pending.set(n, { resolve: settle(resolve), reject: settle(reject) });
       ws.send(JSON.stringify({ id: n, method, params }));
     });
-  const once = (method, ms = LOAD_TIMEOUT_MS) =>
-    new Promise((resolve, reject) => {
-      const w = {
-        method,
-        resolve: (m) => (waiters.splice(waiters.indexOf(w), 1), resolve(m)),
-      };
-      waiters.push(w);
-      setTimeout(() => {
+  // `cause` is the command whose event is awaited, for the timeout message.
+  const once = (method, cause = method) => {
+    const p = new Promise((resolve, reject) => {
+      if (lost) return reject(lostError());
+      const t = timer(() => {
+        waiters.splice(waiters.indexOf(w), 1);
+        onBroken();
+        reject(
+          new Error(
+            `Chrome did not answer ${cause} (no ${method}) within ${seconds(answerMs)} s`,
+          ),
+        );
+      }, answerMs);
+      const leave = () => {
+        clearTimeout(t);
+        timers.delete(t);
         const i = waiters.indexOf(w);
         if (i >= 0) waiters.splice(i, 1);
-        reject(new Error(`timeout waiting for ${method}`));
-      }, ms).unref();
+      };
+      const w = {
+        method,
+        resolve: (m) => (leave(), resolve(m)),
+        reject: (e) => (leave(), reject(e)),
+      };
+      waiters.push(w);
     });
-  return { ready, send, once, close: () => ws.close() };
+    // A wait nobody collects (the other one failed first) is not a second error.
+    p.catch(() => {});
+    return p;
+  };
+  return {
+    ready,
+    send,
+    once,
+    // Cancels deadlines and waits without rejecting them.
+    close: () => {
+      done = true;
+      for (const t of timers) clearTimeout(t);
+      timers.clear();
+      pending.clear();
+      waiters.length = 0;
+      ws.close();
+    },
+  };
 }
 
 // Runs fn({ open, evaluate, click, send, setRewrite }) against a served dist/ in headless Chrome.
@@ -175,14 +264,22 @@ function cdp(wsUrl) {
 //   send(method, params): raw CDP call on the page.
 //   setRewrite((body, ext) => body): applied to every .html and .css response
 //     (identity by default); dist/ is never touched.
-// Chrome, the server and the temporary profile are always cleaned up.
+// Every wait on Chrome (connection, commands, load events) fails after answerMs
+// (30 s by default) naming what did not answer, and at once with "The connection
+// with Chrome was lost" if Chrome closes. After either failure Chrome is killed
+// with SIGKILL. Chrome, the server and the temporary profile are always cleaned up.
 export async function withChromePage(
   distDir,
   fn,
-  { env = process.env, portWaitMs = CHROME_PORT_WAIT_MS } = {},
+  {
+    env = process.env,
+    portWaitMs = CHROME_PORT_WAIT_MS,
+    answerMs = ANSWER_TIMEOUT_MS,
+  } = {},
 ) {
   const profile = await mkdtemp(path.join(tmpdir(), "nrd-chrome-page-"));
   let server, chrome, client;
+  let broken = false;
   let rewriteFn = (body) => body;
   try {
     server = await serve(distDir, () => rewriteFn);
@@ -201,10 +298,26 @@ export async function withChromePage(
           `chrome-page: Chrome start attempt ${n} of ${total} failed: ${reason}; retrying\n`,
         ),
     });
-    const targets = await (
-      await fetch(`http://127.0.0.1:${chrome.port}/json/list`)
-    ).json();
-    client = cdp(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
+    let targets;
+    try {
+      targets = await (
+        await fetch(`http://127.0.0.1:${chrome.port}/json/list`, {
+          signal: AbortSignal.timeout(answerMs),
+        })
+      ).json();
+    } catch (e) {
+      broken = true;
+      throw e.name === "TimeoutError" || e.name === "AbortError"
+        ? new Error(
+            `Chrome did not answer /json/list within ${seconds(answerMs)} s`,
+          )
+        : e;
+    }
+    client = cdp(
+      targets.find((t) => t.type === "page").webSocketDebuggerUrl,
+      answerMs,
+      () => (broken = true),
+    );
     await client.ready;
     await client.send("Page.enable");
     const evaluate = async (expression) => {
@@ -233,9 +346,9 @@ export async function withChromePage(
         mobile: false,
       });
       await client.send("Page.navigate", { url: `${origin}/` });
-      await client.once("Page.loadEventFired");
+      await client.once("Page.loadEventFired", "Page.navigate");
       await evaluate("localStorage.clear(); sessionStorage.clear(); true");
-      const loaded = client.once("Page.loadEventFired");
+      const loaded = client.once("Page.loadEventFired", "Page.navigate");
       await client.send("Page.navigate", { url: origin + pathname });
       await loaded;
       await evaluate(
@@ -265,8 +378,10 @@ export async function withChromePage(
   } finally {
     client?.close();
     const exited = chrome ? waitForExit(chrome.child) : Promise.resolve();
-    chrome?.child.kill();
+    // A closed or frozen Chrome may ignore SIGTERM: do not wait 5 s for it.
+    chrome?.child.kill(broken ? "SIGKILL" : "SIGTERM");
     await exited;
+    server?.closeAllConnections();
     await new Promise((r) => (server ? server.close(r) : r()));
     await rm(profile, {
       recursive: true,
