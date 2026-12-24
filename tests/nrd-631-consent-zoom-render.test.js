@@ -1,10 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import {
-  withChromePage,
-  chromeAvailable,
-} from "./helpers/chrome-page.mjs";
+import { withChromePage, chromeAvailable } from "./helpers/chrome-page.mjs";
 
 // NRD-631: measure what Chrome paints from the built dist/, not the source text.
 const dist = new URL("../dist", import.meta.url).pathname;
@@ -42,76 +39,128 @@ const PREREQ = () => {
   assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
 };
 
-test("NRD-631 NRD-618 AC5: at 200 % text the notice and the WhatsApp button take at most half the window and WhatsApp is 56 px", opts, async () => {
-  PREREQ();
-  await withChromePage(dist, async ({ open, evaluate }) => {
-    for (const [width, height] of WINDOWS) {
-      await open("/", { width, height, fontPx: 32 });
-      const panel = await evaluate(rect("#analytics-consent"));
-      const wa = await evaluate(rect("#whatsapp-floating-button"));
-      assert.ok(panel && panel.height > 0, "consent panel is shown");
-      const top = Math.min(panel.top, wa.top);
-      const ratio = (height - top) / height;
-      console.log(`AC5 ${width}x${height}: ratio ${ratio.toFixed(3)}, whatsapp ${wa.width}x${wa.height}`);
-      assert.ok(ratio <= 0.5, `${width}x${height}: takes ${ratio}`);
-      near(wa.width, 56, 0.5, "whatsapp width");
-      near(wa.height, 56, 0.5, "whatsapp height");
-      assert.ok(wa.left >= 0 && wa.right <= width && wa.top >= 0 && wa.bottom <= height);
-      assert.ok(wa.bottom <= panel.top + 0.5, "whatsapp does not overlap the notice");
-      const hit = await evaluate(
-        `document.elementFromPoint(${(wa.left + wa.right) / 2}, ${(wa.top + wa.bottom) / 2})?.closest("#whatsapp-floating-button") !== null`,
-      );
-      assert.equal(hit, true, "whatsapp centre is hit-testable");
-    }
-  });
-});
-
-test("NRD-631 NRD-618 AC6: at 200 % text Aceptar and Rechazar are equal, at least 44 px tall, whole and their text fits", opts, async () => {
-  PREREQ();
-  await withChromePage(dist, async ({ open, evaluate }) => {
-    for (const [width, height] of WINDOWS) {
-      await open("/", { width, height, fontPx: 32 });
-      const panel = await evaluate(rect("#analytics-consent"));
-      const acc = await evaluate(rect("#consent-accept"));
-      const rej = await evaluate(rect("#consent-reject"));
-      console.log(`AC6 ${width}x${height}: accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`);
-      near(acc.width, rej.width, 0.5, "same width");
-      near(acc.height, rej.height, 0.5, "same height");
-      assert.ok(acc.height >= 44 - 0.5, `height ${acc.height}`);
-      assert.equal(await evaluate("document.querySelector('#analytics-consent').scrollTop"), 0);
-      for (const [id, b] of [["#consent-accept", acc], ["#consent-reject", rej]]) {
-        assert.ok(b.left >= panel.left - 0.5 && b.right <= panel.right + 0.5, `${id} inside the panel horizontally`);
-        assert.ok(b.top >= panel.top - 0.5 && b.bottom <= panel.bottom + 0.5, `${id} inside the panel vertically`);
-        assert.ok(b.left >= 0 && b.right <= width && b.top >= 0 && b.bottom <= height, `${id} inside the window`);
-        const t = await evaluate(textBox(id));
-        assert.ok(
-          t.left >= b.left - 0.5 && t.right <= b.right + 0.5 && t.top >= b.top - 0.5 && t.bottom <= b.bottom + 0.5,
-          `${id} text inside its button: ${JSON.stringify(t)} vs ${JSON.stringify(b)}`,
+test(
+  "NRD-631 NRD-618 AC5: at 200 % text the notice and the WhatsApp button take at most half the window and WhatsApp is 56 px",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async ({ open, evaluate }) => {
+      for (const [width, height] of WINDOWS) {
+        await open("/", { width, height, fontPx: 32 });
+        const panel = await evaluate(rect("#analytics-consent"));
+        const wa = await evaluate(rect("#whatsapp-floating-button"));
+        assert.ok(panel && panel.height > 0, "consent panel is shown");
+        const top = Math.min(panel.top, wa.top);
+        const ratio = (height - top) / height;
+        console.log(
+          `AC5 ${width}x${height}: ratio ${ratio.toFixed(3)}, whatsapp ${wa.width}x${wa.height}`,
         );
+        assert.ok(ratio <= 0.5, `${width}x${height}: takes ${ratio}`);
+        near(wa.width, 56, 0.5, "whatsapp width");
+        near(wa.height, 56, 0.5, "whatsapp height");
+        assert.ok(
+          wa.left >= 0 &&
+            wa.right <= width &&
+            wa.top >= 0 &&
+            wa.bottom <= height,
+        );
+        assert.ok(
+          wa.bottom <= panel.top + 0.5,
+          "whatsapp does not overlap the notice",
+        );
+        const hit = await evaluate(
+          `document.elementFromPoint(${(wa.left + wa.right) / 2}, ${(wa.top + wa.bottom) / 2})?.closest("#whatsapp-floating-button") !== null`,
+        );
+        assert.equal(hit, true, "whatsapp centre is hit-testable");
       }
-    }
-  });
-});
+    });
+  },
+);
 
-test("NRD-631 NRD-618 AC4: at 100 % text the 19em rules do not apply and WhatsApp is 51 px", opts, async () => {
-  PREREQ();
-  await withChromePage(dist, async ({ open, evaluate }) => {
-    await open("/", { width: 320, height: 640, fontPx: 16 });
-    assert.equal(await evaluate('matchMedia("(max-width: 19em)").matches'), false);
-    const wa = await evaluate(rect("#whatsapp-floating-button"));
-    near(wa.width, 51, 0.5, "whatsapp width");
-    near(wa.height, 51, 0.5, "whatsapp height");
-  });
-});
+test(
+  "NRD-631 NRD-618 AC6: at 200 % text Aceptar and Rechazar are equal, at least 44 px tall, whole and their text fits",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async ({ open, evaluate }) => {
+      for (const [width, height] of WINDOWS) {
+        await open("/", { width, height, fontPx: 32 });
+        const panel = await evaluate(rect("#analytics-consent"));
+        const acc = await evaluate(rect("#consent-accept"));
+        const rej = await evaluate(rect("#consent-reject"));
+        console.log(
+          `AC6 ${width}x${height}: accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`,
+        );
+        near(acc.width, rej.width, 0.5, "same width");
+        near(acc.height, rej.height, 0.5, "same height");
+        assert.ok(acc.height >= 44 - 0.5, `height ${acc.height}`);
+        assert.equal(
+          await evaluate(
+            "document.querySelector('#analytics-consent').scrollTop",
+          ),
+          0,
+        );
+        for (const [id, b] of [
+          ["#consent-accept", acc],
+          ["#consent-reject", rej],
+        ]) {
+          assert.ok(
+            b.left >= panel.left - 0.5 && b.right <= panel.right + 0.5,
+            `${id} inside the panel horizontally`,
+          );
+          assert.ok(
+            b.top >= panel.top - 0.5 && b.bottom <= panel.bottom + 0.5,
+            `${id} inside the panel vertically`,
+          );
+          assert.ok(
+            b.left >= 0 && b.right <= width && b.top >= 0 && b.bottom <= height,
+            `${id} inside the window`,
+          );
+          const t = await evaluate(textBox(id));
+          assert.ok(
+            t.left >= b.left - 0.5 &&
+              t.right <= b.right + 0.5 &&
+              t.top >= b.top - 0.5 &&
+              t.bottom <= b.bottom + 0.5,
+            `${id} text inside its button: ${JSON.stringify(t)} vs ${JSON.stringify(b)}`,
+          );
+        }
+      }
+    });
+  },
+);
 
-test("NRD-631 NRD-618 AC3: with the consent notice shown, a link of the mobile menu is reachable and navigates", opts, async () => {
-  PREREQ();
-  await withChromePage(dist, async ({ open, evaluate, click }) => {
-    await open("/", { width: 375, height: 667, fontPx: 16 });
-    assert.ok((await evaluate(rect("#analytics-consent"))).height > 0);
-    await evaluate('document.querySelector("#mobile-menu-btn").click(); true');
-    await evaluate("new Promise((r) => setTimeout(() => r(true), 600))");
-    const link = await evaluate(`(() => {
+test(
+  "NRD-631 NRD-618 AC4: at 100 % text the 19em rules do not apply and WhatsApp is 51 px",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async ({ open, evaluate }) => {
+      await open("/", { width: 320, height: 640, fontPx: 16 });
+      assert.equal(
+        await evaluate('matchMedia("(max-width: 19em)").matches'),
+        false,
+      );
+      const wa = await evaluate(rect("#whatsapp-floating-button"));
+      near(wa.width, 51, 0.5, "whatsapp width");
+      near(wa.height, 51, 0.5, "whatsapp height");
+    });
+  },
+);
+
+test(
+  "NRD-631 NRD-618 AC3: with the consent notice shown, a link of the mobile menu is reachable and navigates",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async ({ open, evaluate, click }) => {
+      await open("/", { width: 375, height: 667, fontPx: 16 });
+      assert.ok((await evaluate(rect("#analytics-consent"))).height > 0);
+      await evaluate(
+        'document.querySelector("#mobile-menu-btn").click(); true',
+      );
+      await evaluate("new Promise((r) => setTimeout(() => r(true), 600))");
+      const link = await evaluate(`(() => {
       // Lowest top-level link of the menu (the closest to the notice); the Servicios submenu is collapsed.
       const a = [...document.querySelectorAll("#mobile-menu > ul > li > a[href^='/']")]
         .filter((x) => x.getBoundingClientRect().height > 0).pop();
@@ -121,13 +170,14 @@ test("NRD-631 NRD-618 AC3: with the consent notice shown, a link of the mobile m
       return { href: a.getAttribute("href"), x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2,
         hit: document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest("a") === a };
     })()`);
-    assert.ok(link, "the menu has a visible internal link");
-    assert.equal(link.hit, true, "nothing (the notice) covers the link");
-    await click(link.x, link.y);
-    await evaluate("new Promise((r) => setTimeout(() => r(true), 800))");
-    assert.equal(await evaluate("location.pathname"), link.href);
-  });
-});
+      assert.ok(link, "the menu has a visible internal link");
+      assert.equal(link.hit, true, "nothing (the notice) covers the link");
+      await click(link.x, link.y);
+      await evaluate("new Promise((r) => setTimeout(() => r(true), 800))");
+      assert.equal(await evaluate("location.pathname"), link.href);
+    });
+  },
+);
 
 test("NRD-631 chromeAvailable finds a bare Chrome command through PATH (Linux runner)", async () => {
   const { mkdtemp, writeFile, rm } = await import("node:fs/promises");
@@ -137,7 +187,10 @@ test("NRD-631 chromeAvailable finds a bare Chrome command through PATH (Linux ru
     await writeFile(`${dir}/google-chrome`, "");
     assert.equal(chromeAvailable({ PATH: dir }, "linux"), true);
     assert.equal(chromeAvailable({ PATH: `${dir}/none` }, "linux"), false);
-    assert.equal(chromeAvailable({ CHROME_PATH: `${dir}/google-chrome` }, "linux"), true);
+    assert.equal(
+      chromeAvailable({ CHROME_PATH: `${dir}/google-chrome` }, "linux"),
+      true,
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -145,25 +198,34 @@ test("NRD-631 chromeAvailable finds a bare Chrome command through PATH (Linux ru
 
 // The CI runner has other fonts than a Mac: force wide ones so equal size must come from the layout.
 for (const family of ["monospace", "Georgia, serif"]) {
-  test(`NRD-631 NRD-618 AC6: Aceptar and Rechazar stay equal and keep their text inside with ${family} text`, opts, async () => {
-    PREREQ();
-    await withChromePage(dist, async ({ open, evaluate }) => {
-      for (const [width, height] of WINDOWS) {
-        await open("/", { width, height, fontPx: 32 });
-        await evaluate(
-          `(() => { const s = document.createElement("style"); s.textContent = "#analytics-consent, #analytics-consent * { font-family:  !important; letter-spacing: .12em !important }"; document.head.append(s); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))); })()`,
-        );
-        const acc = await evaluate(rect("#consent-accept"));
-        const rej = await evaluate(rect("#consent-reject"));
-        console.log(`AC6 ${family} ${width}x${height}: accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`);
-        near(acc.width, rej.width, 0.5, `same width (${family})`);
-        near(acc.height, rej.height, 0.5, `same height (${family})`);
-        for (const id of ["#consent-accept", "#consent-reject"]) {
-          const b = id === "#consent-accept" ? acc : rej;
-          const t = await evaluate(textBox(id));
-          assert.ok(t.left >= b.left - 0.5 && t.right <= b.right + 0.5, `${id} text inside its button (${family})`);
+  test(
+    `NRD-631 NRD-618 AC6: Aceptar and Rechazar stay equal and keep their text inside with ${family} text`,
+    opts,
+    async () => {
+      PREREQ();
+      await withChromePage(dist, async ({ open, evaluate }) => {
+        for (const [width, height] of WINDOWS) {
+          await open("/", { width, height, fontPx: 32 });
+          await evaluate(
+            `(() => { const s = document.createElement("style"); s.textContent = "#analytics-consent, #analytics-consent * { font-family:  !important; letter-spacing: .12em !important }"; document.head.append(s); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))); })()`,
+          );
+          const acc = await evaluate(rect("#consent-accept"));
+          const rej = await evaluate(rect("#consent-reject"));
+          console.log(
+            `AC6 ${family} ${width}x${height}: accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`,
+          );
+          near(acc.width, rej.width, 0.5, `same width (${family})`);
+          near(acc.height, rej.height, 0.5, `same height (${family})`);
+          for (const id of ["#consent-accept", "#consent-reject"]) {
+            const b = id === "#consent-accept" ? acc : rej;
+            const t = await evaluate(textBox(id));
+            assert.ok(
+              t.left >= b.left - 0.5 && t.right <= b.right + 0.5,
+              `${id} text inside its button (${family})`,
+            );
+          }
         }
-      }
-    });
-  });
+      });
+    },
+  );
 }
