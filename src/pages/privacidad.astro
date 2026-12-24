@@ -1,5 +1,6 @@
 ---
 import LegalLayout from "@/layouts/LegalLayout.astro";
+import { newTabNotice } from "@/data/link-notice";
 import { SITE } from "@/data/site";
 ---
 
@@ -109,6 +110,7 @@ import { SITE } from "@/data/site";
     se ajusta a la normativa, tienes derecho a presentar una reclamación ante la
     Agencia Española de Protección de Datos (<a
       href="https://www.aepd.es"
+      aria-label={`www.aepd.es ${newTabNotice}`}
       target="_blank"
       rel="noopener noreferrer">www.aepd.es</a
     >).

@@ -1,6 +1,8 @@
 ---
 import CalendarIcon from "@/components/icons/Calendar.astro";
+import NewTabNotice from "@/components/NewTabNotice.astro";
 import { bookingUrl } from "@/data/site";
+import { newTabNotice } from "@/data/link-notice";
 
 interface Props {
   class?: string;
@@ -29,13 +31,14 @@ const isDefaultLabel = label === "Reserva una primera sesión";
     <span class="booking-label inline-flex flex-wrap justify-center gap-x-2 md:contents">
       Reserva una <span class="booking-first-word">primera </span>sesión
     </span>
+    <NewTabNotice />
   </a>
 ) : (
   <a
     href={bookingUrl}
     target="_blank"
     rel="noopener noreferrer"
-    aria-label={ariaLabel}
+    aria-label={`${ariaLabel} ${newTabNotice}`}
     class:list={[baseClass, className]}
   >
     <CalendarIcon class="size-4" aria-hidden="true" />

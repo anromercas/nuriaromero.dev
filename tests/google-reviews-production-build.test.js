@@ -174,6 +174,18 @@ describe("production build with Places credentials", () => {
     }
   });
 
+  it("NRD-729 AC2 SCnew-tab-links-2: the Google reviews link holds the new tab notice as its last child", () => {
+    const html = htmlOf(build.dist, "");
+    const link = html.match(
+      /<a [^>]*href="https:\/\/search\.google\.com\/local\/reviews[^"]*"[^>]*>([\s\S]*?)<\/a>/,
+    );
+    assert.ok(link, "the reviews link is missing");
+    assert.match(
+      link[1],
+      /Ver todas las reseñas en Google\s*<span class="sr-only" role="img" aria-label="\(se abre en una pestaña nueva\)"><\/span>\s*$/,
+    );
+  });
+
   it("never writes the API key into the output", () => {
     for (const file of walk(build.dist)) {
       assert.ok(

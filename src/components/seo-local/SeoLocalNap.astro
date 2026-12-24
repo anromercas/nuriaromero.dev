@@ -1,5 +1,6 @@
 ---
 import "@/styles/template.css";
+import NewTabNotice from "@/components/NewTabNotice.astro";
 import { SITE } from "@/data/site";
 
 interface Props {
@@ -44,6 +45,7 @@ const { headingId, keyword, answer } = Astro.props;
   </address>
   <a class="maps" href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">
     Ver en Google Maps
+    <NewTabNotice />
   </a>
 </section>
 
