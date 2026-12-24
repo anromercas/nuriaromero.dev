@@ -475,3 +475,169 @@ test(
     });
   },
 );
+
+// NRD-721: pressing Configurar (to open or to close the settings) leaves the
+// focused control whole inside the notice and the window. Real key events.
+const press = async (send, key, code, vk, text) => {
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+    ...(text ? { text } : {}),
+  });
+  await send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+  });
+};
+
+const KEYS = {
+  Enter: ["Enter", "Enter", 13, "\r"],
+  Space: [" ", "Space", 32, " "],
+};
+
+// Scrolls the control into view, focuses it without scrolling and presses the
+// key (a shift first, so Chrome is in keyboard modality).
+async function keyboardPress(page, sel, name) {
+  const { evaluate, send } = page;
+  await evaluate(
+    `(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.scrollIntoView({ block: "nearest", behavior: "instant" }); el.focus({ preventScroll: true }); return true; })()`,
+  );
+  await press(send, "Shift", "ShiftLeft", 16);
+  await press(send, ...KEYS[name]);
+  await settle(evaluate);
+}
+
+const OPENINGS = ["Enter", "Space", "click"];
+
+async function openWith(page, how) {
+  if (how === "click") await realClick(page, "#consent-customize");
+  else await keyboardPress(page, "#consent-customize", how);
+}
+
+// The focused control whole inside the notice box and the window.
+async function assertFocusWhole(evaluate, win, label) {
+  const f = await evaluate(focusedBox);
+  assert.ok(f && f.inPanel, `${label}: focus is inside the notice`);
+  const panel = await evaluate(rect("#analytics-consent"));
+  assert.ok(
+    inside(f, panel),
+    `${label}: ${f.id} inside the notice ${JSON.stringify([f, panel])}`,
+  );
+  assert.ok(inside(f, win), `${label}: ${f.id} inside the window`);
+  return f;
+}
+
+for (const [name, family] of FONTS) {
+  test(
+    `NRD-721 AC4: in a 568x320 window at 200 % text opening the settings keeps the focused control whole, the checkbox whole and unchecked, and saves no choice (${name})`,
+    opts,
+    async () => {
+      PREREQ();
+      await withChromePage(dist, async (page) => {
+        const { open, evaluate } = page;
+        for (const pathname of PAGES)
+          for (const how of OPENINGS) {
+            const label = `${pathname} ${how}`;
+            await open(pathname, {
+              width: SHORT[0],
+              height: SHORT[1],
+              fontPx: SHORT_FONT_PX,
+            });
+            if (family) await forceFont(evaluate, family);
+            await openWith(page, how);
+            assert.equal(
+              await evaluate(
+                'document.querySelector("#consent-settings").hidden',
+              ),
+              false,
+              `${label}: settings open`,
+            );
+            await assertFocusWhole(evaluate, WIN, label);
+            const box = await evaluate(rect("#analytics-toggle"));
+            const panel = await evaluate(rect("#analytics-consent"));
+            assert.ok(inside(box, panel), `${label}: checkbox inside notice`);
+            assert.ok(inside(box, WIN), `${label}: checkbox inside window`);
+            assert.equal(
+              await evaluate(
+                'document.querySelector("#analytics-toggle").checked',
+              ),
+              false,
+              `${label}: checkbox still unchecked`,
+            );
+            assert.equal(
+              await evaluate('localStorage.getItem("site-analytics-consent")'),
+              null,
+              `${label}: no choice saved`,
+            );
+          }
+      });
+    },
+  );
+}
+
+test(
+  "NRD-721 AC4: in a 568x320 window at 100 % text opening and closing the settings with Enter keeps Configurar focused and whole in the notice",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const { open, evaluate } = page;
+      for (const pathname of PAGES) {
+        await open(pathname, {
+          width: SHORT[0],
+          height: SHORT[1],
+          fontPx: 16,
+        });
+        for (const step of ["open", "close"]) {
+          await keyboardPress(page, "#consent-customize", "Enter");
+          const label = `${pathname} ${step}`;
+          assert.equal(
+            await evaluate(
+              'document.querySelector("#consent-settings").hidden',
+            ),
+            step === "close",
+            `${label}: settings state`,
+          );
+          const f = await assertFocusWhole(evaluate, WIN, label);
+          assert.equal(
+            f.id,
+            "consent-customize",
+            `${label}: focus on Configurar`,
+          );
+        }
+      }
+    });
+  },
+);
+
+test(
+  "NRD-721 AC4: on 320x640 and 375x667 phones opening with Enter keeps Configurar focused and in view, at 100 % and 200 % text",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const { open, evaluate } = page;
+      for (const pathname of PAGES)
+        for (const fontPx of [16, 32])
+          for (const [width, height] of WINDOWS) {
+            await open(pathname, { width, height, fontPx });
+            await keyboardPress(page, "#consent-customize", "Enter");
+            const label = `${pathname} ${width}x${height} at ${fontPx}px`;
+            const f = await assertFocusWhole(
+              evaluate,
+              { left: 0, top: 0, right: width, bottom: height },
+              label,
+            );
+            assert.equal(
+              f.id,
+              "consent-customize",
+              `${label}: focus on Configurar`,
+            );
+          }
+    });
+  },
+);

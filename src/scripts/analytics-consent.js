@@ -308,6 +308,19 @@ export function createConsentPanel({ doc, storage, controller }) {
     if (panel) panel.scrollTop = 0;
   }
 
+  // NRD-721: px of a focused Configurar that the notice box cuts off:
+  // > 0 below it, < 0 above it, 0 when it is whole in view or has no focus.
+  function customizeOverflow() {
+    const customize = el("consent-customize");
+    const panel = el("analytics-consent");
+    if (!customize || !panel || doc.activeElement !== customize) return 0;
+    const rect = customize.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    if (rect.bottom > box.bottom + 1) return rect.bottom - box.bottom;
+    if (rect.top < box.top - 1) return rect.top - box.top;
+    return 0;
+  }
+
   function collapse() {
     const settings = el("consent-settings");
     const save = el("consent-save");
@@ -583,8 +596,17 @@ export function createConsentPanel({ doc, storage, controller }) {
       save.hidden = settings.hidden;
       customize.setAttribute("aria-expanded", String(!settings.hidden));
       update();
-      if (settings.hidden) resetSettingsScroll();
-      else showSettings();
+      // NRD-721: the checkbox and Configurar do not fit together in a low
+      // window with text at 200 %, so opening hands a cut-off focus to the
+      // checkbox and closing scrolls the notice just enough to show it.
+      if (settings.hidden) {
+        resetSettingsScroll();
+        const cut = customizeOverflow();
+        if (cut > 0) el("analytics-consent").scrollTop += cut + 8;
+      } else {
+        showSettings();
+        if (customizeOverflow()) focusNoScroll(el("analytics-toggle"));
+      }
     } else if (target.closest("#consent-save")) {
       if (el("analytics-toggle")?.checked) controller.accept();
       else controller.reject();
