@@ -144,7 +144,7 @@ test(
         "/automatizaciones/",
       ]) {
         await page.open(pathname, { width: 1280, height: 800, fontPx: 16 });
-        for (const width of [320, 369, 370, 1280]) {
+        for (const width of [320, 374, 375, 1280]) {
           await setWidth(page, width);
           const found = await bookingButtons(page);
           if (width <= 400) {
