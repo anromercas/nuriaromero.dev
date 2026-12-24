@@ -544,3 +544,61 @@ test("validateData accepts a complete well-formed file and flags bad rows", () =
   const errors = validateData(bad, ZONES);
   assert.ok(errors.length >= 2, errors.join("|"));
 });
+
+// SC13 (AC1 to AC12): the committed study matches its data.
+const STUDY_MD = new URL(
+  "../seo/estudios/2026-12-25-municipios-zona-servicio.md",
+  import.meta.url,
+);
+const STUDY_JSON = new URL(
+  "../seo/estudios/2026-12-25-municipios-zona-servicio.json",
+  import.meta.url,
+);
+const collapse = (s) =>
+  s
+    .replace(/-{2,}/g, "-")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+
+test("SC13 the committed study exists, its data is valid and the generated block equals report", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  assert.ok(existsSync(STUDY_MD), "study markdown missing");
+  const data = JSON.parse(readFileSync(STUDY_JSON, "utf8"));
+  assert.deepEqual(validateData(data, ZONES), []);
+  const md = readFileSync(STUDY_MD, "utf8");
+  const m = md.match(
+    /<!-- study:generated:start -->\n([\s\S]*?)<!-- study:generated:end -->/,
+  );
+  assert.ok(m, "generated markers missing");
+  const cli = spawnSync("node", [CLI, "report", STUDY_JSON.pathname], {
+    encoding: "utf8",
+  });
+  assert.equal(cli.status, 0, cli.stderr);
+  const expected = cli.stdout
+    .replace(/<!-- study:generated:(start|end) -->\n?/g, "")
+    .trim();
+  assert.equal(collapse(m[1]), collapse(expected));
+});
+
+test("SC13 every proposed municipality has a non-empty owner questions list", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  assert.ok(existsSync(STUDY_MD), "study markdown missing");
+  const data = JSON.parse(readFileSync(STUDY_JSON, "utf8"));
+  const { proposed } = evaluate(data, ZONES, OWNERS);
+  const md = readFileSync(STUDY_MD, "utf8");
+  const section = md.split(/^## Propuesta por municipio elegido/m)[1];
+  assert.ok(section, "proposal section missing");
+  const body = section.split(/^## /m)[0];
+  if (proposed.length === 0) {
+    assert.match(body, /No hay tanda/);
+    return;
+  }
+  for (const p of proposed) {
+    const name = p.municipality ?? p;
+    const part = body.split(new RegExp(`^### ${name}`, "m"))[1] ?? "";
+    const list = part
+      .split(/Datos que tiene que confirmar la dueña/)[1]
+      ?.split(/^### /m)[0];
+    assert.match(list ?? "", /^- /m, `no owner questions for ${name}`);
+  }
+});

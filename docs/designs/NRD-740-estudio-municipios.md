@@ -288,4 +288,4 @@ Relies on 0003 (single `app` layer, facts in `src/data`), 0006 (node:test and TD
 
 - [x] 1.1 [NRD-741 app] Script that plans the queries and applies the study rules; tests: SC1 to SC12 in `tests/municipality-study.test.js`
 - [x] 1.2 [NRD-742 app] Paid measurement within the 15-query cap (calls by the orchestrating session) and data file; tests: `report` accepts the data file
-- [ ] 1.3 [NRD-743 app] Study with the recommendation and the owner questions; tests: study matches its data, SC13
+- [x] 1.3 [NRD-743 app] Study with the recommendation and the owner questions; tests: study matches its data, SC13
