@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import {
   geoBatteryFailures,
   readBlogSources,
@@ -146,7 +147,7 @@ test("AC2: published posts, no draft key and existing pages pass; the real batte
   );
   const failures = geoBatteryFailures(geo.questions, {
     blogSources: await readBlogSources(
-      new URL("../src/content/blog", import.meta.url).pathname,
+      fileURLToPath(new URL("../src/content/blog", import.meta.url)),
     ),
     pageExists: (name) =>
       existsSync(new URL(`../src/pages/${name}`, import.meta.url)),
