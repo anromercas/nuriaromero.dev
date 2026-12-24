@@ -333,4 +333,28 @@
       grid-column: 1 / -1;
     }
   }
+  /* NRD-684: with the settings open the text scrolls and the four buttons
+     stay fixed. Needs a window tall enough to leave room for the text. */
+  @media (max-width: 19em) and (min-height: 480px) and (min-height: 15em) {
+    .consent-panel:has(#consent-save:not([hidden])) {
+      flex-flow: column nowrap;
+      max-height: calc(50vh - 8px);
+      max-height: calc(50svh - 8px);
+      overflow: hidden;
+    }
+    .consent-panel:has(#consent-save:not([hidden])) > div:first-child {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .consent-panel:has(#consent-save:not([hidden])) #consent-customize {
+      grid-row: 2;
+      min-width: 44px;
+    }
+    .consent-actions #consent-save:not([hidden]) {
+      grid-row: 2;
+      margin-inline-start: 48px;
+    }
+  }
 </style>

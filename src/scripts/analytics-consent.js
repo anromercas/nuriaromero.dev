@@ -277,6 +277,27 @@ export function createConsentPanel({ doc, storage, controller }) {
   // so any reference captured earlier would point at detached nodes.
   const el = (id) => doc.getElementById(id);
 
+  // NRD-684: with the settings open the text block scrolls (the buttons stay
+  // fixed), so bring the settings into view inside it; closing returns it to
+  // the top. Where the block does not scroll (text at 100 %) nothing moves.
+  function showSettings() {
+    const settings = el("consent-settings");
+    const block = settings?.parentElement;
+    if (
+      !block ||
+      typeof settings.getBoundingClientRect !== "function" ||
+      typeof block.getBoundingClientRect !== "function"
+    )
+      return;
+    block.scrollTop +=
+      settings.getBoundingClientRect().top - block.getBoundingClientRect().top;
+  }
+
+  function resetSettingsScroll() {
+    const block = el("consent-settings")?.parentElement;
+    if (block) block.scrollTop = 0;
+  }
+
   function collapse() {
     const settings = el("consent-settings");
     const save = el("consent-save");
@@ -284,6 +305,7 @@ export function createConsentPanel({ doc, storage, controller }) {
     if (settings) settings.hidden = true;
     if (save) save.hidden = true;
     if (customize) customize.setAttribute("aria-expanded", "false");
+    resetSettingsScroll();
   }
 
   // Publishes the panel height on <html> so the page can reserve it (scroll
@@ -534,6 +556,8 @@ export function createConsentPanel({ doc, storage, controller }) {
       save.hidden = settings.hidden;
       customize.setAttribute("aria-expanded", String(!settings.hidden));
       update();
+      if (settings.hidden) resetSettingsScroll();
+      else showSettings();
     } else if (target.closest("#consent-save")) {
       if (el("analytics-toggle")?.checked) controller.accept();
       else controller.reject();
@@ -552,6 +576,7 @@ export function createConsentPanel({ doc, storage, controller }) {
       if (customize) customize.setAttribute("aria-expanded", "true");
       place(panel);
       update();
+      showSettings();
     }
   }
 
