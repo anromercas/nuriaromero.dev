@@ -284,25 +284,52 @@ export function createConsentPanel({ doc, storage, controller }) {
     node?.focus?.({ preventScroll: true });
   }
 
-  // NRD-684: with the settings open the text block scrolls (the buttons stay
-  // fixed), so bring the settings into view inside it; closing returns it to
-  // the top. Where the block does not scroll (text at 100 %) nothing moves.
+  // NRD-684, NRD-707: with the settings open, two zones may scroll: the text
+  // block (the buttons stay fixed) and, in short windows, the whole notice.
+  // Bring the settings into view in each, one after the other and measuring
+  // again each time; closing returns both to the top. Where a zone does not
+  // scroll (text at 100 % in a tall window) nothing moves.
   function showSettings() {
     const settings = el("consent-settings");
     const block = settings?.parentElement;
-    if (
-      !block ||
-      typeof settings.getBoundingClientRect !== "function" ||
-      typeof block.getBoundingClientRect !== "function"
-    )
-      return;
-    block.scrollTop +=
-      settings.getBoundingClientRect().top - block.getBoundingClientRect().top;
+    if (!block || typeof settings.getBoundingClientRect !== "function") return;
+    for (const scroller of [block, el("analytics-consent")]) {
+      if (typeof scroller?.getBoundingClientRect !== "function") continue;
+      scroller.scrollTop +=
+        settings.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top;
+    }
   }
 
   function resetSettingsScroll() {
     const block = el("consent-settings")?.parentElement;
     if (block) block.scrollTop = 0;
+    const panel = el("analytics-consent");
+    if (panel) panel.scrollTop = 0;
+  }
+
+  // NRD-721: px of a focused Configurar that the notice box cuts off:
+  // > 0 below it, < 0 above it, 0 when it is whole in view or has no focus.
+  function customizeOverflow() {
+    const customize = el("consent-customize");
+    const panel = el("analytics-consent");
+    if (!customize || !panel || doc.activeElement !== customize) return 0;
+    const rect = customize.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    if (rect.bottom > box.bottom + 1) return rect.bottom - box.bottom;
+    if (rect.top < box.top - 1) return rect.top - box.top;
+    return 0;
+  }
+
+  // NRD-721: whether the open notice scrolls as a whole (short windows). On
+  // phones the text block scrolls and the notice does not, so closing must
+  // leave the notice at the top even if the closed notice clips Configurar.
+  function noticeScrolls() {
+    const panel = el("analytics-consent");
+    const view = doc.defaultView;
+    if (!panel || typeof view?.getComputedStyle !== "function") return true;
+    const overflow = view.getComputedStyle(panel).overflowY;
+    return overflow === "auto" || overflow === "scroll";
   }
 
   function collapse() {
@@ -576,12 +603,22 @@ export function createConsentPanel({ doc, storage, controller }) {
       const save = el("consent-save");
       const customize = el("consent-customize");
       if (!settings || !save || !customize) return;
+      const scrolls = noticeScrolls();
       settings.hidden = !settings.hidden;
       save.hidden = settings.hidden;
       customize.setAttribute("aria-expanded", String(!settings.hidden));
       update();
-      if (settings.hidden) resetSettingsScroll();
-      else showSettings();
+      // NRD-721: the checkbox and Configurar do not fit together in a low
+      // window with text at 200 %, so opening hands a cut-off focus to the
+      // checkbox and closing scrolls the notice just enough to show it.
+      if (settings.hidden) {
+        resetSettingsScroll();
+        const cut = customizeOverflow();
+        if (cut > 0 && scrolls) el("analytics-consent").scrollTop += cut + 8;
+      } else {
+        showSettings();
+        if (customizeOverflow()) focusNoScroll(el("analytics-toggle"));
+      }
     } else if (target.closest("#consent-save")) {
       if (el("analytics-toggle")?.checked) controller.accept();
       else controller.reject();

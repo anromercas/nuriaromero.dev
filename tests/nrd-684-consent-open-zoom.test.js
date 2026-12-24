@@ -45,6 +45,11 @@ const settle = (evaluate) =>
 const centre = (r) => [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
 
 async function realClick(page, sel) {
+  // The closed notice may scroll as a whole when the runner's fonts are wider:
+  // bring the target into view first, or the click lands on something else.
+  await page.evaluate(
+    `document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: "nearest", behavior: "instant" }); true`,
+  );
   const r = await page.evaluate(rect(sel));
   assert.ok(r && r.width > 0, `${sel} is visible to click`);
   await page.click(...centre(r));
@@ -346,7 +351,7 @@ test(
 );
 
 test(
-  "NRD-684 AC4: at 100 % text the new block does not apply and the text block stays at the top",
+  "NRD-684 AC4: at 100 % text the 200 % rules do not apply and the checkbox is whole in view",
   opts,
   async () => {
     PREREQ();
@@ -361,11 +366,11 @@ test(
       );
       await realClick(page, "#consent-customize");
       assert.equal(
-        await evaluate(
-          'document.querySelector("#analytics-consent > div:first-child").scrollTop',
-        ),
-        0,
+        await evaluate('document.querySelector("#consent-settings").hidden'),
+        false,
+        "100 % text: settings are open",
       );
+      await assertCheckboxInView(evaluate, 320, 640, "100 % text");
     });
   },
 );
