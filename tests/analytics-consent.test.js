@@ -1807,7 +1807,7 @@ function customizeSetup({ focused, customizeRect, boxRect }) {
   world.doc.activeElement = focused
     ? b["consent-customize"]
     : b["analytics-toggle"];
-  return { b, panel, focusCalls };
+  return { world, b, panel, focusCalls };
 }
 
 test("NRD-721 AC4: Configurar focused and cut off by the notice hands the focus to the checkbox once, without scrolling", () => {
@@ -1864,6 +1864,19 @@ test("NRD-721 AC5: closing with Configurar already in view leaves the notice at 
     customizeRect: rect(200, 250),
     boxRect: rect(160, 312),
   });
+  b["consent-settings"].hidden = false;
+  b["analytics-consent"].scrollTop = 40;
+  panel.handleClick(b["consent-customize"]);
+  assert.equal(b["analytics-consent"].scrollTop, 0);
+});
+
+test("NRD-721 AC5: closing keeps the notice at the top when the open notice does not scroll as a whole (phones), even if the closed Configurar is clipped", () => {
+  const { world, b, panel } = customizeSetup({
+    focused: true,
+    customizeRect: rect(326, 377),
+    boxRect: rect(160, 312),
+  });
+  world.doc.defaultView = { getComputedStyle: () => ({ overflowY: "hidden" }) };
   b["consent-settings"].hidden = false;
   b["analytics-consent"].scrollTop = 40;
   panel.handleClick(b["consent-customize"]);

@@ -276,35 +276,39 @@ test(
   },
 );
 
-test(
-  "NRD-707 AC5: the closed notice is the same rectangle after opening and closing the settings, at 100 % and 200 % text",
-  opts,
-  async () => {
-    PREREQ();
-    await withChromePage(dist, async (page) => {
-      const { open, evaluate } = page;
-      for (const fontPx of [16, 32])
-        for (const [width, height] of WINDOWS) {
-          await open("/", { width, height, fontPx });
-          const before = await evaluate(rect("#analytics-consent"));
-          await realClick(page, "#consent-customize");
-          await realClick(page, "#consent-customize");
-          const after = await evaluate(rect("#analytics-consent"));
-          assert.deepEqual(
-            after,
-            before,
-            `${width}x${height} at ${fontPx}px: same rectangle`,
-          );
-          assert.equal(
-            await evaluate(
-              'document.querySelector("#analytics-consent").scrollTop',
-            ),
-            0,
-          );
-        }
-    });
-  },
-);
+for (const [name, family] of FONTS) {
+  test(
+    `NRD-707 AC5: the closed notice is the same rectangle after opening and closing the settings, at 100 % and 200 % text (${name})`,
+    opts,
+    async () => {
+      PREREQ();
+      await withChromePage(dist, async (page) => {
+        const { open, evaluate } = page;
+        for (const fontPx of [16, 32])
+          for (const [width, height] of WINDOWS) {
+            await open("/", { width, height, fontPx });
+            if (family) await forceFont(evaluate, family);
+            const before = await evaluate(rect("#analytics-consent"));
+            await realClick(page, "#consent-customize");
+            await realClick(page, "#consent-customize");
+            const after = await evaluate(rect("#analytics-consent"));
+            assert.deepEqual(
+              after,
+              before,
+              `${width}x${height} at ${fontPx}px: same rectangle`,
+            );
+            assert.equal(
+              await evaluate(
+                'document.querySelector("#analytics-consent").scrollTop',
+              ),
+              0,
+              `${width}x${height} at ${fontPx}px: notice at the top`,
+            );
+          }
+      });
+    },
+  );
+}
 
 // NRD-707 (short windows): a landscape phone at 200 % text. The four fixed
 // buttons do not fit, so the whole notice scrolls and the checkbox comes first.

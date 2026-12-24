@@ -321,6 +321,17 @@ export function createConsentPanel({ doc, storage, controller }) {
     return 0;
   }
 
+  // NRD-721: whether the open notice scrolls as a whole (short windows). On
+  // phones the text block scrolls and the notice does not, so closing must
+  // leave the notice at the top even if the closed notice clips Configurar.
+  function noticeScrolls() {
+    const panel = el("analytics-consent");
+    const view = doc.defaultView;
+    if (!panel || typeof view?.getComputedStyle !== "function") return true;
+    const overflow = view.getComputedStyle(panel).overflowY;
+    return overflow === "auto" || overflow === "scroll";
+  }
+
   function collapse() {
     const settings = el("consent-settings");
     const save = el("consent-save");
@@ -592,6 +603,7 @@ export function createConsentPanel({ doc, storage, controller }) {
       const save = el("consent-save");
       const customize = el("consent-customize");
       if (!settings || !save || !customize) return;
+      const scrolls = noticeScrolls();
       settings.hidden = !settings.hidden;
       save.hidden = settings.hidden;
       customize.setAttribute("aria-expanded", String(!settings.hidden));
@@ -602,7 +614,7 @@ export function createConsentPanel({ doc, storage, controller }) {
       if (settings.hidden) {
         resetSettingsScroll();
         const cut = customizeOverflow();
-        if (cut > 0) el("analytics-consent").scrollTop += cut + 8;
+        if (cut > 0 && scrolls) el("analytics-consent").scrollTop += cut + 8;
       } else {
         showSettings();
         if (customizeOverflow()) focusNoScroll(el("analytics-toggle"));
