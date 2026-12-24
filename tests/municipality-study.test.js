@@ -560,7 +560,7 @@ const collapse = (s) =>
     .replace(/[ \t]+/g, " ")
     .trim();
 
-test("SC13 the committed study exists, its data is valid and the generated block equals report", async () => {
+test("SC13 AC1 AC2 AC3 AC4 AC6 AC7 AC8 AC9 AC10 AC11 AC12 the committed study exists, its data is valid and the generated block equals report", async () => {
   const { readFileSync, existsSync } = await import("node:fs");
   assert.ok(existsSync(STUDY_MD), "study markdown missing");
   const data = JSON.parse(readFileSync(STUDY_JSON, "utf8"));
@@ -580,7 +580,7 @@ test("SC13 the committed study exists, its data is valid and the generated block
   assert.equal(collapse(m[1]), collapse(expected));
 });
 
-test("SC13 every proposed municipality has a non-empty owner questions list", async () => {
+test("SC13 AC5 every proposed municipality has a non-empty owner questions list", async () => {
   const { readFileSync, existsSync } = await import("node:fs");
   assert.ok(existsSync(STUDY_MD), "study markdown missing");
   const data = JSON.parse(readFileSync(STUDY_JSON, "utf8"));
