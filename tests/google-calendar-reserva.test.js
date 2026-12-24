@@ -49,10 +49,10 @@ test("booking CTAs open the official schedule in a new tab accessibly", async ()
   }
 });
 
-test("booking CTA hides only primera below 370px while preserving its accessible label", async () => {
+test("booking CTA hides only primera below 370px and takes its name from its visible text", async () => {
   const button = await readSource("src/components/BookingButton.astro");
 
-  assert.match(button, /aria-label="Reserva una primera sesión"/);
+  assert.doesNotMatch(button, /aria-label="Reserva una primera sesión"/);
   assert.match(
     button,
     /Reserva una <span class="booking-first-word">primera <\/span>sesión/,

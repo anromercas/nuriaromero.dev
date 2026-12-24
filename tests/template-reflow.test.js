@@ -104,13 +104,13 @@ test("SCpage-template-6 SCpage-template-7 AC1 AC2 the booking button base class 
   }
 });
 
-test("SCpage-template-7 AC2 the booking button keeps its default label markup and aria-label", () => {
+test("SCpage-template-7 AC2 the booking button keeps its default label markup and takes its name from it", () => {
   assert.ok(
     booking.includes(
       'Reserva una <span class="booking-first-word">primera </span>sesión',
     ),
   );
-  assert.ok(booking.includes('aria-label="Reserva una primera sesión"'));
+  assert.ok(!booking.includes('aria-label="Reserva una primera sesión"'));
   assert.ok(booking.includes('target="_blank"'));
   assert.ok(booking.includes('rel="noopener noreferrer"'));
 });
