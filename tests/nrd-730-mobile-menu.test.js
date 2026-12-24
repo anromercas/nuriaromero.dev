@@ -50,7 +50,7 @@ const failureCases = [
 
 for (const [reason, rewrite] of failureCases) {
   test(
-    `NRD-730 AC2 AC4: opening fails and names page, width and case: ${reason}`,
+    `NRD-730 AC2 AC4, NRD-735 AC5: opening fails and names page, width and case: ${reason}`,
     opts,
     async () => {
       assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
