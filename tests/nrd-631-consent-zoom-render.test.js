@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { withChromePage, chromeAvailable } from "./helpers/chrome-page.mjs";
+import {
+  paintedFonts,
+  isSiteFont,
+  fontNames,
+} from "./helpers/painted-fonts.mjs";
 
 // NRD-631: measure what Chrome paints from the built dist/, not the source text.
 const dist = new URL("../dist", import.meta.url).pathname;
@@ -197,32 +202,54 @@ test("NRD-631 chromeAvailable finds a bare Chrome command through PATH (Linux ru
 });
 
 // The CI runner has other fonts than a Mac: force wide ones so equal size must come from the layout.
+// NRD-708: check the font Chrome painted, not the one the rule declares.
+const ruleCss = (family) =>
+  `#analytics-consent, #analytics-consent * { font-family: ${family} !important; letter-spacing: .12em !important }`;
 for (const family of ["monospace", "Georgia, serif"]) {
   test(
-    `NRD-631 NRD-618 AC6: Aceptar and Rechazar stay equal and keep their text inside with ${family} text`,
+    `NRD-708 AC1 AC2 NRD-631 NRD-618 AC6: Aceptar and Rechazar stay equal and keep their text inside with ${family} text`,
     opts,
     async () => {
       PREREQ();
-      await withChromePage(dist, async ({ open, evaluate }) => {
+      await withChromePage(dist, async ({ open, evaluate, send }) => {
         for (const [width, height] of WINDOWS) {
+          const where = `${family} at ${width}x${height}`;
           await open("/", { width, height, fontPx: 32 });
           await evaluate(
-            `(() => { const s = document.createElement("style"); s.textContent = "#analytics-consent, #analytics-consent * { font-family:  !important; letter-spacing: .12em !important }"; document.head.append(s); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))); })()`,
+            `(() => { const s = document.createElement("style"); s.textContent = ${JSON.stringify(ruleCss(family))}; document.head.append(s); return document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))); })()`,
           );
           const acc = await evaluate(rect("#consent-accept"));
           const rej = await evaluate(rect("#consent-reject"));
+          const painted = {};
+          for (const id of ["#consent-accept", "#consent-reject"]) {
+            const declared = await evaluate(
+              `getComputedStyle(document.querySelector(${JSON.stringify(id)})).fontFamily`,
+            );
+            painted[id] = await paintedFonts(send, id);
+            const names = fontNames(painted[id]);
+            assert.ok(
+              declared.includes(family.split(",")[0]),
+              `${id} declares ${declared}, not the requested ${family} (${where})`,
+            );
+            assert.ok(
+              !painted[id].some(isSiteFont),
+              `${id} is still painted with the site font: requested ${family}, painted ${names} (${where})`,
+            );
+          }
           console.log(
-            `AC6 ${family} ${width}x${height}: accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`,
+            `AC6 ${where}: painted ${fontNames(painted["#consent-accept"])}; accept ${acc.width}x${acc.height}, reject ${rej.width}x${rej.height}`,
           );
-          near(acc.width, rej.width, 0.5, `same width (${family})`);
-          near(acc.height, rej.height, 0.5, `same height (${family})`);
+          near(acc.width, rej.width, 0.5, `same width (${where})`);
+          near(acc.height, rej.height, 0.5, `same height (${where})`);
           for (const id of ["#consent-accept", "#consent-reject"]) {
             const b = id === "#consent-accept" ? acc : rej;
             const t = await evaluate(textBox(id));
-            assert.ok(
-              t.left >= b.left - 0.5 && t.right <= b.right + 0.5,
-              `${id} text inside its button (${family})`,
-            );
+            const names = fontNames(painted[id]);
+            const msg = `${id} text outside its button: requested ${family}, painted ${names} (${where}): ${JSON.stringify(t)} vs ${JSON.stringify(b)}`;
+            assert.ok(t.left >= b.left - 0.5, `left, ${msg}`);
+            assert.ok(t.right <= b.right + 0.5, `right, ${msg}`);
+            assert.ok(t.top >= b.top - 0.5, `top, ${msg}`);
+            assert.ok(t.bottom <= b.bottom + 0.5, `bottom, ${msg}`);
           }
         }
       });
