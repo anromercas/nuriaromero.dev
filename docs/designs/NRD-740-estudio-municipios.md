@@ -40,10 +40,10 @@ Path: light. A one-off study plus an offline helper script, in one layer, touchi
 - **No access, no study.** If the tools are missing, or the first call returns an access or balance error, stop: comment it on NRD-740 and leave 1.2 and 1.3 open. No figure is estimated or taken from another source.
 - **Hard cap: 15 calls in total, at most 7 of them for volume.** One tool call is one query. Failed and empty calls count. This is stricter than `seo.dataforseo.maxCallsPerRun` (30) and is never raised in the run.
 
-| Step | Tool | Calls | Settings |
-| --- | --- | --- | --- |
-| Volume | `kw_data_google_ads_search_volume` | up to 7, one per block of `plan` | Spain (2724), `es`, 10 queries per call |
-| Google results | `serp_organic_live_advanced` | the rest, up to 15 in total | `Seville,Andalusia,Spain`, `es`, desktop, depth 20 |
+| Step           | Tool                               | Calls                            | Settings                                           |
+| -------------- | ---------------------------------- | -------------------------------- | -------------------------------------------------- |
+| Volume         | `kw_data_google_ads_search_volume` | up to 7, one per block of `plan` | Spain (2724), `es`, 10 queries per call            |
+| Google results | `serp_organic_live_advanced`       | the rest, up to 15 in total      | `Seville,Andalusia,Spain`, `es`, desktop, depth 20 |
 
 - 16 municipalities x 4 queries = 64 queries, so 6 blocks of 10 and one of 4. The block size comes from the limit measured in the earlier study (the tool returned only the first 10).
 - With 7 volume calls there is no room to repeat a failed block: its queries stay "sin medir", except where D3 allows the dated earlier figure. A failed results call may be repeated only while the total stays within 15.
@@ -171,13 +171,13 @@ For each proposed municipality the study MUST list the local facts the owner has
 
 All in layer `app`. `seo/estudios/` belongs to no layer and is a shared path, edited by the subtasks below.
 
-| File | Action | Task |
-| --- | --- | --- |
-| `scripts/lib/municipality-study.mjs` | create: pure functions | 1.1 |
-| `scripts/municipality-study.mjs` | create: CLI | 1.1 |
-| `tests/municipality-study.test.js` | create, then extend | 1.1, 1.3 |
-| `seo/estudios/<date>-municipios-zona-servicio.json` | create: data | 1.2 |
-| `seo/estudios/<date>-municipios-zona-servicio.md` | create: study | 1.3 |
+| File                                                | Action                 | Task     |
+| --------------------------------------------------- | ---------------------- | -------- |
+| `scripts/lib/municipality-study.mjs`                | create: pure functions | 1.1      |
+| `scripts/municipality-study.mjs`                    | create: CLI            | 1.1      |
+| `tests/municipality-study.test.js`                  | create, then extend    | 1.1, 1.3 |
+| `seo/estudios/<date>-municipios-zona-servicio.json` | create: data           | 1.2      |
+| `seo/estudios/<date>-municipios-zona-servicio.md`   | create: study          | 1.3      |
 
 Read, not changed: `src/data/service-zones.ts` (`SERVICE_ZONES`), `src/data/seo-intents.ts` (`keywordOwners`), `scripts/lib/keyword-ownership.mjs` (`normaliseTerm`).
 
@@ -185,14 +185,14 @@ Read, not changed: `src/data/service-zones.ts` (`SERVICE_ZONES`), `src/data/seo-
 
 ```js
 // scripts/lib/municipality-study.mjs
-buildPlan(municipalities) // -> { queries: [{ municipality, query }], blocks: string[][] }
-effectiveVolume({ volume, monthly }) // -> { value, spike: { month, volume } | null, unchecked }
-isOwned(query, owners) // -> boolean
-mentions(municipality, text, { address }) // -> boolean
-validateData(data, municipalities) // -> string[] of errors
-serpPlan(data, municipalities, owners) // -> [{ municipality, query }], fits the calls left
-evaluate(data, municipalities, owners) // -> { sheets, proposed, substitutes, batch }
-renderReport(result, data) // -> Markdown in Spanish
+buildPlan(municipalities); // -> { queries: [{ municipality, query }], blocks: string[][] }
+effectiveVolume({ volume, monthly }); // -> { value, spike: { month, volume } | null, unchecked }
+isOwned(query, owners); // -> boolean
+mentions(municipality, text, { address }); // -> boolean
+validateData(data, municipalities); // -> string[] of errors
+serpPlan(data, municipalities, owners); // -> [{ municipality, query }], fits the calls left
+evaluate(data, municipalities, owners); // -> { sheets, proposed, substitutes, batch }
+renderReport(result, data); // -> Markdown in Spanish
 ```
 
 CLI: `node scripts/municipality-study.mjs plan | serps <data.json> | report <data.json>`. Exit 0 on success, 1 on invalid data, 2 on wrong usage, as in `scripts/blog-word-count.mjs`. It never opens the network. The TypeScript data files are imported directly, as `scripts/check-seo-15.mjs` does.
@@ -204,12 +204,49 @@ No site data, storage or migration. The data file:
 ```json
 {
   "version": 1,
-  "calls": [{ "n": 1, "tool": "", "date": "YYYY-MM-DD", "params": {}, "status": "ok|error" }],
-  "volumes": [{ "municipality": "", "query": "", "status": "measured|no-data|not-measured", "volume": 10, "monthly": [{ "month": "YYYY-MM", "volume": 10 }], "source": "", "date": "YYYY-MM-DD", "call": 1 }],
-  "serps": [{ "municipality": "", "query": "", "date": "YYYY-MM-DD", "call": 8,
-    "organic": [{ "rank": 1, "title": "", "address": "", "kind": "provider|directory|other", "refersToMunicipality": true, "evidence": "" }],
-    "mapPack": [{ "title": "", "refersToMunicipality": true, "evidence": "" }],
-    "aiAnswer": [{ "title": "", "url": "" }] }]
+  "calls": [
+    {
+      "n": 1,
+      "tool": "",
+      "date": "YYYY-MM-DD",
+      "params": {},
+      "status": "ok|error"
+    }
+  ],
+  "volumes": [
+    {
+      "municipality": "",
+      "query": "",
+      "status": "measured|no-data|not-measured",
+      "volume": 10,
+      "monthly": [{ "month": "YYYY-MM", "volume": 10 }],
+      "source": "",
+      "date": "YYYY-MM-DD",
+      "call": 1
+    }
+  ],
+  "serps": [
+    {
+      "municipality": "",
+      "query": "",
+      "date": "YYYY-MM-DD",
+      "call": 8,
+      "organic": [
+        {
+          "rank": 1,
+          "title": "",
+          "address": "",
+          "kind": "provider|directory|other",
+          "refersToMunicipality": true,
+          "evidence": ""
+        }
+      ],
+      "mapPack": [
+        { "title": "", "refersToMunicipality": true, "evidence": "" }
+      ],
+      "aiAnswer": [{ "title": "", "url": "" }]
+    }
+  ]
 }
 ```
 
@@ -249,6 +286,6 @@ Relies on 0003 (single `app` layer, facts in `src/data`), 0006 (node:test and TD
 
 ## Tasks
 
-- [ ] 1.1 [NRD-741 app] Script that plans the queries and applies the study rules; tests: SC1 to SC12 in `tests/municipality-study.test.js`
+- [x] 1.1 [NRD-741 app] Script that plans the queries and applies the study rules; tests: SC1 to SC12 in `tests/municipality-study.test.js`
 - [ ] 1.2 [NRD-742 app] Paid measurement within the 15-query cap (calls by the orchestrating session) and data file; tests: `report` accepts the data file
 - [ ] 1.3 [NRD-743 app] Study with the recommendation and the owner questions; tests: study matches its data, SC13
