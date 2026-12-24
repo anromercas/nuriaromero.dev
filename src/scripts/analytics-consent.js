@@ -277,6 +277,13 @@ export function createConsentPanel({ doc, storage, controller }) {
   // so any reference captured earlier would point at detached nodes.
   const el = (id) => doc.getElementById(id);
 
+  // The footer button that opened the notice, so closing returns focus to it.
+  let opener = null;
+
+  function focusNoScroll(node) {
+    node?.focus?.({ preventScroll: true });
+  }
+
   // NRD-684: with the settings open the text block scrolls (the buttons stay
   // fixed), so bring the settings into view inside it; closing returns it to
   // the top. Where the block does not scroll (text at 100 %) nothing moves.
@@ -384,8 +391,25 @@ export function createConsentPanel({ doc, storage, controller }) {
 
   function hide() {
     const panel = el("analytics-consent");
+    // NRD-706: only move focus when it would be lost with the notice (on the
+    // body, or inside it); a control elsewhere on the page keeps it.
+    const active = doc.activeElement;
+    const moveFocus =
+      !active || active === doc.body || !!panel?.contains?.(active);
     if (panel) panel.hidden = true;
     update();
+    const target =
+      opener && opener === el("cookie-settings")
+        ? opener
+        : doc.querySelector?.("header.fixed a[href]");
+    const toFooter = target === opener && !!opener;
+    opener = null;
+    if (!moveFocus) return;
+    focusNoScroll(target);
+    // The page may have moved while the notice was open: a keyboard user needs
+    // the footer button in view.
+    if (toFooter && target.matches?.(":focus-visible"))
+      target.scrollIntoView?.({ block: "nearest", behavior: "instant" });
   }
 
   // WCAG 2.2 SC 2.4.11: bring a focused element out from under the panel.
@@ -577,6 +601,8 @@ export function createConsentPanel({ doc, storage, controller }) {
       place(panel);
       update();
       showSettings();
+      opener = el("cookie-settings");
+      focusNoScroll(toggle);
     }
   }
 
