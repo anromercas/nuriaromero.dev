@@ -348,8 +348,8 @@ The update date (`PageUpdated`) SHALL NOT force its label onto one line, and the
 
 #### Scenario: The booking button name follows its visible text
 
-- **WHEN** Chrome computes the accessible name of every visible booking button at 320, 369, 370 and 1280 px
-- **THEN** each name contains the button's visible text as it reads: «Reserva una sesión» below 370 px and «Reserva una primera sesión» from 370 px for the default button
+- **WHEN** Chrome computes the accessible name of every visible booking button at 320, 374, 375 and 1280 px
+- **THEN** each name contains the button's visible text as it reads: «Reserva una sesión» below 375 px and «Reserva una primera sesión» from 375 px for the default button
 
 ### Requirement: Real proof and project cards stay inside the viewport with text at 200 %
 
