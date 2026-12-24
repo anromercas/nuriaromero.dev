@@ -49,7 +49,7 @@ test("booking CTAs open the official schedule in a new tab accessibly", async ()
   }
 });
 
-test("booking CTA hides only primera below 370px and takes its name from its visible text", async () => {
+test("booking CTA hides only primera below 375px and takes its name from its visible text", async () => {
   const button = await readSource("src/components/BookingButton.astro");
 
   assert.doesNotMatch(button, /aria-label="Reserva una primera sesión"/);
@@ -60,7 +60,7 @@ test("booking CTA hides only primera below 370px and takes its name from its vis
   assert.match(button, /\.booking-first-word\s*\{\s*display:\s*none;/);
   assert.match(
     button,
-    /@media\s*\(min-width:\s*370px\)\s*\{\s*\.booking-first-word\s*\{\s*display:\s*inline;/,
+    /@media\s*\(min-width:\s*375px\)\s*\{\s*\.booking-first-word\s*\{\s*display:\s*inline;/,
   );
 });
 

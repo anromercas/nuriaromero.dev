@@ -146,13 +146,6 @@ test(
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
     await withChromePage(dist, async (page) => {
       for (const [width, height] of WINDOWS) {
-        // As the machine brings it, only to print: not required.
-        await page.send("Emulation.setScrollbarsHidden", { hidden: false });
-        report(
-          width,
-          "as the machine has it",
-          await measureBooking(page, width, height),
-        );
         // The menu is for phones, where the scrollbar floats and takes no
         // width; headless Chrome on Linux draws a classic one of 15 px that
         // narrows the 85vw panel and wraps the label. Measure without it.
