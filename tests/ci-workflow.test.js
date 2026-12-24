@@ -12,10 +12,12 @@ test("CI workflow file exists and is named CI", async () => {
   assert.match(yml, /^name: CI$/m);
 });
 
-test("runs on pull requests to develop and pushes to develop and main", async () => {
+test("NRD-736 runs only on pull requests, to develop and to main, so each change is tested once", async () => {
   const yml = await readSource(workflowPath);
-  assert.match(yml, /pull_request:\s*\n\s+branches: \[develop\]/);
-  assert.match(yml, /push:\s*\n\s+branches: \[develop, main\]/);
+  assert.match(yml, /pull_request:\s*\n\s+branches: \[develop, main\]/);
+  const triggers = yml.match(/^on:\n((?: {2,}.*\n)+)/m)?.[1];
+  assert.ok(triggers, "missing top-level `on:` block");
+  assert.deepEqual(triggers.match(/^ {2}\S+:/gm), ["  pull_request:"]);
 });
 
 test("defines the verify job on ubuntu-latest", async () => {
@@ -103,7 +105,7 @@ test("pull_request types include labeled and unlabeled (NRD-370)", async () => {
   const yml = await readSource(workflowPath);
   assert.match(
     yml,
-    /pull_request:\s*\n\s+branches: \[develop\]\s*\n\s+types: \[opened, synchronize, reopened, labeled, unlabeled\]/,
+    /pull_request:\s*\n\s+branches: \[develop, main\]\s*\n\s+types: \[opened, synchronize, reopened, labeled, unlabeled\]/,
   );
 });
 
@@ -118,7 +120,7 @@ test("publish approval guard runs on pull requests only, with env inputs and liv
     /- name: Publish approval guard\n((?: {8,}.*\n)+)/,
   )?.[1];
   assert.ok(step, "missing `Publish approval guard` step");
-  assert.match(step, /if: github\.event_name == 'pull_request'/);
+  assert.match(step, /if: github\.base_ref == 'develop'/);
   assert.match(
     step,
     /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
@@ -243,7 +245,7 @@ test("NRD-541 Prettier step runs once, on pull requests only, with BASE_SHA, bet
     /- name: Prettier on changed files\n((?: {8,}.*\n)+)/,
   )?.[1];
   assert.ok(step, "missing `Prettier on changed files` step");
-  assert.match(step, /if: github\.event_name == 'pull_request'/);
+  assert.match(step, /if: github\.base_ref == 'develop'/);
   assert.match(
     step,
     /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,

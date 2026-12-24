@@ -13,7 +13,7 @@ ADR 0020 makes publishing a blog post the owner's flip of `draft` and her merge,
 - Only the owner applies `publish-approved`. No agent, skill, script or harness command adds it, and agent instructions never suggest adding it.
 - The detection is a deterministic script (`scripts/check-publish-approval.mjs` with its pure core in `scripts/lib/publish-approval.mjs`), tested in `tests/`, that compares the merge base of the PR with its head. "Draft" means the frontmatter line `draft: true`, the same rule as `readPosts` (`scripts/lib/blog-posts.mjs`); the schema default of `draft` is `false` (`src/content/blog-schema.ts`).
 - `verify` runs on the `labeled` and `unlabeled` pull request events, so adding or removing the label re-evaluates the guard.
-- The guard runs only on pull requests. Pushes to `develop` and `main` do not run it; they rely on the branch flow of ADR 0009 (story work reaches `develop` only through PRs).
+- The guard runs only on pull requests to `develop`. The `develop` to `main` pull request does not run it (NRD-736); it relies on the branch flow of ADR 0009 (story work reaches `develop` only through PRs).
 
 ## Consequences
 

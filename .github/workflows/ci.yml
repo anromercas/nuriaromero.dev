@@ -1,11 +1,11 @@
 name: CI
 
+# Each change is tested once, on its pull request; publishing is tested on the
+# develop -> main pull request (NRD-736).
 on:
   pull_request:
-    branches: [develop]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
-  push:
     branches: [develop, main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
       # workflow does not yet contain this guard (the PR that introduces it);
       # afterwards a missing base script fails closed. Needs no dependencies.
       - name: Publish approval guard
-        if: github.event_name == 'pull_request'
+        if: github.base_ref == 'develop'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -70,7 +70,7 @@ jobs:
       # files that are not clean yet do not fail unrelated PRs. Generated
       # content (seo/, docs/, odd/, openspec/) is out of scope.
       - name: Prettier on changed files
-        if: github.event_name == 'pull_request'
+        if: github.base_ref == 'develop'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bash .github/workflows/prettier-changed.sh "$BASE_SHA"
