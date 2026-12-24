@@ -305,3 +305,173 @@ test(
     });
   },
 );
+
+// NRD-707 (short windows): a landscape phone at 200 % text. The four fixed
+// buttons do not fit, so the whole notice scrolls and the checkbox comes first.
+const SHORT = [568, 320];
+const SHORT_FONT_PX = 32;
+const WIN = { left: 0, top: 0, right: SHORT[0], bottom: SHORT[1] };
+
+// Opens the settings from Configurar or from the footer button, then calls
+// check(label). Same two openings as eachOpening, at the short window.
+const eachShortOpening = (page, pathname, check, family = null) =>
+  eachOpening(page, pathname, SHORT, SHORT_FONT_PX, check, family);
+
+for (const [name, family] of FONTS) {
+  test(
+    `NRD-707 AC2: in a 568x320 window at 200 % text the open settings show the whole checkbox (${name})`,
+    opts,
+    async () => {
+      PREREQ();
+      await withChromePage(dist, async (page) => {
+        const { evaluate } = page;
+        for (const pathname of PAGES)
+          await eachShortOpening(
+            page,
+            pathname,
+            async (label) => {
+              const box = await evaluate(rect("#analytics-toggle"));
+              const panel = await evaluate(rect("#analytics-consent"));
+              assert.ok(box && box.width > 0, `${label}: checkbox rendered`);
+              assert.ok(inside(box, panel), `${label}: checkbox inside notice`);
+              assert.ok(inside(box, WIN), `${label}: checkbox inside window`);
+              const [x, y] = centre(box);
+              assert.equal(
+                await evaluate(
+                  `document.elementFromPoint(${x}, ${y})?.id === "analytics-toggle"`,
+                ),
+                true,
+                `${label}: the checkbox centre is hit-testable`,
+              );
+            },
+            family,
+          );
+      });
+    },
+  );
+
+  test(
+    `NRD-707 AC2: scrolling the notice with the mouse wheel brings each of the four buttons whole into view (${name})`,
+    opts,
+    async () => {
+      PREREQ();
+      await withChromePage(dist, async (page) => {
+        const { evaluate, send, open } = page;
+        for (const pathname of PAGES) {
+          await open(pathname, {
+            width: SHORT[0],
+            height: SHORT[1],
+            fontPx: SHORT_FONT_PX,
+          });
+          if (family) await forceFont(evaluate, family);
+          await realClick(page, "#consent-customize");
+          const panel = await evaluate(rect("#analytics-consent"));
+          const [x, y] = centre(panel);
+          const seen = new Set();
+          for (let step = 0; step < 40 && seen.size < BUTTONS.length; step++) {
+            const win = await evaluate(rect("#analytics-consent"));
+            for (const sel of BUTTONS) {
+              const r = await evaluate(rect(sel));
+              if (r && inside(r, win) && inside(r, WIN)) seen.add(sel);
+            }
+            await send("Input.dispatchMouseEvent", {
+              type: "mouseWheel",
+              x,
+              y,
+              deltaX: 0,
+              deltaY: 20,
+            });
+            await settle(evaluate);
+          }
+          assert.deepEqual(
+            [...seen].sort(),
+            [...BUTTONS].sort(),
+            `${pathname}: every button reached by scrolling the notice`,
+          );
+        }
+      });
+    },
+  );
+}
+
+test(
+  "NRD-707 AC4: in a 568x320 window at 200 % text Tab and Shift+Tab keep the focused control in the visible notice",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const { open, evaluate } = page;
+      for (const pathname of PAGES) {
+        await open(pathname, {
+          width: SHORT[0],
+          height: SHORT[1],
+          fontPx: SHORT_FONT_PX,
+        });
+        await realClick(page, "#consent-customize");
+        const check = async (expected) => {
+          const f = await evaluate(focusedBox);
+          assert.equal(f.id, expected, `${pathname}: focus order`);
+          assert.ok(f.inPanel, `${f.id} is inside the notice`);
+          const panel = await evaluate(rect("#analytics-consent"));
+          assert.ok(inside(f, panel), `${f.id} inside the notice box`);
+          assert.ok(inside(f, WIN), `${f.id} inside the window`);
+        };
+        await evaluate(
+          'document.querySelector("#consent-description a").focus(); true',
+        );
+        await settle(evaluate);
+        await check("A");
+        for (const id of FOCUS_ORDER.slice(1)) {
+          await tab(page);
+          await check(id);
+        }
+        for (const id of FOCUS_ORDER.slice(0, -1).reverse()) {
+          await tab(page, true);
+          await check(id);
+        }
+      }
+    });
+  },
+);
+
+test(
+  "NRD-707 AC5: in a 568x320 window closing the settings returns the notice to its rectangle and to scrollTop 0",
+  opts,
+  async () => {
+    PREREQ();
+    await withChromePage(dist, async (page) => {
+      const { open, evaluate, send } = page;
+      for (const pathname of PAGES) {
+        await open(pathname, {
+          width: SHORT[0],
+          height: SHORT[1],
+          fontPx: SHORT_FONT_PX,
+        });
+        const before = await evaluate(rect("#analytics-consent"));
+        await realClick(page, "#consent-customize");
+        const panel = await evaluate(rect("#analytics-consent"));
+        const [x, y] = centre(panel);
+        await send("Input.dispatchMouseEvent", {
+          type: "mouseWheel",
+          x,
+          y,
+          deltaX: 0,
+          deltaY: 400,
+        });
+        await settle(evaluate);
+        await realClick(page, "#consent-customize"); // closes the settings
+        const after = await evaluate(rect("#analytics-consent"));
+        assert.deepEqual(after, before, `${pathname}: same rectangle`);
+        for (const sel of [
+          "#analytics-consent",
+          "#analytics-consent > div:first-child",
+        ])
+          assert.equal(
+            await evaluate(`document.querySelector("${sel}").scrollTop`),
+            0,
+            `${pathname}: ${sel} back at the top`,
+          );
+      }
+    });
+  },
+);

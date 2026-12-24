@@ -335,6 +335,13 @@
       grid-column: 1 / -1;
     }
   }
+  /* NRD-707: with the settings open the notice may take half the window. */
+  @media (max-width: 600px) {
+    .consent-panel:has(#consent-save:not([hidden])) {
+      max-height: calc(50vh - 8px);
+      max-height: calc(50svh - 8px);
+    }
+  }
   /* NRD-684, NRD-707: with the settings open the text scrolls and the four
      buttons stay fixed. Two height conditions because each one covers a case:
      480px rules out phones in landscape at any text size, and 15em (which
@@ -343,8 +350,6 @@
   @media (max-width: 600px) and (min-height: 480px) and (min-height: 15em) {
     .consent-panel:has(#consent-save:not([hidden])) {
       flex-flow: column nowrap;
-      max-height: calc(50vh - 8px);
-      max-height: calc(50svh - 8px);
       overflow: hidden;
     }
     .consent-panel:has(#consent-save:not([hidden])) > div:first-child {

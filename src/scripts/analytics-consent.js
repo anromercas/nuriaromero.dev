@@ -284,25 +284,28 @@ export function createConsentPanel({ doc, storage, controller }) {
     node?.focus?.({ preventScroll: true });
   }
 
-  // NRD-684: with the settings open the text block scrolls (the buttons stay
-  // fixed), so bring the settings into view inside it; closing returns it to
-  // the top. Where the block does not scroll (text at 100 %) nothing moves.
+  // NRD-684, NRD-707: with the settings open, two zones may scroll: the text
+  // block (the buttons stay fixed) and, in short windows, the whole notice.
+  // Bring the settings into view in each, one after the other and measuring
+  // again each time; closing returns both to the top. Where a zone does not
+  // scroll (text at 100 % in a tall window) nothing moves.
   function showSettings() {
     const settings = el("consent-settings");
     const block = settings?.parentElement;
-    if (
-      !block ||
-      typeof settings.getBoundingClientRect !== "function" ||
-      typeof block.getBoundingClientRect !== "function"
-    )
-      return;
-    block.scrollTop +=
-      settings.getBoundingClientRect().top - block.getBoundingClientRect().top;
+    if (!block || typeof settings.getBoundingClientRect !== "function") return;
+    for (const scroller of [block, el("analytics-consent")]) {
+      if (typeof scroller?.getBoundingClientRect !== "function") continue;
+      scroller.scrollTop +=
+        settings.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top;
+    }
   }
 
   function resetSettingsScroll() {
     const block = el("consent-settings")?.parentElement;
     if (block) block.scrollTop = 0;
+    const panel = el("analytics-consent");
+    if (panel) panel.scrollTop = 0;
   }
 
   function collapse() {
