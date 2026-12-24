@@ -1,4 +1,5 @@
 ---
+import NewTabNotice from "@/components/NewTabNotice.astro";
 import { SITE, profileUrl } from "@/data/site";
 import { serviceMenuLinks, sectorLinks } from "@/data/navigation";
 import { localTrust } from "@/data/local-trust";
@@ -63,6 +64,7 @@ const currentYear = new Date().getFullYear();
             class="hover:text-blue-500 hover:underline"
           >
             LinkedIn
+            <NewTabNotice />
           </a>
           ·
           <a
@@ -72,6 +74,7 @@ const currentYear = new Date().getFullYear();
             class="hover:text-blue-500 hover:underline"
           >
             GitHub
+            <NewTabNotice />
           </a>
         </p>
       </address>
