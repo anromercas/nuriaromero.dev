@@ -17,7 +17,7 @@ const settings = JSON.parse(
 );
 const geo = config.seo.geo;
 
-test("AC3: GEO tracking is on, monthly and unattended, with an explicit call cap", () => {
+test("NRD-519 criterion 3: GEO tracking is on, monthly and unattended, with an explicit call cap", () => {
   assert.equal(geo.enabled, true);
   assert.deepEqual(geo.unattended, { enabled: true, everyDays: 30 });
   assert.equal(geo.maxCallsPerRun, 156);
@@ -96,11 +96,11 @@ const EXPECTED = [
   },
 ];
 
-test("AC1: the question battery holds the 12 accepted questions in order", () => {
+test("NRD-519 criterion 1: the question battery holds the 12 accepted questions in order", () => {
   assert.deepEqual(geo.questions, EXPECTED);
 });
 
-test("AC4: the battery leaves out the two discarded national-ranking questions", () => {
+test("NRD-519 criterion 4: the battery leaves out the two discarded national-ranking questions", () => {
   const texts = geo.questions.map((q) => q.question);
   assert.ok(!texts.includes("¿Quién es el mejor SEO de España?"));
   assert.ok(!texts.includes("¿Cuál es la mejor agencia SEO de España?"));
@@ -125,7 +125,7 @@ const run = (page, sources = {}) =>
     pageExists,
   });
 
-test("AC1: a battery page that is a draft post fails naming question and page", () => {
+test("NRD-544 criterion 1: a battery page that is a draft post fails naming question and page", () => {
   const failures = run("/blog/x/", { x: [post("draft: true")] });
   assert.equal(failures.length, 1);
   assert.match(failures[0], /¿Pregunta X\?/);
@@ -133,7 +133,7 @@ test("AC1: a battery page that is a draft post fails naming question and page", 
   assert.match(failures[0], /borrador/);
 });
 
-test("AC2: published posts, no draft key and existing pages pass; the real battery passes unchanged", async () => {
+test("NRD-544 criterion 2: published posts, no draft key and existing pages pass; the real battery passes unchanged", async () => {
   assert.deepEqual(run("/blog/x/", { x: [post("draft: false")] }), []);
   assert.deepEqual(run("/blog/x/", { x: [post(null)] }), []);
   assert.deepEqual(run("/real/"), []);
@@ -155,7 +155,7 @@ test("AC2: published posts, no draft key and existing pages pass; the real batte
   assert.deepEqual(failures, []);
 });
 
-test("AC3: a page that does not exist fails naming question and page", () => {
+test("NRD-544 criterion 3: a page that does not exist fails naming question and page", () => {
   for (const page of ["/blog/no-existe/", "/no-existe/"]) {
     const failures = run(page);
     assert.equal(failures.length, 1);
@@ -165,14 +165,14 @@ test("AC3: a page that does not exist fails naming question and page", () => {
   }
 });
 
-test("AC3: a page without trailing slash fails naming question and page", () => {
+test("NRD-544 criterion 3: a page without trailing slash fails naming question and page", () => {
   const failures = run("/real");
   assert.equal(failures.length, 1);
   assert.match(failures[0], /¿Pregunta X\?/);
   assert.match(failures[0], /sin barra final/);
 });
 
-test("AC4: ambiguous draft markings fail like a draft", () => {
+test("NRD-544 criterion 4: ambiguous draft markings fail like a draft", () => {
   for (const sources of [
     { x: [post('draft: "true"')] },
     { x: [post("draft: True")] },
@@ -187,7 +187,7 @@ test("AC4: ambiguous draft markings fail like a draft", () => {
   }
 });
 
-test("AC5: a post in two source files fails naming question and page", () => {
+test("NRD-544 criterion 5: a post in two source files fails naming question and page", () => {
   const failures = run("/blog/x/", {
     x: [post("draft: false"), ["x.mdx", post("draft: false")[1]]],
   });
@@ -197,7 +197,7 @@ test("AC5: a post in two source files fails naming question and page", () => {
   assert.match(failures[0], /existe en dos ficheros fuente \(x\.md, x\.mdx\)/);
 });
 
-test("AC3: a full run fits under the call cap", () => {
+test("NRD-519 criterion 3: a full run fits under the call cap", () => {
   const full = geo.questions.length * geo.engines.length * geo.runsPerQuestion;
   assert.ok(full <= geo.maxCallsPerRun, `${full} > ${geo.maxCallsPerRun}`);
 });
@@ -210,7 +210,7 @@ test("every audited page has its exact pinned allow rule", () => {
   }
 });
 
-test("NRD-566 AC1: a post whose draft key is quoted fails naming question and page", () => {
+test("NRD-566 criterion 1: a post whose draft key is quoted fails naming question and page", () => {
   for (const line of ['"draft": true', "'draft': true", '"draft": false']) {
     const failures = run("/blog/x/", { x: [post(line)] });
     assert.equal(failures.length, 1, line);
@@ -220,7 +220,7 @@ test("NRD-566 AC1: a post whose draft key is quoted fails naming question and pa
   }
 });
 
-test("NRD-566 AC2: a draft post that starts with a BOM fails naming question and page", () => {
+test("NRD-566 criterion 2: a draft post that starts with a BOM fails naming question and page", () => {
   const [file, text] = post("draft: true");
   const failures = run("/blog/x/", { x: [[file, `﻿${text}`]] });
   assert.equal(failures.length, 1);
@@ -229,7 +229,7 @@ test("NRD-566 AC2: a draft post that starts with a BOM fails naming question and
   assert.match(failures[0], /borrador/);
 });
 
-test("NRD-566 AC4: wasDraft keeps reading published posts as published", () => {
+test("NRD-566 criterion 4: wasDraft keeps reading published posts as published", () => {
   assert.equal(wasDraft("---\ntitle: X\ndraft: false\n---\nb\n"), false);
   assert.equal(wasDraft("---\ntitle: X\n---\nb\n"), false);
   assert.equal(wasDraft("no frontmatter"), false);
@@ -237,11 +237,11 @@ test("NRD-566 AC4: wasDraft keeps reading published posts as published", () => {
   assert.equal(wasDraft("﻿---\ntitle: X\n---\nb\n"), false);
 });
 
-test("NRD-566 SC1: a quoted draft: false key still counts as a draft", () => {
+test("NRD-566 scenario 1: a quoted draft: false key still counts as a draft", () => {
   assert.equal(wasDraft('---\ntitle: X\n"draft": false\n---\nb\n'), true);
   assert.equal(wasDraft("---\ntitle: X\n'draft': false\n---\nb\n"), true);
 });
 
-test("NRD-566 SC2: a BOM post with draft: false is read as published", () => {
+test("NRD-566 scenario 2: a BOM post with draft: false is read as published", () => {
   assert.equal(wasDraft("﻿---\ntitle: X\ndraft: false\n---\nb\n"), false);
 });

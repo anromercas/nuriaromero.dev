@@ -1,7 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +16,7 @@ import {
   geoBatteryFailures,
   readBlogSources,
 } from "../scripts/lib/geo-battery.mjs";
+import { looseIdFindings, testTitles } from "./helpers/reflow-name-guard.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -89,4 +97,44 @@ test("NRD-567 AC3: the GEO config file keeps at least its 16 tests", () => {
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+const GEO_FILE = "tests/geo-tracking-config.test.js";
+const geoSource = readFileSync(join(root, GEO_FILE), "utf8");
+
+// Each title that used to carry a loose id, now in words (story and criterion).
+const WORDED_TITLES = [
+  "NRD-519 criterion 3: GEO tracking is on",
+  "NRD-519 criterion 1: the question battery holds",
+  "NRD-519 criterion 4: the battery leaves out",
+  "NRD-544 criterion 1: a battery page that is a draft post",
+  "NRD-544 criterion 2: published posts",
+  "NRD-544 criterion 3: a page that does not exist",
+  "NRD-544 criterion 3: a page without trailing slash",
+  "NRD-544 criterion 4: ambiguous draft markings",
+  "NRD-544 criterion 5: a post in two source files",
+  "NRD-519 criterion 3: a full run fits under the call cap",
+  "NRD-566 criterion 1: a post whose draft key is quoted",
+  "NRD-566 criterion 2: a draft post that starts with a BOM",
+  "NRD-566 criterion 4: wasDraft keeps reading",
+  "NRD-566 scenario 1: a quoted draft",
+  "NRD-566 scenario 2: a BOM post",
+];
+
+test("NRD-567 AC2: the GEO config tests carry no loose id and name their story and criterion in words", () => {
+  const findings = looseIdFindings(GEO_FILE, geoSource);
+  assert.deepEqual(
+    findings.map((f) => `line ${f.line}: ${f.id}`),
+    [],
+  );
+  const titles = testTitles(geoSource);
+  const missing = WORDED_TITLES.filter(
+    (prefix) => !titles.some((title) => title.startsWith(prefix)),
+  );
+  assert.deepEqual(missing, []);
+});
+
+test("NRD-567 AC3: the GEO config file keeps at least 16 test blocks", () => {
+  const blocks = geoSource.match(/^test\(/gm) ?? [];
+  assert.ok(blocks.length >= 16, `only ${blocks.length} tests`);
 });
