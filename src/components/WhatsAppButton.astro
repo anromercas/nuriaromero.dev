@@ -1,6 +1,6 @@
 ---
-import WhatsAppIcon from "@/components/icons/WhatsApp.astro"
-import { whatsappUrl } from "@/data/site"
+import WhatsAppIcon from "@/components/icons/WhatsApp.astro";
+import { whatsappUrl } from "@/data/site";
 ---
 
 <a
@@ -19,7 +19,15 @@ import { whatsappUrl } from "@/data/site"
 <style>
   /* Own CSS: Tailwind drops max-[19em] because its screens are in px (NRD-631). */
   @media (max-width: 19em) {
-    #whatsapp-floating-button { right: 16px; bottom: calc(var(--consent-offset, 0px) + 16px); width: 56px; height: 56px; }
-    #whatsapp-floating-button :global(svg) { width: 28px; height: 28px; }
+    #whatsapp-floating-button {
+      right: 16px;
+      bottom: calc(var(--consent-offset, 0px) + 16px);
+      width: 56px;
+      height: 56px;
+    }
+    #whatsapp-floating-button :global(svg) {
+      width: 28px;
+      height: 28px;
+    }
   }
 </style>

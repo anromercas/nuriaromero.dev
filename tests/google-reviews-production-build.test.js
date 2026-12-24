@@ -146,7 +146,10 @@ describe("production build with Places credentials", () => {
             if (Array.isArray(value.review)) {
               value.review.push({
                 "@type": "Review",
-                author: { "@type": "Person", name: "Segunda clienta de prueba" },
+                author: {
+                  "@type": "Person",
+                  name: "Segunda clienta de prueba",
+                },
                 reviewRating: { "@type": "Rating", ratingValue: 4 },
                 reviewBody: "Segunda reseña NRD-376 que no se cita",
               });

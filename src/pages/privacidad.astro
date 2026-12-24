@@ -1,6 +1,6 @@
 ---
-import LegalLayout from "@/layouts/LegalLayout.astro"
-import { SITE } from "@/data/site"
+import LegalLayout from "@/layouts/LegalLayout.astro";
+import { SITE } from "@/data/site";
 ---
 
 <LegalLayout
@@ -19,10 +19,18 @@ import { SITE } from "@/data/site"
 
   <h2>1. Responsable del tratamiento</h2>
   <ul>
-    <li><strong>Responsable:</strong> {SITE.legal.titular}</li>
-    <li><strong>NIF:</strong> {SITE.legal.nif}</li>
-    <li><strong>Domicilio:</strong> {SITE.legal.domicilio}</li>
-    <li><strong>Correo electrónico:</strong> {SITE.email}</li>
+    <li>
+      <strong>Responsable:</strong> {SITE.legal.titular}
+    </li>
+    <li>
+      <strong>NIF:</strong> {SITE.legal.nif}
+    </li>
+    <li>
+      <strong>Domicilio:</strong> {SITE.legal.domicilio}
+    </li>
+    <li>
+      <strong>Correo electrónico:</strong> {SITE.email}
+    </li>
   </ul>
 
   <h2>2. Qué datos recogemos</h2>
@@ -48,8 +56,8 @@ import { SITE } from "@/data/site"
   <h2>4. Legitimación</h2>
   <p>
     La base legal para el tratamiento es tu <strong>consentimiento</strong>, que
-    otorgas al marcar la casilla de aceptación y enviar el formulario (art. 6.1.a
-    del RGPD).
+    otorgas al marcar la casilla de aceptación y enviar el formulario (art.
+    6.1.a del RGPD).
   </p>
 
   <h2>5. Durante cuánto tiempo</h2>
@@ -82,7 +90,8 @@ import { SITE } from "@/data/site"
       cookies de analítica. Puede tratar datos técnicos de navegación, como
       páginas visitadas, interacción, identificadores de cookies y datos del
       dispositivo/navegador. Google puede tratar datos fuera del EEE conforme a
-      sus condiciones y garantías aplicables. Consulta la <a href="/cookies/">política de cookies</a>
+      sus condiciones y garantías aplicables. Consulta la{" "}
+      <a href="/cookies/">política de cookies</a>
       para conocer las cookies, su finalidad y cómo retirar el consentimiento.
       Con tu consentimiento también se miden los clics en los enlaces de
       reserva, teléfono, correo y WhatsApp y el envío correcto del formulario de
@@ -91,6 +100,7 @@ import { SITE } from "@/data/site"
   </ul>
 
   <h2>7. Tus derechos</h2>
+  {/* prettier-ignore */}
   <p>
     Puedes ejercer en cualquier momento tus derechos de acceso, rectificación,
     supresión, oposición, limitación del tratamiento y portabilidad de los

@@ -15,7 +15,11 @@ const { headingId, keyword, answer } = Astro.props;
   <h2 id={headingId} class="tpl-kw nap-kw">
     {keyword}
   </h2>
-  {answer?.trim() && <p class="tpl-answer nap-answer" data-direct-answer>{answer}</p>}
+  {answer?.trim() && (
+    <p class="tpl-answer nap-answer" data-direct-answer>
+      {answer}
+    </p>
+  )}
   <address>
     <svg
       viewBox="0 0 24 24"
