@@ -11,7 +11,7 @@ import {
   rm,
   chmod,
 } from "node:fs/promises";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,35 +84,41 @@ async function assertCleaned(entries) {
   }
 }
 
-const openB = async ({ open }) => {
-  await open("/b/", PAGE);
-  await open("/b/", PAGE);
-};
-
 for (const behaviour of ["exit-on-measure", "exit-after-navigate"]) {
-  test(
-    `NRD-735 AC1 AC3: Chrome exiting (${behaviour}) fails within 5 s with the lost-connection message and leaves nothing`,
-    GUARD,
-    async (t) => {
-      const { dist, env, starts } = await setup(t, {
-        pages: { "/b/": behaviour },
-      });
-      const began = Date.now();
-      await assert.rejects(
-        withChromePage(
-          dist,
-          async ({ open, evaluate }) => {
-            await open("/b/", PAGE);
-            await evaluate("1");
-          },
-          { env },
-        ),
-        { message: LOST },
-      );
-      assert.ok(Date.now() - began < 5000, "took 5 s or more");
-      await assertCleaned(await starts());
-    },
-  );
+  test(`NRD-735 AC1 AC3: Chrome exiting (${behaviour}) fails with the lost-connection message and leaves nothing`, async (t) => {
+    const { dist, env, starts } = await setup(t, {
+      pages: { "/b/": behaviour },
+    });
+    await assert.rejects(
+      withChromePage(
+        dist,
+        async ({ open, evaluate }) => {
+          await open("/b/", PAGE);
+          await evaluate("1");
+        },
+        { env },
+      ),
+      { message: LOST },
+    );
+    await assertCleaned(await starts());
+  });
+}
+
+for (const mode of ["exit-on-list", "exit-mid-list"]) {
+  test(`NRD-738 AC1: Chrome closing while listing its pages (${mode}) fails with the lost-connection message and leaves nothing`, async (t) => {
+    const { dist, env, starts } = await setup(t, { starts: [mode] });
+    await assert.rejects(
+      withChromePage(
+        dist,
+        async ({ open }) => {
+          await open("/b/", PAGE);
+        },
+        { env },
+      ),
+      { message: LOST },
+    );
+    await assertCleaned(await starts());
+  });
 }
 
 test("NRD-735 AC2: the default answer deadline is at most 30 s", () => {

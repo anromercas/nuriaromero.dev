@@ -125,6 +125,11 @@ async function launch(bin, profile, env, portWaitMs) {
 }
 
 const seconds = (ms) => ms / 1000;
+const lostError = (cause) =>
+  new Error(
+    "The connection with Chrome was lost",
+    cause ? { cause } : undefined,
+  );
 
 // Every wait on Chrome has a deadline (answerMs) and is cut as soon as the
 // connection drops, so a closed or frozen Chrome fails the test with a message
@@ -147,7 +152,6 @@ function cdp(wsUrl, answerMs, onBroken = () => {}) {
     timers.add(t);
     return t;
   };
-  const lostError = () => new Error("The connection with Chrome was lost");
   const cut = () => {
     if (lost || done) return;
     lost = true;
@@ -307,11 +311,11 @@ export async function withChromePage(
       ).json();
     } catch (e) {
       broken = true;
-      throw e.name === "TimeoutError" || e.name === "AbortError"
-        ? new Error(
-            `Chrome did not answer /json/list within ${seconds(answerMs)} s`,
-          )
-        : e;
+      if (e.name === "TimeoutError" || e.name === "AbortError")
+        throw new Error(
+          `Chrome did not answer /json/list within ${seconds(answerMs)} s`,
+        );
+      throw e instanceof TypeError ? lostError(e) : e;
     }
     client = cdp(
       targets.find((t) => t.type === "page").webSocketDebuggerUrl,
