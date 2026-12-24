@@ -59,3 +59,13 @@ Context: text-zoom reflow regressions were caught only when QA ran `scripts/refl
 - The parked pages (PRD section 5) are excluded through `parkedRoutes` in `src/data/seo-intents.ts`, the single list in code, so reopening a parked page puts it under the reflow check by editing one line.
 
 Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`, `package.json` `check:reflow:dist`, `scripts/reflow-sweep.mjs`, `openspec/changes/archive/2026-12-14-nuriaromero-553-ci-reflow-text-zoom/design.md`.
+
+## Amendment (2026-12-24, NRD-736)
+
+Context: `verify` ran on every pull request and again on the push after each merge, so each change was tested twice. The owner decided that every project tests each change once.
+
+- Trigger: `pull_request` to `develop` and `main` only. There is no `push` trigger. The `develop` to `main` pull request is what tests the content that gets published.
+- The publish approval guard and the Prettier step run only when the base branch is `develop`, as before: on a publishing pull request they would judge again everything already merged.
+- Consequence: the head of `develop` has no `verify` run of its own until its pull request to `main` exists. Publishing waits for `verify` on that pull request.
+
+Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`.

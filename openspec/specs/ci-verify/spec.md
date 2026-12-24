@@ -71,9 +71,9 @@ The `verify` job SHALL check out the full history and, only on `pull_request` ev
 - **WHEN** `ci.yml` loses the guard step, its `pull_request` condition, the full-history checkout or the `labeled` type, or puts the guard after `pnpm build`
 - **THEN** `node --test tests/ci-workflow.test.js` fails
 
-#### Scenario: Push runs skip the guard
+#### Scenario: Publishing runs skip the guard
 
-- **WHEN** `verify` runs on a push to `develop` or `main`
+- **WHEN** `verify` runs on the pull request from `develop` to `main`
 - **THEN** the guard step is skipped and the other steps run as before
 
 ### Requirement: Verify measures the reflow and the header bar on the build
