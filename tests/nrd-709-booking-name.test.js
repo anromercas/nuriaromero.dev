@@ -123,8 +123,7 @@ test(
     await withChromePage(dist, async (page) => {
       const cases = [
         [320, MOBILE_DEFAULT],
-        [369, MOBILE_DEFAULT],
-        [370, FULL_DEFAULT],
+        [374, MOBILE_DEFAULT],
         [375, FULL_DEFAULT],
         [1280, FULL_DEFAULT],
       ];
@@ -175,8 +174,52 @@ test(
     const pages = pagesWithBooking();
     assert.ok(pages.length > 0, "no built page links to bookingUrl");
     await withChromePage(dist, async (page) => {
-      const { problems, count } = await audit(page, pages, [320, 370, 1280]);
+      const { problems, count } = await audit(
+        page,
+        pages,
+        [320, 374, 375, 1280],
+      );
       assert.ok(count > 0, "found no booking button on any page");
+      assert.deepEqual(problems, []);
+    });
+  },
+);
+
+test(
+  "NRD-723 AC1 AC2: the drawer booking button reads on one line at every width from 320 to 430 px",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.send("Emulation.setScrollbarsHidden", { hidden: true });
+      await page.open("/", { width: 320, height: 800, fontPx: 16 });
+      const problems = [];
+      for (let width = 320; width <= 430; width++) {
+        await resize(page.send, width);
+        await wait(40);
+        assert.ok(await page.evaluate(openMenu), `@${width}px: menu opens`);
+        const { text, lines } = await page.evaluate(`(() => {
+          const a = document.querySelector("#mobile-menu ul a");
+          const tops = new Set();
+          const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            if (!n.textContent.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const t of range.getClientRects())
+              if (t.width > 0) tops.add(Math.round(t.top));
+          }
+          return { text: a.innerText.replace(/\\s+/g, " ").trim(), lines: tops.size };
+        })()`);
+        const expected = width < 375 ? MOBILE_DEFAULT : FULL_DEFAULT;
+        if (lines !== 1)
+          problems.push(`@${width}px: «${text}» takes ${lines} lines`);
+        if (text !== expected)
+          problems.push(`@${width}px: reads «${text}», expected «${expected}»`);
+        await page.evaluate(
+          `document.querySelector("#mobile-menu-btn").click(); true`,
+        );
+      }
       assert.deepEqual(problems, []);
     });
   },
