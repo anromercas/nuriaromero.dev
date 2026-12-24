@@ -11,7 +11,7 @@ On every built page, parked pages included, the accessible name of each link tha
 
 #### Scenario: Booking buttons at each width
 
-- **WHEN** Chrome computes the name of every visible booking button at 320, 369, 370 and 1280 px, the header button and the one of the open mobile menu included
+- **WHEN** Chrome computes the name of every visible booking button at 320, 374, 375 and 1280 px, the header button and the one of the open mobile menu included
 - **THEN** each name contains the text the button shows at that width and ends with «(se abre en una pestaña nueva)»
 
 #### Scenario: Other links that open a new tab
