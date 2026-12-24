@@ -151,7 +151,7 @@ const run = (...extra) =>
     { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
   );
 
-test("CLI keeps the free idea and prints one reason per rule (AC1, AC2, AC3, AC4, SCblog-topic-dedup-1, SCblog-topic-dedup-2, SCblog-topic-dedup-5, SCblog-topic-dedup-7)", () => {
+test("NRD-538 criteria 1, 2, 3 and 4 blog-topic-dedup scenario «Draft drops a shortlist candidate with its file» and blog-topic-dedup scenario «Draft wins over a settled queued idea» and blog-topic-dedup scenario «Published post» and blog-topic-dedup scenario «Free idea kept»: CLI keeps the free idea and prints one reason per rule", () => {
   const out = run();
   assert.equal(out.status, 0, out.stderr);
   const [table, dropped] = out.stdout.split("### Descartadas");
@@ -179,7 +179,7 @@ test("CLI keeps the free idea and prints one reason per rule (AC1, AC2, AC3, AC4
   assert.doesNotMatch(dropped, /chatbot/);
 });
 
-test("CLI --json includes the four dropped entries (SCblog-topic-dedup-8)", () => {
+test("blog-topic-dedup scenario «Reasons printed»: CLI --json includes the four dropped entries", () => {
   const out = run("--json");
   assert.equal(out.status, 0, out.stderr);
   const result = JSON.parse(out.stdout);
@@ -241,7 +241,7 @@ test("intentCore drops frame words and stopwords and sorts", () => {
   assert.deepEqual(intentCore("que es el seo"), ["seo"]);
 });
 
-test("owner's example: the two SEO/SEM questions become one group (SCblog-topic-dedup-1)", () => {
+test("blog-topic-dedup scenario «Owner's example»: the two SEO/SEM questions become one group", () => {
   const out = groupNearDuplicates([
     row("¿Diferencia entre seo y sem?", 590),
     row("¿Que es el seo y el sem?", 90),
@@ -271,7 +271,7 @@ test("the highest volume is the primary, unknown last, ties keep the earlier one
   assert.equal(b.question, "¿Diferencia entre seo y sem?");
 });
 
-test("single-token cores and different intents stay apart (SCblog-topic-dedup-2, SCblog-topic-dedup-3)", () => {
+test("blog-topic-dedup scenario «Single-token cores stay apart» and blog-topic-dedup scenario «Different intents stay apart»: single-token cores and different intents are not grouped", () => {
   const single = groupNearDuplicates([
     row("¿Que es el seo?", 100),
     row("¿Que es el sem?", 90),
@@ -322,7 +322,7 @@ const runSaved = (...extra) =>
     { encoding: "utf8", cwd: new URL("..", import.meta.url).pathname },
   );
 
-test("CLI prints one candidate for the pair and lists it under Variantes agrupadas (SCblog-topic-dedup-1)", () => {
+test("blog-topic-dedup scenario «Owner's example»: CLI prints one candidate for the pair and lists it under Variantes agrupadas", () => {
   const out = runSaved();
   assert.equal(out.status, 0, out.stderr);
   const [table, rest] = out.stdout.split("### Variantes agrupadas");
