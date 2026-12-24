@@ -602,3 +602,81 @@ test("SC13 AC5 every proposed municipality has a non-empty owner questions list"
     assert.match(list ?? "", /^- /m, `no owner questions for ${name}`);
   }
 });
+
+test("SC4 AC1 a municipality whose four queries all returned no volume reads sin dato in the demand table, not sin medir", () => {
+  const plan = buildPlan(ZONES);
+  const volumes = plan.queries
+    .filter((q) => q.municipality === "Gelves")
+    .map((q) => row(q.municipality, q.query, null));
+  const data = { version: 1, calls: calls(7), volumes, serps: [] };
+  const text = renderReport(evaluate(data, ZONES, OWNERS), data);
+  const gelves = text
+    .split("\n")
+    .find((l) => /^\| Gelves \| (?!seo|dise|cons|agen)/.test(l));
+  assert.ok(gelves, "demand row missing");
+  assert.match(gelves, /sin dato/);
+  assert.ok(!/sin medir/.test(gelves), gelves);
+  const camas = text.split("\n").find((l) => /^\| Camas \| sin/.test(l));
+  assert.match(camas, /sin medir/);
+});
+
+test("SC4 AC1 the committed study never prints sin medir for a municipality that was queried", async () => {
+  const { readFileSync } = await import("node:fs");
+  const data = JSON.parse(readFileSync(STUDY_JSON, "utf8"));
+  const queried = new Set(
+    data.volumes
+      .filter((v) => v.status !== "not-measured")
+      .map((v) => v.municipality),
+  );
+  const md = readFileSync(STUDY_MD, "utf8");
+  for (const line of md.split("\n")) {
+    const m = line.match(/^\| ([^|]+?) +\| sin medir/);
+    if (m) assert.ok(!queried.has(m[1].trim()), line);
+  }
+  assert.ok(!/quedan «sin medir»/.test(md));
+});
+
+test("SC14 AC6 the report lists every call made, failed and repeated ones included", () => {
+  const data = {
+    version: 1,
+    calls: [
+      {
+        n: 1,
+        tool: "kw_data_google_ads_search_volume",
+        date: "2026-12-24",
+        params: { block: 1, keywords: 10 },
+        status: "ok",
+      },
+      {
+        n: 2,
+        tool: "serp_organic_live_advanced",
+        date: "2026-12-24",
+        params: { keyword: "diseño web camas" },
+        status: "error",
+        error: "API Error 40101",
+      },
+      {
+        n: 3,
+        tool: "serp_organic_live_advanced",
+        date: "2026-12-24",
+        params: { keyword: "diseño web camas" },
+        status: "ok",
+      },
+    ],
+    volumes: [],
+    serps: [],
+  };
+  const text = renderReport(evaluate(data, ZONES, OWNERS), data);
+  assert.match(
+    text,
+    /\| 1 \| kw_data_google_ads_search_volume \| bloque 1 \(10 búsquedas\) \| ok \|/,
+  );
+  assert.match(
+    text,
+    /\| 2 \| serp_organic_live_advanced \| diseño web camas \| error: API Error 40101 \|/,
+  );
+  assert.match(
+    text,
+    /\| 3 \| serp_organic_live_advanced \| diseño web camas \| ok \|/,
+  );
+});

@@ -417,9 +417,12 @@ function reportLines(result, data) {
   );
   for (const s of result.sheets) {
     const q = s.mainQuery;
-    if (!q)
-      lines.push(`| ${cell(s.municipality)} | sin medir | sin medir |  |  |`);
-    else
+    if (!q) {
+      const text = s.queries.some((x) => x.status === "no-data")
+        ? "sin dato"
+        : "sin medir";
+      lines.push(`| ${cell(s.municipality)} | ${text} | ${text} |  |  |`);
+    } else
       lines.push(
         `| ${cell(s.municipality)} | ${cell(q.query)} | ${cell(effectiveText(q))} | ${cell(q.source)} | ${q.date} |`,
       );
@@ -462,10 +465,21 @@ function reportLines(result, data) {
   }
   lines.push(
     "",
+    "### Consultas hechas",
+    "",
     `Consultas hechas: ${(data.calls ?? []).length} de ${MAX_CALLS}.`,
     "",
-    REPORT_END,
+    "| N.º | Herramienta | Consulta | Estado |",
+    "| --- | --- | --- | --- |",
   );
+  for (const c of data.calls ?? []) {
+    const what = c.params?.keyword
+      ? c.params.keyword
+      : `bloque ${c.params?.block} (${c.params?.keywords} búsquedas)`;
+    const state = c.status === "ok" ? "ok" : `error: ${c.error ?? c.status}`;
+    lines.push(`| ${c.n} | ${cell(c.tool)} | ${cell(what)} | ${cell(state)} |`);
+  }
+  lines.push("", REPORT_END);
   return lines;
 }
 

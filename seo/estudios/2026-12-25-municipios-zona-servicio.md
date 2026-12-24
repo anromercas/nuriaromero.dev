@@ -57,20 +57,20 @@ No hay tanda: menos de 2 municipios cumplen todas las condiciones. Condición qu
 | Municipio                | Búsqueda principal      | Volumen mensual                                  | Fuente                                                               | Fecha      |
 | ------------------------ | ----------------------- | ------------------------------------------------ | -------------------------------------------------------------------- | ---------- |
 | La Rinconada             | diseño web la rinconada | 10                                               | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
-| Mairena del Alcor        | sin medir               | sin medir                                        |                                                                      |            |
-| Alcalá de Guadaíra       | sin medir               | sin medir                                        |                                                                      |            |
-| El Viso del Alcor        | sin medir               | sin medir                                        |                                                                      |            |
-| San José de la Rinconada | sin medir               | sin medir                                        |                                                                      |            |
-| Brenes                   | sin medir               | sin medir                                        |                                                                      |            |
-| La Algaba                | sin medir               | sin medir                                        |                                                                      |            |
-| Alcalá del Río           | sin medir               | sin medir                                        |                                                                      |            |
+| Mairena del Alcor        | sin dato                | sin dato                                         |                                                                      |            |
+| Alcalá de Guadaíra       | sin dato                | sin dato                                         |                                                                      |            |
+| El Viso del Alcor        | sin dato                | sin dato                                         |                                                                      |            |
+| San José de la Rinconada | sin dato                | sin dato                                         |                                                                      |            |
+| Brenes                   | sin dato                | sin dato                                         |                                                                      |            |
+| La Algaba                | sin dato                | sin dato                                         |                                                                      |            |
+| Alcalá del Río           | sin dato                | sin dato                                         |                                                                      |            |
 | Carmona                  | diseño web carmona      | 10                                               | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
 | Dos Hermanas             | diseño web dos hermanas | 20 sin el pico (pico de 70 en 2026-11; total 20) | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
 | Camas                    | diseño web camas        | 10                                               | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
-| Santiponce               | sin medir               | sin medir                                        |                                                                      |            |
-| Villaverde del Río       | sin medir               | sin medir                                        |                                                                      |            |
-| San Juan de Aznalfarache | sin medir               | sin medir                                        |                                                                      |            |
-| Gelves                   | sin medir               | sin medir                                        |                                                                      |            |
+| Santiponce               | sin dato                | sin dato                                         |                                                                      |            |
+| Villaverde del Río       | sin dato                | sin dato                                         |                                                                      |            |
+| San Juan de Aznalfarache | sin dato                | sin dato                                         |                                                                      |            |
+| Gelves                   | sin dato                | sin dato                                         |                                                                      |            |
 | Tomares                  | diseño web tomares      | 10                                               | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
 
 ### Fichas
@@ -234,7 +234,25 @@ No hay tanda: menos de 2 municipios cumplen todas las condiciones. Condición qu
 | Tomares                  | consultor seo tomares                  | sin dato                                          | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
 | Tomares                  | agencia seo tomares                    | sin dato                                          | Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es | 2026-12-25 |
 
+### Consultas hechas
+
 Consultas hechas: 13 de 15.
+
+| N.º | Herramienta                      | Consulta                | Estado                                                                             |
+| --- | -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
+| 1   | kw_data_google_ads_search_volume | bloque 1 (10 búsquedas) | ok                                                                                 |
+| 2   | kw_data_google_ads_search_volume | bloque 2 (10 búsquedas) | ok                                                                                 |
+| 3   | kw_data_google_ads_search_volume | bloque 3 (10 búsquedas) | ok                                                                                 |
+| 4   | kw_data_google_ads_search_volume | bloque 4 (10 búsquedas) | ok                                                                                 |
+| 5   | kw_data_google_ads_search_volume | bloque 5 (10 búsquedas) | ok                                                                                 |
+| 6   | kw_data_google_ads_search_volume | bloque 6 (10 búsquedas) | ok                                                                                 |
+| 7   | kw_data_google_ads_search_volume | bloque 7 (4 búsquedas)  | ok                                                                                 |
+| 8   | serp_organic_live_advanced       | diseño web dos hermanas | ok                                                                                 |
+| 9   | serp_organic_live_advanced       | diseño web la rinconada | ok                                                                                 |
+| 10  | serp_organic_live_advanced       | diseño web carmona      | ok                                                                                 |
+| 11  | serp_organic_live_advanced       | diseño web camas        | error: API Error: Internal SE Server Error (40101); la llamada cuenta para el tope |
+| 12  | serp_organic_live_advanced       | diseño web tomares      | ok                                                                                 |
+| 13  | serp_organic_live_advanced       | diseño web camas        | ok                                                                                 |
 
 <!-- study:generated:end -->
 
@@ -255,10 +273,6 @@ Preguntas abiertas, sin responder. Servirían para cualquier municipio que se qu
 
 - Volumen: Google Ads vía DataForSEO (`kw_data_google_ads_search_volume`), España, es, 10 consultas por llamada: 7 llamadas para 16 municipios por 4 consultas (64).
 - Resultados: `serp_organic_live_advanced`, Sevilla, es, escritorio, profundidad 20; se guardan los 10 primeros orgánicos. Solo se miran los municipios con volumen de 10 o más. Las reglas (tope, picos, recuento y orden) las aplica `scripts/municipality-study.mjs`.
-- Un pico de volumen se descuenta cuando la serie mensual lo muestra (Dos Hermanas: 70 en 2026-11, 20 sin él).
-- Límites: Google Ads no informa por debajo de 10 al mes; 11 municipios quedan «sin medir» y no se puede decir que no tengan demanda. La clasificación de cada resultado es un juicio y su evidencia está en el JSON.
+- Un pico de volumen se descuenta cuando la serie mensual lo muestra (Dos Hermanas: 70 en 2026-11, 20 sin él). En «consultor seo dos hermanas» hay dos meses iguales en el máximo (320 en 2026-10 y 320 en 2026-11); el cálculo solo descuenta uno, y el resultado efectivo es el que figura en el anexo.
+- Límites: Google Ads no informa por debajo de 10 al mes; 11 municipios quedan «sin dato» (se consultaron y Google Ads no devolvió volumen) y no se puede decir que no tengan demanda. La clasificación de cada resultado es un juicio y su evidencia está en el JSON.
 - Los recuentos llevan su fecha (2026-12-25) y cambian con el tiempo.
-
-## Consultas hechas
-
-13 de 15 permitidas: 7 de volumen y 6 de resultados (5 municipios; la de Camas falló con un error del servicio y se repitió, y las dos contaron para el tope).
