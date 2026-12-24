@@ -6,7 +6,6 @@ const read = (p) => readFile(new URL(p, import.meta.url), "utf8");
 const source = await read("../src/components/AnalyticsConsent.astro");
 const layout = await read("../src/layouts/Layout.astro");
 
-// Body of the `@media (max-width: 600px)` block.
 // Whitespace and line breaks are formatting, not meaning.
 const norm = (css) =>
   css
@@ -16,6 +15,7 @@ const norm = (css) =>
     .replace(/, \)/g, ")")
     .trim();
 
+// Body of the `@media (max-width: 600px)` block.
 const start = source.search(/@media \(max-width: 600px\) \{/);
 assert.ok(start >= 0, "no 600px media query");
 let depth = 0;
