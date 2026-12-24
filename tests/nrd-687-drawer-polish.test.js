@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { withChromePage, chromeAvailable } from "./helpers/chrome-page.mjs";
+import {
+  paintedFonts,
+  isSiteFont,
+  fontNames,
+} from "./helpers/painted-fonts.mjs";
 
 // NRD-687: measure what Chrome paints from the built dist/, home page.
 const dist = new URL("../dist", import.meta.url).pathname;
@@ -89,33 +94,121 @@ test(
   },
 );
 
+const LABEL = ".drawer-booking .booking-label";
+
+// The one check of the booking button at 100 % text, used by the normal test
+// and by the provoked failures: font first (the measure alone does not
+// betray a blocked web font), then one line, then the pill.
+function checkBookingPill(shape, fonts, width) {
+  assert.ok(
+    fonts.every(isSiteFont),
+    `${width} px: the booking label is painted with ${fontNames(fonts)}, not Onest`,
+  );
+  const lines = new Set(shape.rects.map((t) => Math.round(t.t))).size;
+  assert.equal(
+    lines,
+    1,
+    `${width} px: the booking label takes ${lines} lines, expected 1`,
+  );
+  assert.ok(shape.h < 50, `${width} px: height ${shape.h}`);
+  const visible = Math.min(shape.radius, shape.h / 2);
+  assert.ok(
+    Math.abs(visible - shape.h / 2) <= 0.1,
+    `${width} px: visible radius ${visible}, half height ${shape.h / 2}`,
+  );
+}
+
+// Opens the drawer at 100 % text and reads its booking button.
+async function measureBooking({ open, evaluate, send }, width, height) {
+  await open("/", { width, height, fontPx: 16 });
+  await evaluate(openDrawer);
+  await evaluate("document.fonts.ready.then(() => true)");
+  return {
+    shape: await evaluate(bookingShape),
+    fonts: await paintedFonts(send, LABEL),
+  };
+}
+
+// CI evidence (AC4): painted font, text width, button width and lines.
+function report(width, bar, { shape, fonts }) {
+  const left = Math.min(...shape.rects.map((t) => t.l));
+  const right = Math.max(...shape.rects.map((t) => t.r));
+  const lines = new Set(shape.rects.map((t) => Math.round(t.t))).size;
+  console.log(
+    `NRD-715 evidence: ${width} px, scrollbar ${bar}, font ${fontNames(fonts)}, text ${(right - left).toFixed(2)} px, button ${(shape.box.r - shape.box.l).toFixed(2)} px, ${lines} line(s)`,
+  );
+}
+
 test(
-  "NRD-687 AC2 SCsite-header-2: at 100 % text the booking button is still a one-line pill",
+  "NRD-715 AC1 NRD-687 AC2 SCsite-header-2: at 100 % text the booking button is still a one-line pill",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
-    await withChromePage(dist, async ({ open, evaluate }) => {
+    await withChromePage(dist, async (page) => {
       for (const [width, height] of WINDOWS) {
-        await open("/", { width, height, fontPx: 16 });
-        await evaluate(openDrawer);
-        await evaluate("document.fonts.ready.then(() => true)");
-        const s = await evaluate(bookingShape);
-        // The label may wrap on a runner whose fallback font is wider than
-        // the web font, so count the text lines instead of assuming one.
-        const lines = new Set(s.rects.map((t) => Math.round(t.t))).size;
-        assert.ok(lines >= 1, `${width}: no text lines`);
-        if (lines === 1) {
-          assert.ok(s.h < 50, `${width}: height ${s.h}`);
-          const visible = Math.min(s.radius, s.h / 2);
-          assert.ok(
-            Math.abs(visible - s.h / 2) <= 0.1,
-            `${width}: visible radius ${visible}, half height ${s.h / 2}`,
-          );
-        } else {
-          // Wrapped label: same 24 px corners as the one-line pill, no oval.
-          assert.equal(s.radius, 24, `${width}: wrapped radius ${s.radius}`);
-        }
+        // As the machine brings it, only to print: not required.
+        await page.send("Emulation.setScrollbarsHidden", { hidden: false });
+        report(
+          width,
+          "as the machine has it",
+          await measureBooking(page, width, height),
+        );
+        // The menu is for phones, where the scrollbar floats and takes no
+        // width; headless Chrome on Linux draws a classic one of 15 px that
+        // narrows the 85vw panel and wraps the label. Measure without it.
+        await page.send("Emulation.setScrollbarsHidden", { hidden: true });
+        const got = await measureBooking(page, width, height);
+        report(width, "hidden", got);
+        checkBookingPill(got.shape, got.fonts, width);
       }
+    });
+  },
+);
+
+test(
+  "NRD-715 AC2 AC5: a booking label forced onto two lines fails and names the window",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.send("Emulation.setScrollbarsHidden", { hidden: true });
+      page.setRewrite((body, ext) =>
+        ext === ".html"
+          ? body.replace(
+              "</head>",
+              `<style>${LABEL} { max-width: 9em }</style></head>`,
+            )
+          : body,
+      );
+      const got = await measureBooking(page, 375, 667);
+      assert.throws(
+        () => checkBookingPill(got.shape, got.fonts, 375),
+        /375 px.*2 lines/,
+      );
+    });
+  },
+);
+
+test(
+  "NRD-715 AC3 AC5: a booking label painted without Onest fails and names the painted font",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.send("Emulation.setScrollbarsHidden", { hidden: true });
+      // Onest cannot load: its woff2 URLs (HTML preload and CSS) do not exist.
+      page.setRewrite((body) =>
+        body.replace(/onest-[\w-]+\.[\w-]+\.woff2/g, "onest-blocked.woff2"),
+      );
+      const got = await measureBooking(page, 375, 667);
+      assert.ok(got.fonts.length > 0);
+      assert.ok(!got.fonts.some(isSiteFont), fontNames(got.fonts));
+      assert.throws(
+        () => checkBookingPill(got.shape, got.fonts, 375),
+        (e) =>
+          e.message.includes("375 px") &&
+          e.message.includes(fontNames(got.fonts)),
+      );
     });
   },
 );
