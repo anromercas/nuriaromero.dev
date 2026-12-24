@@ -1,0 +1,1726 @@
+{
+  "version": 1,
+  "calls": [
+    {
+      "n": 1,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 1,
+        "keywords": 10
+      },
+      "status": "ok"
+    },
+    {
+      "n": 2,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 2,
+        "keywords": 10
+      },
+      "status": "ok"
+    },
+    {
+      "n": 3,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 3,
+        "keywords": 10
+      },
+      "status": "ok"
+    },
+    {
+      "n": 4,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 4,
+        "keywords": 10
+      },
+      "status": "ok"
+    },
+    {
+      "n": 5,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 5,
+        "keywords": 10
+      },
+      "status": "ok"
+    },
+    {
+      "n": 6,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 6,
+        "keywords": 10
+      },
+      "status": "ok"
+    },
+    {
+      "n": 7,
+      "tool": "kw_data_google_ads_search_volume",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Spain",
+        "language_code": "es",
+        "block": 7,
+        "keywords": 4
+      },
+      "status": "ok"
+    },
+    {
+      "n": 8,
+      "tool": "serp_organic_live_advanced",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Seville,Andalusia,Spain",
+        "language_code": "es",
+        "device": "desktop",
+        "depth": 20,
+        "keyword": "diseño web dos hermanas"
+      },
+      "status": "ok"
+    },
+    {
+      "n": 9,
+      "tool": "serp_organic_live_advanced",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Seville,Andalusia,Spain",
+        "language_code": "es",
+        "device": "desktop",
+        "depth": 20,
+        "keyword": "diseño web la rinconada"
+      },
+      "status": "ok"
+    },
+    {
+      "n": 10,
+      "tool": "serp_organic_live_advanced",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Seville,Andalusia,Spain",
+        "language_code": "es",
+        "device": "desktop",
+        "depth": 20,
+        "keyword": "diseño web carmona"
+      },
+      "status": "ok"
+    },
+    {
+      "n": 11,
+      "tool": "serp_organic_live_advanced",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Seville,Andalusia,Spain",
+        "language_code": "es",
+        "device": "desktop",
+        "depth": 20,
+        "keyword": "diseño web camas"
+      },
+      "status": "error",
+      "error": "API Error: Internal SE Server Error (40101); la llamada cuenta para el tope"
+    },
+    {
+      "n": 12,
+      "tool": "serp_organic_live_advanced",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Seville,Andalusia,Spain",
+        "language_code": "es",
+        "device": "desktop",
+        "depth": 20,
+        "keyword": "diseño web tomares"
+      },
+      "status": "ok"
+    },
+    {
+      "n": 13,
+      "tool": "serp_organic_live_advanced",
+      "date": "2026-12-25",
+      "params": {
+        "location_name": "Seville,Andalusia,Spain",
+        "language_code": "es",
+        "device": "desktop",
+        "depth": 20,
+        "keyword": "diseño web camas"
+      },
+      "status": "ok"
+    }
+  ],
+  "volumes": [
+    {
+      "municipality": "La Rinconada",
+      "query": "diseño web la rinconada",
+      "status": "measured",
+      "volume": 10,
+      "monthly": [
+        {
+          "month": "2025-12",
+          "volume": 10
+        },
+        {
+          "month": "2026-01",
+          "volume": 10
+        },
+        {
+          "month": "2026-03",
+          "volume": 10
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-05",
+          "volume": 10
+        },
+        {
+          "month": "2026-06",
+          "volume": 10
+        },
+        {
+          "month": "2026-07",
+          "volume": 10
+        },
+        {
+          "month": "2026-09",
+          "volume": 10
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "La Rinconada",
+      "query": "seo la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "La Rinconada",
+      "query": "consultor seo la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "La Rinconada",
+      "query": "agencia seo la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Mairena del Alcor",
+      "query": "diseño web mairena del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Mairena del Alcor",
+      "query": "seo mairena del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Mairena del Alcor",
+      "query": "consultor seo mairena del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Mairena del Alcor",
+      "query": "agencia seo mairena del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Alcalá de Guadaíra",
+      "query": "diseño web alcalá de guadaíra",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Alcalá de Guadaíra",
+      "query": "seo alcalá de guadaíra",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 1
+    },
+    {
+      "municipality": "Alcalá de Guadaíra",
+      "query": "consultor seo alcalá de guadaíra",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "Alcalá de Guadaíra",
+      "query": "agencia seo alcalá de guadaíra",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "El Viso del Alcor",
+      "query": "diseño web el viso del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "El Viso del Alcor",
+      "query": "seo el viso del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "El Viso del Alcor",
+      "query": "consultor seo el viso del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "El Viso del Alcor",
+      "query": "agencia seo el viso del alcor",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "San José de la Rinconada",
+      "query": "diseño web san josé de la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "San José de la Rinconada",
+      "query": "seo san josé de la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "San José de la Rinconada",
+      "query": "consultor seo san josé de la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "San José de la Rinconada",
+      "query": "agencia seo san josé de la rinconada",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 2
+    },
+    {
+      "municipality": "Brenes",
+      "query": "diseño web brenes",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "Brenes",
+      "query": "seo brenes",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "Brenes",
+      "query": "consultor seo brenes",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "Brenes",
+      "query": "agencia seo brenes",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "La Algaba",
+      "query": "diseño web la algaba",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "La Algaba",
+      "query": "seo la algaba",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "La Algaba",
+      "query": "consultor seo la algaba",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "La Algaba",
+      "query": "agencia seo la algaba",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "Alcalá del Río",
+      "query": "diseño web alcalá del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "Alcalá del Río",
+      "query": "seo alcalá del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 3
+    },
+    {
+      "municipality": "Alcalá del Río",
+      "query": "consultor seo alcalá del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Alcalá del Río",
+      "query": "agencia seo alcalá del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Carmona",
+      "query": "diseño web carmona",
+      "status": "measured",
+      "volume": 10,
+      "monthly": [
+        {
+          "month": "2026-01",
+          "volume": 10
+        },
+        {
+          "month": "2026-02",
+          "volume": 10
+        },
+        {
+          "month": "2026-03",
+          "volume": 10
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-05",
+          "volume": 10
+        },
+        {
+          "month": "2026-06",
+          "volume": 10
+        },
+        {
+          "month": "2026-07",
+          "volume": 10
+        },
+        {
+          "month": "2026-09",
+          "volume": 10
+        },
+        {
+          "month": "2026-10",
+          "volume": 10
+        },
+        {
+          "month": "2026-11",
+          "volume": 10
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Carmona",
+      "query": "seo carmona",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Carmona",
+      "query": "consultor seo carmona",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Carmona",
+      "query": "agencia seo carmona",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Dos Hermanas",
+      "query": "diseño web dos hermanas",
+      "status": "measured",
+      "volume": 20,
+      "monthly": [
+        {
+          "month": "2025-12",
+          "volume": 10
+        },
+        {
+          "month": "2026-01",
+          "volume": 10
+        },
+        {
+          "month": "2026-02",
+          "volume": 20
+        },
+        {
+          "month": "2026-03",
+          "volume": 40
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-05",
+          "volume": 10
+        },
+        {
+          "month": "2026-06",
+          "volume": 20
+        },
+        {
+          "month": "2026-07",
+          "volume": 20
+        },
+        {
+          "month": "2026-08",
+          "volume": 10
+        },
+        {
+          "month": "2026-09",
+          "volume": 30
+        },
+        {
+          "month": "2026-10",
+          "volume": 30
+        },
+        {
+          "month": "2026-11",
+          "volume": 70
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Dos Hermanas",
+      "query": "seo dos hermanas",
+      "status": "measured",
+      "volume": 10,
+      "monthly": [
+        {
+          "month": "2025-12",
+          "volume": 10
+        },
+        {
+          "month": "2026-01",
+          "volume": 10
+        },
+        {
+          "month": "2026-02",
+          "volume": 20
+        },
+        {
+          "month": "2026-03",
+          "volume": 10
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-05",
+          "volume": 10
+        },
+        {
+          "month": "2026-06",
+          "volume": 10
+        },
+        {
+          "month": "2026-07",
+          "volume": 10
+        },
+        {
+          "month": "2026-08",
+          "volume": 10
+        },
+        {
+          "month": "2026-09",
+          "volume": 10
+        },
+        {
+          "month": "2026-10",
+          "volume": 10
+        },
+        {
+          "month": "2026-11",
+          "volume": 10
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Dos Hermanas",
+      "query": "consultor seo dos hermanas",
+      "status": "measured",
+      "volume": 70,
+      "monthly": [
+        {
+          "month": "2026-01",
+          "volume": 10
+        },
+        {
+          "month": "2026-02",
+          "volume": 10
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-05",
+          "volume": 10
+        },
+        {
+          "month": "2026-06",
+          "volume": 10
+        },
+        {
+          "month": "2026-08",
+          "volume": 20
+        },
+        {
+          "month": "2026-09",
+          "volume": 40
+        },
+        {
+          "month": "2026-10",
+          "volume": 320
+        },
+        {
+          "month": "2026-11",
+          "volume": 320
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Dos Hermanas",
+      "query": "agencia seo dos hermanas",
+      "status": "measured",
+      "volume": 30,
+      "monthly": [
+        {
+          "month": "2025-12",
+          "volume": 10
+        },
+        {
+          "month": "2026-01",
+          "volume": 20
+        },
+        {
+          "month": "2026-02",
+          "volume": 30
+        },
+        {
+          "month": "2026-03",
+          "volume": 70
+        },
+        {
+          "month": "2026-04",
+          "volume": 20
+        },
+        {
+          "month": "2026-05",
+          "volume": 20
+        },
+        {
+          "month": "2026-06",
+          "volume": 20
+        },
+        {
+          "month": "2026-07",
+          "volume": 20
+        },
+        {
+          "month": "2026-08",
+          "volume": 10
+        },
+        {
+          "month": "2026-09",
+          "volume": 30
+        },
+        {
+          "month": "2026-10",
+          "volume": 30
+        },
+        {
+          "month": "2026-11",
+          "volume": 50
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 4
+    },
+    {
+      "municipality": "Camas",
+      "query": "diseño web camas",
+      "status": "measured",
+      "volume": 10,
+      "monthly": [
+        {
+          "month": "2025-12",
+          "volume": 10
+        },
+        {
+          "month": "2026-02",
+          "volume": 10
+        },
+        {
+          "month": "2026-03",
+          "volume": 10
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-07",
+          "volume": 10
+        },
+        {
+          "month": "2026-09",
+          "volume": 10
+        },
+        {
+          "month": "2026-10",
+          "volume": 10
+        },
+        {
+          "month": "2026-11",
+          "volume": 10
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Camas",
+      "query": "seo camas",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Camas",
+      "query": "consultor seo camas",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Camas",
+      "query": "agencia seo camas",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Santiponce",
+      "query": "diseño web santiponce",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Santiponce",
+      "query": "seo santiponce",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Santiponce",
+      "query": "consultor seo santiponce",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Santiponce",
+      "query": "agencia seo santiponce",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Villaverde del Río",
+      "query": "diseño web villaverde del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Villaverde del Río",
+      "query": "seo villaverde del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 5
+    },
+    {
+      "municipality": "Villaverde del Río",
+      "query": "consultor seo villaverde del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "Villaverde del Río",
+      "query": "agencia seo villaverde del río",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "San Juan de Aznalfarache",
+      "query": "diseño web san juan de aznalfarache",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "San Juan de Aznalfarache",
+      "query": "seo san juan de aznalfarache",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "San Juan de Aznalfarache",
+      "query": "consultor seo san juan de aznalfarache",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "San Juan de Aznalfarache",
+      "query": "agencia seo san juan de aznalfarache",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "Gelves",
+      "query": "diseño web gelves",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "Gelves",
+      "query": "seo gelves",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "Gelves",
+      "query": "consultor seo gelves",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "Gelves",
+      "query": "agencia seo gelves",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 6
+    },
+    {
+      "municipality": "Tomares",
+      "query": "diseño web tomares",
+      "status": "measured",
+      "volume": 10,
+      "monthly": [
+        {
+          "month": "2025-12",
+          "volume": 10
+        },
+        {
+          "month": "2026-01",
+          "volume": 10
+        },
+        {
+          "month": "2026-02",
+          "volume": 10
+        },
+        {
+          "month": "2026-03",
+          "volume": 10
+        },
+        {
+          "month": "2026-04",
+          "volume": 10
+        },
+        {
+          "month": "2026-05",
+          "volume": 10
+        },
+        {
+          "month": "2026-07",
+          "volume": 10
+        },
+        {
+          "month": "2026-10",
+          "volume": 10
+        },
+        {
+          "month": "2026-11",
+          "volume": 10
+        }
+      ],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 7
+    },
+    {
+      "municipality": "Tomares",
+      "query": "seo tomares",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 7
+    },
+    {
+      "municipality": "Tomares",
+      "query": "consultor seo tomares",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 7
+    },
+    {
+      "municipality": "Tomares",
+      "query": "agencia seo tomares",
+      "status": "no-data",
+      "volume": null,
+      "monthly": [],
+      "source": "Google Ads (DataForSEO kw_data_google_ads_search_volume), España, es",
+      "date": "2026-12-25",
+      "call": 7
+    }
+  ],
+  "serps": [
+    {
+      "municipality": "Dos Hermanas",
+      "query": "diseño web dos hermanas",
+      "call": 8,
+      "organic": [
+        {
+          "rank": 1,
+          "title": "Diseño Web en Sevilla | Desarrollo de Páginas con ...",
+          "address": "sergiogarciamonge.es › diseno-web-sevilla",
+          "kind": "provider",
+          "refersToMunicipality": false,
+          "evidence": "título: «Diseño Web en Sevilla»"
+        },
+        {
+          "rank": 2,
+          "title": "Las 10 mejores agencias de diseño web en Dos Hermanas",
+          "address": "sortlist.es › Diseño web › Andalucía",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Dos Hermanas»"
+        },
+        {
+          "rank": 3,
+          "title": "Diseño Web en Dos Hermanas - Comunicaalcalá",
+          "address": "comunicaalcala.com › diseno-web-dos-her...",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño Web en Dos Hermanas»"
+        },
+        {
+          "rank": 4,
+          "title": "Diseño web Dos Hermanas | Posicionamiento SEO",
+          "address": "nosunelanube.com › diseno-web-dos-hermanas",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño web Dos Hermanas»"
+        },
+        {
+          "rank": 5,
+          "title": "Empresas de Diseño Web en Dos Hermanas",
+          "address": "proveedores.com › diseno-web › dos-hermanas",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Dos Hermanas»"
+        },
+        {
+          "rank": 6,
+          "title": "®75 | Kit Digital | Agencia de Publicidad en Dos Hermanas ...",
+          "address": "creativos75.com",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Agencia de Publicidad en Dos Hermanas»"
+        },
+        {
+          "rank": 7,
+          "title": "Diseño Web en Sevilla | Agencia Desarrollo con Wordpress",
+          "address": "disenowebsevilla.com",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "descripción: «41704 Dos Hermanas – Sevilla»; el título nombra Sevilla"
+        },
+        {
+          "rank": 8,
+          "title": "Top 10 de diseñadores web en Dos Hermanas - Trustlocal",
+          "address": "trustlocal.es › Diseñadores web",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Dos Hermanas»"
+        },
+        {
+          "rank": 9,
+          "title": "José Roldán Diseño Web y SEO | Dos Hermanas",
+          "address": "Facebook · José Roldán Diseño Web y SEO",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «| Dos Hermanas»; es un perfil de Facebook de un proveedor"
+        },
+        {
+          "rank": 10,
+          "title": "Diseño Web en Dos Hermanas",
+          "address": "aszagency.com › dos-hermanas › diseno-web",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño Web en Dos Hermanas»"
+        }
+      ],
+      "mapPack": [
+        {
+          "title": "José Roldán Diseño Web y SEO",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Crespillo.net",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "WebalCuadrado",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        }
+      ],
+      "aiAnswer": [
+        {
+          "title": "Diseño web en Dos Hermanas desde 299 (Web al Cuadrado)",
+          "url": "(sin dirección directa en la respuesta)"
+        },
+        {
+          "title": "Diseño web Dos Hermanas | Posicionamiento SEO (Nosunelanube)",
+          "url": "nosunelanube.com"
+        },
+        {
+          "title": "Diseño Web en Sevilla (Consultor SEO Sevilla)",
+          "url": "sergiogarciamonge.es"
+        },
+        {
+          "title": "Diseño Web en Dos Hermanas | ASZ Agency",
+          "url": "aszagency.com"
+        },
+        {
+          "title": "Diseño Web en Sevilla | Agencia Desarrollo con Wordpress",
+          "url": "disenowebsevilla.com"
+        },
+        {
+          "title": "José Roldán Diseño Web y SEO | Dos Hermanas - Facebook",
+          "url": "facebook.com"
+        },
+        {
+          "title": "Hacer página web en Dos Hermanas (Cronoshare)",
+          "url": "cronoshare.es"
+        },
+        {
+          "title": "Top 10 de diseñadores web en Dos Hermanas (Trustlocal)",
+          "url": "trustlocal.es"
+        },
+        {
+          "title": "Empresas de Diseño Web en Dos Hermanas (Proveedores.com)",
+          "url": "proveedores.com"
+        },
+        {
+          "title": "Las 10 mejores agencias de diseño web en Dos Hermanas (Sortlist)",
+          "url": "sortlist.es"
+        }
+      ],
+      "date": "2026-12-25"
+    },
+    {
+      "municipality": "La Rinconada",
+      "query": "diseño web la rinconada",
+      "call": 9,
+      "organic": [
+        {
+          "rank": 1,
+          "title": "Diseño Web en La Rinconada | Desde 295 €",
+          "address": "creadoreswebsevilla.com › diseno-web-rinconada",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada»"
+        },
+        {
+          "rank": 2,
+          "title": "Top 10 de diseñadores web en La Rinconada - Trustlocal",
+          "address": "trustlocal.es › Diseñadores web",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada»"
+        },
+        {
+          "rank": 3,
+          "title": "Diseño Web en San José de la Rinconada (Sevilla)",
+          "address": "paginasamarillas.es › diseño-web › san-jose-...",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «San José de la Rinconada» (núcleo del municipio)"
+        },
+        {
+          "rank": 4,
+          "title": "Diseño web en La Rinconada desde 690 - Marave Web Studio",
+          "address": "maravewebstudio.com › Servicios",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada»"
+        },
+        {
+          "rank": 5,
+          "title": "Diseño web Sevilla www.quequiereshacer.es | La Rinconada",
+          "address": "Facebook · Diseño web Sevilla www.quequiereshacer.es",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «| La Rinconada»; perfil de Facebook de un proveedor"
+        },
+        {
+          "rank": 6,
+          "title": "Diseño de Páginas Web en La Rinconada",
+          "address": "cylex.es › la-rinconada-sevilla › diseño-de-p...",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada»"
+        },
+        {
+          "rank": 7,
+          "title": "Diseño web en La Rinconada para negocios que quieren ...",
+          "address": "webeconomicasevilla.com.es › municipios › la-rin...",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño web en La Rinconada»"
+        },
+        {
+          "rank": 8,
+          "title": "Top 40 Diseñadores Web en La Rinconada - ProntoPro",
+          "address": "prontopro.es › Agencia de Diseño Web › Sevilla",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada»"
+        },
+        {
+          "rank": 9,
+          "title": "Diseño web en La Rinconada (Sevilla) - AVANZAII",
+          "address": "avanzaii.es › Zonas › Sevilla",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada (Sevilla)»"
+        },
+        {
+          "rank": 10,
+          "title": "SEO y marketing en La Rinconada con IA",
+          "address": "forgenex.com › Tecnología en Sevilla",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en La Rinconada»"
+        }
+      ],
+      "mapPack": [
+        {
+          "title": "Luigi Micca — Desarrollo Web y Software",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "host.ia",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Diseños Entre Dos Aguas",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        }
+      ],
+      "aiAnswer": [],
+      "date": "2026-12-25"
+    },
+    {
+      "municipality": "Carmona",
+      "query": "diseño web carmona",
+      "call": 10,
+      "organic": [
+        {
+          "rank": 1,
+          "title": "Diseño web en Carmona para turismo y comercio",
+          "address": "incrementamarketing.com › marketing-digital-car...",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Carmona»"
+        },
+        {
+          "rank": 2,
+          "title": "diseño páginas web en carmona",
+          "address": "dvesign.com › Diseño Web › Diseño Web Sevilla",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en carmona»"
+        },
+        {
+          "rank": 3,
+          "title": "Diseño web Carmona al mejor precio. Profesionales",
+          "address": "creadoreswebsevilla.com › diseno-web-carmona",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño web Carmona»"
+        },
+        {
+          "rank": 4,
+          "title": "Ideando Estudio | Agencia de Marketing y Publicidad",
+          "address": "Instagram · ideandoestudio",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "descripción: «nueva web de Carmona Patrimonio Mundial»; el título no nombra Carmona"
+        },
+        {
+          "rank": 5,
+          "title": "Top 10 de diseñadores web en Carmona | Precios y reseñas",
+          "address": "trustlocal.es › Diseñadores web",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Carmona»"
+        },
+        {
+          "rank": 6,
+          "title": "Diseño web",
+          "address": "artigama.es › diseno-web-carmona",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "dirección: «diseno-web-carmona»"
+        },
+        {
+          "rank": 7,
+          "title": "Diseño Web en Carmona (Sevilla)",
+          "address": "paginasamarillas.es › diseño-web › carmona",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Carmona (Sevilla)»"
+        },
+        {
+          "rank": 8,
+          "title": "Ayuntamiento de Carmona",
+          "address": "carmona.org",
+          "kind": "other",
+          "refersToMunicipality": true,
+          "evidence": "es el ayuntamiento, no un proveedor; no cuenta como página dedicada"
+        },
+        {
+          "rank": 9,
+          "title": "Diseño web en Carmona para comercios y hoteles - Akkinio",
+          "address": "akkinio.com › diseno-web-en-carmona",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Carmona»"
+        },
+        {
+          "rank": 10,
+          "title": "Diseño Web en Carmona",
+          "address": "jsgmarketingdigital.com › diseno-web-en-carmona",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño Web en Carmona»"
+        }
+      ],
+      "mapPack": [
+        {
+          "title": "Ideando Estudio | Agencia de Marketing Digital y Diseño Web",
+          "refersToMunicipality": true,
+          "evidence": "descripción: «C. Azafrán, 56»; Páginas Amarillas lista a este negocio en Carmona (Calle Azafrán, 56, 41410 Carmona)"
+        },
+        {
+          "title": "Flexia Web",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Aníbal García | Diseño Web | SEO & SEM | Prestashop | Wordpress",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Nacho Luque. Docente Diseño Gráfico - Confección y Publicación de Páginas Web.",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Manuwweb",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Pamaki Creaciones",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        }
+      ],
+      "aiAnswer": [],
+      "date": "2026-12-25"
+    },
+    {
+      "municipality": "Camas",
+      "query": "diseño web camas",
+      "call": 13,
+      "organic": [
+        {
+          "rank": 1,
+          "title": "Diseño Web en Camas | Desde 295 € | Creadores Web",
+          "address": "creadoreswebsevilla.com › diseno-web-camas",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Camas»"
+        },
+        {
+          "rank": 2,
+          "title": "Diseño web en Camas desde 690 - Marave Web Studio",
+          "address": "maravewebstudio.com › Servicios",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Camas»"
+        },
+        {
+          "rank": 3,
+          "title": "Top 40 Diseñadores Web en Camas - ProntoPro",
+          "address": "prontopro.es › Diseño Web › Sevilla",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Camas»"
+        },
+        {
+          "rank": 4,
+          "title": "Diseño web Camas | Sieteweb",
+          "address": "sieteweb.es › Diseño web",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «Diseño web Camas»"
+        },
+        {
+          "rank": 5,
+          "title": "Diseño web en Camas para comercios y servicios - Akkinio",
+          "address": "akkinio.com › diseno-web-en-camas",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Camas»"
+        },
+        {
+          "rank": 6,
+          "title": "Top 10 de diseñadores web en Camas | Precios y reseñas",
+          "address": "trustlocal.es › Diseñadores web",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Camas»"
+        },
+        {
+          "rank": 7,
+          "title": "Tu Cama Abatible: un proyecto digital con sello Lobocom",
+          "address": "lobocom.es › diseno-web-a-medida-alicant...",
+          "kind": "other",
+          "refersToMunicipality": false,
+          "evidence": "habla de una marca de camas abatibles de Alicante, no del municipio"
+        },
+        {
+          "rank": 8,
+          "title": "Ayuntamiento de Camas",
+          "address": "camas.es",
+          "kind": "other",
+          "refersToMunicipality": true,
+          "evidence": "es el ayuntamiento, no un proveedor; no cuenta como página dedicada"
+        },
+        {
+          "rank": 9,
+          "title": "Diseño web en Camas para empresas, talleres y comercios",
+          "address": "seowebsevilla.com › diseno-web › camas",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Camas»"
+        },
+        {
+          "rank": 10,
+          "title": "Diseña tu cama | Personalización de calidad y diseño",
+          "address": "textura-interiors.com › disena-tu-cama",
+          "kind": "other",
+          "refersToMunicipality": false,
+          "evidence": "venta de camas: la palabra «camas» tiene otro significado"
+        }
+      ],
+      "mapPack": [
+        {
+          "title": "Desarrollo de Páginas Web, Diseño de Logos y Marketing en Sevilla",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Diseño Web y SEO en Sevilla",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "modaWEB",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        }
+      ],
+      "aiAnswer": [],
+      "date": "2026-12-25"
+    },
+    {
+      "municipality": "Tomares",
+      "query": "diseño web tomares",
+      "call": 12,
+      "organic": [
+        {
+          "rank": 1,
+          "title": "Diseño web en Tomares para negocios con marca",
+          "address": "citysem.es › ... › Diseño web",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 2,
+          "title": "Diseño Web en Tomares | Desde 295 €",
+          "address": "creadoreswebsevilla.com › diseno-web-tomares",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 3,
+          "title": "Top 40 Diseñadores Web en Tomares - ProntoPro",
+          "address": "prontopro.es › Diseño Web › Sevilla",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 4,
+          "title": "Diseño web en Tomares | Web que atrae y convierte",
+          "address": "seowebsevilla.com › Diseño Web",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 5,
+          "title": "Diseño web profesional en Tomares",
+          "address": "webeconomicasevilla.com.es › municipios › tomares",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 6,
+          "title": "Diseño web en Tomares - GutNes Digital",
+          "address": "gutnes.es › servicios › diseno-web-tomares",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 7,
+          "title": "diseño páginas web en tomares",
+          "address": "dvesign.com › Diseño Web › Diseño Web Sevilla",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en tomares»"
+        },
+        {
+          "rank": 8,
+          "title": "Top 10 de diseñadores web en Tomares | Precios y reseñas",
+          "address": "trustlocal.es › Diseñadores web",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        },
+        {
+          "rank": 9,
+          "title": "Creacion de web en internet en Tomares (Sevilla)",
+          "address": "paginasamarillas.es › sevilla › tomares",
+          "kind": "directory",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares (Sevilla)»"
+        },
+        {
+          "rank": 10,
+          "title": "Diseño web en Tomares desde 690€ | Marave Web Studio",
+          "address": "maravewebstudio.com › Servicios",
+          "kind": "provider",
+          "refersToMunicipality": true,
+          "evidence": "título: «en Tomares»"
+        }
+      ],
+      "mapPack": [
+        {
+          "title": "GM web studio | Diseño web & Marketing Digital",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Agencia tresWdoble",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        },
+        {
+          "title": "Ispalweb",
+          "refersToMunicipality": false,
+          "evidence": "la ficha no nombra el municipio en los datos devueltos"
+        }
+      ],
+      "aiAnswer": [],
+      "date": "2026-12-25"
+    }
+  ]
+}
