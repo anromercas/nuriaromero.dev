@@ -39,7 +39,7 @@ const WORDED_TITLES = {
   ],
 };
 
-test("NRD-591 criterion 1 blog topic test files carry no loose scenario or criterion id in titles, comments or messages", () => {
+test("AC1: NRD-591 criterion 1 blog topic test files carry no loose scenario or criterion id in titles, comments or messages", () => {
   const report = Object.entries(sources)
     .flatMap(([file, source]) => looseIdFindings(file, source))
     .map(
@@ -48,7 +48,7 @@ test("NRD-591 criterion 1 blog topic test files carry no loose scenario or crite
   assert.deepEqual(report, []);
 });
 
-test("NRD-591 criterion 2 the former id titles name each scenario in words and each criterion with its story key", () => {
+test("AC2: NRD-591 criterion 2 the former id titles name each scenario in words and each criterion with its story key", () => {
   for (const [file, expected] of Object.entries(WORDED_TITLES)) {
     const titles = testTitles(sources[file]);
     const missing = expected.filter((title) => !titles.includes(title));
@@ -56,7 +56,7 @@ test("NRD-591 criterion 2 the former id titles name each scenario in words and e
   }
 });
 
-test("NRD-591 criterion 3 both files keep at least their test count", () => {
+test("AC3: NRD-591 criterion 3 both files keep at least their test count", () => {
   for (const [file, min] of Object.entries(MIN_TESTS)) {
     assert.ok(testTitles(sources[file]).length >= min, file);
   }
