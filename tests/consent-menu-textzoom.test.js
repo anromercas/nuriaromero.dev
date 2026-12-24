@@ -55,6 +55,6 @@ test("NRD-631 NRD-618 AC5: no source file uses a max-[..] or min-[..] variant wi
 test("NRD-618 AC4: the panel text and options are unchanged", () => {
   assert.match(consent, /Tu privacidad importa/);
   for (const label of ["Aceptar", "Rechazar", "Guardar preferencias"]) {
-    assert.ok(consent.includes(`>${label}</button>`));
+    assert.match(consent, new RegExp(`>\\s*${label}\\s*</button>`));
   }
 });

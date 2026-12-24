@@ -7,14 +7,33 @@ const source = await read("../src/components/AnalyticsConsent.astro");
 const layout = await read("../src/layouts/Layout.astro");
 
 // Body of the `@media (max-width: 600px)` block.
-const mobile = source.match(/@media \(max-width: 600px\) \{(.*)\}\s*\n/)?.[1];
+// Whitespace and line breaks are formatting, not meaning.
+const norm = (css) =>
+  css
+    .replace(/\s+/g, " ")
+    .replace(/\( /g, "(")
+    .replace(/ \)/g, ")")
+    .replace(/, \)/g, ")")
+    .trim();
+
+const start = source.search(/@media \(max-width: 600px\) \{/);
+assert.ok(start >= 0, "no 600px media query");
+let depth = 0;
+let mobile;
+for (let i = source.indexOf("{", start); i < source.length; i++) {
+  if (source[i] === "{") depth++;
+  else if (source[i] === "}" && --depth === 0) {
+    mobile = source.slice(source.indexOf("{", start) + 1, i);
+    break;
+  }
+}
 assert.ok(mobile, "no 600px media query");
 
 const rule = (selector) => {
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const m = mobile.match(new RegExp(`${esc} \\{([^}]*)\\}`));
+  const m = mobile.match(new RegExp(`${esc}\\s*\\{([^}]*)\\}`));
   assert.ok(m, `no rule for ${selector}`);
-  return m[1];
+  return norm(m[1]);
 };
 
 test("AC1 consent actions can shrink and use auto-fit columns that collapse at 200 % text", () => {
