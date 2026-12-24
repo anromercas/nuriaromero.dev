@@ -37,17 +37,22 @@ const click = `${BUTTON}.click(); true`;
 const frames = `new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))`;
 
 // Sets the window width and returns once the page sees it and has painted twice.
-export async function setWidth(page, width, { height = 800 } = {}) {
+export async function setWidth(
+  page,
+  width,
+  { height = 800, timeoutMs = MENU_TIMEOUT_MS } = {},
+) {
   await page.send("Emulation.setDeviceMetricsOverride", {
     width,
     height,
     deviceScaleFactor: 1,
     mobile: false,
   });
-  const ok = await page.evaluate(
-    until(`innerWidth === ${width}`, MENU_TIMEOUT_MS),
-  );
-  if (!ok) throw new Error(`@${width}px: the window does not resize`);
+  const ok = await page.evaluate(until(`innerWidth === ${width}`, timeoutMs));
+  if (!ok) {
+    const where = await page.evaluate("location.pathname");
+    throw new Error(`${where} @${width}px: the window does not resize`);
+  }
   await page.evaluate(frames);
 }
 
