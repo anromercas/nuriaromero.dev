@@ -346,7 +346,7 @@ test(
 );
 
 test(
-  "NRD-684 AC4: at 100 % text the new block does not apply and the text block stays at the top",
+  "NRD-684 AC4: at 100 % text the 200 % rules do not apply and the checkbox is whole in view",
   opts,
   async () => {
     PREREQ();
@@ -360,12 +360,7 @@ test(
         false,
       );
       await realClick(page, "#consent-customize");
-      assert.equal(
-        await evaluate(
-          'document.querySelector("#analytics-consent > div:first-child").scrollTop',
-        ),
-        0,
-      );
+      await assertCheckboxInView(evaluate, 320, 640, "100 % text");
     });
   },
 );
