@@ -98,13 +98,23 @@ test(
       for (const [width, height] of WINDOWS) {
         await open("/", { width, height, fontPx: 16 });
         await evaluate(openDrawer);
+        await evaluate("document.fonts.ready.then(() => true)");
         const s = await evaluate(bookingShape);
-        assert.ok(s.h < 50, `${width}: height ${s.h}`);
-        const visible = Math.min(s.radius, s.h / 2);
-        assert.ok(
-          Math.abs(visible - s.h / 2) <= 0.1,
-          `${width}: visible radius ${visible}, half height ${s.h / 2}`,
-        );
+        // The label may wrap on a runner whose fallback font is wider than
+        // the web font, so count the text lines instead of assuming one.
+        const lines = new Set(s.rects.map((t) => Math.round(t.t))).size;
+        assert.ok(lines >= 1, `${width}: no text lines`);
+        if (lines === 1) {
+          assert.ok(s.h < 50, `${width}: height ${s.h}`);
+          const visible = Math.min(s.radius, s.h / 2);
+          assert.ok(
+            Math.abs(visible - s.h / 2) <= 0.1,
+            `${width}: visible radius ${visible}, half height ${s.h / 2}`,
+          );
+        } else {
+          // Wrapped label: same 24 px corners as the one-line pill, no oval.
+          assert.equal(s.radius, 24, `${width}: wrapped radius ${s.radius}`);
+        }
       }
     });
   },
