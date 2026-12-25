@@ -51,8 +51,6 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 - Página de servicio: /inteligencia-artificial/
 - Paso del pipeline: 4 (borrador), pendiente de tu aprobación
 - Último día de cada aprobación pendiente:
-  - Aprobación 2 (esquema): 2027-01-08
-  - Aprobación 3 (portada): 2027-01-11
   - Aprobación 4 (borrador): 2027-01-14
   - Aprobación 5 (publicación): 2027-01-18, antes de las 10:00
 - Fusión: como muy tarde el 2027-01-18 a las 10:00, para que haya una promoción diaria antes de la fecha

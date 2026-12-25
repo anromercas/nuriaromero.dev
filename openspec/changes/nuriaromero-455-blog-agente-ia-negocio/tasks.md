@@ -16,7 +16,7 @@
 
 ## 5. Draft (stop: Aprobación 4)
 
-- [ ] 5.1 [NRD-667 app] Intent test and the post with `draft: true`; tests: design Test plan 5 first
+- [x] 5.1 [NRD-667 app] Intent test and the post with `draft: true`; tests: design Test plan 5 first
 
 ## 6. Publication (stop: Aprobación 5)
 
