@@ -92,7 +92,7 @@ Estas son tres dudas habituales antes de poner una IA a hablar con tus clientes,
 
 ### ¿Tengo que avisar a mis clientes de que les atiende una IA?
 
-Sí, avísales siempre desde el primer mensaje. El Reglamento europeo de IA ([artículo 50.1](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50)) pide, desde el 2 de agosto de 2026, que los sistemas que hablan con personas estén diseñados para informarlas, salvo que sea evidente. Esa obligación recae en quien ofrece el sistema, pero decirlo con claridad también te protege a ti.
+Sí, avísales siempre desde el primer mensaje. El Reglamento europeo de IA ([artículo 50.1](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50)) pide, desde el [2 de agosto de 2026](https://www.garrigues.com/es_ES/garrigues-digital/publicado-reglamento-omnibus-digital-ia-redefine-plazos-simplifica-requisitos), que los sistemas que hablan con personas estén diseñados para informarlas, salvo que sea evidente. Esa obligación recae en quien ofrece el sistema.
 
 ### ¿Puede contestar por WhatsApp?
 
