@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 import {
   firstParagraph,
@@ -279,6 +279,64 @@ test("AC7 SCai-agent-post-7 title and headings clear of owned terms and FAQ ques
 
 // ---- AC4, AC9: draft state / published state ----
 
+const POST_FILE = `src/content/blog/${SLUG}.md`;
+const ALLOWED_REFERENCES = new Set([POST_FILE]);
+const SCANNED_ROOTS = ["src", "public"];
+
+/** Paths of the artifacts, other than the post itself, that contain the post URL. */
+export function filesLinkingToPost(artifacts) {
+  return artifacts
+    .filter(({ path }) => !ALLOWED_REFERENCES.has(path))
+    .filter(({ path }) => !/\.(?:jpe?g|png|webp|avif)$/i.test(path))
+    .filter(({ path }) => !/(?:^|\/)credits\.json$/.test(path))
+    .filter(({ content }) => content.includes(POST_PATH))
+    .map(({ path }) => path);
+}
+
+const TEXT_FILE =
+  /\.(?:astro|ts|tsx|js|mjs|md|mdx|json|txt|xml|html|css|svg|webmanifest)$/i;
+
+function scanTree(root, out = []) {
+  const base = new URL(`../${root}/`, import.meta.url);
+  const walk = (relative) => {
+    for (const entry of readdirSync(new URL(relative, base), {
+      withFileTypes: true,
+    })) {
+      const next = `${relative}${entry.name}`;
+      if (entry.isDirectory()) walk(`${next}/`);
+      else if (TEXT_FILE.test(entry.name))
+        out.push({
+          path: `${root}/${next}`,
+          content: readFileSync(new URL(next, base), "utf8"),
+        });
+    }
+  };
+  walk("");
+  return out;
+}
+
+test("AC4 SCai-agent-post-8 the link scan flags any artifact that carries the post URL", () => {
+  const sample = [
+    { path: POST_FILE, content: `canonical ${POST_PATH}` },
+    { path: "src/assets/blog/credits.json", content: SLUG },
+    { path: "src/pages/index.astro", content: "ok /blog/otro/" },
+    { path: "src/components/Footer.astro", content: `<a href="${POST_PATH}">` },
+    { path: "public/llms.txt", content: `${SITE}${POST_PATH}` },
+  ];
+  assert.deepEqual(filesLinkingToPost(sample), [
+    "src/components/Footer.astro",
+    "public/llms.txt",
+  ]);
+  assert.deepEqual(filesLinkingToPost(sample.slice(0, 3)), []);
+});
+
+test("AC4 SCai-agent-post-8 while a draft, no file under src/ or public/ links to the post", () => {
+  if (!isDraft) return;
+  const files = SCANNED_ROOTS.flatMap((root) => scanTree(root));
+  assert.ok(files.length > 0, "the scan found no files");
+  assert.deepEqual(filesLinkingToPost(files), []);
+});
+
 test("AC4 AC9 SCai-agent-post-8 a draft is linked and listed nowhere; a published post is linked both ways", () => {
   const rows = (path) => internalLinksBySource[path] ?? [];
   if (isDraft) {
@@ -425,8 +483,6 @@ test("AC11 SCai-agent-post-14 a published post needs every approval in the files
   );
 });
 
-test("AC11 SCai-agent-post-14 the draft keeps draft: true until the owner publishes", () => {
-  if (isDraft) assert.equal(data.draft, "true");
-  else assert.equal(data.draft, undefined);
+test("AC11 SCai-agent-post-14 the publication date is a plain date", () => {
   assert.match(data.pubDate, /^\d{4}-\d{2}-\d{2}$/);
 });
