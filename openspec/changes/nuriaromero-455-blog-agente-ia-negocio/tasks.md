@@ -12,7 +12,7 @@
 
 ## 4. Cover (stop: Aprobación 3)
 
-- [ ] 4.1 [NRD-666 app] Cover, alternative text and credits entry; tests: design Test plan 4
+- [x] 4.1 [NRD-666 app] Cover, alternative text and credits entry; tests: design Test plan 4
 
 ## 5. Draft (stop: Aprobación 4)
 
