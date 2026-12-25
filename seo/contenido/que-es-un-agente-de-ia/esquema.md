@@ -5,7 +5,7 @@
 - Pregunta: ¿Qué es un agente de IA y qué puede hacer en un negocio pequeño?
 - Objetivo de palabras: 1100
 - Estado: aprobado (2026-12-25)
-- Portada:
+- Portada: que-es-un-agente-de-ia.jpg | alt: Móvil encendido junto a una libreta sobre el mostrador de madera de una tienda de barrio sevillana | aprobada (2026-12-25)
 
 ## Respuesta directa
 

@@ -49,7 +49,7 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 - Búsqueda principal: agente de ia para empresas
 - Volumen: 110 al mes en España (DataForSEO Labs, medición 2026-12-12, dato 2026-11-15; `.claude/state/seo/2026-12-12.md`)
 - Página de servicio: /inteligencia-artificial/
-- Paso del pipeline: 3 (portada), pendiente de tu aprobación
+- Paso del pipeline: 4 (borrador), pendiente de tu aprobación
 - Último día de cada aprobación pendiente:
   - Aprobación 2 (esquema): 2027-01-08
   - Aprobación 3 (portada): 2027-01-11

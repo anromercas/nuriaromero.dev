@@ -119,6 +119,23 @@
         },
         "licence": "Imagen generada con IA para nuriaromero.dev"
       }
+    ],
+    "que-es-un-agente-de-ia.jpg": [
+      {
+        "origin": "Imagen generada con Google Flow (Nano Banana 2.1) para la mediateca de nuriaromero.dev, recortada a 16:9",
+        "libraryId": "negocio-local-mostrador-movil-h-20261129-01",
+        "libraryFile": "social/mediateca/negocio-local/negocio-local-mostrador-movil-h-20261129-01.jpg",
+        "source": "flow",
+        "model": "Nano Banana 2.1",
+        "generatedAt": "2026-11-29",
+        "crop": {
+          "left": 10,
+          "top": 0,
+          "width": 2731,
+          "height": 1536
+        },
+        "licence": "Imagen generada con IA para nuriaromero.dev"
+      }
     ]
   }
 }
