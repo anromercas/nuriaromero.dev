@@ -157,7 +157,7 @@ const TIME = /\b\d+(?:\s*(?:a|-)\s*\d+)?\s*(?:d[ií]as?|semanas?|meses|mes)\b/i;
 const normaliseSpaces = (text) =>
   text.replace(/\*\*/g, "").replace(/&nbsp;| /g, " ");
 
-/** Lines with a euro amount other than the published price, or a time other than the pilot, and no link or date. */
+/** Lines with a euro amount other than the published price, or a time other than the pilot, and no link AND date (AC6 needs both). */
 export function unsourcedFigureLines(
   markdown,
   { price = AI_FROM, pilot = pilotTime } = {},
@@ -171,8 +171,9 @@ export function unsourcedFigureLines(
       if (pilot) rest = rest.split(pilot).join("");
       const hasFigure = AMOUNT.test(rest) || TIME.test(rest);
       const hasLink = /\[[^\]]+\]\([^)]+\)/.test(line);
-      const hasDate = /\b20\d{2}\b/.test(line);
-      return hasFigure && !(hasLink || hasDate);
+      // The date must be outside the URL.
+      const hasDate = /\b20\d{2}\b/.test(line.replace(/\]\([^)]*\)/g, "]"));
+      return hasFigure && !(hasLink && hasDate);
     });
 }
 
@@ -226,6 +227,23 @@ test("AC6 SCai-agent-post-6 unsourced euro amount or time fails", () => {
   assert.deepEqual(
     unsourcedFigureLines(
       "Una consultora cobra 900 € ([fuente](https://example.com), 2026-12-01).",
+    ),
+    [],
+  );
+  // Source AND date are both required: link only or date only still fails.
+  const onlyLink =
+    "Otras agencias tardan 3 semanas ([fuente](https://example.com)).";
+  const onlyDate =
+    "Otras agencias tardan 3 semanas (según un estudio de 2026).";
+  assert.deepEqual(unsourcedFigureLines(onlyLink), [onlyLink]);
+  assert.deepEqual(unsourcedFigureLines(onlyDate), [onlyDate]);
+  // A year inside the URL is not a date.
+  const dateInUrl =
+    "Otras agencias tardan 3 semanas ([fuente](https://example.com/2026/x)).";
+  assert.deepEqual(unsourcedFigureLines(dateInUrl), [dateInUrl]);
+  assert.deepEqual(
+    unsourcedFigureLines(
+      "Otras agencias tardan 3 semanas ([fuente](https://example.com), 2026-12-01).",
     ),
     [],
   );
