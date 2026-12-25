@@ -4,7 +4,7 @@
 - Palabra clave: agente de ia para empresas
 - Pregunta: ¿Qué es un agente de IA y qué puede hacer en un negocio pequeño?
 - Objetivo de palabras: 1100
-- Estado: pendiente de aprobación
+- Estado: aprobado (2026-12-25)
 - Portada:
 
 ## Respuesta directa
@@ -40,7 +40,7 @@ Un agente de IA es un programa que entiende lo que le escribe un cliente y, adem
 - «En qué se diferencia de un chatbot»: tabla `| Aspecto | Chatbot | Agente de IA |` con las filas «Qué hace», «Ejemplo», «Qué necesita» y «Precio» («Desde 399 €» y «Se presupuesta según el caso»). Celdas de 12 palabras como máximo.
 - «Qué puede hacer en un negocio pequeño»: lista de tres, con el inicio en negrita y un negocio hipotético cada una («Pongamos que tienes…»): **Atender** (una tienda de barrio: horarios, precios, si hay algo en tienda), **Reservar** (una peluquería: propone huecos y apunta la cita), **Tomar pedidos** (un bar que sirve para llevar: recoge el pedido y la hora). Ningún caso contado como real.
 - «Qué no debe hacer sin que lo revises»: lista de cinco; en negrita la acción y después qué haces tú: cobrar o devolver dinero; dar consejo médico o legal; cambiar precios o condiciones; responder a una queja seria; borrar o compartir datos personales. Se apoya en la AEPD, con enlace y fecha: aconseja fijar aprobación humana antes de acciones de alto impacto o irreversibles, como pagos o borrado de datos.
-- «Cuánto cuesta un agente de IA»: solo párrafos. La cifra sale de `AI_FROM`; nunca se dice que un agente cueste desde 399 €. Se explica de qué depende: qué tarea hace, con qué herramientas se conecta y cuánta información hay que preparar. Sin precios de terceros.
+- «Cuánto cuesta un agente de IA»: solo párrafos. La cifra sale de `AI_FROM`; nunca se dice que un agente cueste desde 399 €. Se explica de qué depende: qué tarea hace, con qué herramientas se conecta y cuánta información hay que preparar. Después, de qué se compone un presupuesto: suele tener dos partes, la puesta en marcha y una cuota mensual, y conviene preguntar por las dos antes de contratar: qué incluye cada una, qué pasa si suben las consultas, quién corrige los errores y qué te quedas si lo dejas. Sin cifras nuevas ni precios de terceros, y sin dar a entender que esa sea la tarifa de Nuria Romero (añadido por la dueña en la Aprobación 2).
 - «Cómo saber si te merece la pena»: tres o cuatro comprobaciones que se pueden hacer hoy. Consejo práctico: abre tu WhatsApp, apunta las preguntas que más se repiten y mira cuáles contestas siempre igual. Decir también cuándo no compensa: pocas consultas o cada una distinta.
 - «Por dónde empezar»: tres pasos numerados (una tarea, un piloto, una persona detrás) y el enlace: «Si quieres ver cómo lo trabajo, aquí tienes mis [chatbots y agentes de IA para tu negocio](/inteligencia-artificial/).»
 - «Preguntas frecuentes», tres H3 respondidos en un párrafo; ninguno repite las preguntas de /inteligencia-artificial/:
