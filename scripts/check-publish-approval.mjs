@@ -109,6 +109,54 @@ function symlinkProblem() {
     : null;
 }
 
+// The calendar is not compared, so no site file may read it (nor the folder
+// it lives in): looked for in every byte of src/, public/ and the root files.
+function calendarReferenceProblem() {
+  const rootFiles = git("ls-tree", "-z", head)
+    .split("\0")
+    .filter((entry) => / blob /.test(entry))
+    .map((entry) => entry.split("\t")[1])
+    .filter((name) => name && !EXEMPT_FILES.includes(name));
+  let out = "";
+  try {
+    out = execFileSync(
+      "git",
+      [
+        "--literal-pathspecs",
+        "grep",
+        "-a",
+        "-l",
+        "-z",
+        "-F",
+        "-e",
+        "calendario.md",
+        "-e",
+        "seo/contenido",
+        head,
+        "--",
+        "src",
+        "public",
+        ...rootFiles,
+      ],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+  } catch (error) {
+    if (error.status !== 1)
+      throw new GitError("Publish approval guard: git grep failed");
+  }
+  const files = out
+    .split("\0")
+    .filter(Boolean)
+    .map((entry) => entry.slice(head.length + 1));
+  return files.length
+    ? `a site file refers to the calendar or to seo/contenido, which the guard does not compare (${files.join(", ")})`
+    : null;
+}
+
 /**
  * Whether the label still covers what the owner was shown: it was added after
  * the last edit of the latest notice and the site files at the head are those
@@ -201,7 +249,7 @@ function readApproval(mergeBase, published) {
       .filter(Boolean))
       changed.add(file);
 
-  const assumption = symlinkProblem();
+  const assumption = symlinkProblem() ?? calendarReferenceProblem();
   if (assumption) return { ok: false, reason: assumption };
 
   if (changed.size)

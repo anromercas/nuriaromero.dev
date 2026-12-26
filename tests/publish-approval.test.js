@@ -1279,3 +1279,84 @@ test("AC13 a symlink anywhere at the head exits 1", () => {
     cleanup(dir);
   }
 });
+
+// ---------------------------------------------- NRD-755 sixth review
+
+test("AC13 a site file that refers to the calendar exits 1, whatever the form of the reference", () => {
+  for (const [file, text] of [
+    [
+      "src/pages/rel.astro",
+      'import c from "../../seo/contenido/calendario.md?raw";\n',
+    ],
+    [
+      "src/pages/glob.astro",
+      'const all = import.meta.glob("/seo/contenido/*.md");\n',
+    ],
+    [
+      "src/pages/alias.astro",
+      'import c from "@/../seo/contenido/calendario.md";\n',
+    ],
+    ["public/note.txt", "see seo/contenido/calendario.md\n"],
+    [
+      "astro.config.mjs",
+      'import { readFileSync } from "node:fs"; readFileSync("calendario.md");\n',
+    ],
+  ]) {
+    const repo = setupPublication();
+    try {
+      mkdirSync(join(repo.dir, file, ".."), { recursive: true });
+      writeFileSync(join(repo.dir, file), text);
+      git(repo.dir, "add", "-A");
+      git(repo.dir, "commit", "-q", "-m", "reference");
+      const noticed = git(repo.dir, "rev-parse", "HEAD");
+      writeFileSync(join(repo.dir, "seo/contenido/calendario.md"), "v2\n");
+      git(repo.dir, "commit", "-q", "-am", "calendar changes");
+      const newHead = git(repo.dir, "rev-parse", "HEAD");
+      const r = runGuarded(repo.dir, LABEL_ENV(repo.base, newHead), {
+        comments: [notice(noticed)],
+      });
+      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
+      assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
+    } finally {
+      cleanup(repo.dir);
+    }
+  }
+});
+
+test("AC13 a binary-looking site file that refers to the calendar is also found", () => {
+  const repo = setupPublication();
+  try {
+    writeFileSync(
+      join(repo.dir, "public/blob.bin"),
+      Buffer.concat([
+        Buffer.from([0, 1, 2, 0]),
+        Buffer.from("seo/contenido/calendario.md"),
+      ]),
+      { flag: "w" },
+    );
+  } catch {
+    mkdirSync(join(repo.dir, "public"), { recursive: true });
+    writeFileSync(
+      join(repo.dir, "public/blob.bin"),
+      Buffer.concat([
+        Buffer.from([0, 1, 2, 0]),
+        Buffer.from("seo/contenido/calendario.md"),
+      ]),
+    );
+  }
+  try {
+    git(repo.dir, "add", "-A");
+    git(repo.dir, "commit", "-q", "-m", "binary reference");
+    const noticed = git(repo.dir, "rev-parse", "HEAD");
+    writeFileSync(join(repo.dir, "seo/contenido/calendario.md"), "v2\n");
+    git(repo.dir, "commit", "-q", "-am", "calendar changes");
+    const newHead = git(repo.dir, "rev-parse", "HEAD");
+    const r = runGuarded(repo.dir, LABEL_ENV(repo.base, newHead), {
+      comments: [notice(noticed)],
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.includes("public/blob.bin"), r.stderr);
+  } finally {
+    cleanup(repo.dir);
+  }
+});
