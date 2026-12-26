@@ -270,3 +270,36 @@ test("NRD-615 AC3 SCci-verify-14 the reflow step is found by its command, its na
   assert.doesNotMatch(name, /\d/, "the step name has no digit");
   assert.match(step, /^\s+timeout-minutes: 5$/m);
 });
+
+test("NRD-737 AC1 AC2 AC4 the config declares that no CI run exists after the merge", async () => {
+  const { ci } = JSON.parse(await readSource(".claude/harness.json"));
+  assert.ok(
+    Object.hasOwn(ci, "mainHealthWorkflow"),
+    "ci.mainHealthWorkflow must stay present: without it every merge is refused",
+  );
+  assert.strictEqual(
+    ci.mainHealthWorkflow,
+    null,
+    "ci.mainHealthWorkflow must be null: no verify run exists after a merge",
+  );
+});
+
+test("NRD-737 AC3 the verify check stays required on every pull request", async () => {
+  const { ci } = JSON.parse(await readSource(".claude/harness.json"));
+  assert.deepStrictEqual(ci.requiredChecks, ["verify"]);
+  assert.strictEqual(ci.workflowFile, "ci.yml");
+});
+
+test("NRD-737 AC5 ADR 0011 says develop is not checked after a merge", async () => {
+  const adr = await readSource("docs/adr/0011-ci-verify-workflow.md");
+  const section = adr.match(
+    /^## Amendment \([^)]*NRD-737\)[\s\S]*?(?=^## |(?![\s\S]))/m,
+  )?.[0];
+  assert.ok(section, "missing the `## Amendment (..., NRD-737)` section");
+  assert.match(section, /mainHealthWorkflow/);
+  assert.match(section, /`develop` is not checked after a merge/);
+  assert.match(
+    section,
+    /at the latest, in the `develop` to `main` pull request/,
+  );
+});

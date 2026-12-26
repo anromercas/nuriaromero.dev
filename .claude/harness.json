@@ -121,7 +121,7 @@
       "verify"
     ],
     "checkApp": "github-actions",
-    "mainHealthWorkflow": "ci.yml"
+    "mainHealthWorkflow": null
   },
   "layers": {
     "app": {

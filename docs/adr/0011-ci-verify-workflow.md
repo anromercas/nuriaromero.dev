@@ -69,3 +69,13 @@ Context: `verify` ran on every pull request and again on the push after each mer
 - Consequence: the head of `develop` has no `verify` run of its own until its pull request to `main` exists. Publishing waits for `verify` on that pull request.
 
 Evidence: `.github/workflows/ci.yml`, `tests/ci-workflow.test.js`.
+
+## Amendment (2026-12-26, NRD-737)
+
+Context: since NRD-736 no `verify` run starts on a push to `develop`, but `ci.mainHealthWorkflow` still named `ci.yml`, so the merge gate `main-healthy` kept reading the last push run (44590a7, green) and always passed.
+
+- `.claude/harness.json` sets `ci.mainHealthWorkflow` to `null` (accepted since team-harness 0.46.0, TH-363): the gate reports "not applicable" and cites no run. The key stays present; without it every merge is refused.
+- `verify` is still the required check of every pull request, so a pull request with failing checks is refused as before.
+- Consequence: `develop` is not checked after a merge. Two changes that pass on their own and fail together are seen, at the latest, in the `develop` to `main` pull request, which waits for `verify` before publishing.
+
+Evidence: `.claude/harness.json` `ci` block, `tests/ci-workflow.test.js`.
