@@ -26,7 +26,7 @@ const routeOf = (file) => {
   return rel ? `/${rel}/` : "/";
 };
 
-test("Unregistered page: every indexable route declares its sources", async () => {
+test("SCcontent-freshness-3 Unregistered page: every indexable route declares its sources", async () => {
   const files = (await walk("src/pages")).filter(
     (f) => f !== "src/pages/404.astro" && f !== "src/pages/blog/[slug].astro",
   );
@@ -63,7 +63,7 @@ test("pathname is normalized to a trailing slash", () => {
 const source = (path) =>
   readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("webPageSchema returns the WebPage freshness node", async () => {
+test("SCcontent-freshness-1 webPageSchema returns the WebPage freshness node", async () => {
   const { webPageSchema } = await import("../src/lib/schema.ts");
   assert.deepEqual(
     webPageSchema({
