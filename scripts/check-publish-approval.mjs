@@ -16,13 +16,28 @@ import {
 } from "./lib/publish-approval.mjs";
 
 // Site files: what the owner sees on the public site (ADR 0024).
-const SITE_PATHS = ["src", "public", "astro.config.mjs", "tailwind.config.mjs"];
+// Everything that changes the build output: sources, config, dependencies and
+// build scripts (a pnpm patch or an .npmrc changes the site too).
+const SITE_PATHS = [
+  "src",
+  "public",
+  "scripts",
+  "patches",
+  "astro.config.mjs",
+  "tailwind.config.mjs",
+  "tsconfig.json",
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  ".npmrc",
+  "netlify.toml",
+];
 
 class GitError extends Error {}
 
 function git(...args) {
   try {
-    return execFileSync("git", args, {
+    return execFileSync("git", ["--literal-pathspecs", ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,
@@ -61,13 +76,29 @@ function ghList(endpoint) {
   }
 }
 
-// Cover of a post: `cover.src` of its frontmatter, relative to the post.
+// Cover of a post, read in one canonical form only (the one every post has):
+//   cover:
+//     src: "../../assets/blog/<file>"
+// A cover key in any other form is not read at all: { error }.
 function coverOf(path, source) {
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(
+    source.replace(/^\uFEFF/, ""),
+  )?.[1];
+  if (front === undefined) return { cover: null };
+  const keys = front.match(/^["']?cover["']?[ \t]*:/gm) ?? [];
+  if (keys.length === 0) return { cover: null };
   const match =
-    /^cover:[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+src:[ \t]*["']?([^"'\r\n]+)/m.exec(
-      source,
-    );
-  return match ? posix.join(posix.dirname(path), match[1].trim()) : null;
+    keys.length === 1
+      ? /^cover:[ \t]*\r?\n[ \t]+src:[ \t]*"([^"\r\n]+)"[ \t]*(?:\r?\n|$)/m.exec(
+          front,
+        )
+      : null;
+  if (!match)
+    return { error: "the cover of the post is not in the canonical form" };
+  const resolved = posix.normalize(posix.join(posix.dirname(path), match[1]));
+  if (!resolved.startsWith("src/") || /[:*?\[\\]/.test(resolved))
+    return { error: `the cover ${match[1]} is not a file under src/` };
+  return { cover: resolved };
 }
 
 /**
@@ -88,7 +119,11 @@ function readApproval(mergeBase, published) {
   if (comments.failed) return { ok: false, reason: comments.failed };
 
   const notice = latestNotice(comments);
-  const problem = labelProblem({ labelEvents: events, notice });
+  const problem = labelProblem({
+    labelEvents: events,
+    notice,
+    owner: repo.split("/")[0],
+  });
   if (problem) return { ok: false, reason: problem };
 
   try {
@@ -125,12 +160,23 @@ function readApproval(mergeBase, published) {
   for (const { path } of published) {
     if (!isBlogPost(path)) continue;
     watched.push(path);
+    let source;
     try {
-      const cover = coverOf(path, git("show", `${head}:${path}`));
-      if (cover) watched.push(cover);
+      source = git("show", `${head}:${path}`);
     } catch {
-      // special files have no readable content: the diff below still sees them
+      continue; // special files have no readable content: the diff still sees them
     }
+    const { cover, error } = coverOf(path, source);
+    if (error) return { ok: false, reason: error };
+    if (!cover) continue;
+    // It must be a regular file at the head, so the comparison reads real bytes.
+    const entry = git("ls-tree", head, "--", cover).split("\t")[0];
+    if (!/^100(644|755) blob /.test(entry))
+      return {
+        ok: false,
+        reason: `the cover ${cover} is not a regular file at the head`,
+      };
+    watched.push(cover);
   }
   if (watched.length)
     for (const file of git(

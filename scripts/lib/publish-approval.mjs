@@ -85,21 +85,38 @@ export function latestNotice(comments) {
  * labelEvents: events of the PR (`labeled` and `unlabeled`, with `label.name`
  * and `created_at`), oldest first. Returns a reason, or null.
  */
-export function labelProblem({ labelEvents, notice }) {
+export function labelProblem({ labelEvents, notice, owner }) {
   if (!notice)
     return "there is no approval notice from the owner, a member or a collaborator";
   let addedAt = null;
+  let actor = null;
   for (const event of labelEvents ?? []) {
     if (event?.label?.name !== PUBLISH_LABEL) continue;
-    if (event.event === "labeled") addedAt = event.created_at;
-    else if (event.event === "unlabeled") addedAt = null;
+    if (event.event === "labeled") {
+      addedAt = event.created_at;
+      actor = event.actor?.login ?? null;
+    } else if (event.event === "unlabeled") addedAt = null;
   }
   if (addedAt === null)
     return `the label "${PUBLISH_LABEL}" is not in the events of the PR`;
+  // Known limit (ADR 0024): agents act under the owner's account, so this
+  // check cannot tell her from them; it only rules out anyone else.
+  if (
+    !owner ||
+    typeof actor !== "string" ||
+    actor.toLowerCase() !== owner.toLowerCase()
+  )
+    return `the label was not added by the owner (${actor ?? "unknown actor"}, expected ${owner || "an owner login"})`;
   const added = time(addedAt);
   const edited = time(notice.at);
   if (Number.isNaN(added) || Number.isNaN(edited))
     return "the time of the label or of the notice cannot be read";
+  // A deleted comment could leave an older notice as the latest one.
+  const deleted = (labelEvents ?? []).find(
+    (e) => e?.event === "comment_deleted" && time(e.created_at) > added,
+  );
+  if (deleted)
+    return "a comment was deleted after the label was added, so the latest notice cannot be trusted";
   if (added <= edited)
     return `the approval is older than the notice (label ${addedAt}, notice ${notice.at}); the owner has to add the label again`;
   return null;

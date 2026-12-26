@@ -516,9 +516,10 @@ const notice = (head, extra = {}) => ({
   updated_at: T("10"),
   ...extra,
 });
-const labeled = (hour, name = PUBLISH_LABEL) => ({
+const labeled = (hour, name = PUBLISH_LABEL, login = "owner") => ({
   event: "labeled",
   label: { name },
+  actor: login === null ? undefined : { login },
   created_at: T(hour),
 });
 
@@ -644,23 +645,37 @@ test("AC6 latestNotice takes the latest notice and its last edit", () => {
 
 test("AC7 labelProblem needs a notice and a label added after its last edit", () => {
   const n = { head: "a".repeat(40), at: T("10") };
-  assert.equal(labelProblem({ labelEvents: [labeled("11")], notice: n }), null);
+  assert.equal(
+    labelProblem({ labelEvents: [labeled("11")], notice: n, owner: "owner" }),
+    null,
+  );
   assert.match(
-    labelProblem({ labelEvents: [labeled("09")], notice: n }),
+    labelProblem({ labelEvents: [labeled("09")], notice: n, owner: "owner" }),
     /older than the notice/,
   );
   assert.match(
-    labelProblem({ labelEvents: [labeled("10")], notice: n }),
+    labelProblem({ labelEvents: [labeled("10")], notice: n, owner: "owner" }),
     /older than the notice/,
   );
-  assert.match(labelProblem({ labelEvents: [], notice: n }), /label/);
   assert.match(
-    labelProblem({ labelEvents: [labeled("11")], notice: null }),
+    labelProblem({ labelEvents: [], notice: n, owner: "owner" }),
+    /label/,
+  );
+  assert.match(
+    labelProblem({
+      labelEvents: [labeled("11")],
+      notice: null,
+      owner: "owner",
+    }),
     /no approval notice/,
   );
   // another label, or a label withdrawn later, does not count
   assert.match(
-    labelProblem({ labelEvents: [labeled("11", "pr-approved")], notice: n }),
+    labelProblem({
+      labelEvents: [labeled("11", "pr-approved")],
+      notice: n,
+      owner: "owner",
+    }),
     /label/,
   );
   assert.match(
@@ -674,6 +689,7 @@ test("AC7 labelProblem needs a notice and a label added after its last edit", ()
         },
       ],
       notice: n,
+      owner: "owner",
     }),
     /label/,
   );
@@ -690,6 +706,7 @@ test("AC7 labelProblem needs a notice and a label added after its last edit", ()
         labeled("13"),
       ],
       notice: n,
+      owner: "owner",
     }),
     null,
   );
@@ -959,6 +976,137 @@ test("AC6 the notice commit can be the head itself and a revised post is covered
     const ok = runGuarded(dir, LABEL_ENV(base, head));
     assert.equal(ok.status, 0, ok.stdout + ok.stderr);
     assert.match(ok.stdout, /revises a published post/);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+// ---------------------------------------------- NRD-755 security review
+
+test("labelProblem fails closed when the actor of the label is not the owner or is unknown", () => {
+  const n = { head: "a".repeat(40), at: T("10") };
+  const args = (event) => ({ labelEvents: [event], notice: n, owner: "owner" });
+  assert.equal(labelProblem(args(labeled("11", PUBLISH_LABEL, "OWNER"))), null);
+  assert.match(
+    labelProblem(args(labeled("11", PUBLISH_LABEL, "stranger"))),
+    /owner/,
+  );
+  assert.match(labelProblem(args(labeled("11", PUBLISH_LABEL, null))), /owner/);
+  assert.match(
+    labelProblem({ labelEvents: [labeled("11")], notice: n, owner: "" }),
+    /owner/,
+  );
+});
+
+test("labelProblem fails closed when a comment was deleted after the label", () => {
+  const n = { head: "a".repeat(40), at: T("10") };
+  const deleted = (hour) => ({ event: "comment_deleted", created_at: T(hour) });
+  assert.match(
+    labelProblem({
+      labelEvents: [labeled("11"), deleted("12")],
+      notice: n,
+      owner: "owner",
+    }),
+    /deleted/,
+  );
+  assert.equal(
+    labelProblem({
+      labelEvents: [deleted("09"), labeled("11")],
+      notice: n,
+      owner: "owner",
+    }),
+    null,
+  );
+});
+
+test("AC7 the guard exits 1 when a non-owner added the label or a comment was deleted after it", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const other = runGuarded(dir, LABEL_ENV(base, head), {
+      events: [labeled("11", PUBLISH_LABEL, "someone-else")],
+    });
+    assert.equal(other.status, 1);
+    assert.match(other.stderr, /owner/);
+    const gone = runGuarded(dir, LABEL_ENV(base, head), {
+      events: [
+        labeled("11"),
+        { event: "comment_deleted", created_at: T("12") },
+      ],
+    });
+    assert.equal(gone.status, 1);
+    assert.match(gone.stderr, /deleted/);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC13 a change to a build input after the notice exits 1", () => {
+  for (const file of [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.json",
+    ".npmrc",
+    "netlify.toml",
+    "scripts/build-step.mjs",
+    "patches/x.patch",
+  ]) {
+    const { dir, base, head } = setupPublication();
+    try {
+      mkdirSync(join(dir, file, ".."), { recursive: true });
+      writeFileSync(join(dir, file), "changed\n");
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "build input");
+      const newHead = git(dir, "rev-parse", "HEAD");
+      const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+        comments: [notice(head)],
+      });
+      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
+      assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
+    } finally {
+      cleanup(dir);
+    }
+  }
+});
+
+test("AC13 a cover that is not a regular file under src, or a cover in a form that is not the canonical one, exits 1", () => {
+  const cases = {
+    missing: '  src: "../../assets/blog/none.jpg"',
+    outside: '  src: "../../../package.json"',
+    magic: '  src: "../../assets/blog/:(glob)*.jpg"',
+    folder: '  src: "../../assets/blog"',
+  };
+  for (const [name, line] of Object.entries(cases)) {
+    const { dir, base } = setupPublication();
+    try {
+      writeFileSync(join(dir, "package.json"), "{}\n");
+      const post = readFileSync(join(dir, A), "utf8").replace(
+        '  src: "../../assets/blog/a.jpg"',
+        line,
+      );
+      writeFileSync(join(dir, A), post);
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", name);
+      const head = git(dir, "rev-parse", "HEAD");
+      const r = runGuarded(dir, LABEL_ENV(base, head));
+      assert.equal(r.status, 1, `${name}: ${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, /cover/);
+    } finally {
+      cleanup(dir);
+    }
+  }
+  const { dir, base } = setupPublication();
+  try {
+    const post = readFileSync(join(dir, A), "utf8").replace(
+      'cover:\n  src: "../../assets/blog/a.jpg"',
+      'cover: { src: "../../assets/blog/a.jpg" }',
+    );
+    writeFileSync(join(dir, A), post);
+    git(dir, "commit", "-q", "-am", "flow style");
+    const head = git(dir, "rev-parse", "HEAD");
+    const r = runGuarded(dir, LABEL_ENV(base, head));
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /cover/);
   } finally {
     cleanup(dir);
   }
