@@ -12,6 +12,8 @@ import path, { posix } from "node:path";
 import {
   addedLinks,
   buildNotice,
+  diffProblem,
+  isPostAsset,
   missingSources,
   parseNotes,
   parseSources,
@@ -138,9 +140,21 @@ function main() {
 
   // Added external links need a row in fuentes.md.
   const mergeBase = git("merge-base", opts.base, "HEAD").trim();
-  const links = addedLinks(
-    git("diff", "--unified=0", mergeBase, head, "--", postPath),
+  const diff = git(
+    "diff",
+    "--text",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--unified=0",
+    mergeBase,
+    head,
+    "--",
+    postPath,
   );
+  const hunk = diffProblem(diff);
+  if (hunk) problems.push(hunk);
+  if (source.includes("\0")) problems.push("the post contains a NUL byte");
+  const links = addedLinks(diff);
   const sources = parseSources(read(`${folder}/fuentes.md`) ?? "");
   sources.problems.push(
     ...missingSources(links, sources.rows).map(
@@ -148,6 +162,20 @@ function main() {
     ),
   );
   sources.required = links.length > 0 || sources.rows.length > 0;
+
+  if (coverPath) {
+    if (!isPostAsset(coverPath))
+      problems.push(
+        `the cover ${coverPath} is not an image under src/assets/blog/`,
+      );
+    else {
+      try {
+        git("cat-file", "-e", `${head}:${coverPath}`);
+      } catch {
+        problems.push(`the cover ${coverPath} does not exist at the head`);
+      }
+    }
+  }
 
   // Other pages of the site changed by the PR.
   const changed = git(
@@ -162,9 +190,9 @@ function main() {
     .filter(Boolean);
   // Assets the post itself uses belong to the post; any other file is a page.
   const own = new Set(
-    [...source.matchAll(/\.\.\/\.\.\/assets\/blog\/[^)\s"']+/g)].map((m) =>
-      posix.normalize(posix.join(posix.dirname(postPath), m[0])),
-    ),
+    [...source.matchAll(/\.\.\/\.\.\/assets\/blog\/[^)\s"']+/g)]
+      .map((m) => posix.normalize(posix.join(posix.dirname(postPath), m[0])))
+      .filter(isPostAsset),
   );
   const otherPages = changed.filter(
     (f) =>

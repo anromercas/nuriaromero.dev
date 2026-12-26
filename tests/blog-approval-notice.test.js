@@ -15,6 +15,7 @@ import { join, resolve } from "node:path";
 import {
   addedLinks,
   buildNotice,
+  diffProblem,
   missingSources,
   parseNotes,
   parseSources,
@@ -617,6 +618,94 @@ test("AC4 the notice describes the committed files, not the working tree", () =>
     assert.equal(r.status, 0, r.stderr);
     assert.ok(!r.out.includes("TEXTO NO COMMITEADO"));
     assert.ok(r.out.includes("Texto del post con un"));
+  } finally {
+    cleanup(root);
+  }
+});
+
+// ------------------------------------------------ NRD-761 eighth review
+
+test("AC4 single-line fields escape the backslash and the other markdown characters", () => {
+  const { body } = buildNotice(
+    input({ post: { ...input().post, title: "a\\b *c* _d_ ~e~ #f" } }),
+  );
+  const title = body.split("\n").find((l) => l.startsWith("## Aviso"));
+  assert.equal(
+    title,
+    "## Aviso de aprobación: a\\\\b \\*c\\* \\_d\\_ \\~e\\~ \\#f",
+  );
+});
+
+test("AC4 raw URLs encode every path segment and a cover outside src/assets/blog is a problem", () => {
+  const odd = buildNotice(
+    input({ cover: { path: "src/assets/blog/a(b)!'*.jpg", alt: "x" } }),
+  );
+  assert.deepEqual(odd.problems, []);
+  assert.ok(
+    odd.body.includes(`/${HEAD40}/src/assets/blog/a%28b%29%21%27%2A.jpg`),
+  );
+  for (const path of [
+    "src/content/blog/x.md",
+    "src/assets/blog/../../../package.json",
+    "src/assets/blog/x.txt",
+    "../x.jpg",
+  ]) {
+    const bad = buildNotice(input({ cover: { path, alt: "x" } }));
+    assert.ok(
+      bad.problems.some((p) => /cover/.test(p)),
+      path,
+    );
+  }
+});
+
+test("AC5 addedLinks reads inline, reference, html and autolink destinations, resolved against the site", () => {
+  const diff = [
+    "@@ -0,0 +1,6 @@",
+    '+[a](https://a.example.org/uno "titulo") ![i](//b.example.org/dos.png)',
+    "+[ref]: https://c.example.org/tres",
+    "+<a href=\"https://d.example.org/cuatro\">x</a> <img src='//e.example.org/cinco.png'>",
+    "+<https://f.example.org/seis> [rel](/contacto/) [bad](http://[oops)",
+  ].join("\n");
+  const links = addedLinks(diff);
+  for (const href of [
+    "https://a.example.org/uno",
+    "https://b.example.org/dos.png",
+    "https://c.example.org/tres",
+    "https://d.example.org/cuatro",
+    "https://e.example.org/cinco.png",
+    "https://f.example.org/seis",
+  ])
+    assert.ok(links.includes(href), href);
+  // a relative link resolves to the own site and needs no source
+  assert.deepEqual(
+    missingSources(["https://nuriaromero.dev/contacto/"], []),
+    [],
+  );
+  // a destination that cannot be parsed is reported, not ignored
+  assert.ok(links.some((l) => l.includes("[oops")));
+  assert.ok(missingSources(links, []).some((l) => l.includes("[oops")));
+});
+
+test("AC5 diffProblem reports a diff with no hunk header", () => {
+  assert.equal(diffProblem(""), null);
+  assert.equal(diffProblem("@@ -1 +1 @@\n+x"), null);
+  assert.match(diffProblem("Binary files a and b differ"), /hunk/);
+});
+
+test("AC4 a post with a NUL byte, or a cover that is not at the head, exits 1", () => {
+  const { root } = setup();
+  try {
+    writeFileSync(join(root, POST), FRONT("2027-01-19") + "\0x\n");
+    sh(root, "commit", "-q", "-am", "nul");
+    const nul = run(root, sh(root, "rev-parse", "HEAD"));
+    assert.equal(nul.status, 1);
+    assert.match(nul.stderr, /NUL/);
+    writeFileSync(join(root, POST), FRONT("2027-01-19"));
+    sh(root, "rm", "-q", COVER);
+    sh(root, "commit", "-q", "-am", "no cover file");
+    const gone = run(root, sh(root, "rev-parse", "HEAD"));
+    assert.equal(gone.status, 1);
+    assert.match(gone.stderr, /cover/);
   } finally {
     cleanup(root);
   }

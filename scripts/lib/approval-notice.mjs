@@ -49,13 +49,31 @@ const URL_PATTERN = /(?:https?:)?\/\/[^\s)>\]"'<|]+/gi;
 
 // Absolute form of a link, or null when it is not a web link.
 function normalizeUrl(text) {
+  const href = resolveDestination(text);
+  return href && /^https?:/.test(href) ? href : null;
+}
+
+const SITE = "https://nuriaromero.dev/";
+// Destinations of inline links and images, reference definitions, html
+// href/src, autolinks and bare URLs.
+const DESTINATIONS = [
+  /\]\(\s*<?([^)\s>]+)/g,
+  /^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/g,
+  /\b(?:href|src)\s*=\s*["']?([^"'\s>]+)/gi,
+  /<((?:https?:)?\/\/[^>\s]+)>/g,
+  /((?:https?:)?\/\/[^\s)>\]"'<|]+)/g,
+];
+
+// Absolute form of a destination, resolved against the own site; the raw
+// text when it cannot be parsed (it is then reported); null when it is not
+// a web link.
+function resolveDestination(dest) {
+  const text = dest.replace(/[.,;:]+$/, "");
   try {
-    const url = new URL(text.replace(/[.,;:]+$/, ""), "https://base.invalid/");
-    if (!/^https?:$/.test(url.protocol) || url.hostname === "base.invalid")
-      return null;
-    return url.href;
+    const url = new URL(text, SITE);
+    return /^https?:$/.test(url.protocol) ? url.href : null;
   } catch {
-    return null;
+    return text;
   }
 }
 
@@ -67,12 +85,20 @@ export function addedLinks(diff) {
   const links = new Set();
   for (const line of lines.slice(first)) {
     if (!line.startsWith("+")) continue;
-    for (const match of line.slice(1).matchAll(URL_PATTERN)) {
-      const href = normalizeUrl(match[0]);
-      if (href) links.add(href);
-    }
+    for (const pattern of DESTINATIONS)
+      for (const match of line.slice(1).matchAll(pattern)) {
+        const href = resolveDestination(match[1]);
+        if (href) links.add(href);
+      }
   }
   return [...links];
+}
+
+/** A diff with content but no hunk header cannot be read for links. */
+export function diffProblem(diff) {
+  return String(diff ?? "").trim() && !/^@@/m.test(diff)
+    ? "the diff of the post has no hunk header (binary or odd diff), so its links cannot be checked"
+    : null;
 }
 
 /** External links added by the PR that have no row in the table (equal URLs). */
@@ -121,12 +147,16 @@ const esc = (text) =>
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/[`\[\]!|]/g, (c) => `\\${c}`);
+    .replace(/[\\`\[\]!|*_~#]/g, (c) => `\\${c}`);
 // Free text of the team notes keeps its markdown but no HTML.
 const escHtml = (text) =>
   String(text ?? "")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+
+const COVER_PATH =
+  /^src\/assets\/blog\/(?:[^/]+\/)*[^/]+\.(?:jpe?g|png|webp|avif|gif|svg)$/i;
+export const isPostAsset = (path) => COVER_PATH.test(path);
 
 const SHOT_FILES = ["movil.jpg", "escritorio.jpg"];
 
@@ -148,10 +178,22 @@ export function buildNotice({
   previous,
 }) {
   const problems = [...(sources.problems ?? [])];
+  const encode = (segment) =>
+    encodeURIComponent(segment).replace(
+      /[()!'*]/g,
+      (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+    );
   const raw = (path) =>
-    `https://raw.githubusercontent.com/${repo}/${head}/${path}`;
+    `https://raw.githubusercontent.com/${repo}/${head}/${path.split("/").map(encode).join("/")}`;
 
   if (!cover?.alt) problems.push("the cover has no alt text");
+  if (
+    !COVER_PATH.test(cover?.path ?? "") ||
+    /(^|\/)\.\.?(\/|$)/.test(cover.path)
+  )
+    problems.push(
+      `the cover must be an image under src/assets/blog/, not ${cover?.path ?? "missing"}`,
+    );
   for (const file of SHOT_FILES)
     if (!shots?.[file]) problems.push(`the screenshot ${file} is missing`);
   if (sources.required && sources.rows.length === 0)
@@ -184,7 +226,8 @@ export function buildNotice({
   out.push(`- Commit descrito: \`${head}\``);
   if (demand) out.push(`- Aviso de demanda: ${esc(demand)}`);
   out.push("", "### Portada", "");
-  if (cover?.path) out.push(`![${esc(cover.alt)}](${raw(cover.path)})`, "");
+  if (COVER_PATH.test(cover?.path ?? ""))
+    out.push(`![${esc(cover.alt)}](${raw(cover.path)})`, "");
   out.push(`Texto alternativo: ${esc(cover?.alt)}`, "");
 
   if (previous) {
