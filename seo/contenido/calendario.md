@@ -63,7 +63,7 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 - Búsqueda principal: como aparecer en chatgpt
 - Volumen: 170 al mes en España (DataForSEO Labs, medición 2026-12-12, dato 2026-12-10; `.claude/state/seo/2026-12-12.md`)
 - Página de servicio: /seo-para-ia/
-- Paso del pipeline: 1 (tema), sin empezar
+- Paso del pipeline: 5 (publicación), solo falta la aprobación única (post terminado)
 - Aprobación única (post terminado): 2027-01-28
 - Fusión: como muy tarde el 2027-02-01 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-02-02 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera

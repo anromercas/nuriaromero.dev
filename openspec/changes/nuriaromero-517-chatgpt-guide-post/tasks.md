@@ -4,7 +4,7 @@
 - [x] 1.2 [NRD-764 app] `esquema.md` with the D4 outline and opened sources; tests: design Test plan 2
 - [x] 1.3 [NRD-765 app] Cover, alternative text and credits entry; tests: design Test plan 3
 - [x] 1.4 [NRD-766 app] Shared files ready for two publications in a row; tests: design Test plan 4
-- [ ] 1.5 [NRD-767 app] Intent test and the post with `draft: true`; tests: design Test plan 5 and 6 first
+- [x] 1.5 [NRD-767 app] Intent test and the post with `draft: true`; tests: design Test plan 5 and 6 first
 
 ## 2. Publication delivery (waits for the owner's single approval)
 

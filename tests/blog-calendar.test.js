@@ -510,13 +510,23 @@ test("NRD-384 AC6 SCblog-calendar-11: every published post is in the table or ha
     assert.ok(["difundido", "sin difundir"].includes(row.status), row.slug);
 });
 
-test("NRD-384 AC8 AC10 SCblog-calendar-15: a draft with an entry is in step 4 or 5 with its approvals pending", () => {
+test("NRD-384 NRD-517 AC8 AC10 SCblog-calendar-15: a draft with an entry is in step 4 or 5 with its approvals pending, or with the single approval at D-5", () => {
   for (const post of posts.filter((p) => p.draft)) {
     const entry = real.entries.find((e) => e.slug === post.slug);
     if (!entry) continue; // AC10: a post that falls loses its date
     assert.ok([4, 5].includes(entry.step), `${post.slug} is in step 4 or 5`);
-    const pending = entry.step === 4 ? ["4", "5"] : ["5"];
-    assert.deepEqual(Object.keys(entry.approvals), pending, post.slug);
+    if (entry.singleApproval) {
+      // NRD-517: a post with the single approval lists no numbered approvals.
+      assert.deepEqual(entry.approvals, {}, post.slug);
+      assert.equal(
+        entry.singleApproval,
+        singleApprovalDeadline(entry.date),
+        post.slug,
+      );
+    } else {
+      const pending = entry.step === 4 ? ["4", "5"] : ["5"];
+      assert.deepEqual(Object.keys(entry.approvals), pending, post.slug);
+    }
     if (!entry.story) assert.match(entry.storyText, /no tiene una historia/);
   }
 });
