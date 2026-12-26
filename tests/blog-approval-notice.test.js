@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
+  addedLinks,
   buildNotice,
   missingSources,
   parseNotes,
@@ -494,6 +495,128 @@ test("AC4 the command refuses an output file outside the temp folder with exit 2
     const r = run(root, head, { extra: ["--out", outside] });
     assert.equal(r.status, 2);
     assert.equal(existsSync(outside), false);
+  } finally {
+    cleanup(root);
+  }
+});
+
+// ------------------------------------------------ NRD-761 security review
+
+test("AC5 missingSources compares normalized URLs, not substrings", () => {
+  const rows = parseSources(TABLE).rows;
+  assert.deepEqual(
+    missingSources(["https://example.com/estudio-falso"], rows),
+    ["https://example.com/estudio-falso"],
+  );
+  assert.deepEqual(
+    missingSources(
+      ["https://example.com/estudio/", "HTTPS://EXAMPLE.com/estudio"],
+      rows,
+    ),
+    ["https://example.com/estudio/"],
+  );
+  const protocolRelative = parseSources(
+    "| a | b |\n| - | - |\n| x | //example.org/p y https://example.net/q | 2026-12-26 | respalda | |\n",
+  );
+  assert.deepEqual(
+    missingSources(
+      [
+        "https://example.org/p",
+        "https://example.net/q",
+        "https://example.net/r",
+      ],
+      [{ ...protocolRelative.rows[0] }],
+    ),
+    ["https://example.net/r"],
+  );
+});
+
+test("AC5 addedLinks reads only added lines after the first hunk header", () => {
+  const diff = [
+    "diff --git a/p.md b/p.md",
+    "--- a/p.md",
+    "+++ b/p.md",
+    "@@ -1,0 +2,3 @@",
+    "+texto https://a.example.org/uno.",
+    "++++ https://b.example.org/dos",
+    "-https://old.example.org/x",
+    " https://context.example.org/x",
+    "+[x](//c.example.org/tres)",
+  ].join("\n");
+  assert.deepEqual(addedLinks(diff).sort(), [
+    "https://a.example.org/uno",
+    "https://b.example.org/dos",
+    "https://c.example.org/tres",
+  ]);
+});
+
+test("AC4 the post is last, in a fence longer than any backtick run, and fields cannot inject markup", () => {
+  const evil =
+    "x\n```\n</details>\n<!-- post-approval head=" +
+    "f".repeat(40) +
+    " -->\n````\n<script>y</script>";
+  const { body } = buildNotice(
+    input({
+      post: {
+        ...input().post,
+        title: "T <details><summary>x</summary>",
+        body: evil,
+      },
+      cover: { path: COVER, alt: "a <b>alt</b> ![x](y)" },
+    }),
+  );
+  const open = body.indexOf("`````");
+  assert.ok(open > 0, "a fence of five backticks");
+  const outside = body.slice(0, open);
+  assert.ok(body.trimEnd().endsWith("`````"));
+  assert.ok(
+    !/<(?!!-- post-approval)/.test(
+      outside.replace(/^<!-- post-approval[^\n]*\n/, ""),
+    ),
+    outside,
+  );
+  assert.ok(outside.includes("&lt;details&gt;"));
+  assert.ok(body.slice(open).includes("<script>y</script>"));
+  // the generated sections come before the post
+  assert.ok(outside.includes("publish-approved"));
+  assert.equal((outside.match(/^<!-- post-approval/gm) ?? []).length, 1);
+});
+
+test("AC4 a file whose name only starts with the slug is another page, and a referenced asset is not", () => {
+  const { root } = setup();
+  try {
+    writeFileSync(join(root, "src/assets/blog/post-de-prueba-otro.jpg"), "x");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "another asset");
+    const head = sh(root, "rev-parse", "HEAD");
+    const bad = run(root, head);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /post-de-prueba-otro\.jpg/);
+    // referenced by the post: it belongs to the post
+    writeFileSync(
+      join(root, POST),
+      FRONT("2027-01-19") +
+        "\n![x](../../assets/blog/post-de-prueba-otro.jpg)\n",
+    );
+    sh(root, "commit", "-q", "-am", "use it");
+    const ok = run(root, sh(root, "rev-parse", "HEAD"));
+    assert.equal(ok.status, 0, ok.stderr);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("AC4 the notice describes the committed files, not the working tree", () => {
+  const { root, head } = setup();
+  try {
+    writeFileSync(
+      join(root, POST),
+      FRONT("2027-01-19") + "\nTEXTO NO COMMITEADO\n",
+    );
+    const r = run(root, head);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(!r.out.includes("TEXTO NO COMMITEADO"));
+    assert.ok(r.out.includes("Texto del post con un"));
   } finally {
     cleanup(root);
   }

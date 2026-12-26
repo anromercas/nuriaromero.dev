@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path, { posix } from "node:path";
 import {
+  addedLinks,
   buildNotice,
   missingSources,
   parseNotes,
@@ -93,9 +94,10 @@ function main() {
   const { root, slug } = opts;
   const git = (...args) => run("git", ["--literal-pathspecs", ...args], root);
   const problems = [];
+  // Files are read from the commit the notice attests, never the working tree.
   const read = (file) => {
     try {
-      return readFileSync(path.join(root, file), "utf8");
+      return git("show", `${head}:${file}`);
     } catch {
       return null;
     }
@@ -136,17 +138,9 @@ function main() {
 
   // Added external links need a row in fuentes.md.
   const mergeBase = git("merge-base", opts.base, "HEAD").trim();
-  const added = git("diff", "--unified=0", mergeBase, "HEAD", "--", postPath)
-    .split("\n")
-    .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
-    .join("\n");
-  const links = [
-    ...new Set(
-      (added.match(/https?:\/\/[^\s)>\]"'<]+/g) ?? []).map((l) =>
-        l.replace(/[.,;:]+$/, ""),
-      ),
-    ),
-  ];
+  const links = addedLinks(
+    git("diff", "--unified=0", mergeBase, head, "--", postPath),
+  );
   const sources = parseSources(read(`${folder}/fuentes.md`) ?? "");
   sources.problems.push(
     ...missingSources(links, sources.rows).map(
@@ -162,23 +156,31 @@ function main() {
     "--no-renames",
     "-z",
     mergeBase,
-    "HEAD",
+    head,
   )
     .split("\0")
     .filter(Boolean);
+  // Assets the post itself uses belong to the post; any other file is a page.
+  const own = new Set(
+    [...source.matchAll(/\.\.\/\.\.\/assets\/blog\/[^)\s"']+/g)].map((m) =>
+      posix.normalize(posix.join(posix.dirname(postPath), m[0])),
+    ),
+  );
   const otherPages = changed.filter(
     (f) =>
-      /^(src|public)\//.test(f) &&
+      !f.startsWith(`${folder}/`) &&
       f !== postPath &&
       f !== coverPath &&
-      !f.startsWith(`src/assets/blog/${slug}`),
+      !own.has(f) &&
+      f !== "seo/contenido/calendario.md" &&
+      !f.startsWith("tests/"),
   );
 
   // Screenshots committed at the head.
   const shots = {};
   for (const file of ["movil.jpg", "escritorio.jpg"]) {
     try {
-      git("cat-file", "-e", `HEAD:${folder}/capturas/${file}`);
+      git("cat-file", "-e", `${head}:${folder}/capturas/${file}`);
       shots[file] = true;
     } catch {
       shots[file] = false;
@@ -204,7 +206,7 @@ function main() {
         "--no-renames",
         "-z",
         last.head,
-        "HEAD",
+        head,
       )
         .split("\0")
         .filter(Boolean);

@@ -45,20 +45,58 @@ export function parseSources(markdown) {
   return { rows, problems };
 }
 
-/** External links added by the PR that have no row in the table. */
+const URL_PATTERN = /(?:https?:)?\/\/[^\s)>\]"'<|]+/gi;
+
+// Absolute form of a link, or null when it is not a web link.
+function normalizeUrl(text) {
+  try {
+    const url = new URL(text.replace(/[.,;:]+$/, ""), "https://base.invalid/");
+    if (!/^https?:$/.test(url.protocol) || url.hostname === "base.invalid")
+      return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+/** Links added by a diff: only added lines after the first hunk header. */
+export function addedLinks(diff) {
+  const lines = String(diff ?? "").split("\n");
+  const first = lines.findIndex((l) => l.startsWith("@@"));
+  if (first < 0) return [];
+  const links = new Set();
+  for (const line of lines.slice(first)) {
+    if (!line.startsWith("+")) continue;
+    for (const match of line.slice(1).matchAll(URL_PATTERN)) {
+      const href = normalizeUrl(match[0]);
+      if (href) links.add(href);
+    }
+  }
+  return [...links];
+}
+
+/** External links added by the PR that have no row in the table (equal URLs). */
 export function missingSources(links, rows) {
+  const listed = new Set(
+    rows.flatMap((row) =>
+      [...String(row.source).matchAll(URL_PATTERN)]
+        .map((m) => normalizeUrl(m[0]))
+        .filter(Boolean),
+    ),
+  );
   return [
     ...new Set(
-      links.filter((link) => {
-        let host;
-        try {
-          host = new URL(link).hostname;
-        } catch {
-          return true;
-        }
-        if (OWN_HOSTS.includes(host)) return false;
-        return !rows.some((row) => row.source.includes(link));
-      }),
+      links
+        .map((l) => normalizeUrl(l) ?? l)
+        .filter((href) => {
+          let host;
+          try {
+            host = new URL(href).hostname;
+          } catch {
+            return true;
+          }
+          return !OWN_HOSTS.includes(host) && !listed.has(href);
+        }),
     ),
   ];
 }
@@ -75,6 +113,20 @@ export function parseNotes(markdown) {
   }
   return notes;
 }
+
+// Single-line fields come from files of the post: no HTML, no markdown links.
+const esc = (text) =>
+  String(text ?? "")
+    .replace(/\s*\r?\n\s*/g, " ")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/[`\[\]!|]/g, (c) => `\\${c}`);
+// Free text of the team notes keeps its markdown but no HTML.
+const escHtml = (text) =>
+  String(text ?? "")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 
 const SHOT_FILES = ["movil.jpg", "escritorio.jpg"];
 
@@ -127,30 +179,28 @@ export function buildNotice({
 
   const out = [];
   out.push(`<!-- post-approval head=${head} -->`);
-  out.push(`## Aviso de aprobación: ${post.title}`, "");
-  out.push(`- Fecha de publicación: ${post.pubDate}`);
+  out.push(`## Aviso de aprobación: ${esc(post.title)}`, "");
+  out.push(`- Fecha de publicación: ${esc(post.pubDate)}`);
   out.push(`- Commit descrito: \`${head}\``);
-  if (demand) out.push(`- Aviso de demanda: ${demand}`);
+  if (demand) out.push(`- Aviso de demanda: ${esc(demand)}`);
   out.push("", "### Portada", "");
-  if (cover?.path) out.push(`![${cover.alt ?? ""}](${raw(cover.path)})`, "");
-  out.push(`Texto alternativo: ${cover?.alt ?? ""}`, "");
+  if (cover?.path) out.push(`![${esc(cover.alt)}](${raw(cover.path)})`, "");
+  out.push(`Texto alternativo: ${esc(cover?.alt)}`, "");
 
   if (previous) {
     out.push("### Qué ha cambiado desde el aviso anterior", "");
-    out.push(notes.changes, "");
+    out.push(escHtml(notes.changes), "");
     out.push(`Aviso anterior: \`${previous.head}\`. Ficheros cambiados:`, "");
-    for (const file of previous.changedFiles ?? []) out.push(`- \`${file}\``);
+    for (const file of previous.changedFiles ?? []) out.push(`- ${esc(file)}`);
     out.push("");
   }
-
-  out.push("### Texto completo del post", "");
-  out.push("<details><summary>Abrir el texto</summary>", "", body.trim(), "");
-  out.push("</details>", "");
 
   out.push("### Fuentes comprobadas", "");
   if (checked.length) {
     for (const r of checked)
-      out.push(`- ${r.claim}: ${r.source} (abierta el ${r.date})`);
+      out.push(
+        `- ${esc(r.claim)}: ${esc(r.source)} (abierta el ${esc(r.date)})`,
+      );
   } else if (!unchecked.length) {
     out.push("Este cambio queda sin enlaces externos nuevos que comprobar.");
   } else out.push("Ninguna fuente se ha podido comprobar.");
@@ -159,15 +209,15 @@ export function buildNotice({
     out.push("### No se ha podido comprobar", "");
     for (const r of unchecked)
       out.push(
-        `- ${r.claim}: ${r.source} (abierta el ${r.date})${r.note ? `. ${r.note}` : ""}`,
+        `- ${esc(r.claim)}: ${esc(r.source)} (abierta el ${esc(r.date)})${r.note ? `. ${esc(r.note)}` : ""}`,
       );
     out.push("");
   }
 
   out.push("### Cambios en otras páginas", "");
   if (otherPages.length) {
-    out.push(notes.others, "");
-    for (const page of otherPages) out.push(`- \`${page}\``);
+    out.push(escHtml(notes.others), "");
+    for (const page of otherPages) out.push(`- ${esc(page)}`);
   } else out.push("Ninguno.");
   out.push("");
 
@@ -182,7 +232,18 @@ export function buildNotice({
   out.push(
     "- Para aprobar, añade la etiqueta `publish-approved` a la PR. Solo tú la añades.",
     "- Para pedir cambios, responde a este comentario.",
+    "",
   );
+
+  // The post goes last, in a fence longer than any backtick run it contains,
+  // so nothing in it can close the fence or add markup to the sections above.
+  const longest = Math.max(
+    0,
+    ...(body.match(/`+/g) ?? []).map((run) => run.length),
+  );
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  out.push("### Texto completo del post", "");
+  out.push(`${fence}markdown`, body.trim(), fence, "");
 
   const text = `${out.join("\n")}\n`;
   if (text.length > COMMENT_LIMIT)
