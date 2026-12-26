@@ -58,7 +58,7 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 ### 2027-02-02, 10:00: Cómo aparecer en ChatGPT
 
 - Historia: NRD-517
-- Slug: sin definir (se fija en el paso del tema)
+- Slug: como-aparecer-en-chatgpt
 - Tema: cómo aparecer en las respuestas de ChatGPT y qué puede hacer un negocio local
 - Búsqueda principal: como aparecer en chatgpt
 - Volumen: 170 al mes en España (DataForSEO Labs, medición 2026-12-12, dato 2026-12-10; `.claude/state/seo/2026-12-12.md`)
@@ -67,7 +67,7 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 - Aprobación única (post terminado): 2027-01-28
 - Fusión: como muy tarde el 2027-02-01 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-02-02 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
-- Aviso: el volumen de 170 al mes sale de un pico en noviembre de 2026 (1.600, frente a 20 a 110 en los meses anteriores); se mide de nuevo en el paso 1
+- Aviso: el volumen de 170 al mes sale de un pico en noviembre de 2026 (1.600, frente a 20 a 110 en los meses anteriores); el aviso a la dueña usa la medición guardada del 2026-12-12, sin gasto nuevo
 
 ### 2027-02-16, 10:00: Cómo automatizar los mensajes de WhatsApp de tu negocio
 

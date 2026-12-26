@@ -721,3 +721,12 @@ test("NRD-755 AC14 SCblog-calendar-6: the rules say that a late approval keeps t
     /aprobado después del último día de su aprobación conserva su fecha si se fusiona a tiempo/,
   );
 });
+
+test("NRD-517 AC10 SCchatgpt-guide-post-17: the warning of the ChatGPT guide entry uses the saved measurement, with its date and no new spend", () => {
+  const entry = real.entries.find((e) => e.slug === "como-aparecer-en-chatgpt");
+  if (!entry) return; // a discarded post loses its entry and this rule no longer applies
+  assert.match(entry.warning, /2026-12-12/);
+  assert.match(entry.warning, /medición guardada/);
+  assert.match(entry.warning, /sin gasto nuevo/);
+  assert.doesNotMatch(entry.warning, /se mide de nuevo/);
+});
