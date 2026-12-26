@@ -2,7 +2,7 @@
 
 - Estado: aprobado (2026-12-22)
 
-La dueña aprobó el calendario el 2026-12-22. Cada post sigue necesitando sus cinco aprobaciones del pipeline y cada pieza social su propia aprobación.
+La dueña aprobó el calendario el 2026-12-22. Cada post nuevo necesita una sola aprobación tuya, «Aprobación única (post terminado)», con último día cinco días antes de su fecha (ADR 0024). Los posts del 2027-01-19 y del 2027-04-06 conservan las aprobaciones que tenían. Cada pieza social sigue necesitando su propia aprobación.
 
 ## Decisión abierta de la dueña
 
@@ -49,9 +49,8 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 - Búsqueda principal: agente de ia para empresas
 - Volumen: 110 al mes en España (DataForSEO Labs, medición 2026-12-12, dato 2026-11-15; `.claude/state/seo/2026-12-12.md`)
 - Página de servicio: /inteligencia-artificial/
-- Paso del pipeline: 4 (borrador), pendiente de tu aprobación
+- Paso del pipeline: 5 (publicación), solo falta la aprobación de publicación
 - Último día de cada aprobación pendiente:
-  - Aprobación 4 (borrador): 2027-01-14
   - Aprobación 5 (publicación): 2027-01-18, antes de las 10:00
 - Fusión: como muy tarde el 2027-01-18 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-01-19 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
@@ -59,18 +58,13 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 ### 2027-02-02, 10:00: Cómo aparecer en ChatGPT
 
 - Historia: NRD-517
-- Slug: sin definir (se fija en la Aprobación 1)
+- Slug: sin definir (se fija en el paso del tema)
 - Tema: cómo aparecer en las respuestas de ChatGPT y qué puede hacer un negocio local
 - Búsqueda principal: como aparecer en chatgpt
 - Volumen: 170 al mes en España (DataForSEO Labs, medición 2026-12-12, dato 2026-12-10; `.claude/state/seo/2026-12-12.md`)
 - Página de servicio: /seo-para-ia/
 - Paso del pipeline: 1 (tema), sin empezar
-- Último día de cada aprobación pendiente:
-  - Aprobación 1 (tema): 2027-01-19
-  - Aprobación 2 (esquema): 2027-01-22
-  - Aprobación 3 (portada): 2027-01-25
-  - Aprobación 4 (borrador): 2027-01-28
-  - Aprobación 5 (publicación): 2027-02-01, antes de las 10:00
+- Aprobación única (post terminado): 2027-01-28
 - Fusión: como muy tarde el 2027-02-01 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-02-02 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
 - Aviso: el volumen de 170 al mes sale de un pico en noviembre de 2026 (1.600, frente a 20 a 110 en los meses anteriores); se mide de nuevo en el paso 1
@@ -78,54 +72,39 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 ### 2027-02-16, 10:00: Cómo automatizar los mensajes de WhatsApp de tu negocio
 
 - Historia: NRD-456
-- Slug: sin definir (se fija en la Aprobación 1)
+- Slug: sin definir (se fija en el paso del tema)
 - Tema: cómo automatizar los mensajes de WhatsApp de un negocio, con qué herramientas y hasta dónde
 - Búsqueda principal: automatizar mensajes whatsapp
 - Volumen: 70 al mes en España (DataForSEO Labs, medición 2026-11-16; `.claude/state/seo/questions/2026-11-16.md`)
 - Página de servicio: /automatizaciones/
 - Paso del pipeline: 1 (tema), sin empezar
-- Último día de cada aprobación pendiente:
-  - Aprobación 1 (tema): 2027-02-02
-  - Aprobación 2 (esquema): 2027-02-05
-  - Aprobación 3 (portada): 2027-02-08
-  - Aprobación 4 (borrador): 2027-02-11
-  - Aprobación 5 (publicación): 2027-02-15, antes de las 10:00
+- Aprobación única (post terminado): 2027-02-11
 - Fusión: como muy tarde el 2027-02-15 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-02-16 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
 
 ### 2027-03-02, 10:00: Cómo crear una tienda online para tu negocio: pasos, plataformas y lo que cuesta
 
 - Historia: NRD-457
-- Slug: sin definir (se fija en la Aprobación 1)
+- Slug: sin definir (se fija en el paso del tema)
 - Tema: cómo crear una tienda online: pasos, plataformas y coste
 - Búsqueda principal: como crear una tienda online
 - Volumen: 320 al mes en España (DataForSEO Labs, medición 2026-12-22, dato 2026-12-10 a 2026-12-15; `.claude/state/seo/2026-12-22.md`)
 - Página de servicio: /tienda-online-sevilla/
 - Paso del pipeline: 1 (tema), sin empezar
-- Último día de cada aprobación pendiente:
-  - Aprobación 1 (tema): 2027-02-16
-  - Aprobación 2 (esquema): 2027-02-19
-  - Aprobación 3 (portada): 2027-02-22
-  - Aprobación 4 (borrador): 2027-02-25
-  - Aprobación 5 (publicación): 2027-03-01, antes de las 10:00
+- Aprobación única (post terminado): 2027-02-25
 - Fusión: como muy tarde el 2027-03-01 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-03-02 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
 
 ### 2027-03-16, 10:00: Cómo eliminar reseñas de Google
 
 - Historia: sin historia, se crea cuando la dueña apruebe el calendario
-- Slug: sin definir (se fija en la Aprobación 1)
+- Slug: sin definir (se fija en el paso del tema)
 - Tema: cómo eliminar una reseña de Google de tu negocio y qué hacer si no se puede
 - Búsqueda principal: como eliminar reseñas de google
 - Volumen: 140 al mes en España (DataForSEO Labs, medición 2026-12-22, dato 2026-12-14; `.claude/state/seo/2026-12-22.md`)
 - Página de servicio: /seo-local-sevilla/
 - Paso del pipeline: 1 (tema), sin empezar
-- Último día de cada aprobación pendiente:
-  - Aprobación 1 (tema): 2027-03-02
-  - Aprobación 2 (esquema): 2027-03-05
-  - Aprobación 3 (portada): 2027-03-08
-  - Aprobación 4 (borrador): 2027-03-11
-  - Aprobación 5 (publicación): 2027-03-15, antes de las 10:00
+- Aprobación única (post terminado): 2027-03-11
 - Fusión: como muy tarde el 2027-03-15 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-03-16 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
 
@@ -167,3 +146,5 @@ Si la dueña descarta un post o este no llega a su fecha:
 1. Ocupa el hueco el siguiente post que ya tenga sus aprobaciones.
 2. Si no hay ninguno, la fecha queda «sin tema».
 3. Las demás fechas no se mueven. El post que ocupa el hueco deja libre su propia fecha, que sigue la misma regla.
+
+Un post aprobado después del último día de su aprobación conserva su fecha si se fusiona a tiempo, como muy tarde a las 10:00 del día anterior.

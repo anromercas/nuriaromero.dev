@@ -5,7 +5,7 @@
 
 ## 2. Calendar
 
-- [ ] 2.1 [NRD-758 app] One last day of approval per post; tests: `tests/blog-calendar.test.js` first (Test plan 3)
+- [x] 2.1 [NRD-758 app] One last day of approval per post; tests: `tests/blog-calendar.test.js` first (Test plan 3)
 
 ## 3. Guard
 
