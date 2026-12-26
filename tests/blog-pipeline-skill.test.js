@@ -397,3 +397,38 @@ test("the content README documents the revise mode field", () => {
   assert.ok(section.includes("Modo: revisión"));
   assert.ok(section.includes("scripts/blog-revise.mjs"));
 });
+
+const stepText = (text, from, to) =>
+  text.slice(text.indexOf(from), text.indexOf(to));
+
+test("NRD-455 AC1 SCblog-pipeline-skill-1: an approved calendar entry is a valid topic input", () => {
+  const text = skill();
+  const zero = stepText(text, "## Step 0", "## Step 1");
+  const topic = stepText(text, "## Step 1", "## Step 2");
+  assert.ok(
+    zero.includes("seo/contenido/calendario.md"),
+    "step 0 must name the calendar as the exception to its stop",
+  );
+  assert.match(zero, /unless the topic comes from an approved calendar entry/);
+  assert.ok(
+    topic.includes("seo/contenido/calendario.md"),
+    "step 1 must name the calendar",
+  );
+  assert.match(topic, /`- Estado:` is `aprobado`/);
+  assert.match(
+    topic,
+    /never add or change an idea of `seo\/contenido\/ideas\.json`/,
+  );
+  assert.match(topic, /set the entry's `Slug`/);
+  assert.ok(
+    topic.includes("Aprobación 1 (tema)"),
+    "the calendar input still stops at approval 1",
+  );
+});
+
+test("NRD-455 AC2 SCblog-pipeline-skill-2: a measurement that is not repeated is said", () => {
+  const topic = stepText(skill(), "## Step 1", "## Step 2");
+  assert.match(topic, /last saved volume with its source and date/);
+  assert.match(topic, /has not been measured again/);
+  assert.match(topic, /approved spend/);
+});
