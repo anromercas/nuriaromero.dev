@@ -62,7 +62,7 @@ Una mención es una página ajena que habla de tu negocio, como un directorio, u
 2. Compara en cada uno el nombre, la dirección y el teléfono con los de tu ficha de Google y los de tu web.
 3. Corrige los que no coincidan, o pide a ese sitio que lo haga.
 
-Google avisa de que buscar menciones falsas en la web no ayuda tanto como parece ([guía de Google sobre funciones de IA](https://developers.google.com/search/docs/appearance/ai-features), consultada el 26 de diciembre de 2026). Pide solo las que sean reales.
+Google avisa de que buscar menciones poco auténticas en la web no ayuda tanto como parece ([guía de Google sobre funciones de IA](https://developers.google.com/search/docs/appearance/ai-features), consultada el 26 de diciembre de 2026). Pide solo las que sean reales.
 
 ## Comprueba cada mes si ChatGPT te nombra
 
