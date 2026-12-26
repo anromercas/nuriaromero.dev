@@ -110,6 +110,59 @@ function coverOf(path, source) {
   return { cover: resolved };
 }
 
+// The exempt folders are left out of the comparison because the site does not
+// read them. Enforce that at the head: no symlink anywhere (it could point a
+// site path into an exempt folder) and no site source that refers to one.
+const SITE_SOURCES = [
+  "src",
+  "public",
+  "astro.config.mjs",
+  "tailwind.config.mjs",
+];
+const EXEMPT_REFERENCE =
+  "((\\.\\./)+|@/)(seo|docs|odd|openspec|tests|\\.claude|\\.github)/";
+function exemptAssumptionProblem() {
+  const links = git("ls-tree", "-r", "-z", head)
+    .split("\0")
+    .filter((entry) => entry.startsWith("120000 "))
+    .map((entry) => entry.split("\t")[1]);
+  if (links.length)
+    return `the head has a symlink (${links.join(", ")}), which could point the site into a folder the guard does not compare`;
+  let out = "";
+  try {
+    out = execFileSync(
+      "git",
+      [
+        "--literal-pathspecs",
+        "grep",
+        "-I",
+        "-l",
+        "-z",
+        "-E",
+        EXEMPT_REFERENCE,
+        head,
+        "--",
+        ...SITE_SOURCES,
+      ],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+  } catch (error) {
+    if (error.status !== 1)
+      throw new GitError(`Publish approval guard: git grep failed`);
+  }
+  const files = out
+    .split("\0")
+    .filter(Boolean)
+    .map((entry) => entry.slice(head.length + 1));
+  return files.length
+    ? `a site file refers to a folder the guard does not compare (${files.join(", ")})`
+    : null;
+}
+
 /**
  * Whether the label still covers what the owner was shown: it was added after
  * the last edit of the latest notice and the site files at the head are those
@@ -159,7 +212,7 @@ function readApproval(mergeBase, published) {
     };
   }
   const changed = new Set(
-    git("diff", "--name-only", "-z", tree, head)
+    git("diff", "--name-only", "--no-renames", "-z", tree, head)
       .split("\0")
       .filter((file) => file && reachesSite(file)),
   );
@@ -192,6 +245,7 @@ function readApproval(mergeBase, published) {
     for (const file of git(
       "diff",
       "--name-only",
+      "--no-renames",
       notice.head,
       head,
       "--",
@@ -200,6 +254,9 @@ function readApproval(mergeBase, published) {
       .split("\n")
       .filter(Boolean))
       changed.add(file);
+
+  const assumption = exemptAssumptionProblem();
+  if (assumption) return { ok: false, reason: assumption };
 
   if (changed.size)
     return {

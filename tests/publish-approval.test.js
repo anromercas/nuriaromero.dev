@@ -1244,3 +1244,65 @@ test("AC7 the guard exits 1 when an owner comment was edited after the label", (
     cleanup(dir);
   }
 });
+
+// ---------------------------------------------- NRD-755 third review
+
+test("AC13 a site file moved into an exempt folder after the notice exits 1", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    mkdirSync(join(dir, "docs"), { recursive: true });
+    git(dir, "mv", "src/pages/shared.astro", "docs/shared.astro");
+    git(dir, "commit", "-q", "-m", "move");
+    const newHead = git(dir, "rev-parse", "HEAD");
+    const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+      comments: [notice(head)],
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.includes("src/pages/shared.astro"), r.stderr);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC13 a symlink anywhere at the head, or a site file that refers to an exempt folder, exits 1", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    mkdirSync(join(dir, "docs"), { recursive: true });
+    symlinkSync("../../docs", join(dir, "src/pages/linked"));
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "symlink");
+    const newHead = git(dir, "rev-parse", "HEAD");
+    const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+      comments: [notice(head)],
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /symlink|link/);
+  } finally {
+    cleanup(dir);
+  }
+  for (const [file, text] of [
+    ["src/pages/uses.astro", 'import data from "../../docs/data.json";\n'],
+    ["src/pages/uses.md", "![x](../../seo/contenido/x/capturas/movil.jpg)\n"],
+  ]) {
+    const repo = setupPublication();
+    try {
+      // the reference exists already at the notice commit
+      writeFileSync(join(repo.dir, file), text);
+      git(repo.dir, "add", "-A");
+      git(repo.dir, "commit", "-q", "-m", "reference");
+      const noticed = git(repo.dir, "rev-parse", "HEAD");
+      mkdirSync(join(repo.dir, "docs"), { recursive: true });
+      writeFileSync(join(repo.dir, "docs/data.json"), "{}\n");
+      git(repo.dir, "add", "-A");
+      git(repo.dir, "commit", "-q", "-m", "exempt file changes");
+      const newHead = git(repo.dir, "rev-parse", "HEAD");
+      const r = runGuarded(repo.dir, LABEL_ENV(repo.base, newHead), {
+        comments: [notice(noticed)],
+      });
+      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
+      assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
+    } finally {
+      cleanup(repo.dir);
+    }
+  }
+});
