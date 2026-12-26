@@ -33,7 +33,7 @@ test('"posicionamiento en ia" and "seo para ia" are tracked for /seo-para-ia/ in
   }
 });
 
-test("the revised posts and /automatizaciones/ are tracked, with a cap of 25 calls", () => {
+test("NRD-747 AC4: the revised posts and /automatizaciones/ are tracked, with a cap of 25 calls", () => {
   const expected = [
     [
       "diferencia entre seo y sem",
