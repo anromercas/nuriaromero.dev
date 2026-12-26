@@ -1,6 +1,6 @@
 # 0022. Revising a published post: revise script, same owner stops, guard on revisions
 
-- Status: Accepted
+- Status: Accepted (amended by 0024)
 - Date: 2026-11-29
 - Amends: ADR 0020 (pipeline rules) and ADR 0021 (publish approval guard)
 

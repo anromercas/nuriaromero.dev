@@ -15,6 +15,12 @@ const NETWORKS = [
 // Days before the publication date at which each approval is due (ADR 0020 steps).
 const APPROVAL_OFFSETS = { 1: -14, 2: -11, 3: -8, 4: -5, 5: -1 };
 
+// ADR 0024: a post has one owner approval, "Aprobación única (post terminado)",
+// due five days before its date. The two posts that were already under way
+// keep the approvals they had. Provisional: removed by NRD-621.
+const SINGLE_APPROVAL_OFFSET = -5;
+const LEGACY_DATES = ["2027-01-19", "2027-04-06"];
+
 const toMs = (date) => Date.parse(`${date}T00:00:00Z`);
 const toDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 const addDays = (date, days) => toDate(toMs(date) + days * DAY_MS);
@@ -57,6 +63,11 @@ export function approvalDeadlines(date) {
       addDays(date, offset),
     ]),
   );
+}
+
+/** Last day of the single owner approval of a post dated `date` (D-5). */
+export function singleApprovalDeadline(date) {
+  return addDays(date, SINGLE_APPROVAL_OFFSET);
 }
 
 /**
@@ -147,6 +158,7 @@ function parseEntry(heading, body) {
     step: null,
     stepText: field(body, "Paso del pipeline"),
     approvals: {},
+    singleApproval: null,
     merge: field(body, "Fusión"),
     distribution: null,
     warning: field(body, "Aviso"),
@@ -175,6 +187,11 @@ function parseEntry(heading, body) {
       /^\s+- Aprobación (\d) \([^)]*\): (\d{4}-\d{2}-\d{2})/.exec(line);
     if (approval) entry.approvals[Number(approval[1])] = approval[2];
   }
+
+  entry.singleApproval =
+    /\d{4}-\d{2}-\d{2}/.exec(
+      field(body, "Aprobación única \\(post terminado\\)") ?? "",
+    )?.[0] ?? null;
 
   const distribution = field(body, "Difusión");
   if (distribution !== null) {
@@ -293,14 +310,28 @@ function entryProblems(entry, calendar, context) {
     add("pipeline step must be a number from 1 to 5");
 
   const deadlines = approvalDeadlines(entry.date);
-  if (entry.step >= 1 && entry.step <= 5) {
-    for (let n = entry.step; n <= 5; n += 1) {
-      if (!entry.approvals[n]) add(`pending approval ${n} has no last day`);
-      else if (entry.approvals[n] !== deadlines[n])
-        add(
-          `approval ${n} last day is ${entry.approvals[n]}, expected ${deadlines[n]}`,
-        );
+  if (LEGACY_DATES.includes(entry.date)) {
+    if (entry.step >= 1 && entry.step <= 5) {
+      for (let n = entry.step; n <= 5; n += 1) {
+        if (!entry.approvals[n]) add(`pending approval ${n} has no last day`);
+        else if (entry.approvals[n] !== deadlines[n])
+          add(
+            `approval ${n} last day is ${entry.approvals[n]}, expected ${deadlines[n]}`,
+          );
+      }
     }
+  } else {
+    const expected = singleApprovalDeadline(entry.date);
+    if (Object.keys(entry.approvals).length)
+      add("lists numbered approvals; this post has only the single approval");
+    if (!entry.singleApproval)
+      add(
+        `missing the single approval «Aprobación única (post terminado)» (${expected})`,
+      );
+    else if (entry.singleApproval !== expected)
+      add(
+        `single approval last day is ${entry.singleApproval}, expected ${expected}`,
+      );
   }
 
   if (entry.merge !== null) {

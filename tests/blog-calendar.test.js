@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import {
   publishDates,
   approvalDeadlines,
+  singleApprovalDeadline,
   tiktokPieces,
   parseCalendar,
   calendarProblems,
@@ -295,12 +296,7 @@ test("NRD-384 AC4 SCblog-calendar-7 SCblog-calendar-8: a repeated search fails, 
 - Volumen: 20 al mes en España (Labs, medición 2026-12-12)
 - Página de servicio: /inteligencia-artificial/
 - Paso del pipeline: 1 (tema), sin empezar
-- Último día de cada aprobación pendiente:
-  - Aprobación 1 (tema): 2027-01-19
-  - Aprobación 2 (esquema): 2027-01-22
-  - Aprobación 3 (portada): 2027-01-25
-  - Aprobación 4 (borrador): 2027-01-28
-  - Aprobación 5 (publicación): 2027-02-01, antes de las 10:00
+- Aprobación única (post terminado): 2027-01-28
 - Fusión: como muy tarde el 2027-02-01 a las 10:00
 - Difusión: 2027-02-02 en Facebook; si a las 10:00 no se ve, espera
 `,
@@ -597,4 +593,131 @@ test("NRD-384 SCblog-calendar-2: the README names calendario.md and the fields t
   assert.match(readme, /calendario\.md/);
   assert.match(readme, /slug/i);
   assert.match(readme, /aprobaciones pendientes/i);
+});
+
+// ------------------------------------------------- NRD-755: one approval
+
+const NEW_ENTRY = `### 2027-02-02, 10:00: Otro
+- Historia: NRD-1
+- Slug: sin definir (x)
+- Tema: otro
+- Búsqueda principal: automatizar mensajes whatsapp
+- Volumen: 20 al mes en España (Labs, medición 2026-12-12)
+- Página de servicio: /inteligencia-artificial/
+- Paso del pipeline: 1 (tema), sin empezar
+- Aprobación única (post terminado): 2027-01-28
+- Fusión: como muy tarde el 2027-02-01 a las 10:00
+- Difusión: 2027-02-02 en Facebook; si a las 10:00 no se ve, espera
+`;
+const WITH_NEW = change(
+  "### 2027-02-02, 10:00: sin tema\n\n- Motivo: no hay un tema con volumen medido\n",
+  NEW_ENTRY,
+);
+const forEntry = (problems) =>
+  problems.filter((p) => p.startsWith("2027-02-02"));
+
+test("NRD-755 AC9 SCblog-calendar-1 SCblog-calendar-3: singleApprovalDeadline is five days before the date", () => {
+  assert.equal(singleApprovalDeadline("2027-02-02"), "2027-01-28");
+  assert.equal(singleApprovalDeadline("2027-02-16"), "2027-02-11");
+  assert.equal(singleApprovalDeadline("2027-03-02"), "2027-02-25");
+  assert.equal(singleApprovalDeadline("2027-03-16"), "2027-03-11");
+  assert.equal(approvalDeadlines("2027-01-19")[5], "2027-01-18");
+});
+
+test("NRD-755 AC9 SCblog-calendar-1: an entry with only the single approval at D-5 passes and is parsed", () => {
+  assert.deepEqual(forEntry(problemsOf(WITH_NEW)), []);
+  const entry = parseCalendar(WITH_NEW).entries.find(
+    (e) => e.date === "2027-02-02",
+  );
+  assert.equal(entry.singleApproval, "2027-01-28");
+  assert.deepEqual(entry.approvals, {});
+  const legacy = parseCalendar(WITH_NEW).entries.find(
+    (e) => e.date === "2027-01-19",
+  );
+  assert.equal(legacy.singleApproval, null);
+});
+
+test("NRD-755 AC9 SCblog-calendar-3: a wrong last day for the single approval is reported with the date and the field", () => {
+  const found = forEntry(
+    problemsOf(
+      change(
+        "(post terminado): 2027-01-28",
+        "(post terminado): 2027-01-29",
+        WITH_NEW,
+      ),
+    ),
+  );
+  assert.ok(
+    found.some(
+      (p) => p.includes("single approval") && p.includes("2027-01-28"),
+    ),
+  );
+});
+
+test("NRD-755 AC9 SCblog-calendar-3: an entry that lacks the single approval or lists numbered ones is reported", () => {
+  const lacks = forEntry(
+    problemsOf(
+      change("- Aprobación única (post terminado): 2027-01-28\n", "", WITH_NEW),
+    ),
+  );
+  assert.ok(lacks.some((p) => p.includes("single approval")));
+  const numbered = forEntry(
+    problemsOf(
+      change(
+        "- Aprobación única (post terminado): 2027-01-28\n",
+        "- Aprobación única (post terminado): 2027-01-28\n- Último día de cada aprobación pendiente:\n  - Aprobación 5 (publicación): 2027-02-01, antes de las 10:00\n",
+        WITH_NEW,
+      ),
+    ),
+  );
+  assert.ok(numbered.some((p) => p.includes("numbered approvals")));
+});
+
+test("NRD-755 AC14 SCblog-calendar-5: the merge deadline stays one day before the date", () => {
+  const found = forEntry(
+    problemsOf(
+      change(
+        "el 2027-02-01 a las 10:00",
+        "el 2027-01-31 a las 10:00",
+        WITH_NEW,
+      ),
+    ),
+  );
+  assert.ok(found.some((p) => p.includes("merge")));
+});
+
+test("NRD-755 AC9 AC14 SCblog-calendar-2 SCblog-calendar-4: the real entries use the single approval except the two under way", () => {
+  for (const entry of real.entries) {
+    if (entry.noTopic) continue;
+    if (["2027-01-19", "2027-04-06"].includes(entry.date)) {
+      assert.equal(entry.singleApproval, null, entry.date);
+      assert.deepEqual(Object.keys(entry.approvals), ["5"], entry.date);
+      assert.equal(
+        entry.approvals[5],
+        approvalDeadlines(entry.date)[5],
+        entry.date,
+      );
+    } else {
+      assert.equal(
+        entry.singleApproval,
+        singleApprovalDeadline(entry.date),
+        entry.date,
+      );
+      assert.deepEqual(entry.approvals, {}, entry.date);
+    }
+  }
+  assert.deepEqual(
+    real.entries
+      .filter((e) => !e.noTopic && e.singleApproval)
+      .map((e) => e.singleApproval),
+    ["2027-01-28", "2027-02-11", "2027-02-25", "2027-03-11"],
+  );
+  assert.deepEqual(calendarProblems(real, context), []);
+});
+
+test("NRD-755 AC14 SCblog-calendar-6: the rules say that a late approval keeps the date when the merge is in time", () => {
+  assert.match(
+    real.rules,
+    /aprobado después del último día de su aprobación conserva su fecha si se fusiona a tiempo/,
+  );
 });

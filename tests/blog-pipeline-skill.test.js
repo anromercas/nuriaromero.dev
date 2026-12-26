@@ -19,20 +19,64 @@ test("frontmatter has name blog-pipeline and a description", () => {
   assert.match(match[1], /^description: \S.+$/m);
 });
 
-test("the five approval points are named in order", () => {
+const STEPS_1_TO_4 = () => {
   const text = skill();
-  let from = 0;
-  for (const name of [
+  return text.slice(text.indexOf("## Step 1"), text.indexOf("## Step 5"));
+};
+const STEP_5 = () => {
+  const text = skill();
+  return text.slice(
+    text.indexOf("## Step 5"),
+    text.indexOf("## Revise mode (published post)"),
+  );
+};
+
+test("AC1 SCblog-pipeline-skill-1 SCblog-pipeline-skill-18 the single approval is in step 5 and steps 1 to 4 have no stop", () => {
+  assert.ok(STEP_5().includes("Aprobación única (post terminado)"));
+  const early = STEPS_1_TO_4();
+  assert.doesNotMatch(early, /Stop:/);
+  for (const old of [
     "Aprobación 1 (tema)",
     "Aprobación 2 (esquema)",
     "Aprobación 3 (portada)",
     "Aprobación 4 (borrador)",
     "Aprobación 5 (publicación)",
-  ]) {
-    const at = text.indexOf(name, from);
-    assert.ok(at >= 0, `${name} missing or out of order`);
-    from = at + name.length;
-  }
+  ])
+    assert.ok(!skill().includes(old), `${old} is gone`);
+});
+
+test("AC3 SCblog-pipeline-skill-2 each automatic step says which line records its approval and its date", () => {
+  const text = skill();
+  const topic = text.slice(
+    text.indexOf("## Step 1"),
+    text.indexOf("## Step 2"),
+  );
+  const outline = text.slice(
+    text.indexOf("## Step 2"),
+    text.indexOf("## Step 3"),
+  );
+  const cover = text.slice(
+    text.indexOf("## Step 3"),
+    text.indexOf("## Step 4"),
+  );
+  const draft = text.slice(
+    text.indexOf("## Step 4"),
+    text.indexOf("## Step 5"),
+  );
+  assert.match(
+    topic,
+    /`- Estado: aprobado automáticamente \(<fecha>\)` in `tema\.md`/,
+  );
+  assert.match(
+    outline,
+    /`- Estado: aprobado automáticamente \(<fecha>\)` in `esquema\.md`/,
+  );
+  assert.match(cover, /`\| aprobada automáticamente \(<fecha>\)`/);
+  assert.match(
+    draft,
+    /`- Borrador: aprobado automáticamente \(<fecha>\)` in `esquema\.md`/,
+  );
+  assert.match(text, /Never write `aprobado \(<date>\)`/);
 });
 
 test("the skill names the scripts, the voice guide and the artifacts", () => {
@@ -50,10 +94,22 @@ test("the skill names the scripts, the voice guide and the artifacts", () => {
   }
 });
 
-test("the skill never instructs draft: false and says only the owner flips it", () => {
+test("AC1 SCblog-pipeline-skill-6 SCblog-pipeline-skill-9 no draft flip, and only step 5 removes the draft line, before the notice", () => {
   const text = skill();
   assert.doesNotMatch(text, /draft:\s*false/);
-  assert.match(text, /only the owner flips `draft`/);
+  const early = text.slice(
+    text.indexOf("## Step 1"),
+    text.indexOf("## Step 5"),
+  );
+  assert.doesNotMatch(early, /remove the `draft: true`/);
+  const five = STEP_5();
+  assert.match(five, /Remove the `draft: true` line/);
+  assert.ok(
+    five.indexOf("Remove the `draft: true` line") <
+      five.indexOf("scripts/blog-approval-notice.mjs"),
+    "the line is removed before the notice",
+  );
+  assert.match(five, /No other step touches the draft line/);
 });
 
 test("the publish label is named, owner-only, and never added by the skill", () => {
@@ -76,7 +132,7 @@ test("templates/esquema.md passes the outline lint", () => {
     ok: true,
     errors: [],
   });
-  assert.match(template, /^- Estado: pendiente de aprobación$/m);
+  assert.match(template, /^- Estado: pendiente$/m);
   assert.match(template, /^- Portada:\s*$/m);
 });
 
@@ -94,7 +150,7 @@ test("templates/tema.md has the topic fields", () => {
   ]) {
     assert.match(template, new RegExp(`^- ${field}:`, "m"), field);
   }
-  assert.match(template, /^- Estado: pendiente de aprobación$/m);
+  assert.match(template, /^- Estado: pendiente$/m);
 });
 
 // Scaffold command exactly as written in the marked block of SKILL.md.
@@ -132,7 +188,7 @@ async function sandbox(status) {
   await writeFile(join(root, "src/assets/blog", SAMPLE.cover), "x");
   const outline = read(`${skillDir}/templates/esquema.md`)
     .replaceAll("<slug>", SAMPLE.slug)
-    .replace("pendiente de aprobación", status);
+    .replace("Estado: pendiente", `Estado: ${status}`);
   await writeFile(
     join(root, "seo/contenido", SAMPLE.slug, "esquema.md"),
     outline,
@@ -158,7 +214,7 @@ test("scaffold block as written yields draft: true with an approved outline", as
 });
 
 test("scaffold block writes nothing with a pending outline", async () => {
-  const root = await sandbox("pendiente de aprobación");
+  const root = await sandbox("pendiente");
   try {
     const r = spawnSync(process.execPath, scaffoldArgv(root), {
       cwd: repoRoot,
@@ -271,20 +327,11 @@ const reviseSection = () => {
   return text.slice(start, next < 0 ? undefined : next);
 };
 
-test("revise section is present with its four stops in order and the Modo field", () => {
+test("AC1 SCblog-pipeline-skill-16 revise mode has the single approval as its only stop, and the Modo field", () => {
   const section = reviseSection();
-  let from = 0;
-  for (const name of [
-    "Aprobación 1 (tema)",
-    "Aprobación 2 (esquema)",
-    "Aprobación 3 (portada)",
-    "Aprobación 4 (borrador)",
-    "Aprobación 5 (publicación)",
-  ]) {
-    const at = section.indexOf(name, from);
-    assert.ok(at >= 0, `${name} missing or out of order in revise mode`);
-    from = at + name.length;
-  }
+  const name = "Aprobación única (post terminado)";
+  assert.equal(section.split(name).length - 1, 1, "named exactly once");
+  assert.doesNotMatch(section, /Stop:/);
   assert.ok(section.includes("Modo: revisión"));
 });
 
@@ -331,7 +378,7 @@ test("the write rule allows blog-revise.mjs only in revise mode and resume cover
   );
   assert.ok(before.includes("scripts/blog-scaffold.mjs"));
   assert.ok(before.includes("scripts/blog-revise.mjs"));
-  assert.match(before, /Never set `draft` to false/);
+  assert.match(before, /No step ever sets `draft` to false/);
   const resume = text.slice(
     text.indexOf("## Resume"),
     text.indexOf("## Step 0"),
@@ -421,8 +468,8 @@ test("NRD-455 AC1 SCblog-pipeline-skill-1: an approved calendar entry is a valid
   );
   assert.match(topic, /set the entry's `Slug`/);
   assert.ok(
-    topic.includes("Aprobación 1 (tema)"),
-    "the calendar input still stops at approval 1",
+    topic.includes("aprobado automáticamente"),
+    "the calendar input is approved automatically since NRD-755",
   );
 });
 
@@ -431,4 +478,108 @@ test("NRD-455 AC2 SCblog-pipeline-skill-2: a measurement that is not repeated is
   assert.match(topic, /last saved volume with its source and date/);
   assert.match(topic, /has not been measured again/);
   assert.match(topic, /approved spend/);
+});
+
+// NRD-755 (ADR 0024)
+
+test("AC1 SCblog-pipeline-skill-6 the topic step checks the origin and does not write a post with another one", () => {
+  const topic = stepText(skill(), "## Step 1", "## Step 2");
+  assert.ok(topic.includes("- Origen:"));
+  assert.ok(topic.includes("topicOriginProblem"));
+  assert.ok(topic.includes("scripts/lib/blog-approval.mjs"));
+  assert.match(topic, /do not write the post: tell the owner and ask her/);
+});
+
+test("AC12 SCblog-pipeline-skill-15 weak demand is told before the draft and is not an approval", () => {
+  const topic = stepText(skill(), "## Step 1", "## Step 2");
+  assert.ok(topic.includes("scripts/blog-topic-demand.mjs"));
+  assert.match(
+    topic,
+    /comment the figures and their date on the post's story before the draft step/,
+  );
+  assert.match(topic, /the notice is not an approval/);
+  assert.match(topic, /discards the topic, do not write the post/);
+  assert.ok(topic.includes("- Aviso de demanda:"));
+});
+
+test("AC8 SCblog-pipeline-skill-10 SCblog-pipeline-skill-11 step 5 builds the whole notice from scripts and posts it with the harness", () => {
+  const five = STEP_5();
+  for (const needle of [
+    "scripts/blog-approval-shots.mjs",
+    "scripts/blog-approval-notice.mjs",
+    "fuentes.md",
+    "post-pr-comment.sh",
+    "gh api",
+    "seo/contenido/calendario.md",
+    "node --test tests/*.test.js",
+    "pnpm build",
+    "pnpm check:seo:dist",
+    "fresh reviewer agent",
+  ])
+    assert.ok(five.includes(needle), `${needle} missing in step 5`);
+  assert.ok(
+    five.indexOf("seo/contenido/calendario.md") <
+      five.indexOf("scripts/blog-approval-notice.mjs"),
+    "the calendar is updated before the notice",
+  );
+  assert.match(five, /withdraw the label/);
+  assert.match(five, /adding is forbidden/);
+});
+
+test("AC6 SCblog-pipeline-skill-7 SCblog-pipeline-skill-8 the publish label is named in step 5 and the revise section, owner-only", () => {
+  for (const section of [STEP_5(), reviseSection()]) {
+    assert.match(section, /`publish-approved`/);
+    assert.match(
+      section,
+      /Only the owner applies `publish-approved`; the skill never adds it\./,
+    );
+    assert.doesNotMatch(section, /gh pr edit/);
+  }
+  assert.ok(reviseSection().includes("scripts/blog-approval-notice.mjs"));
+});
+
+test("AC14 SCblog-pipeline-skill-17 the needs-human rule is in step 5 and in CLAUDE.md", () => {
+  for (const text of [STEP_5(), read("CLAUDE.md")]) {
+    assert.ok(text.includes("needs-human"));
+    assert.ok(text.includes("publish-approved"));
+    assert.match(text, /2 días|2 days/);
+    assert.match(text, /no espera|does not wait for a date/);
+  }
+});
+
+test("AC10 SCblog-pipeline-skill-17 the ADR is provisional, links TH-226 and NRD-621 and lists files that exist", () => {
+  const adr = read("docs/adr/0024-single-owner-approval-per-post.md");
+  assert.match(adr, /provisional/i);
+  assert.ok(adr.includes("TH-226"));
+  assert.ok(adr.includes("NRD-621"));
+  const listed = [
+    ...adr.matchAll(
+      /`((?:scripts|tests|seo|\.claude|CLAUDE)[^`\s]*\.[a-z]+)`/g,
+    ),
+  ].map((m) => m[1]);
+  for (const file of [
+    "scripts/lib/blog-approval.mjs",
+    "scripts/lib/topic-demand.mjs",
+    "scripts/blog-topic-demand.mjs",
+    "scripts/lib/approval-notice.mjs",
+    "scripts/blog-approval-notice.mjs",
+    "scripts/blog-approval-shots.mjs",
+  ])
+    assert.ok(adr.includes(file), `${file} listed`);
+  for (const file of listed)
+    if (!file.includes("<"))
+      assert.ok(existsSync(join(repoRoot, file)), `${file} exists`);
+});
+
+test("AC1 nothing in the repository adds the publish label", () => {
+  for (const file of [
+    skillDir + "/SKILL.md",
+    "scripts/blog-approval-notice.mjs",
+    "scripts/blog-approval-shots.mjs",
+    "scripts/check-publish-approval.mjs",
+  ])
+    assert.doesNotMatch(
+      read(file),
+      /--add-label|gh pr edit|issues\/\d+\/labels"[^)]*POST/,
+    );
 });
