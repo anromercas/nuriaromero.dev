@@ -98,7 +98,7 @@ The cost section says who charges and for what, without amounts: rates change an
 
 ### D12 If the owner discards the post
 
-Before 1.4: no post is written; a small PR keeps `tema.md` and applies the calendar rule. After the first PR: close the publication PR without merging, and a small PR changes only the calendar («Si un post se cae»). The post stays `draft: true`. In both cases the story is closed as discarded, with a comment.
+Before 1.4: no post is written; a small PR keeps `tema.md` (with the `Descartado` line) and applies the calendar rule. After the first PR: close the publication PR without merging, and a small PR applies the calendar rule («Si un post se cae»: the slug leaves the entry of 2027-02-16) and adds one line to `tema.md`, `- Descartado: 2027-02-16`, which is how the drop is recorded. `topicOriginProblem` accepts an origin `calendario <date>` without an entry of that slug (the date is «sin tema» or taken by another post) only when `Descartado` names that same date; `Origen` and `Estado` do not change. Tested with sample calendars without the slug (AC11). The post stays `draft: true`. In both cases the story is closed as discarded, with a comment.
 
 ### D13 Files, interfaces, data and tests
 

@@ -44,6 +44,37 @@ test("AC1 SCblog-pipeline-skill-12 an idea the owner approved, started or publis
     assert.equal(check([`Origen: idea ${id}`]), null, id);
 });
 
+test("AC11 SCwhatsapp-automation-post-20 a discarded topic is a valid origin when its date has no topic or another post", () => {
+  const discarded = ["Origen: calendario 2027-02-02", "Descartado: 2027-02-02"];
+  const noTopic = {
+    status: "aprobado",
+    entries: [{ date: "2027-02-02", slug: null, noTopic: true }],
+  };
+  const taken = {
+    status: "aprobado",
+    entries: [{ date: "2027-02-02", slug: "otro-slug" }],
+  };
+  assert.equal(check(discarded, { calendar: noTopic }), null);
+  assert.equal(check(discarded, { calendar: taken }), null);
+  // without the line the same calendars are still a problem
+  assert.match(
+    check(discarded.slice(0, 1), { calendar: noTopic }),
+    /2027-02-02/,
+  );
+  assert.match(check(discarded.slice(0, 1), { calendar: taken }), /2027-02-02/);
+  // the line must name the date of the origin, and the calendar must be approved
+  assert.match(
+    check(["Origen: calendario 2027-02-02", "Descartado: 2027-03-01"], {
+      calendar: noTopic,
+    }),
+    /2027-02-02/,
+  );
+  assert.match(
+    check(discarded, { calendar: { ...noTopic, status: "borrador" } }),
+    /calendar/i,
+  );
+});
+
 test("AC2 SCblog-pipeline-skill-13 no origin is a problem", () => {
   assert.match(check(["Estado: pendiente"]), /Origen/);
 });

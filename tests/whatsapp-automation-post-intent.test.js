@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
+import { topicOriginProblem } from "../scripts/lib/blog-approval.mjs";
 import { parseCalendar } from "../scripts/lib/blog-calendar.mjs";
 import { parseOutline } from "../scripts/lib/outline-lint.mjs";
 import {
@@ -886,11 +887,43 @@ test("AC11 SCwhatsapp-automation-post-20 a draft whose calendar entry is gone ke
   const calendar = parseCalendar(read("seo/contenido/calendario.md"));
   const entry = calendar.entries.find((e) => e.slug === SLUG);
   if (!isDraft || entry) return; // only a discarded draft: the post stays and nothing links to it
+  assert.match(read(temaPath), /^- Descartado: 2027-02-16\s*$/m);
+  assert.equal(
+    topicOriginProblem({ tema: read(temaPath), calendar, ideas: [] }),
+    null,
+  );
   assert.deepEqual(
     filesContaining(POST_PATH, { roots: SCANNED_ROOTS, except: [POST_FILE] }),
     [],
   );
   assert.ok(!llms.includes(POST_PATH));
+});
+
+test("AC11 SCwhatsapp-automation-post-20 a sample calendar without the slug (no topic, or another post in the slot) still accepts the topic once it records the drop", () => {
+  const tema = read(temaPath);
+  const dropped = `${tema.trimEnd()}\n- Descartado: 2027-02-16\n`;
+  const noTopic = {
+    status: "aprobado",
+    entries: [{ date: "2027-02-16", slug: null, noTopic: true }],
+  };
+  const taken = {
+    status: "aprobado",
+    entries: [{ date: "2027-02-16", slug: "otro-post" }],
+  };
+  for (const calendar of [noTopic, taken]) {
+    assert.equal(
+      topicOriginProblem({ tema: dropped, calendar, ideas: [] }),
+      null,
+    );
+    assert.match(
+      topicOriginProblem({ tema, calendar, ideas: [] }),
+      /2027-02-16/,
+      "without the recorded drop the origin fails",
+    );
+  }
+  // the origin and the state stay as AC10 and AC1 require
+  assert.match(dropped, /^- Origen: calendario 2027-02-16\s*$/m);
+  assert.match(dropped, /^- Estado: aprobado automáticamente/m);
 });
 
 test("AC1 AC2 SCwhatsapp-automation-post-4 the outline and the post agree on slug, title, description and sections", () => {
