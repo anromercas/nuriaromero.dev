@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { unmeasuredKeywords } from "../scripts/lib/rank-coverage.mjs";
 import { untrackedOwners } from "../scripts/lib/keyword-ownership.mjs";
 
@@ -32,7 +33,7 @@ test('"posicionamiento en ia" and "seo para ia" are tracked for /seo-para-ia/ in
   }
 });
 
-test("the revised posts and /automatizaciones/ are tracked, with a cap of 20 calls", () => {
+test("NRD-747 AC4: the revised posts and /automatizaciones/ are tracked, with a cap of 25 calls", () => {
   const expected = [
     [
       "diferencia entre seo y sem",
@@ -56,7 +57,7 @@ test("the revised posts and /automatizaciones/ are tracked, with a cap of 20 cal
     assert.equal(row.page, page);
     assert.equal(row.group, group);
   }
-  assert.equal(maxCallsPerRun, 20);
+  assert.equal(maxCallsPerRun, 25);
 });
 
 test("untrackedOwners returns nothing when the owner term is tracked for its page", () => {
@@ -117,4 +118,47 @@ test("a config over maxCallsPerRun names the keywords left unmeasured (NRD-569 A
   }));
   assert.deepEqual(unmeasuredKeywords(simulated, 20), ["keyword 21"]);
   assert.deepEqual(unmeasuredKeywords(simulated.slice(0, 20), 20), []);
+});
+
+test("NRD-747 AC1 AC3: the three La Rinconada searches are tracked for their pages", () => {
+  const expected = [
+    ["diseño web la rinconada", "/diseno-web-seo-la-rinconada/", "Diseño web"],
+    ["seo la rinconada", "/diseno-web-seo-la-rinconada/", "SEO local"],
+    ["consultor seo la rinconada", "/seo-local-sevilla/", "SEO local"],
+  ];
+  for (const [keyword, page, group] of expected) {
+    const row = find(keyword);
+    assert.ok(row, `${keyword} no encontrada`);
+    assert.equal(row.page, page);
+    assert.equal(row.group, group);
+  }
+  const tail = keywords.slice(-3).map((k) => k.keyword);
+  assert.deepEqual(
+    tail,
+    expected.map(([k]) => k),
+  );
+});
+
+test("NRD-747 AC3: the unpublished La Rinconada page is documented as pending", async () => {
+  const pageUrl = new URL(
+    "../src/pages/diseno-web-seo-la-rinconada.astro",
+    import.meta.url,
+  );
+  if (existsSync(pageUrl)) return;
+  const doc = await readFile(
+    new URL("../docs/seo-audit/measurement-seo.md", import.meta.url),
+    "utf8",
+  );
+  const start = doc.indexOf("## Seguimiento de La Rinconada (NRD-747)");
+  assert.ok(start >= 0, "sección no encontrada");
+  const end = doc.indexOf("\n## ", start + 1);
+  const section = doc.slice(start, end < 0 ? undefined : end);
+  for (const keyword of ["diseño web la rinconada", "seo la rinconada"]) {
+    const row = section
+      .split("\n")
+      .find((l) => l.startsWith("|") && l.split("|")[1]?.trim() === keyword);
+    assert.ok(row, `fila de ${keyword} no encontrada`);
+    assert.ok(row.includes("/diseno-web-seo-la-rinconada/"));
+    assert.ok(row.includes("pendiente de publicar"));
+  }
 });
