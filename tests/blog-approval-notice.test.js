@@ -842,6 +842,20 @@ test("AC12 SCblog-approval-notice-7 the real NRD-455 topic, approved before the 
   const { demand, problem } = demandFor(tema);
   assert.equal(problem, null);
   assert.match(demand, /sin datos de demanda/);
+  // everything that is not a strict owner approval fails closed
+  for (const text of [
+    "",
+    undefined,
+    "- Slug: x\n",
+    "- Estado: pendiente\n",
+    "- Estado: algo raro (2026-12-23)\n",
+    "- Estado: aprobado\n",
+    "- Estado: aprobado (2026-12-23) y más\n",
+  ])
+    assert.deepEqual(demandFor(text), {
+      demand: null,
+      problem: "tema.md has no «- Aviso de demanda:» line",
+    });
   // a new topic (approved automatically) without the line is still a problem
   const fresh = demandFor("- Estado: aprobado automáticamente (2027-01-05)\n");
   assert.match(fresh.problem, /Aviso de demanda/);

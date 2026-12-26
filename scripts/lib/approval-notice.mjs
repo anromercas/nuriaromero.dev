@@ -175,7 +175,8 @@ const escHtml = (text) =>
 /**
  * The demand line of `tema.md`. A new topic (approved automatically) needs it,
  * unless it is a revision; a topic the owner approved before this line existed
- * (`aprobado (<fecha>)`, such as NRD-455's) says so instead of failing.
+ * (`aprobado (<fecha>)`, such as NRD-455's) says so instead of failing; anything
+ * else, including a missing file, fails closed.
  * @returns {{ demand: string | null, problem: string | null }}
  */
 export function demandFor(tema) {
@@ -183,15 +184,16 @@ export function demandFor(tema) {
   if (line) return { demand: line, problem: null };
   if (/^- Modo: revisión/m.test(tema ?? ""))
     return { demand: null, problem: null };
-  if (/^- Estado: aprobado automáticamente/m.test(tema ?? ""))
+  // Only a topic the owner approved herself before this line existed.
+  if (/^- Estado: aprobado \(\d{4}-\d{2}-\d{2}\)[ \t]*$/m.test(tema ?? ""))
     return {
-      demand: null,
-      problem: "tema.md has no «- Aviso de demanda:» line",
+      demand:
+        "sin datos de demanda (el tema se aprobó antes de que existiera este aviso).",
+      problem: null,
     };
   return {
-    demand:
-      "sin datos de demanda (el tema se aprobó antes de que existiera este aviso).",
-    problem: null,
+    demand: null,
+    problem: "tema.md has no «- Aviso de demanda:» line",
   };
 }
 
