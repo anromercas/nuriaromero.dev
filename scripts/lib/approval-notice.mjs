@@ -172,6 +172,29 @@ const escHtml = (text) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
+/**
+ * The demand line of `tema.md`. A new topic (approved automatically) needs it,
+ * unless it is a revision; a topic the owner approved before this line existed
+ * (`aprobado (<fecha>)`, such as NRD-455's) says so instead of failing.
+ * @returns {{ demand: string | null, problem: string | null }}
+ */
+export function demandFor(tema) {
+  const line = /^- Aviso de demanda:[ \t]*(.+)$/m.exec(tema ?? "")?.[1].trim();
+  if (line) return { demand: line, problem: null };
+  if (/^- Modo: revisión/m.test(tema ?? ""))
+    return { demand: null, problem: null };
+  if (/^- Estado: aprobado automáticamente/m.test(tema ?? ""))
+    return {
+      demand: null,
+      problem: "tema.md has no «- Aviso de demanda:» line",
+    };
+  return {
+    demand:
+      "sin datos de demanda (el tema se aprobó antes de que existiera este aviso).",
+    problem: null,
+  };
+}
+
 const COVER_PATH =
   /^src\/assets\/blog\/(?:[^/]+\/)*[^/]+\.(?:jpe?g|png|webp|avif|gif|svg)$/i;
 export const isPostAsset = (path) => COVER_PATH.test(path);
@@ -298,13 +321,14 @@ export function buildNotice({
 
   // The post goes last, in a fence longer than any backtick run it contains,
   // so nothing in it can close the fence or add markup to the sections above.
+  const front = post.frontmatter ? `---\n${post.frontmatter}\n---\n\n` : "";
   const longest = Math.max(
     0,
-    ...(body.match(/`+/g) ?? []).map((run) => run.length),
+    ...(`${front}${body}`.match(/`+/g)?.map((run) => run.length) ?? []),
   );
   const fence = "`".repeat(Math.max(3, longest + 1));
   out.push("### Texto completo del post", "");
-  out.push(`${fence}markdown`, body.trim(), fence, "");
+  out.push(`${fence}markdown`, `${front}${body.trim()}`, fence, "");
 
   const text = `${out.join("\n")}\n`;
   if (text.length > COMMENT_LIMIT)

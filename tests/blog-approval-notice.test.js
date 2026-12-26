@@ -15,6 +15,7 @@ import { join, resolve } from "node:path";
 import {
   addedLinks,
   buildNotice,
+  demandFor,
   diffProblem,
   missingSources,
   parseNotes,
@@ -253,13 +254,13 @@ function sh(cwd, ...args) {
   return r.stdout.trim();
 }
 
-const FRONT = (pub) => `---
+const FRONT = (pub, draft = false) => `---
 title: "Post de prueba"
 description: "Descripción"
 pubDate: ${pub}
 cover:
   src: "../../assets/blog/${SLUG}.jpg"
-  alt: "Una maceta sobre el mostrador"
+  alt: "Una maceta sobre el mostrador"${draft ? "\ndraft: true" : ""}
 ---
 
 Texto del post con un [enlace](https://example.com/estudio).
@@ -280,11 +281,23 @@ if (args[0] === "pr") {
 const DEMAND =
   "- Aviso de demanda: la demanda se sostiene: pico mensual 90 (medición del 2026-12-12).\n";
 
-function setup({ fuentes = TABLE, tema = DEMAND, withShots = true } = {}) {
+function setup({
+  fuentes = TABLE,
+  tema = DEMAND,
+  withShots = true,
+  draftOnMain = false,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), "notice-"));
   sh(root, "init", "-q", "-b", "main");
   mkdirSync(join(root, "src/pages"), { recursive: true });
   writeFileSync(join(root, "src/pages/a.astro"), "a\n");
+  if (draftOnMain) {
+    // The first PR already merged the post as a draft (ADR 0024, D4).
+    mkdirSync(join(root, "src/content/blog"), { recursive: true });
+    mkdirSync(join(root, "src/assets/blog"), { recursive: true });
+    writeFileSync(join(root, POST), FRONT("2027-01-19", true));
+    writeFileSync(join(root, COVER), "cover");
+  }
   sh(root, "add", "-A");
   sh(root, "commit", "-q", "-m", "base");
   sh(root, "checkout", "-q", "-b", "feature");
@@ -761,4 +774,111 @@ test("AC5 a www. autolink is read as http://www... and compared with fuentes.md"
     "/www.example.org/a",
   ])
     assert.deepEqual(addedLinks(`@@ -0,0 +1 @@\n+${text}`), [], text);
+});
+
+// ------------------------------------------------ NRD-755 adversarial review
+
+test("AC5 SCblog-approval-notice-4 a post merged as a draft needs fuentes.md for all its links, not only the diff", () => {
+  const none = setup({ draftOnMain: true, fuentes: null });
+  const ok = setup({ draftOnMain: true });
+  const other = setup({
+    draftOnMain: true,
+    fuentes: TABLE.replace(
+      "https://example.com/estudio",
+      "https://otra.example.org/x",
+    ),
+  });
+  try {
+    // the publication PR only removes `draft: true`: the diff has no link
+    const diff = sh(
+      none.root,
+      "diff",
+      "--unified=0",
+      "main",
+      "HEAD",
+      "--",
+      POST,
+    );
+    assert.ok(diff.includes("-draft: true"));
+    assert.ok(!diff.includes("https://example.com/estudio"));
+    const a = run(none.root, none.head);
+    assert.equal(a.status, 1, a.stdout);
+    assert.match(a.stderr, /fuentes\.md/);
+    assert.match(a.stderr, /https:\/\/example\.com\/estudio/);
+    assert.equal(a.out, null);
+    const b = run(other.root, other.head);
+    assert.equal(b.status, 1);
+    assert.match(b.stderr, /https:\/\/example\.com\/estudio/);
+    const c = run(ok.root, ok.head);
+    assert.equal(c.status, 0, c.stderr);
+  } finally {
+    cleanup(none.root, ok.root, other.root);
+  }
+});
+
+test("AC5 a post merged as a draft with no external links still needs fuentes.md", () => {
+  const { root, head } = setup({ draftOnMain: true, fuentes: null });
+  try {
+    writeFileSync(
+      join(root, POST),
+      FRONT("2027-01-19").replace(/\[enlace\]\([^)]*\)/, "enlace"),
+    );
+    sh(root, "commit", "-q", "-am", "no links");
+    const r = run(root, sh(root, "rev-parse", "HEAD"));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /fuentes\.md/);
+    void head;
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("AC12 SCblog-approval-notice-7 the real NRD-455 topic, approved before the demand line existed, gives no problem", () => {
+  const tema = readFileSync(
+    new URL("../seo/contenido/que-es-un-agente-de-ia/tema.md", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(tema, /Aviso de demanda/);
+  const { demand, problem } = demandFor(tema);
+  assert.equal(problem, null);
+  assert.match(demand, /sin datos de demanda/);
+  // a new topic (approved automatically) without the line is still a problem
+  const fresh = demandFor("- Estado: aprobado automáticamente (2027-01-05)\n");
+  assert.match(fresh.problem, /Aviso de demanda/);
+  // a revision needs none
+  assert.deepEqual(
+    demandFor(
+      "- Modo: revisión (publicado el 2026-07-07)\n- Estado: aprobado automáticamente (2027-01-05)\n",
+    ),
+    {
+      demand: null,
+      problem: null,
+    },
+  );
+  assert.equal(
+    demandFor(
+      "- Aviso de demanda: ok.\n- Estado: aprobado automáticamente (2027-01-05)\n",
+    ).demand,
+    "ok.",
+  );
+});
+
+test("AC4 SCblog-approval-notice-1 the notice shows the full frontmatter of the post inside the fence", () => {
+  const frontmatter =
+    'title: "Post de prueba"\ndescription: "Descripción <b>x</b>"\npubDate: 2027-01-19';
+  const { body } = buildNotice(
+    input({ post: { ...input().post, frontmatter } }),
+  );
+  const open = body.indexOf("```markdown");
+  assert.ok(open > 0);
+  const fenced = body.slice(open);
+  assert.ok(fenced.includes('description: "Descripción <b>x</b>"'));
+  assert.ok(!body.slice(0, open).includes("<b>"));
+  const { rows } = parseSources(TABLE);
+  assert.ok(rows.length);
+});
+
+test("AC4 the default base of the diff is origin/develop", () => {
+  const source = readFileSync(CLI, "utf8");
+  assert.match(source, /base: "origin\/develop"/);
 });

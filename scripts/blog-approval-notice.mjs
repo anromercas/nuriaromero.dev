@@ -1,6 +1,6 @@
 // Builds the approval notice of a finished post (ADR 0024):
 //   node scripts/blog-approval-notice.mjs --slug <slug> --pr <n> \
-//        --notes <file.md> --out <file in the temp folder> [--base develop] [--root <repo>]
+//        --notes <file.md> --out <file in the temp folder> [--base origin/develop] [--root <repo>]
 // It only writes the comment to a file: it never posts it and never touches a
 // label (the harness script post-pr-comment.sh posts it). Exit: 0 written,
 // 1 something is missing (nothing is written), 2 usage or tool error.
@@ -12,12 +12,14 @@ import path, { posix } from "node:path";
 import {
   addedLinks,
   buildNotice,
+  demandFor,
   diffProblem,
   isPostAsset,
   missingSources,
   parseNotes,
   parseSources,
 } from "./lib/approval-notice.mjs";
+import { wasDraft } from "./lib/blog-posts.mjs";
 import { latestNotice, parseJsonStream } from "./lib/publish-approval.mjs";
 import { REPO_ROOT } from "./lib/repo-root.mjs";
 
@@ -32,7 +34,7 @@ function parse(argv) {
     "--base": "base",
     "--root": "root",
   };
-  const opts = { base: "develop", root: REPO_ROOT };
+  const opts = { base: "origin/develop", root: REPO_ROOT };
   for (let i = 0; i < argv.length; i += 2) {
     const key = names[argv[i]];
     if (!key || argv[i + 1] === undefined)
@@ -82,6 +84,7 @@ function readPost(source) {
       front,
     );
   return {
+    frontmatter: front,
     title: frontValue(front, "title"),
     pubDate: frontValue(front, "pubDate"),
     body,
@@ -135,8 +138,8 @@ function main() {
   const folder = `seo/contenido/${slug}`;
   const tema = read(`${folder}/tema.md`) ?? "";
   const revision = /^- Modo: revisión/m.test(tema);
-  const demand =
-    /^- Aviso de demanda:[ \t]*(.+)$/m.exec(tema)?.[1].trim() ?? null;
+  const { demand, problem: demandProblem } = demandFor(tema);
+  if (demandProblem) problems.push(demandProblem);
 
   // Added external links need a row in fuentes.md.
   const mergeBase = git("merge-base", opts.base, "HEAD").trim();
@@ -154,14 +157,30 @@ function main() {
   const hunk = diffProblem(diff);
   if (hunk) problems.push(hunk);
   if (source.includes("\0")) problems.push("the post contains a NUL byte");
-  const links = addedLinks(diff);
+  // A post that was new or a draft at the merge base (the first PR merged it as
+  // a draft) is checked whole: the publication PR only removes `draft: true`.
+  let before = null;
+  try {
+    before = git("show", `${mergeBase}:${postPath}`);
+  } catch {
+    // new post
+  }
+  const wholePost = before === null || wasDraft(before);
+  const links = wholePost
+    ? addedLinks(
+        `@@\n${source
+          .split("\n")
+          .map((l) => `+${l}`)
+          .join("\n")}`,
+      )
+    : addedLinks(diff);
   const sources = parseSources(read(`${folder}/fuentes.md`) ?? "");
   sources.problems.push(
     ...missingSources(links, sources.rows).map(
       (link) => `the external link ${link} has no row in ${folder}/fuentes.md`,
     ),
   );
-  sources.required = links.length > 0 || sources.rows.length > 0;
+  sources.required = wholePost || links.length > 0 || sources.rows.length > 0;
 
   if (coverPath) {
     if (!isPostAsset(coverPath))
@@ -259,6 +278,7 @@ function main() {
     head,
     repo,
     post: {
+      frontmatter: post.frontmatter,
       slug,
       title: post.title,
       pubDate: post.pubDate,
