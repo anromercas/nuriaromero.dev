@@ -20,5 +20,5 @@
 
 ## 6. Publication (stop: Aprobación 5)
 
-- [ ] 6.1 [NRD-668 app] `src/data/internal-links.ts` formatted, without content changes; tests: design Test plan 6
+- [x] 6.1 [NRD-668 app] `src/data/internal-links.ts` formatted, without content changes; tests: design Test plan 6
 - [ ] 6.2 [NRD-669 app] After the owner's publication commit: links both ways, the six-word cut, `llms.txt`, baseline and pinned counts; tests: design Test plan 7 first
