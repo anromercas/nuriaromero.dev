@@ -13,7 +13,7 @@
 
 ## 4. Notice
 
-- [ ] 4.1 [NRD-760 app] Screenshots of the finished post, mobile and desktop; tests: `tests/blog-approval-shots.test.js` first (Test plan 5)
+- [x] 4.1 [NRD-760 app] Screenshots of the finished post, mobile and desktop; tests: `tests/blog-approval-shots.test.js` first (Test plan 5)
 - [ ] 4.2 [NRD-761 app] One notice with the whole post; tests: `tests/blog-approval-notice.test.js` first (Test plan 6)
 
 ## 5. Skill
