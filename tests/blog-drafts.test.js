@@ -33,6 +33,23 @@ const exists = (file) =>
   );
 const url = (slug) => `/blog/${slug}/`;
 
+// The newest `updatedDate ?? pubDate` of the posts that are not drafts, read
+// from the files so publishing a post never edits this test (NRD-517).
+async function newestPublishedDate() {
+  const dir = new URL("../src/content/blog/", import.meta.url);
+  const dates = [];
+  for (const file of (await readdir(dir)).filter((n) => /\.mdx?$/.test(n))) {
+    const source = await readFile(new URL(file, dir), "utf8");
+    const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1] ?? "";
+    if (/^draft:\s*true\s*$/m.test(front)) continue;
+    const date =
+      /^updatedDate:\s*(\d{4}-\d{2}-\d{2})\s*$/m.exec(front)?.[1] ??
+      /^pubDate:\s*(\d{4}-\d{2}-\d{2})\s*$/m.exec(front)?.[1];
+    if (date) dates.push(date);
+  }
+  return dates.sort().at(-1);
+}
+
 before(
   async () => {
     site = await isolatedBuild({
@@ -122,7 +139,7 @@ describe("published control reaches the outputs", () => {
 });
 
 describe("/blog/ dateModified (NRD-344)", () => {
-  test("is the newest published post, never a draft", () => {
+  test("is the newest published post, never a draft", async () => {
     const ld = [
       ...listing.matchAll(
         /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
@@ -130,7 +147,10 @@ describe("/blog/ dateModified (NRD-344)", () => {
     ].map((m) => JSON.parse(m[1]));
     const nodes = ld.flatMap((d) => d["@graph"] ?? [d]);
     const page = nodes.find((n) => n["@type"] === "WebPage");
-    assert.equal(page?.dateModified, new Date("2026-12-20").toISOString());
+    assert.equal(
+      page?.dateModified,
+      new Date(await newestPublishedDate()).toISOString(),
+    );
   });
 });
 

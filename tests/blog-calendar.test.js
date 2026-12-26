@@ -510,13 +510,23 @@ test("NRD-384 AC6 SCblog-calendar-11: every published post is in the table or ha
     assert.ok(["difundido", "sin difundir"].includes(row.status), row.slug);
 });
 
-test("NRD-384 AC8 AC10 SCblog-calendar-15: a draft with an entry is in step 4 or 5 with its approvals pending", () => {
+test("NRD-384 NRD-517 AC8 AC10 SCblog-calendar-15: a draft with an entry is in step 4 or 5 with its approvals pending, or with the single approval at D-5", () => {
   for (const post of posts.filter((p) => p.draft)) {
     const entry = real.entries.find((e) => e.slug === post.slug);
     if (!entry) continue; // AC10: a post that falls loses its date
     assert.ok([4, 5].includes(entry.step), `${post.slug} is in step 4 or 5`);
-    const pending = entry.step === 4 ? ["4", "5"] : ["5"];
-    assert.deepEqual(Object.keys(entry.approvals), pending, post.slug);
+    if (entry.singleApproval) {
+      // NRD-517: a post with the single approval lists no numbered approvals.
+      assert.deepEqual(entry.approvals, {}, post.slug);
+      assert.equal(
+        entry.singleApproval,
+        singleApprovalDeadline(entry.date),
+        post.slug,
+      );
+    } else {
+      const pending = entry.step === 4 ? ["4", "5"] : ["5"];
+      assert.deepEqual(Object.keys(entry.approvals), pending, post.slug);
+    }
     if (!entry.story) assert.match(entry.storyText, /no tiene una historia/);
   }
 });
@@ -720,4 +730,13 @@ test("NRD-755 AC14 SCblog-calendar-6: the rules say that a late approval keeps t
     real.rules,
     /aprobado después del último día de su aprobación conserva su fecha si se fusiona a tiempo/,
   );
+});
+
+test("NRD-517 AC10 SCchatgpt-guide-post-17: the warning of the ChatGPT guide entry uses the saved measurement, with its date and no new spend", () => {
+  const entry = real.entries.find((e) => e.slug === "como-aparecer-en-chatgpt");
+  if (!entry) return; // a discarded post loses its entry and this rule no longer applies
+  assert.match(entry.warning, /2026-12-12/);
+  assert.match(entry.warning, /medición guardada/);
+  assert.match(entry.warning, /sin gasto nuevo/);
+  assert.doesNotMatch(entry.warning, /se mide de nuevo/);
 });
