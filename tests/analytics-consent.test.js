@@ -271,8 +271,10 @@ test("homepage related links include the contextual resources page", async () =>
     new URL("../src/data/internal-links.ts", import.meta.url),
     "utf8",
   );
-  const homepageLinks = links.match(/"\/": \[([\s\S]*?)\n  \],/)?.[1] ?? "";
-  assert.match(homepageLinks, /path: "\/recursos\/".*kind: "contextual"/);
+  const homepageLinks = (
+    links.match(/"\/": \[([\s\S]*?)\n  \],/)?.[1] ?? ""
+  ).replace(/\s+/g, " ");
+  assert.match(homepageLinks, /path: "\/recursos\/".*?kind: "contextual"/);
 });
 
 test("cookie policy links use the canonical trailing-slash path", async () => {

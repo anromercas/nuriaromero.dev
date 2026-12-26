@@ -199,15 +199,31 @@ test("home keeps the SEO12 hero markers and a single h1 keyword", () => {
     src,
     /actionsAttrs=\{\{\s*"data-seo12-primary-cta":\s*""\s*\}\}/,
   );
-  assert.match(src, /keyword="Consultor SEO freelance en Sevilla para negocios locales"/);
+  assert.match(
+    src,
+    /keyword="Consultor SEO freelance en Sevilla para negocios locales"/,
+  );
   assert.doesNotMatch(src, /<h1\b/, "the h1 comes from SeoLocalHero only");
   assert.match(src, /<main class="template-ground px-4 pt-24">/);
-  assert.match(src, /<HeroPortrait slot="visual" alt="Nuria Romero, consultor SEO y desarrolladora de software" \/>/);
+  assert.match(
+    src,
+    /<HeroPortrait slot="visual" alt="Nuria Romero, consultor SEO y desarrolladora de software" \/>/,
+  );
   assert.doesNotMatch(src, /<HomeHeroMock slot="visual" \/>/);
-  assert.match(read("src/components/home/HeroPortrait.astro"), /perfil-profesional/);
-  assert.match(src, /subtitle="Soy Nuria Romero, desarrolladora de software y consultor SEO en Sevilla\./);
+  assert.match(
+    read("src/components/home/HeroPortrait.astro"),
+    /perfil-profesional/,
+  );
+  assert.match(
+    src,
+    /subtitle="Soy Nuria Romero, desarrolladora de software y consultor SEO en Sevilla\./,
+  );
   assert.match(src, /keyword="Cómo trabajo contigo, paso a paso"/);
-  assert.doesNotMatch(src, /keyword="[^"]*[Dd]esarrollador/, "developer wording stays out of headings");
+  assert.doesNotMatch(
+    src,
+    /keyword="[^"]*[Dd]esarrollador/,
+    "developer wording stays out of headings",
+  );
   assert.match(
     read("src/components/home/HeroPortrait.astro"),
     /<figcaption>\s*Nuria Romero · Desarrolladora de software y consultora SEO\s*<\/figcaption>/,
@@ -337,17 +353,16 @@ test("home keeps Person, FAQPage and review JSON-LD with one reviews fetch", () 
   assert.match(src, /faqSchema\(homeFaqs\)/);
   assert.match(src, /reviewsSchema\(reviewsData\)/);
   assert.equal((src.match(/getGoogleReviews\(\)/g) ?? []).length, 1);
-  assert.match(
-    src,
-    /portrait=\{false\}/,
-  );
+  assert.match(src, /portrait=\{false\}/);
 });
 
 test("home related links keep the existing rows, the SEO para IA row at index 1, and add the four niche pages", () => {
   const src = read("src/data/internal-links.ts");
   const row = src.match(/^ {2}"\/": \[([\s\S]*?)^ {2}\],/m)?.[1] ?? "";
   const entries = [
-    ...row.matchAll(/path: "([^"]+)", anchor: "([^"]+)", kind: "(\w+)"/g),
+    ...row.matchAll(
+      /path:\s*"([^"]+)",\s*anchor:\s*"([^"]+)",\s*kind:\s*"(\w+)"/g,
+    ),
   ].map((m) => ({ path: m[1], anchor: m[2], kind: m[3] }));
   assert.deepEqual(
     entries.slice(0, 6).map((e) => e.path),
