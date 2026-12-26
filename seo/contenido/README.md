@@ -55,7 +55,13 @@ El volumen solo se escribe con una medición guardada (fuente y fecha); sin ella
 
 ## Revisar un post publicado
 
-Para mejorar un post que ya está publicado se usa el modo revisión de la skill (`## Revise mode (published post)`), con las mismas cinco aprobaciones. `tema.md` y `esquema.md` llevan la línea `- Modo: revisión` (en `tema.md`, `- Modo: revisión (publicado el <pubDate>)`) y el mismo `Slug` que el post. El slug, el nombre del fichero y la URL no cambian, `pubDate` se mantiene y el post nunca vuelve a borrador. El frontmatter lo actualiza `scripts/blog-revise.mjs` (`updatedDate` y, si cambian, título, descripción y portada); el cuerpo se reescribe después. La PR necesita la etiqueta `publish-approved` de la dueña, como un post nuevo.
+Para mejorar un post que ya está publicado se usa el modo revisión de la skill (`## Revise mode (published post)`), con la misma aprobación única al final (`Aprobación única (post terminado)`). `tema.md` y `esquema.md` llevan la línea `- Modo: revisión` (en `tema.md`, `- Modo: revisión (publicado el <pubDate>)`) y el mismo `Slug` que el post. El slug, el nombre del fichero y la URL no cambian, `pubDate` se mantiene y el post nunca vuelve a borrador. El frontmatter lo actualiza `scripts/blog-revise.mjs` (`updatedDate` y, si cambian, título, descripción y portada); el cuerpo se reescribe después. La PR necesita la etiqueta `publish-approved` de la dueña, como un post nuevo.
+
+## Aprobación única del post
+
+Cada post pasa por una sola aprobación de la dueña, ya terminado (ADR 0024, provisional hasta NRD-621). Tema, esquema, portada y borrador se aprueban solos al cumplir sus condiciones y lo dejan escrito: `- Estado: aprobado automáticamente (<fecha>)` en `tema.md` y `esquema.md`, `| aprobada automáticamente (<fecha>)` en `- Portada:` y `- Borrador: aprobado automáticamente (<fecha>)` en `esquema.md`. `tema.md` lleva `- Origen:` (`calendario <fecha>`, `idea <id>` o `historia NRD-<n>`) y, si la demanda no se sostiene o no hay datos mensuales, `- Aviso de demanda:`.
+
+Para publicar, la PR de publicación lleva un aviso con el post entero, la portada, las fuentes que abrió otro revisor (`fuentes.md`), los cambios en otras páginas y dos capturas (`capturas/movil.jpg` y `capturas/escritorio.jpg`). Todo se escribe antes del aviso: cualquier cambio posterior anula su etiqueta `publish-approved`.
 
 ## Qué no va aquí
 

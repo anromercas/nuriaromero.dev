@@ -18,4 +18,4 @@
 
 ## 5. Skill
 
-- [ ] 5.1 [NRD-762 app] The skill runs the whole post with one approval; tests: `tests/blog-pipeline-skill.test.js` first (Test plan 7)
+- [x] 5.1 [NRD-762 app] The skill runs the whole post with one approval; tests: `tests/blog-pipeline-skill.test.js` first (Test plan 7)
