@@ -713,33 +713,31 @@ test("AC4 a post with a NUL byte, or a cover that is not at the head, exits 1", 
 
 // ------------------------------------------------ NRD-761 ninth review
 
-test("AC5 destinations are decoded (entities, backslash escapes) and an undecodable entity is reported", () => {
-  const diff = [
-    "@@ -0,0 +1,3 @@",
-    "+[a](https://a&#46;example.org/x) [b](https://b.example.org/p\\_q)",
-    "+[c](https://c.example.org/&bogus;)",
-    "+[d](https://d&#x2E;example.org/y)",
-  ].join("\n");
-  const links = addedLinks(diff);
-  assert.ok(links.includes("https://a.example.org/x"));
-  assert.ok(links.includes("https://b.example.org/p_q"));
-  assert.ok(links.includes("https://d.example.org/y"));
-  const missing = missingSources(links, []);
-  assert.ok(missing.some((l) => l.includes("&bogus;")));
-  // a row listing the decoded form covers it
-  const rows = [
-    {
-      source:
-        "https://a.example.org/x https://b.example.org/p_q https://d.example.org/y",
-    },
-  ];
-  assert.deepEqual(
-    missingSources(
-      links.filter((l) => !l.includes("&bogus;")),
-      rows,
-    ),
-    [],
+test("AC5 a destination that is not a plain https URL is reported, not decoded", () => {
+  const forms = {
+    ampersand: "https://a.example.org/x?a=1&b=2",
+    entity: "https://a&#46;example.org/x",
+    "named entity": "https://a.example.org/&amp;x",
+    backslash: "https://b.example.org/p\\_q",
+    "percent-encoded host": "https://a%2Eexample.org/x",
+    userinfo: "https://user@c.example.org/x",
+    "non-ascii host": "https://exámple.org/x",
+    "other scheme": "javascript:alert(1)",
+  };
+  for (const [name, dest] of Object.entries(forms)) {
+    const links = addedLinks(`@@ -0,0 +1 @@\n+[x](${dest})`);
+    const missing = missingSources(links, [{ source: dest }]);
+    assert.ok(missing.length > 0, `${name}: ${JSON.stringify(links)}`);
+    assert.ok(
+      missing.some((l) => l.startsWith("UNPARSABLE: ")),
+      `${name}: ${JSON.stringify(missing)}`,
+    );
+  }
+  // a plain URL, and a relative link to the own site, are fine
+  const ok = addedLinks(
+    "@@ -0,0 +1 @@\n+[x](https://ok.example.org/a/b-c_d.html?x=1#f) [r](/contacto/)",
   );
+  assert.deepEqual(ok, ["https://ok.example.org/a/b-c_d.html?x=1#f"]);
 });
 
 test("AC5 a www. autolink is read as http://www... and compared with fuentes.md", () => {
@@ -755,4 +753,12 @@ test("AC5 a www. autolink is read as http://www... and compared with fuentes.md"
     missingSources(links, [{ source: "www.autolink.example.org/p" }]),
     [],
   );
+  // not an autolink when a letter, digit, dot or slash comes right before www.
+  for (const text of [
+    "xwww.example.org/a",
+    "ñwww.example.org/a",
+    "a.www.example.org/a",
+    "/www.example.org/a",
+  ])
+    assert.deepEqual(addedLinks(`@@ -0,0 +1 @@\n+${text}`), [], text);
 });

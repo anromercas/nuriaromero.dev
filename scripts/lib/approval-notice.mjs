@@ -45,7 +45,8 @@ export function parseSources(markdown) {
   return { rows, problems };
 }
 
-const URL_PATTERN = /(?:https?:)?\/\/[^\s)>\]"'<|]+|\bwww\.[^\s)>\]"'<|]+/gi;
+const URL_PATTERN =
+  /(?:https?:)?\/\/[^\s)>\]"'<|]+|(?<![/.\p{L}\p{N}])www\.[^\s)>\]"'<|]+/giu;
 const INVALID = "UNPARSABLE: ";
 
 // Absolute form of a link, or null when it is not a web link.
@@ -63,44 +64,33 @@ const DESTINATIONS = [
   /\b(?:href|src)\s*=\s*["']?([^"'\s>]+)/gi,
   /<((?:https?:)?\/\/[^>\s]+)>/g,
   /((?:https?:)?\/\/[^\s)>\]"'<|]+)/g,
-  /(?<![/\w.])(www\.[^\s)>\]"'<|]+)/gi,
+  /(?<![/.\p{L}\p{N}])(www\.[^\s)>\]"'<|]+)/giu,
 ];
 
-const NAMED = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  colon: ":",
-  sol: "/",
-  period: ".",
-};
-// Markdown backslash escapes and HTML character references, as a parser reads them.
-function decodeDestination(text) {
-  return text
-    .replace(/\\([!-/:-@[-`{-~])/g, "$1")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
-      String.fromCodePoint(parseInt(n, 16)),
-    )
-    .replace(/&([a-z]+);/gi, (m, name) => NAMED[name.toLowerCase()] ?? m);
-}
+// Only plain URLs are read, never decoded: a destination with an entity, a
+// backslash, a % in the host, userinfo, an ampersand or non-ASCII characters
+// needs the owner to read it (a parser and a reader could disagree on it).
+const PLAIN_URL =
+  /^https?:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~/-]*)?(?:\?[a-z0-9._~/=-]*)?(?:#[a-z0-9._~/-]*)?$/i;
+const RELATIVE = /^(?:\/(?!\/)|\.\.?\/|#)[a-z0-9._~/#?=-]*$/i;
 
 // Absolute form of a destination, resolved against the own site; the raw
 // text when it cannot be parsed (it is then reported); null when it is not
 // a web link.
 function resolveDestination(dest) {
-  // An entity is decoded before the trailing punctuation is trimmed.
-  const decoded = decodeDestination(dest);
-  if (/&[a-z][a-z0-9]*;/i.test(decoded)) return `${INVALID}${decoded}`;
-  const text = decoded.replace(/[.,;:]+$/, "");
+  const text = dest.replace(/[.,;:]+$/, "");
+  if (/^(?:mailto|tel):/i.test(text)) return null;
+  if (RELATIVE.test(text)) return null; // the own site
+  const absolute = /^www\./i.test(text)
+    ? `http://${text}`
+    : text.startsWith("//")
+      ? `https:${text}`
+      : text;
+  if (!PLAIN_URL.test(absolute)) return `${INVALID}${dest}`;
   try {
-    if (/^www\./i.test(text)) return new URL(`http://${text}`).href;
-    const url = new URL(text, SITE);
-    return /^https?:$/.test(url.protocol) ? url.href : null;
+    return new URL(absolute).href;
   } catch {
-    return `${INVALID}${text}`;
+    return `${INVALID}${dest}`;
   }
 }
 
