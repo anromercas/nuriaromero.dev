@@ -15,16 +15,6 @@ import {
   publishedPosts,
 } from "./lib/publish-approval.mjs";
 
-// Site files: what the owner sees on the public site (ADR 0024).
-// Fail closed: the whole tree counts. Only what the spec says may change after
-// the approval is left out: the calendar and the tests. Any other change since
-// the notice voids the label (ADR 0024).
-const EXEMPT_PREFIXES = ["tests/"];
-const EXEMPT_FILES = ["seo/contenido/calendario.md"];
-const reachesSite = (file) =>
-  !EXEMPT_PREFIXES.some((prefix) => file.startsWith(prefix)) &&
-  !EXEMPT_FILES.includes(file);
-
 class GitError extends Error {}
 
 function git(...args) {
@@ -97,8 +87,9 @@ function coverOf(path, source) {
   return { cover: resolved };
 }
 
-// A symlink anywhere at the head could point a compared path into one that is
-// not compared, so none is accepted.
+// The whole tree is compared, with no exemption (ADR 0024): any change since
+// the notice, also in tests/ or the calendar, voids the label, so the pipeline
+// writes everything before it posts the notice. A symlink is not accepted.
 function symlinkProblem() {
   const links = git("ls-tree", "-r", "-z", head)
     .split("\0")
@@ -106,54 +97,6 @@ function symlinkProblem() {
     .map((entry) => entry.split("\t")[1]);
   return links.length
     ? `the head has a symlink (${links.join(", ")}), which could point the site into a path the guard does not compare`
-    : null;
-}
-
-// The calendar is not compared, so no site file may read it (nor the folder
-// it lives in): looked for in every byte of src/, public/ and the root files.
-function calendarReferenceProblem() {
-  const rootFiles = git("ls-tree", "-z", head)
-    .split("\0")
-    .filter((entry) => / blob /.test(entry))
-    .map((entry) => entry.split("\t")[1])
-    .filter((name) => name && !EXEMPT_FILES.includes(name));
-  let out = "";
-  try {
-    out = execFileSync(
-      "git",
-      [
-        "--literal-pathspecs",
-        "grep",
-        "-a",
-        "-l",
-        "-z",
-        "-F",
-        "-e",
-        "calendario.md",
-        "-e",
-        "seo/contenido",
-        head,
-        "--",
-        "src",
-        "public",
-        ...rootFiles,
-      ],
-      {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-        maxBuffer: 64 * 1024 * 1024,
-      },
-    );
-  } catch (error) {
-    if (error.status !== 1)
-      throw new GitError("Publish approval guard: git grep failed");
-  }
-  const files = out
-    .split("\0")
-    .filter(Boolean)
-    .map((entry) => entry.slice(head.length + 1));
-  return files.length
-    ? `a site file refers to the calendar or to seo/contenido, which the guard does not compare (${files.join(", ")})`
     : null;
 }
 
@@ -208,7 +151,7 @@ function readApproval(mergeBase, published) {
   const changed = new Set(
     git("diff", "--name-only", "--no-renames", "-z", tree, head)
       .split("\0")
-      .filter((file) => file && reachesSite(file)),
+      .filter(Boolean),
   );
 
   // The listed posts and their covers must be those of the notice, with no
@@ -249,7 +192,7 @@ function readApproval(mergeBase, published) {
       .filter(Boolean))
       changed.add(file);
 
-  const assumption = symlinkProblem() ?? calendarReferenceProblem();
+  const assumption = symlinkProblem();
   if (assumption) return { ok: false, reason: assumption };
 
   if (changed.size)

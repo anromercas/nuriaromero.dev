@@ -28,7 +28,7 @@ The guard SHALL exit with code 1 when it lists at least one post and the PR labe
 
 ### Requirement: The approval covers only what the owner was shown
 
-The guard SHALL accept the label only when it was added after the last edit of the latest approval notice and the site files at the PR head equal those of the commit in that notice. What arrives only by merging `develop` MUST NOT count as a difference, unless it touches the listed post or its cover. Anything the guard cannot check SHALL make it fail with the reason. Site files are `src/`, `public/`, `astro.config.mjs` and `tailwind.config.mjs`.
+The guard SHALL accept the label only when it was added after the last edit of the latest approval notice and the whole tree at the PR head equals that of the commit in that notice, with no exemption: the calendar, the tests and the docs count too, so the pipeline writes everything before it posts the notice. What arrives only by merging `develop` MUST NOT count as a difference, unless it touches the listed post or its cover. Anything the guard cannot check, such as a symlink at the head, SHALL make it fail with the reason.
 
 #### Scenario: Label from before the notice
 
@@ -58,4 +58,4 @@ The guard SHALL accept the label only when it was added after the last edit of t
 #### Scenario: Change outside the site
 
 - **WHEN** only files outside the site change after the approval, such as `seo/contenido/calendario.md` or a test
-- **THEN** the guard exits 0
+- **THEN** the guard exits 1, names the files and says that the owner has to approve again, so the team re-posts the notice

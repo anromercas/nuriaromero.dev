@@ -966,7 +966,7 @@ test("AC6 SCpublish-approval-guard-9: a comment with the marker from a stranger 
   }
 });
 
-test("AC13 SCpublish-approval-guard-10: files outside the site changed after the approval exit 0", () => {
+test("AC13 SCpublish-approval-guard-10: files outside the site changed after the approval exit 1 as well (ADR 0024: no exemption)", () => {
   const { dir, base, head } = setupPublication();
   try {
     writeFileSync(join(dir, "seo/contenido/calendario.md"), "v2\n");
@@ -978,7 +978,10 @@ test("AC13 SCpublish-approval-guard-10: files outside the site changed after the
     const r = runGuarded(dir, LABEL_ENV(base, newHead), {
       comments: [notice(head)],
     });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.includes("seo/contenido/calendario.md"), r.stderr);
+    assert.ok(r.stderr.includes("tests/x.test.js"), r.stderr);
+    assert.match(r.stderr, /approve again/);
   } finally {
     cleanup(dir);
   }
@@ -1128,7 +1131,7 @@ test("AC13 a cover that is not a regular file under src, or a cover in a form th
 
 // ---------------------------------------------- NRD-755 second review
 
-test("AC13 the whole tree counts except the folders that never reach the site", () => {
+test("AC13 the whole tree counts, with no exemption", () => {
   for (const file of [
     ".pnpmfile.cjs",
     "postcss.config.cjs",
@@ -1146,6 +1149,8 @@ test("AC13 the whole tree counts except the folders that never reach the site", 
     ".claude/x.md",
     ".github/x.yml",
     "README.md",
+    "seo/contenido/calendario.md",
+    "tests/x.js",
   ]) {
     const { dir, base, head } = setupPublication();
     try {
@@ -1159,22 +1164,6 @@ test("AC13 the whole tree counts except the folders that never reach the site", 
       });
       assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
       assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
-    } finally {
-      cleanup(dir);
-    }
-  }
-  for (const file of ["seo/contenido/calendario.md", "tests/x.js"]) {
-    const { dir, base, head } = setupPublication();
-    try {
-      mkdirSync(join(dir, file, ".."), { recursive: true });
-      writeFileSync(join(dir, file), "changed\n");
-      git(dir, "add", "-A");
-      git(dir, "commit", "-q", "-m", "outside");
-      const newHead = git(dir, "rev-parse", "HEAD");
-      const r = runGuarded(dir, LABEL_ENV(base, newHead), {
-        comments: [notice(head)],
-      });
-      assert.equal(r.status, 0, `${file}: ${r.stdout}${r.stderr}`);
     } finally {
       cleanup(dir);
     }
@@ -1277,86 +1266,5 @@ test("AC13 a symlink anywhere at the head exits 1", () => {
     assert.match(r.stderr, /symlink|link/);
   } finally {
     cleanup(dir);
-  }
-});
-
-// ---------------------------------------------- NRD-755 sixth review
-
-test("AC13 a site file that refers to the calendar exits 1, whatever the form of the reference", () => {
-  for (const [file, text] of [
-    [
-      "src/pages/rel.astro",
-      'import c from "../../seo/contenido/calendario.md?raw";\n',
-    ],
-    [
-      "src/pages/glob.astro",
-      'const all = import.meta.glob("/seo/contenido/*.md");\n',
-    ],
-    [
-      "src/pages/alias.astro",
-      'import c from "@/../seo/contenido/calendario.md";\n',
-    ],
-    ["public/note.txt", "see seo/contenido/calendario.md\n"],
-    [
-      "astro.config.mjs",
-      'import { readFileSync } from "node:fs"; readFileSync("calendario.md");\n',
-    ],
-  ]) {
-    const repo = setupPublication();
-    try {
-      mkdirSync(join(repo.dir, file, ".."), { recursive: true });
-      writeFileSync(join(repo.dir, file), text);
-      git(repo.dir, "add", "-A");
-      git(repo.dir, "commit", "-q", "-m", "reference");
-      const noticed = git(repo.dir, "rev-parse", "HEAD");
-      writeFileSync(join(repo.dir, "seo/contenido/calendario.md"), "v2\n");
-      git(repo.dir, "commit", "-q", "-am", "calendar changes");
-      const newHead = git(repo.dir, "rev-parse", "HEAD");
-      const r = runGuarded(repo.dir, LABEL_ENV(repo.base, newHead), {
-        comments: [notice(noticed)],
-      });
-      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
-      assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
-    } finally {
-      cleanup(repo.dir);
-    }
-  }
-});
-
-test("AC13 a binary-looking site file that refers to the calendar is also found", () => {
-  const repo = setupPublication();
-  try {
-    writeFileSync(
-      join(repo.dir, "public/blob.bin"),
-      Buffer.concat([
-        Buffer.from([0, 1, 2, 0]),
-        Buffer.from("seo/contenido/calendario.md"),
-      ]),
-      { flag: "w" },
-    );
-  } catch {
-    mkdirSync(join(repo.dir, "public"), { recursive: true });
-    writeFileSync(
-      join(repo.dir, "public/blob.bin"),
-      Buffer.concat([
-        Buffer.from([0, 1, 2, 0]),
-        Buffer.from("seo/contenido/calendario.md"),
-      ]),
-    );
-  }
-  try {
-    git(repo.dir, "add", "-A");
-    git(repo.dir, "commit", "-q", "-m", "binary reference");
-    const noticed = git(repo.dir, "rev-parse", "HEAD");
-    writeFileSync(join(repo.dir, "seo/contenido/calendario.md"), "v2\n");
-    git(repo.dir, "commit", "-q", "-am", "calendar changes");
-    const newHead = git(repo.dir, "rev-parse", "HEAD");
-    const r = runGuarded(repo.dir, LABEL_ENV(repo.base, newHead), {
-      comments: [notice(noticed)],
-    });
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.ok(r.stderr.includes("public/blob.bin"), r.stderr);
-  } finally {
-    cleanup(repo.dir);
   }
 });

@@ -24,7 +24,7 @@ The label `publish-approved` also stayed valid when the post changed after the o
 
 - The owner waits for nothing and decides once per post, from her phone.
 - Every PR that edits a published post, also a small fix, needs a notice before the label.
-- The guard compares the whole tree with the notice commit, apart from `seo/contenido/calendario.md` and `tests/`, and fails on any symlink. Any other change since the notice, also a change in `docs/` or `openspec/`, voids the label. This is deliberate: proving that other folders never reach the build proved too fragile.
+- The guard compares the whole tree with the notice commit, with no exemption, and fails on any symlink. Any change since the notice, also in `docs/`, `tests/` or `seo/contenido/calendario.md`, voids the label, so the pipeline writes the calendar update and everything else before it posts the notice. Merging `develop` still keeps the label, because the comparison is with the notice commit merged with `develop`. This is deliberate: proving that some folders never reach the build proved too fragile.
 - The label actor must be the owner login, but agents act under the owner's account, so the guard cannot tell her from them. Known limit; the skill and the reviews forbid adding the label.
 - QA and review of the publication PR run after the approval. If they change the content, the owner approves again.
 - Reviews check that nothing adds `publish-approved`, that no file gives the owner an approval she did not make, and that new publishing paths extend the guard.
