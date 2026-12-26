@@ -48,5 +48,5 @@ The guard rule is worth keeping, whatever replaces the rest.
 
 ## Evidence
 
-- `openspec/changes/nuriaromero-755-aprobacion-unica-post/` (NRD-755).
+- `openspec/changes/archive/2026-12-26-nuriaromero-755-aprobacion-unica-post/` (NRD-755).
 - `tests/publish-approval.test.js`, `tests/blog-pipeline-skill.test.js`.
