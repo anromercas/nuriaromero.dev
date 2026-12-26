@@ -266,6 +266,11 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
       kind: "contextual",
     },
     {
+      path: "/blog/como-aparecer-en-chatgpt/",
+      anchor: "guía para aparecer en ChatGPT",
+      kind: "contextual",
+    },
+    {
       path: "/seo-local-sevilla/",
       anchor: "SEO local para negocios en Sevilla",
       kind: "contextual",
@@ -400,6 +405,23 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     {
       path: "/contacto/",
       anchor: "cuéntame qué necesita tu despacho",
+      kind: "conversion",
+    },
+  ],
+  "/blog/como-aparecer-en-chatgpt/": [
+    {
+      path: "/seo-para-ia/",
+      anchor: "mi servicio de SEO para IA",
+      kind: "contextual",
+    },
+    {
+      path: "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
+      anchor: "qué es el GEO",
+      kind: "contextual",
+    },
+    {
+      path: "/contacto/",
+      anchor: "cuéntame qué dice hoy la IA de tu negocio",
       kind: "conversion",
     },
   ],

@@ -6,7 +6,6 @@ tags: ["chatgpt", "inteligencia artificial", "negocios"]
 cover:
   src: "../../assets/blog/como-aparecer-en-chatgpt.jpg"
   alt: "Sillón vacío en una peluquería de barrio con un ventanal a una calle de Sevilla con naranjos"
-draft: true
 ---
 
 ## Respuesta corta
