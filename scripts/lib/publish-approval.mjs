@@ -85,7 +85,7 @@ export function latestNotice(comments) {
  * labelEvents: events of the PR (`labeled` and `unlabeled`, with `label.name`
  * and `created_at`), oldest first. Returns a reason, or null.
  */
-export function labelProblem({ labelEvents, notice, owner }) {
+export function labelProblem({ labelEvents, notice, owner, comments }) {
   if (!notice)
     return "there is no approval notice from the owner, a member or a collaborator";
   let addedAt = null;
@@ -119,6 +119,16 @@ export function labelProblem({ labelEvents, notice, owner }) {
     return "a comment was deleted after the label was added, so the latest notice cannot be trusted";
   if (added <= edited)
     return `the approval is older than the notice (label ${addedAt}, notice ${notice.at}); the owner has to add the label again`;
+  // A comment of a collaborator edited from the label on could have changed
+  // what the owner read, with or without the marker.
+  const edit = (comments ?? []).find(
+    (c) =>
+      NOTICE_AUTHORS.includes(c?.author_association) &&
+      c.updated_at !== c.created_at &&
+      time(c.updated_at) >= added,
+  );
+  if (edit)
+    return `a comment of the owner, a member or a collaborator was edited at ${edit.updated_at}, after the label was added`;
   return null;
 }
 

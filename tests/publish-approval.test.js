@@ -27,9 +27,12 @@ import {
 } from "../scripts/lib/publish-approval.mjs";
 
 const CLI = resolve("scripts/check-publish-approval.mjs");
-const draft = "---\ntitle: A\ndraft: true\n---\nBody\n";
-const flipped = "---\ntitle: A\ndraft: false\n---\nBody\n";
-const removed = "---\ntitle: A\n---\nBody\n";
+// Every post has a cover (the scaffold rejects one without it); the guard
+// reads it and fails closed when it cannot.
+const COVER_YAML = 'cover:\n  src: "../../assets/blog/a.jpg"\n';
+const draft = `---\ntitle: A\n${COVER_YAML}draft: true\n---\nBody\n`;
+const flipped = `---\ntitle: A\n${COVER_YAML}draft: false\n---\nBody\n`;
+const removed = `---\ntitle: A\n${COVER_YAML}---\nBody\n`;
 const A = "src/content/blog/a.md";
 
 test("isDraft reads the frontmatter flag only", () => {
@@ -286,6 +289,8 @@ function setupRepo(headContent) {
   const dir = mkdtempSync(join(tmpdir(), "publish-guard-"));
   git(dir, "init", "-q", "-b", "main");
   mkdirSync(join(dir, "src/content/blog"), { recursive: true });
+  mkdirSync(join(dir, "src/assets/blog"), { recursive: true });
+  writeFileSync(join(dir, "src/assets/blog/a.jpg"), "cover");
   writeFileSync(join(dir, A), draft);
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "base");
@@ -349,6 +354,8 @@ function setupPublished(headContent) {
   const dir = mkdtempSync(join(tmpdir(), "publish-guard-"));
   git(dir, "init", "-q", "-b", "main");
   mkdirSync(join(dir, "src/content/blog"), { recursive: true });
+  mkdirSync(join(dir, "src/assets/blog"), { recursive: true });
+  writeFileSync(join(dir, "src/assets/blog/a.jpg"), "cover");
   writeFileSync(join(dir, A), removed);
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "base");
@@ -414,6 +421,8 @@ function setupSpecial(kind) {
   if (kind === "symlink") {
     symlinkSync("../../../README.md", join(dir, "src/content/blog/link.md"));
   } else if (kind === "nested") {
+    mkdirSync(join(dir, "src/content/assets/blog"), { recursive: true });
+    writeFileSync(join(dir, "src/content/assets/blog/a.jpg"), "cover");
     writeFileSync(join(dir, "src/content/blog/x/post.markdown"), removed);
   } else {
     git(
@@ -445,7 +454,12 @@ for (const kind of ["symlink", "gitlink", "nested"]) {
         HEAD_SHA: head,
         PR_LABELS: '["publish-approved"]',
       });
-      assert.equal(ok.status, 0, ok.stderr);
+      // A symlink or a gitlink has no readable cover: the label cannot cover it.
+      if (kind === "nested") assert.equal(ok.status, 0, ok.stderr);
+      else {
+        assert.equal(ok.status, 1, ok.stdout + ok.stderr);
+        assert.match(ok.stderr, /cover|frontmatter/);
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -1107,6 +1121,125 @@ test("AC13 a cover that is not a regular file under src, or a cover in a form th
     const r = runGuarded(dir, LABEL_ENV(base, head));
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /cover/);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+// ---------------------------------------------- NRD-755 second review
+
+test("AC13 the whole tree counts except the folders that never reach the site", () => {
+  for (const file of [
+    ".pnpmfile.cjs",
+    "postcss.config.cjs",
+    "astro.config.ts",
+    "tailwind.config.cjs",
+    ".env.production",
+    ".nvmrc",
+    ".node-version",
+    "netlify/functions/x.mjs",
+    "something-new/file.txt",
+  ]) {
+    const { dir, base, head } = setupPublication();
+    try {
+      mkdirSync(join(dir, file, ".."), { recursive: true });
+      writeFileSync(join(dir, file), "changed\n");
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "build input");
+      const newHead = git(dir, "rev-parse", "HEAD");
+      const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+        comments: [notice(head)],
+      });
+      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
+      assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
+    } finally {
+      cleanup(dir);
+    }
+  }
+  for (const file of [
+    "seo/x.md",
+    "docs/x.md",
+    "odd/x.md",
+    "openspec/x.md",
+    "tests/x.js",
+    ".claude/x.md",
+    ".github/x.yml",
+    "README.md",
+  ]) {
+    const { dir, base, head } = setupPublication();
+    try {
+      mkdirSync(join(dir, file, ".."), { recursive: true });
+      writeFileSync(join(dir, file), "changed\n");
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "outside");
+      const newHead = git(dir, "rev-parse", "HEAD");
+      const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+        comments: [notice(head)],
+      });
+      assert.equal(r.status, 0, `${file}: ${r.stdout}${r.stderr}`);
+    } finally {
+      cleanup(dir);
+    }
+  }
+});
+
+test("AC13 a post with no frontmatter or no cover cannot be approved", () => {
+  for (const [name, post] of [
+    ["no cover", "---\ntitle: A\n---\nBody\n"],
+    ["no frontmatter", "Body only\n"],
+  ]) {
+    const { dir, base } = setupPublication();
+    try {
+      writeFileSync(join(dir, A), post);
+      git(dir, "commit", "-q", "-am", name);
+      const head = git(dir, "rev-parse", "HEAD");
+      const r = runGuarded(dir, LABEL_ENV(base, head));
+      assert.equal(r.status, 1, `${name}: ${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, /cover/);
+    } finally {
+      cleanup(dir);
+    }
+  }
+});
+
+test("AC7 labelProblem fails closed when a collaborator comment was edited at or after the label", () => {
+  const n = { head: "a".repeat(40), at: T("10") };
+  const comment = (association, created, updated) => ({
+    body: "any text, no marker",
+    author_association: association,
+    created_at: created,
+    updated_at: updated,
+  });
+  const check = (comments) =>
+    labelProblem({
+      labelEvents: [labeled("11")],
+      notice: n,
+      owner: "owner",
+      comments,
+    });
+  assert.match(check([comment("OWNER", T("09"), T("12"))]), /edited/);
+  assert.match(check([comment("COLLABORATOR", T("09"), T("11"))]), /edited/);
+  assert.equal(check([comment("OWNER", T("09"), T("10"))]), null);
+  assert.equal(check([comment("OWNER", T("12"), T("12"))]), null);
+  assert.equal(check([comment("NONE", T("09"), T("12"))]), null);
+});
+
+test("AC7 the guard exits 1 when an owner comment was edited after the label", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const r = runGuarded(dir, LABEL_ENV(base, head), {
+      comments: [
+        notice(head),
+        {
+          body: "gracias",
+          author_association: "OWNER",
+          created_at: T("10"),
+          updated_at: T("12"),
+        },
+      ],
+    });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /edited/);
   } finally {
     cleanup(dir);
   }

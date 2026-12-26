@@ -16,22 +16,27 @@ import {
 } from "./lib/publish-approval.mjs";
 
 // Site files: what the owner sees on the public site (ADR 0024).
-// Everything that changes the build output: sources, config, dependencies and
-// build scripts (a pnpm patch or an .npmrc changes the site too).
-const SITE_PATHS = [
-  "src",
-  "public",
-  "scripts",
-  "patches",
-  "astro.config.mjs",
-  "tailwind.config.mjs",
-  "tsconfig.json",
-  "package.json",
-  "pnpm-lock.yaml",
-  "pnpm-workspace.yaml",
-  ".npmrc",
-  "netlify.toml",
+// Fail closed: the whole tree counts, except what never reaches the site.
+// Compared by prefix in JavaScript (the commands run with literal pathspecs).
+const EXEMPT_PREFIXES = [
+  "seo/",
+  "docs/",
+  "odd/",
+  "openspec/",
+  "tests/",
+  ".claude/",
+  ".github/",
 ];
+const EXEMPT_FILES = [
+  "README.md",
+  "CLAUDE.md",
+  "PRODUCT.md",
+  "DESIGN.md",
+  "LICENSE.md",
+];
+const reachesSite = (file) =>
+  !EXEMPT_PREFIXES.some((prefix) => file.startsWith(prefix)) &&
+  !EXEMPT_FILES.includes(file);
 
 class GitError extends Error {}
 
@@ -84,9 +89,13 @@ function coverOf(path, source) {
   const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(
     source.replace(/^\uFEFF/, ""),
   )?.[1];
-  if (front === undefined) return { cover: null };
+  if (front === undefined)
+    return {
+      error: "the post has no readable frontmatter, so its cover is unknown",
+    };
   const keys = front.match(/^["']?cover["']?[ \t]*:/gm) ?? [];
-  if (keys.length === 0) return { cover: null };
+  if (keys.length === 0)
+    return { error: "the post has no cover, which every post needs" };
   const match =
     keys.length === 1
       ? /^cover:[ \t]*\r?\n[ \t]+src:[ \t]*"([^"\r\n]+)"[ \t]*(?:\r?\n|$)/m.exec(
@@ -121,6 +130,7 @@ function readApproval(mergeBase, published) {
   const notice = latestNotice(comments);
   const problem = labelProblem({
     labelEvents: events,
+    comments,
     notice,
     owner: repo.split("/")[0],
   });
@@ -149,9 +159,9 @@ function readApproval(mergeBase, published) {
     };
   }
   const changed = new Set(
-    git("diff", "--name-only", tree, head, "--", ...SITE_PATHS)
-      .split("\n")
-      .filter(Boolean),
+    git("diff", "--name-only", "-z", tree, head)
+      .split("\0")
+      .filter((file) => file && reachesSite(file)),
   );
 
   // The listed posts and their covers must be those of the notice, with no
