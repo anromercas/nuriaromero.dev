@@ -37,7 +37,7 @@ The first PR brings topic, outline, cover and draft with `draft: true`; it publi
 
 ### D5 The label only counts for the content of the last notice
 
-The first line of the notice carries the commit it describes. With a post listed and the label present, the guard asks GitHub for the label events and the comments, and requires: a notice by an owner, member or collaborator; the label added after its last edit; and the same site files at the head. For the comparison it rebuilds, with a merge done only in the object database, what the notice commit plus today's `develop` would give, and compares it with the head: bringing the branch up to date gives no difference and any other change does. The listed post and its cover must also be byte-identical to the notice commit. The script calls `gh api` itself with the variables the workflow step already sets, so `ci.yml` does not change. Every doubt fails.
+The first line of the notice carries the commit it describes. With a post listed and the label present, the guard asks GitHub for the label events and the comments, and requires: a notice by an owner, member or collaborator; the label added after its last edit, by the owner login (`REPO` owner; agents use her account, so this only rules out others); no comment of those authors edited or deleted since the label; and the same whole tree at the head, with no exemption and no symlink (the calendar and the tests count too, so the pipeline writes everything before it posts the notice). For the comparison it rebuilds, with a merge done only in the object database, what the notice commit plus today's `develop` would give, and compares it with the head: bringing the branch up to date gives no difference and any other change does. The listed post and its cover must also be byte-identical to the notice commit. The script calls `gh api` itself with the variables the workflow step already sets, so `ci.yml` does not change. Every doubt fails.
 
 ### D6 A script writes the notice, and the harness posts it
 
@@ -125,7 +125,7 @@ node scripts/blog-approval-shots.mjs --slug <slug> --base-url http://localhost:4
 node scripts/blog-approval-notice.mjs --slug <slug> --pr <n> --notes <file.md> --out <file in the temp folder>
 ```
 
-The guard reads `repos/$REPO/issues/$PR_NUMBER/events` and `/comments` with `gh api --paginate`. For the comparison it uses `git merge-tree --write-tree <notice commit> <merge base>` (exit 1 is a conflict) and then `git diff --name-only <tree> <head>` limited to `src`, `public`, `astro.config.mjs` and `tailwind.config.mjs`.
+The guard reads `repos/$REPO/issues/$PR_NUMBER/events` and `/comments` with `gh api --paginate`. For the comparison it uses `git merge-tree --write-tree <notice commit> <merge base>` (exit 1 is a conflict) and then `git diff --name-only --no-renames -z <tree> <head>` over the whole tree, with literal pathspecs.
 
 `fuentes.md` is one table: `| Dato o afirmación | Fuente | Abierta el | Resultado | Nota |`.
 

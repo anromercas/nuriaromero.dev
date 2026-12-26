@@ -869,7 +869,7 @@ test("AC13 SCpublish-approval-guard-6: the post, its cover or another page chang
   }
 });
 
-test("AC13 SCpublish-approval-guard-7: bringing the branch up to date after the approval exits 0", () => {
+test("AC13 SCpublish-approval-guard-7 SCpublish-approval-guard-12: bringing the branch up to date after the approval exits 0", () => {
   const { dir, base, head, lines } = setupPublication();
   try {
     // develop moves on: other lines of a file the PR also changes
@@ -1251,7 +1251,7 @@ test("AC13 a site file moved into an exempt folder after the notice exits 1", ()
   }
 });
 
-test("AC13 a symlink anywhere at the head exits 1", () => {
+test("AC13 SCpublish-approval-guard-11 a symlink anywhere at the head exits 1", () => {
   const { dir, base, head } = setupPublication();
   try {
     mkdirSync(join(dir, "docs"), { recursive: true });
