@@ -5,7 +5,7 @@
 - Pregunta: ¿Cómo aparecer en ChatGPT con un negocio de Sevilla?
 - Objetivo de palabras: 1200
 - Estado: aprobado automáticamente (2026-12-26)
-- Portada:
+- Portada: como-aparecer-en-chatgpt.jpg | alt: Sillón vacío en una peluquería de barrio con un ventanal a una calle de Sevilla con naranjos | aprobada automáticamente (2026-12-26)
 - Borrador:
 
 ## Respuesta directa
