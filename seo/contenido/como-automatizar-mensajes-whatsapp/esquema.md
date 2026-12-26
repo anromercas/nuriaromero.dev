@@ -6,6 +6,7 @@
 - Objetivo de palabras: 1200
 - Estado: aprobado automáticamente (2026-12-26)
 - Portada: como-automatizar-mensajes-whatsapp.jpg | alt: Sillón de peluquería vacío junto a una ventana, con tijeras y un peine sobre el mostrador de madera | aprobada automáticamente (2026-12-26)
+- Borrador: aprobado automáticamente (2026-12-26)
 
 ## Respuesta directa
 

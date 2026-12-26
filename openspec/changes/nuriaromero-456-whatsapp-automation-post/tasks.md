@@ -3,7 +3,7 @@
 - [x] 1.1 [NRD-771 app] Topic with the saved demand, the warning to the owner, and the calendar slug; tests: design Test plan 1 first
 - [x] 1.2 [NRD-772 app] `esquema.md` with the D4 outline and opened official sources; tests: design Test plan 2
 - [x] 1.3 [NRD-773 app] Cover, alternative text and credits entry; tests: design Test plan 3
-- [ ] 1.4 [NRD-774 app] Intent test, its helpers and the post with `draft: true`; tests: design Test plan 4 first
+- [x] 1.4 [NRD-774 app] Intent test, its helpers and the post with `draft: true`; tests: design Test plan 4 first
 
 ## 2. Publication delivery (waits for the owner's single approval)
 
