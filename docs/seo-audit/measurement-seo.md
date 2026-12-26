@@ -489,6 +489,18 @@ Hechos observados, sin previsión de citas futuras. Las referencias del AI Overv
 
 Resumen observado: las tres consultas muestran AI Overview en Sevilla (móvil) el 2026-12-22. En «seo para ia», la única con el contenido cargado, nuriaromero.dev no es referencia. En las otras dos no se puede afirmar ni negar la cita: hueco, hace falta una llamada con `load_async_ai_overview` (no se ha hecho: el gasto aprobado eran tres llamadas). Decisión de la dueña (2026-12-22): no repetirlas ahora; se volverá a medir cuando la página suba en los resultados orgánicos. nuriaromero.dev no figura en ningún resultado orgánico de ninguna de las tres respuestas (top 10 consultado). Hueco: citas en ChatGPT y Perplexity, sin sesión atendida de la dueña. No se tocan `seo.rankTracking` ni `seo.geo`.
 
+## Seguimiento de La Rinconada (NRD-747)
+
+| Búsqueda                   | Página asignada               | Estado                                                   |
+| -------------------------- | ----------------------------- | -------------------------------------------------------- |
+| diseño web la rinconada    | /diseno-web-seo-la-rinconada/ | pendiente de publicar (NRD-329); sin posición de partida |
+| seo la rinconada           | /diseno-web-seo-la-rinconada/ | pendiente de publicar (NRD-329); sin posición de partida |
+| consultor seo la rinconada | /seo-local-sevilla/           | página publicada; sin posición de partida                |
+
+- **Por qué se asigna antes de publicar:** la página de destino de cada búsqueda queda fijada en la configuración desde ahora para que el seguimiento semanal no cambie de definición cuando se publique; hasta entonces, la página nueva no existe en el sitio.
+- **Posición de partida:** la primera medición correcta, en móvil y hasta el puesto 30, anotada en NRD-329.
+- **`keywordOwners`:** las filas de `src/data/seo-intents.ts` para estas búsquedas las añade NRD-329, no esta historia.
+
 ## Validación reproducible
 
 1. Ejecutar `npm run check:seo-14` para comprobar la política local, el allowlist de eventos, la ausencia de GTM no autorizado y el CSP.

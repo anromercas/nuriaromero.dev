@@ -407,9 +407,24 @@
           "keyword": "automatización de procesos sevilla",
           "page": "/automatizaciones/",
           "group": "Automatización"
+        },
+        {
+          "keyword": "diseño web la rinconada",
+          "page": "/diseno-web-seo-la-rinconada/",
+          "group": "Diseño web"
+        },
+        {
+          "keyword": "seo la rinconada",
+          "page": "/diseno-web-seo-la-rinconada/",
+          "group": "SEO local"
+        },
+        {
+          "keyword": "consultor seo la rinconada",
+          "page": "/seo-local-sevilla/",
+          "group": "SEO local"
         }
       ],
-      "maxCallsPerRun": 20,
+      "maxCallsPerRun": 25,
       "historyDir": "seo/ranks",
       "unattended": {
         "enabled": true,
