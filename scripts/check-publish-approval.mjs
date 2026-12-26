@@ -16,24 +16,11 @@ import {
 } from "./lib/publish-approval.mjs";
 
 // Site files: what the owner sees on the public site (ADR 0024).
-// Fail closed: the whole tree counts, except what never reaches the site.
-// Compared by prefix in JavaScript (the commands run with literal pathspecs).
-const EXEMPT_PREFIXES = [
-  "seo/",
-  "docs/",
-  "odd/",
-  "openspec/",
-  "tests/",
-  ".claude/",
-  ".github/",
-];
-const EXEMPT_FILES = [
-  "README.md",
-  "CLAUDE.md",
-  "PRODUCT.md",
-  "DESIGN.md",
-  "LICENSE.md",
-];
+// Fail closed: the whole tree counts. Only what the spec says may change after
+// the approval is left out: the calendar and the tests. Any other change since
+// the notice voids the label (ADR 0024).
+const EXEMPT_PREFIXES = ["tests/"];
+const EXEMPT_FILES = ["seo/contenido/calendario.md"];
 const reachesSite = (file) =>
   !EXEMPT_PREFIXES.some((prefix) => file.startsWith(prefix)) &&
   !EXEMPT_FILES.includes(file);
@@ -110,56 +97,15 @@ function coverOf(path, source) {
   return { cover: resolved };
 }
 
-// The exempt folders are left out of the comparison because the site does not
-// read them. Enforce that at the head: no symlink anywhere (it could point a
-// site path into an exempt folder) and no site source that refers to one.
-const SITE_SOURCES = [
-  "src",
-  "public",
-  "astro.config.mjs",
-  "tailwind.config.mjs",
-];
-const EXEMPT_REFERENCE =
-  "((\\.\\./)+|@/)(seo|docs|odd|openspec|tests|\\.claude|\\.github)/";
-function exemptAssumptionProblem() {
+// A symlink anywhere at the head could point a compared path into one that is
+// not compared, so none is accepted.
+function symlinkProblem() {
   const links = git("ls-tree", "-r", "-z", head)
     .split("\0")
     .filter((entry) => entry.startsWith("120000 "))
     .map((entry) => entry.split("\t")[1]);
-  if (links.length)
-    return `the head has a symlink (${links.join(", ")}), which could point the site into a folder the guard does not compare`;
-  let out = "";
-  try {
-    out = execFileSync(
-      "git",
-      [
-        "--literal-pathspecs",
-        "grep",
-        "-I",
-        "-l",
-        "-z",
-        "-E",
-        EXEMPT_REFERENCE,
-        head,
-        "--",
-        ...SITE_SOURCES,
-      ],
-      {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-        maxBuffer: 64 * 1024 * 1024,
-      },
-    );
-  } catch (error) {
-    if (error.status !== 1)
-      throw new GitError(`Publish approval guard: git grep failed`);
-  }
-  const files = out
-    .split("\0")
-    .filter(Boolean)
-    .map((entry) => entry.slice(head.length + 1));
-  return files.length
-    ? `a site file refers to a folder the guard does not compare (${files.join(", ")})`
+  return links.length
+    ? `the head has a symlink (${links.join(", ")}), which could point the site into a path the guard does not compare`
     : null;
 }
 
@@ -255,7 +201,7 @@ function readApproval(mergeBase, published) {
       .filter(Boolean))
       changed.add(file);
 
-  const assumption = exemptAssumptionProblem();
+  const assumption = symlinkProblem();
   if (assumption) return { ok: false, reason: assumption };
 
   if (changed.size)

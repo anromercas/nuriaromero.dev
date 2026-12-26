@@ -1139,6 +1139,13 @@ test("AC13 the whole tree counts except the folders that never reach the site", 
     ".node-version",
     "netlify/functions/x.mjs",
     "something-new/file.txt",
+    "docs/x.md",
+    "seo/other.md",
+    "odd/x.md",
+    "openspec/x.md",
+    ".claude/x.md",
+    ".github/x.yml",
+    "README.md",
   ]) {
     const { dir, base, head } = setupPublication();
     try {
@@ -1156,16 +1163,7 @@ test("AC13 the whole tree counts except the folders that never reach the site", 
       cleanup(dir);
     }
   }
-  for (const file of [
-    "seo/x.md",
-    "docs/x.md",
-    "odd/x.md",
-    "openspec/x.md",
-    "tests/x.js",
-    ".claude/x.md",
-    ".github/x.yml",
-    "README.md",
-  ]) {
+  for (const file of ["seo/contenido/calendario.md", "tests/x.js"]) {
     const { dir, base, head } = setupPublication();
     try {
       mkdirSync(join(dir, file, ".."), { recursive: true });
@@ -1264,7 +1262,7 @@ test("AC13 a site file moved into an exempt folder after the notice exits 1", ()
   }
 });
 
-test("AC13 a symlink anywhere at the head, or a site file that refers to an exempt folder, exits 1", () => {
+test("AC13 a symlink anywhere at the head exits 1", () => {
   const { dir, base, head } = setupPublication();
   try {
     mkdirSync(join(dir, "docs"), { recursive: true });
@@ -1279,30 +1277,5 @@ test("AC13 a symlink anywhere at the head, or a site file that refers to an exem
     assert.match(r.stderr, /symlink|link/);
   } finally {
     cleanup(dir);
-  }
-  for (const [file, text] of [
-    ["src/pages/uses.astro", 'import data from "../../docs/data.json";\n'],
-    ["src/pages/uses.md", "![x](../../seo/contenido/x/capturas/movil.jpg)\n"],
-  ]) {
-    const repo = setupPublication();
-    try {
-      // the reference exists already at the notice commit
-      writeFileSync(join(repo.dir, file), text);
-      git(repo.dir, "add", "-A");
-      git(repo.dir, "commit", "-q", "-m", "reference");
-      const noticed = git(repo.dir, "rev-parse", "HEAD");
-      mkdirSync(join(repo.dir, "docs"), { recursive: true });
-      writeFileSync(join(repo.dir, "docs/data.json"), "{}\n");
-      git(repo.dir, "add", "-A");
-      git(repo.dir, "commit", "-q", "-m", "exempt file changes");
-      const newHead = git(repo.dir, "rev-parse", "HEAD");
-      const r = runGuarded(repo.dir, LABEL_ENV(repo.base, newHead), {
-        comments: [notice(noticed)],
-      });
-      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
-      assert.ok(r.stderr.includes(file), `${file}: ${r.stderr}`);
-    } finally {
-      cleanup(repo.dir);
-    }
   }
 });
