@@ -22,6 +22,7 @@ Answer engines favour pages with a verifiable update date, and the GEO rules of 
 - New indexable pages must be registered in `src/data/page-freshness.ts`.
 - Sitemap `lastmod` stays blog-only; extending it to pages would read the same function.
 - Amendment (NRD-344): `/blog/` is dated by the most recent of the newest published post's `updatedDate ?? pubDate` (frontmatter) and the last commit of `src/pages/blog/index.astro`; `src/content/blog` is not a source, so draft commits never move it (`newestPublishedPostDate`, `latestDate` in `src/lib/freshness.ts`).
+- Amendment (NRD-770): "not later than the build" has one exception. A post merged before its date in the approved calendar (`seo/contenido/calendario.md`) may carry exactly that date, and `/blog/` may inherit it. It is the planned publication date, not an invented one; any other future date still fails `scripts/check-seo-22.mjs`.
 
 ## Evidence
 

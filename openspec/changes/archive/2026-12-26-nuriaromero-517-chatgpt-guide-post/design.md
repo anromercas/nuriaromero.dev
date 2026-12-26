@@ -113,10 +113,11 @@ If the merge conflicts anyway, or QA or review change something, a new notice an
 | 2.1 | modify | the post (draft line), `src/data/internal-links.ts`, `src/pages/seo-para-ia.astro`, `public/llms.txt`, `tests/seo-para-ia-links.test.js`, `tests/fixtures/blog-posts.baseline.json`, `calendario.md` |
 | 2.2 | create | `seo/contenido/como-aparecer-en-chatgpt/fuentes.md` and `capturas/` |
 | 2.2 | move | this change to the archive, with its living spec |
+| 2.3 | modify | `scripts/lib/freshness-contract.mjs`, `scripts/check-seo-22.mjs`, `tests/check-seo-22.test.js`, `tests/page-freshness.test.js` (test names), `openspec/specs/content-freshness/spec.md`, `docs/adr/0017-build-derived-freshness.md` |
 
 New text of the calendar warning (AC10): «el volumen de 170 al mes sale de un pico en noviembre de 2026 (1.600, frente a 20 a 110 en los meses anteriores); el aviso a la dueña usa la medición guardada del 2026-12-12, sin gasto nuevo».
 
-**Interfaces:** none new. The test reuses `tests/helpers/post-sections.js`, `normaliseTerm`, `parseOutline`, `parseCalendar` and `mainWordCount`.
+**Interfaces:** in `scripts/lib/freshness-contract.mjs` (2.3), `scheduledPostDates(calendar)` takes the result of `parseCalendar` and returns a `Map` from `/blog/<slug>/` to `YYYY-MM-DD`, empty unless the status is `aprobado`, without entries that lack a slug or are «sin tema»; `freshnessFailures({ pages, sitemap, scheduled = new Map() })` collects the accepted posts before it checks `/blog/`, whatever the page order. `scripts/check-seo-22.mjs` reads the calendar from the repository, also when it checks another `dist/`. The intent test reuses `tests/helpers/post-sections.js`, `normaliseTerm`, `parseOutline`, `parseCalendar` and `mainWordCount`.
 
 **Data:** none. `pubDate` is 2027-02-02 from the scaffold on.
 
@@ -130,12 +131,21 @@ New text of the calendar warning (AC10): «el volumen de 170 al mes sale de un p
 6. 1.5, `tests/blog-calendar.test.js`: the draft rule expects numbered approvals only in entries without `singleApproval`; with it, step 4 or 5, no numbered approval and the D-5 date. This aligns the test with the living requirement "Each entry says what is needed to decide and approve".
 7. 2.1, RED when the draft line is removed: scenarios 13, 14 and 15, and the counts of `tests/seo-para-ia-links.test.js` (5 rows to 6, plus the new row). GREEN with the rows, the cut and the `llms.txt` line; then `pnpm build`, `node scripts/check-seo-18.mjs --write` once and `pnpm check:seo:dist` (AC7).
 8. 2.2: `node scripts/blog-approval-notice.mjs` writes the notice without problems. `tests/publish-approval.test.js` covers the guard.
+9. 2.3, `tests/check-seo-22.test.js`, RED first: `AC7 SCcontent-freshness-4` (post with its calendar date); `AC7 SCcontent-freshness-5` (no entry, another date, a future `updatedDate`, calendar not approved, a service page with the same date); `AC7 SCcontent-freshness-6` (`/blog/` with the date of the accepted post, listed before and after it; with another future date; without that post); `scheduledPostDates` skips entries without a slug and «sin tema». The scenarios that already had a test get their id in its name, with the assertions unchanged: `SCcontent-freshness-1` («webPageSchema returns the WebPage freshness node») and `SCcontent-freshness-3` («Unregistered page») in `tests/page-freshness.test.js`, `SCcontent-freshness-2` («a dateModified later than the build output fails»). GREEN: suite, `pnpm build` and `pnpm check:seo:dist`, and again here after bringing `develop`.
 
 **GEO page quality:** the opening and each H2 answer first; dates come from the frontmatter; brand, `Organization` and `sameAs` come from the layout; the `llms.txt` line is factual; the search appears where it reads naturally.
 
 **Real-browser / e2e checks:** 1.5, `pnpm dev:borradores` and `/blog/como-aparecer-en-chatgpt/`: cover, headings, lists and links at 375 px, and at 320 px with text at 200 %. 2.1: both links work in both directions, the related links of `/seo-para-ia/` with six rows at 375 px, and the two shortened texts read well.
 
 **ADRs relied on:** 0012, 0013, 0017, 0020, 0021, 0024.
+
+### D13 A future date is valid only when the approved calendar says so
+
+Added on 2026-12-26 (NRD-770). The calendar merges a post up to two days before its date, and `check-seo-22` rejected any date later than the build: `datePublished` and `dateModified` of the post, and `dateModified` of `/blog/`, which takes the date of its newest post. The check now accepts a future date only when it is exactly the date (00:00 UTC) of the entry with the slug of the post, in a calendar with `Estado: aprobado`; `/blog/` only when it equals the `dateModified` of a post accepted that way in the same build. Everything else still fails, and without a calendar there is no exception.
+
+Rejected: any future date under `/blog/` (a typo would pass); merging on the date itself (breaks the calendar rule and the daily promotion); the merge date as `pubDate` (a false date, against AC and calendar tests).
+
+It ships in its own PR to `develop` (`fix/NRD-517-scheduled-post-dates`), not in the publication PR: NRD-455 merges first, by 2027-01-18, and needs it too. The PR takes `openspec/specs/content-freshness/spec.md` and `docs/adr/0017-build-derived-freshness.md` from this branch unchanged, so bringing `develop` here does not conflict. That happens before the notice, then a new build is checked. File times in `dist/` are never edited to pass the check.
 
 ## Owner-account actions (executed by the orchestrator)
 

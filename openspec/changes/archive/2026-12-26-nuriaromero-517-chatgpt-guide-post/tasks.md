@@ -10,3 +10,4 @@
 
 - [x] 2.1 [NRD-768 app] Post without the draft line, links both ways, the six-word cut, `llms.txt` and baseline; tests: design Test plan 7 first
 - [x] 2.2 [NRD-769 app] Checked sources, screenshots, archive and the approval notice; tests: design Test plan 8
+- [ ] 2.3 [NRD-770 app] `check-seo-22` accepts the future date of a post only when it is its date in the approved calendar; own PR to `develop`, brought here before the notice; tests: design Test plan 9 first
