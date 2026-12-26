@@ -18,7 +18,7 @@ const DESCRIPTION =
   "Diseño web, SEO local y ficha de Google para negocios de La Rinconada y San José de la Rinconada. Web desde 149 € y SEO desde 300 €/mes + IVA.";
 const SECTIONS = [
   "Qué puedo hacer por tu negocio en La Rinconada",
-  "La Rinconada y San José: un municipio, dos núcleos",
+  "La Rinconada y San José: dónde está tu negocio",
   "Tu ficha de Google, con la dirección bien puesta",
   "Trabajo desde La Rinconada",
   "Cuánto cuesta una web o el SEO en La Rinconada",
@@ -122,7 +122,7 @@ test("SC3 (AC3, AC11): every amount in the copy, title and description is a publ
 
 test("SC4 (AC11): the web prices carry no mention of VAT", () => {
   const webLines = mandatory
-    .split("\n")
+    .split(/\n|(?<=[.!?])\s+/)
     .filter((line) => /\b(149|399) €/.test(line));
   assert.ok(webLines.length >= 2);
   for (const line of webLines) assert.doesNotMatch(line, /IVA/);
@@ -143,7 +143,7 @@ test("SC7 (AC10): the copy is complete without her answers and says nothing abou
   }
   assert.doesNotMatch(
     mandatory,
-    /en persona|presencial|nos vemos|reunirnos|visitarte/i,
+    /en persona|presencial|nos vemos|reunirnos|visitarte|quedamos|quedar/i,
   );
 });
 
@@ -217,6 +217,25 @@ test("SC12 (AC12): the stated total equals the count and key sections open with 
       n >= 15 && n <= 45,
       `"${sections[i].heading}" opens with ${n} words`,
     );
+    if (i === 4) {
+      assert.ok(
+        /\d[\d.]*\s?€/.test(paragraph) && paragraph.includes("desde"),
+        "the price opener states the published amounts with 'desde'",
+      );
+      assert.ok(paragraph.includes("pago único"));
+    }
+    if (i === 6) {
+      assert.doesNotMatch(
+        paragraph,
+        /^(Aquí|Estas|Estos|Te respondo)/,
+        "the FAQ opener is an intro",
+      );
+      assert.match(
+        paragraph,
+        /^(Sí|No)(?![\p{L}])/u,
+        "the FAQ opener answers directly",
+      );
+    }
     const sentences = paragraph.split(/[.!?]+(?:\s|$)/).filter(Boolean);
     assert.ok(
       sentences.length <= 2,

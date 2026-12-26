@@ -78,7 +78,7 @@ In this order. "Key" sections open with the direct answer of AC12 in one or two 
 | #   | Section heading                                      | Own | Content                                                                                                       |
 | --- | ---------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------- |
 | 1   | Qué puedo hacer por tu negocio en La Rinconada       | no  | Key (services): web design, local SEO, Google listing                                                         |
-| 2   | La Rinconada y San José: un municipio, dos núcleos   | yes | Facts F1 to F3 and what they mean for how a business states where it is                                       |
+| 2   | La Rinconada y San José: dónde está tu negocio   | yes | Facts F1 to F3 and what they mean for how a business states where it is                                       |
 | 3   | Tu ficha de Google, con la dirección bien puesta     | yes | Same real address, written the same way in listing, web and directories; which of the two place names to show |
 | 4   | Trabajo desde La Rinconada                           | yes | Who she is, published address and phone, direct contact                                                       |
 | 5   | Cuánto cuesta una web o el SEO en La Rinconada       | no  | Key (price): the four plans of D7                                                                             |
