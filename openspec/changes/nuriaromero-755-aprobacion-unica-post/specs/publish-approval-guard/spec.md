@@ -2,7 +2,7 @@
 
 ### Requirement: Publishing needs the owner's label
 
-The guard SHALL exit with code 1 when it lists at least one post and the PR labels do not include `publish-approved`, printing each listed post path and the missing label name `publish-approved`. It SHALL exit 0 when it lists nothing, or when the label is present and still covers the content of the PR head. It SHALL exit with a non-zero code and a usage message when the base or head commit is missing, so a misconfigured run never passes silently. No script, skill or workflow in the repository SHALL add the `publish-approved` label.
+The guard SHALL exit with code 1, printing each listed post path and the label name, when it lists a post and the PR labels do not include `publish-approved`. It SHALL exit 0 when it lists nothing, or when the label is present and still covers the content of the PR head. No script, skill or workflow SHALL add the label.
 
 #### Scenario: Published without the label
 

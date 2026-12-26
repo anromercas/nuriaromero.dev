@@ -51,12 +51,17 @@ The cover step SHALL place the image under `src/assets/blog/<slug>.<ext>` with a
 
 ### Requirement: Publishing is the owner's decision
 
-The publish step SHALL use a publication PR into `develop`, separate from the PR that brought the draft. In that PR the skill SHALL remove the `draft: true` line, set the publication date and make the changes on other pages, before it asks for the approval. `SKILL.md` SHALL NOT contain an instruction to set `draft: false`, and SHALL say that no other step touches the draft line. The publish step SHALL state that `verify` fails on a PR that publishes a post until it carries the GitHub label `publish-approved`, that only the owner applies that label, and that the skill never adds it.
+The publish step SHALL use a publication PR into `develop`, separate from the PR that brought the draft. In it the skill SHALL remove the `draft: true` line, set the publication date and make the changes on other pages, before it asks for the approval. `SKILL.md` SHALL NOT contain an instruction to set `draft: false`, and no other step touches the draft line.
 
 #### Scenario: No draft flip
 
 - **WHEN** the skill test scans `SKILL.md`
 - **THEN** it finds no instruction that writes `draft: false`, and that only step 5 removes the `draft: true` line, in the publication PR and before the notice
+
+#### Scenario: The label is the owner's
+
+- **WHEN** the skill test reads step 5 of `SKILL.md`
+- **THEN** it says that `verify` fails on a PR that publishes a post until it carries `publish-approved`, that only the owner applies that label and that the skill never adds it
 
 #### Scenario: Publish label named
 

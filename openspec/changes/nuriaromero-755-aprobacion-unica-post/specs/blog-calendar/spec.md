@@ -2,7 +2,12 @@
 
 ### Requirement: Each entry says what is needed to decide and approve
 
-Each entry with a topic SHALL state the topic, the main search, its monthly volume with source and measurement date, an existing service page, the current pipeline step and the last day for its pending approval. For a post dated D there MUST be one approval, "Aprobación única (post terminado)", whose last day is D-5. The entries of 2027-01-19 and 2027-04-06 are the exception: they keep the last days they had, D-14 (topic), D-11 (outline), D-8 (cover), D-5 (draft) and D-1 (publication), for each approval still pending.
+Each entry with a topic SHALL state the topic, the main search, its monthly volume with source and measurement date, an existing service page, the current pipeline step and the last day of its pending approval. For a post dated D there MUST be one approval, "Aprobación única (post terminado)", due at D-5.
+
+#### Scenario: The two posts keep their approvals
+
+- **WHEN** the entries of 2027-01-19 and 2027-04-06 are read
+- **THEN** they keep the last days they had, D-14 (topic), D-11 (outline), D-8 (cover), D-5 (draft) and D-1 (publication), for each approval still pending
 
 #### Scenario: Complete entry
 
