@@ -76,7 +76,7 @@ test("templates/esquema.md passes the outline lint", () => {
     ok: true,
     errors: [],
   });
-  assert.match(template, /^- Estado: pendiente de aprobación$/m);
+  assert.match(template, /^- Estado: pendiente$/m);
   assert.match(template, /^- Portada:\s*$/m);
 });
 
@@ -94,7 +94,7 @@ test("templates/tema.md has the topic fields", () => {
   ]) {
     assert.match(template, new RegExp(`^- ${field}:`, "m"), field);
   }
-  assert.match(template, /^- Estado: pendiente de aprobación$/m);
+  assert.match(template, /^- Estado: pendiente$/m);
 });
 
 // Scaffold command exactly as written in the marked block of SKILL.md.
@@ -132,7 +132,7 @@ async function sandbox(status) {
   await writeFile(join(root, "src/assets/blog", SAMPLE.cover), "x");
   const outline = read(`${skillDir}/templates/esquema.md`)
     .replaceAll("<slug>", SAMPLE.slug)
-    .replace("pendiente de aprobación", status);
+    .replace("Estado: pendiente", `Estado: ${status}`);
   await writeFile(
     join(root, "seo/contenido", SAMPLE.slug, "esquema.md"),
     outline,
@@ -158,7 +158,7 @@ test("scaffold block as written yields draft: true with an approved outline", as
 });
 
 test("scaffold block writes nothing with a pending outline", async () => {
-  const root = await sandbox("pendiente de aprobación");
+  const root = await sandbox("pendiente");
   try {
     const r = spawnSync(process.execPath, scaffoldArgv(root), {
       cwd: repoRoot,

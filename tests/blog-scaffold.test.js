@@ -255,3 +255,31 @@ test("CLI --help documents --cover as the file name only", () => {
   assert.match(r.stdout.toString(), /--cover/);
   assert.match(r.stdout.toString(), /src\/assets\/blog\//);
 });
+
+test("AC3 SCblog-pipeline-skill-3 CLI --write accepts an outline approved automatically with a date", async () => {
+  const outline = await writeOutline(
+    outlineFixture.replace(
+      "pendiente de aprobación",
+      "aprobado automáticamente (2027-01-20)",
+    ),
+  );
+  await writeFile(join(root, "src/assets/blog", input.cover.file), "x");
+  const r = cli(["--write", "--outline", outline]);
+  assert.equal(r.status, 0, r.stderr.toString());
+  assert.match(readFileSync(postPath(), "utf8"), /^draft: true$/m);
+  await rm(postPath());
+});
+
+test("AC3 SCblog-pipeline-skill-3 CLI --write rejects the automatic state without a date", async () => {
+  const outline = await writeOutline(
+    outlineFixture.replace(
+      "pendiente de aprobación",
+      "aprobado automáticamente",
+    ),
+  );
+  await writeFile(join(root, "src/assets/blog", input.cover.file), "x");
+  const r = cli(["--write", "--outline", outline]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr.toString(), /outline is not approved/);
+  assert.equal(existsSync(postPath()), false);
+});

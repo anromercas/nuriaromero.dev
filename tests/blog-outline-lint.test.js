@@ -120,3 +120,20 @@ test("isApproved rejects pending, other wording and null", () => {
     assert.equal(isApproved(out(status)), false, String(status));
   }
 });
+
+test("AC3 SCblog-pipeline-skill-3 isApproved accepts the automatic state with a date", () => {
+  const out = (status) => ({ status });
+  assert.equal(isApproved(out("aprobado automáticamente (2027-01-20)")), true);
+});
+
+test("AC3 SCblog-pipeline-skill-3 isApproved rejects the automatic state without a date", () => {
+  const out = (status) => ({ status });
+  for (const status of [
+    "aprobado automáticamente",
+    "aprobado automáticamente (2027-1-20)",
+    "aprobada automáticamente (2027-01-20)",
+    "aprobado automaticamente (2027-01-20)",
+  ]) {
+    assert.equal(isApproved(out(status)), false, status);
+  }
+});
