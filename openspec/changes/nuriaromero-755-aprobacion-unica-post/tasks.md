@@ -1,7 +1,7 @@
 ## 1. Pieces of the automatic steps
 
 - [x] 1.1 [NRD-756 app] Automatic approval state in the files and checked origin of the topic; tests: `tests/blog-outline-lint.test.js`, `tests/blog-scaffold.test.js`, `tests/blog-revise.test.js`, `tests/blog-approval.test.js` first (Test plan 1)
-- [ ] 1.2 [NRD-757 app] Script that finds a demand that comes from one month; tests: `tests/blog-topic-demand.test.js` first (Test plan 2)
+- [x] 1.2 [NRD-757 app] Script that finds a demand that comes from one month; tests: `tests/blog-topic-demand.test.js` first (Test plan 2)
 
 ## 2. Calendar
 
