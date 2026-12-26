@@ -115,3 +115,92 @@ Total: 847 palabras
 Rango propuesto: 750-1000 palabras
 
 El total cuenta solo el texto de la página, sin las líneas opcionales. El rango propuesto es mayor porque la página construida añade botones, enlaces y el bloque de dirección.
+
+## Precios y de dónde salen
+
+Los precios del texto son los que la web ya publica. El texto siempre dice «desde», como la web, y no suma ninguna otra cifra en euros.
+
+| Plan                           | Precio publicado | Cobro      | Fuente                                                  |
+| ------------------------------ | ---------------- | ---------- | ------------------------------------------------------- |
+| Landing de una página          | 149 €            | pago único | `src/data/services.ts, disenoWeb.pricing.tiers[0].from` |
+| Web completa (hasta 5 páginas) | 399 €            | pago único | `src/data/services.ts, disenoWeb.pricing.tiers[1].from` |
+| Local                          | 300 €/mes + IVA  | mensual    | `src/data/services.ts, seoLocal.pricing.tiers[0].from`  |
+| Local Pro                      | 500 €/mes + IVA  | mensual    | `src/data/services.ts, seoLocal.pricing.tiers[1].from`  |
+
+El «pago único» de los dos planes de diseño web sale de `disenoWeb.tierBilling` (`one-time`). Sobre el IVA de los precios de diseño web el texto no dice nada: es la pregunta P5 de la lista del final.
+
+## Datos y fuentes
+
+Todos los datos del municipio, del negocio y de la zona que aparecen en el texto. Las fuentes de F1 a F3 son páginas públicas y gratuitas. Se consultaron el 2026-12-26 y esa es la fecha de consulta. Por ahora no se cita la distancia a Sevilla: la web del ayuntamiento dice 9 km y otras fuentes dicen 12.
+
+| Dato                      | Frase del texto                                                                                               | Fuente                                                                  | Fecha de consulta |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------- |
+| F1 Habitantes             | La Rinconada tiene 41.103 habitantes a 1 de enero de 2026.                                                    | INE, tabla 2895: https://www.ine.es/jaxiT3/Tabla.htm?t=2895             | 2026-12-26        |
+| F2 Empresas               | A 1 de enero de 2025 había 2.239 empresas en el municipio, 909 de ellas en comercio, transporte y hostelería. | INE, tabla 4721: https://www.ine.es/jaxiT3/Tabla.htm?t=4721             | 2026-12-26        |
+| F3 Núcleos                | Los núcleos principales son La Rinconada, el pueblo, y San José de la Rinconada.                              | Ayuntamiento: https://www.larinconada.es/es/ciudad/situacion-geografica | 2026-12-26        |
+| F4 Dirección y teléfono   | Mi dirección publicada es Camino Andalucía, 426, 41309 La Rinconada, Sevilla, y mi teléfono, 611 812 431.     | `SITE.address.full` y `SITE.phone` en `src/data/site.ts`                | 2026-12-26        |
+| F5 Años haciendo software | llevo más de 12 años haciendo software                                                                        | `SITE_PROOF` en `src/data/site.ts`                                      | 2026-12-26        |
+| F6 Zona de trabajo        | La Rinconada y San José de la Rinconada están dentro de la zona donde trabajo.                                | `SERVICE_ZONES` en `src/data/service-zones.ts`                          | 2026-12-26        |
+
+Las búsquedas al mes y las posiciones no van en el texto. Están en `seo/estudios/2026-12-25-municipios-zona-servicio.md`.
+
+## Secciones propias de La Rinconada
+
+La página no puede ser una copia de las de Sevilla con otro nombre. Las secciones marcadas «sí» solo valen para La Rinconada. Las marcadas «no» tratan temas que también aparecen en las otras páginas, pero están escritas de nuevo, no copiadas.
+
+| #   | Sección                                              | Propia | Motivo                                                                  |
+| --- | ---------------------------------------------------- | ------ | ----------------------------------------------------------------------- |
+| 1   | Qué puedo hacer por tu negocio en La Rinconada       | no     | Presenta los tres servicios, que también aparecen en las otras páginas. |
+| 2   | La Rinconada y San José: un municipio, dos núcleos   | sí     | Datos del municipio y de sus dos núcleos que ninguna otra página tiene. |
+| 3   | Tu ficha de Google, con la dirección bien puesta     | sí     | Explica qué nombre de lugar mostrar cuando hay dos núcleos.             |
+| 4   | Trabajo desde La Rinconada                           | sí     | Quién soy y mi dirección y teléfono, vistos desde el propio municipio.  |
+| 5   | Cuánto cuesta una web o el SEO en La Rinconada       | no     | Los mismos cuatro precios publicados, con frases nuevas.                |
+| 6   | Cómo trabajo con tu negocio                          | no     | El mismo método de trabajo, contado de forma distinta y más corta.      |
+| 7   | Preguntas frecuentes sobre web y SEO en La Rinconada | sí     | Cinco preguntas sobre los dos núcleos, la ficha y la dirección.         |
+| 8   | Reserva una llamada sobre tu negocio en La Rinconada | no     | Cierre con el botón de reserva, que lleva a la misma agenda.            |
+
+## Reparto de búsquedas
+
+Cada búsqueda tiene una sola página. La página nueva no lleva «consultor SEO» ni «consultora SEO» en el título ni en los encabezados.
+
+| Búsqueda                            | Única página                    |
+| ----------------------------------- | ------------------------------- |
+| diseño web la rinconada             | `/diseno-web-seo-la-rinconada/` |
+| diseño web san josé de la rinconada | `/diseno-web-seo-la-rinconada/` |
+| seo la rinconada                    | `/diseno-web-seo-la-rinconada/` |
+| seo san josé de la rinconada        | `/diseno-web-seo-la-rinconada/` |
+| consultor seo en la rinconada       | `/seo-local-sevilla/`           |
+| consultor seo la rinconada          | `/seo-local-sevilla/`           |
+| consultora seo en la rinconada      | `/seo-local-sevilla/`           |
+| consultora seo la rinconada         | `/seo-local-sevilla/`           |
+| seo local sevilla                   | `/seo-local-sevilla/`           |
+| agencia seo sevilla                 | `/seo-local-sevilla/`           |
+| posicionamiento web sevilla         | `/seo-local-sevilla/`           |
+| diseño web sevilla                  | `/diseno-web-sevilla/`          |
+
+La búsqueda «consultor seo en la rinconada» se queda en `/seo-local-sevilla/` por decisión del 2026-12-26. Las cuatro últimas filas siguen con sus dueñas actuales en `keywordOwners` (`src/data/seo-intents.ts`). Ese registro no se toca aquí: NRD-329 añade las filas de la página nueva.
+
+Con la demanda actual, la página nueva tiene poco margen: «diseño web la rinconada» tiene 10 búsquedas al mes y 6 páginas dedicadas entre los 10 primeros resultados (2026-12-25). Además, `/seo-local-sevilla/` estaba en el puesto 18 para «seo la rinconada» el 2026-12-25, y al pasar esa búsqueda a la página nueva puede perder esa posición al principio.
+
+### Dos choques de encabezados, anotados para NRD-329
+
+Las dos páginas de Sevilla ya nombran La Rinconada en un encabezado de sección. Siguen como están; esto es lo que propongo cambiar cuando se construya la página nueva (NRD-329):
+
+| Página                 | Encabezado actual                      | Encabezado propuesto                                 |
+| ---------------------- | -------------------------------------- | ---------------------------------------------------- |
+| `/seo-local-sevilla/`  | SEO local desde La Rinconada, Sevilla  | Consultora SEO en La Rinconada: dirección y teléfono |
+| `/diseno-web-sevilla/` | Diseño web desde La Rinconada, Sevilla | Dónde trabajo: dirección y teléfono                  |
+
+- El primero mantiene la búsqueda que esa página tiene. El segundo deja «diseño web la rinconada» a la página nueva.
+- NRD-329: el primer encabezado está fijado en `openspec/specs/seo-local-page/spec.md` (requisito de la sección de dirección), `tests/template-components.test.js`, `tests/seo-local-ficha-redesign.test.js`, `tests/check-seo-28.test.js` y `tests/fixtures/seo-local-sevilla.baseline.json`. Esa historia necesita un requisito MODIFICADO.
+- Un choque menor fuera de estas dos páginas: `/seo-para-ia/` tiene el encabezado «SEO para IA desde La Rinconada, Sevilla».
+
+## Datos que solo puedes confirmar tú
+
+El texto está completo sin estas respuestas. Las líneas «Opcional» del texto esperan las cuatro primeras y no cuentan en el total de palabras.
+
+- P1: con qué tipos de negocio has trabajado en La Rinconada.
+- P2: si hay un cliente o un trabajo allí que puedas nombrar.
+- P3: si te reúnes con clientes allí en persona y cuánto tardas en llegar.
+- P4: qué lugares merece la pena nombrar.
+- P5: si los precios de diseño web llevan el IVA incluido. El texto no lo dice.

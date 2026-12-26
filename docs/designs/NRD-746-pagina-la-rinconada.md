@@ -272,4 +272,4 @@ Relies on 0003 (facts in `src/data`), 0006 (node:test and TDD), 0008 (Spanish co
 ## Tasks
 
 - [x] 1.1 [NRD-751 app] Page copy of La Rinconada, pending approval; tests: SC1, SC3, SC4, SC7, SC8, SC11, SC12 in `tests/la-rinconada-copy.test.js`
-- [ ] 1.2 [NRD-752 app] Sources, prices, search split and owner questions; tests: SC3, SC4, SC5, SC7, SC9, SC10, SC11 in `tests/la-rinconada-copy.test.js`
+- [x] 1.2 [NRD-752 app] Sources, prices, search split and owner questions; tests: SC3, SC4, SC5, SC7, SC9, SC10, SC11 in `tests/la-rinconada-copy.test.js`

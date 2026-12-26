@@ -224,3 +224,153 @@ test("SC12 (AC12): the stated total equals the count and key sections open with 
     );
   }
 });
+
+// Task 1.2: the notes outside the copy block. Cells are compared after
+// trimming because Prettier realigns the tables.
+function tableRows(text) {
+  const lines = text.split("\n").filter((l) => l.trim().startsWith("|"));
+  return lines.slice(2).map((l) =>
+    l
+      .trim()
+      .replace(/^\||\|$/g, "")
+      .split("|")
+      .map((c) => c.trim()),
+  );
+}
+
+const strip = (cell) => cell.replace(/`/g, "");
+
+test("SC3 (AC3, AC11): the price table shows plan, price, billing and the site data it comes from", () => {
+  const rows = tableRows(section(doc, "Precios y de dónde salen"));
+  const data = { disenoWeb, seoLocal };
+  const expected = [
+    ["disenoWeb", 0, "pago único"],
+    ["disenoWeb", 1, "pago único"],
+    ["seoLocal", 0, "mensual"],
+    ["seoLocal", 1, "mensual"],
+  ];
+  assert.equal(rows.length, expected.length);
+  expected.forEach(([page, index, billing], i) => {
+    const tier = data[page].pricing.tiers[index];
+    const [plan, price, cell, source] = rows[i];
+    assert.equal(plan, tier.name);
+    assert.equal(price, tier.from);
+    assert.equal(cell, billing);
+    assert.equal(
+      strip(source),
+      `src/data/services.ts, ${page}.pricing.tiers[${index}].from`,
+    );
+  });
+  assert.equal(disenoWeb.tierBilling, "one-time");
+});
+
+const ownerList = () => section(doc, "Datos que solo puedes confirmar tú");
+
+test("SC4 (AC11): the VAT question on the web prices is left open in the owner's list", () => {
+  const p5 = ownerList()
+    .split("\n")
+    .find((l) => l.startsWith("- P5"));
+  assert.ok(p5, "P5 is missing");
+  assert.match(p5, /IVA/);
+  assert.match(p5, /diseño web/i);
+});
+
+test("SC7 (AC10): her four questions and the VAT one are in the owner's list", () => {
+  for (const id of ["P1", "P2", "P3", "P4", "P5"]) {
+    assert.ok(
+      ownerList()
+        .split("\n")
+        .some((l) => l.startsWith(`- ${id}`)),
+      `${id} is missing`,
+    );
+  }
+});
+
+test("SC5 (AC2): every fact has the sentence of the copy, a source and a consultation date", () => {
+  const rows = tableRows(section(doc, "Datos y fuentes"));
+  assert.deepEqual(
+    rows.map((r) => r[0].split(" ")[0]),
+    ["F1", "F2", "F3", "F4", "F5", "F6"],
+  );
+  for (const [fact, phrase, source, date] of rows) {
+    assert.ok(
+      mandatory.includes(phrase),
+      `${fact}: "${phrase}" is not in the copy`,
+    );
+    assert.ok(source.length > 0, `${fact} has no source`);
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
+
+test("SC9 (AC5, AC9): each search has one page and the consultant search stays on /seo-local-sevilla/", () => {
+  const rows = tableRows(section(doc, "Reparto de búsquedas").split("###")[0]);
+  const pages = new Map();
+  for (const [search, page] of rows) {
+    const key = normaliseTerm(search);
+    assert.ok(!pages.has(key), `"${search}" appears twice`);
+    assert.match(
+      strip(page),
+      /^\/[a-z0-9-]*\/$/,
+      `"${search}" has no single page`,
+    );
+    pages.set(key, strip(page));
+  }
+  assert.equal(pages.get("diseno web la rinconada"), ADDRESS);
+  assert.equal(pages.get("seo la rinconada"), ADDRESS);
+  for (const key of [
+    "consultor seo en la rinconada",
+    "consultor seo la rinconada",
+    "consultora seo en la rinconada",
+    "consultora seo la rinconada",
+  ]) {
+    assert.equal(pages.get(key), "/seo-local-sevilla/", key);
+  }
+  for (const key of [
+    "diseno web san jose de la rinconada",
+    "seo san jose de la rinconada",
+  ]) {
+    assert.equal(pages.get(key), ADDRESS, key);
+  }
+  for (const { keyword, url } of keywordOwners) {
+    if (pages.has(normaliseTerm(keyword))) {
+      assert.equal(pages.get(normaliseTerm(keyword)), url, keyword);
+    }
+  }
+  for (const keyword of [
+    "seo local sevilla",
+    "agencia seo sevilla",
+    "posicionamiento web sevilla",
+    "diseño web sevilla",
+  ]) {
+    assert.ok(pages.has(normaliseTerm(keyword)), `${keyword} is missing`);
+  }
+});
+
+test("SC10 (AC8): both heading clashes appear with the proposed change, noted for NRD-329", () => {
+  const split = section(doc, "Reparto de búsquedas");
+  for (const text of [
+    "SEO local desde La Rinconada, Sevilla",
+    "Consultora SEO en La Rinconada: dirección y teléfono",
+    "Diseño web desde La Rinconada, Sevilla",
+    "Dónde trabajo: dirección y teléfono",
+    "/seo-local-sevilla/",
+    "/diseno-web-sevilla/",
+    "NRD-329",
+  ]) {
+    assert.ok(split.includes(text), `"${text}" is missing`);
+  }
+});
+
+test("SC11 (AC6): the sections table marks every section as own or common", () => {
+  const rows = tableRows(section(doc, "Secciones propias de La Rinconada"));
+  assert.deepEqual(
+    rows.map((r) => r[1]),
+    SECTIONS,
+  );
+  assert.deepEqual(
+    rows.map((r) => r[2]),
+    ["no", "sí", "sí", "sí", "no", "no", "sí", "no"],
+  );
+  for (const row of rows)
+    assert.ok(row[3].length > 0, `"${row[1]}" has no reason`);
+});
