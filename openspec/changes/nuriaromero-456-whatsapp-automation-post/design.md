@@ -13,7 +13,7 @@ See proposal.md - Why. State read on `origin/develop` (2995fe0) on 2026-12-26:
 
 **Goals:** a guide an owner can apply alone, with the limits of the platform and the law from official sources; the finished post in front of the owner once.
 
-**Non-Goals:** new layout, component, structured data or skill rule; legal advice; a tutorial of n8n or Make.
+**Non-Goals:** new layout, component, structured data or skill rule; legal advice; a tutorial of n8n.
 
 ## Decisions
 
@@ -33,13 +33,13 @@ It is a real secondary search («como automatizar mensajes en whatsapp», 40 a m
 
 Title: «Cómo automatizar los mensajes de WhatsApp de tu negocio». Description without price, at most 160 characters: «Qué puedes automatizar en WhatsApp Business por tu cuenta, qué necesita conectarse con tu agenda y qué permiso hace falta. Guía para negocios de Sevilla.» `Objetivo de palabras: 1200`.
 
-The body opens with `## Respuesta corta`, and its paragraph is the first of the post. Proposal (2 sentences, 36 words): «En la aplicación WhatsApp Business puedes preparar por tu cuenta respuestas guardadas y mensajes de ausencia. Los recordatorios de cita que salen solos desde tu agenda necesitan conectar WhatsApp con otra herramienta, como n8n o Make.»
+The body opens with `## Respuesta corta`, and its paragraph is the first of the post. Proposal (2 sentences, 34 words): «En la aplicación WhatsApp Business puedes preparar por tu cuenta respuestas guardadas y mensajes de ausencia. Los recordatorios de cita que salen solos desde tu agenda necesitan conectar WhatsApp con otra herramienta, como n8n.»
 
 | H2 | Content |
 | --- | --- |
 | «Respuesta corta» | The paragraph above |
 | «Qué puedes automatizar tú en WhatsApp Business» | Welcome message, away message and saved replies («respuestas rápidas» in the app); numbered steps; official source |
-| «Qué necesita conectarse con otra herramienta» | Reminders and confirmations tied to the calendar; what n8n and Make do, in plain words |
+| «Qué necesita conectarse con otra herramienta» | Reminders and confirmations tied to the calendar; what n8n does, in plain words |
 | «Qué exige la conexión oficial de WhatsApp» | Permission, approved templates, 24-hour window, published privacy policy |
 | «Por qué no conviene enviar mensajes masivos sin permiso» | Law and policy, with the exception for customers (D5) |
 | «Recordatorios de cita: qué permiso necesitas y qué no escribir» | D6 |
@@ -62,9 +62,13 @@ Opened on 2026-12-26 except where noted. 1.2 opens them again and drops any clai
 | https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807 (art. 9) | Health data are a special category |
 | https://whatsappbusiness.com/products/platform-pricing/ | WhatsApp charges the business per delivered message, by category and country; replies to customers are not charged |
 | https://n8n.io/pricing/ | n8n charges its cloud by executions; it also has a Community Edition to host yourself |
-| https://www.make.com/en/pricing | **Not opened**: it blocks requests without a browser. 1.2 opens it in a browser; without it, Make is named without a cost claim and AC14 is not met, so tell the tech lead |
+| https://www.make.com/en/pricing | **Not opened**: it answers 403 to requests without a browser, and that block is not worked around. It supports nothing yet, so the post does not name Make |
 
-These pages have no visible publication date except the BOE and the AEPD guide, so the post writes «consultado el <date>» next to the link. The app also has «Business Broadcasts» and Meta an AI agent: the post does not say that the app cannot send to many people or cannot use AI. If 1.2 finds that the app sends reminders tied to a calendar, the source wins: stop and tell the PO (note of the story on AC2).
+**Make (NRD-772, 2026-12-26).** AC14 asks for the cost of the tools the post names, and no criterion asks for Make, so the post names only n8n and AC14 is met in full. This prevails over the copy of the UI spec that names Make. If an attended session opens the Make page before the approval notice (2.2), Make may be added, always with its own dated cost sentence. No task waits for it.
+
+The WhatsApp policy opens with a plain `curl -L` (200, redirects to https://whatsappbusiness.com/es-la/policy/); the 400 came from the browser headers. Its text supports the whole row and shows «Última actualización: 23 de septiembre de 2026».
+
+The other pages have no visible publication date except the BOE and the AEPD guide, so the post writes «consultado el <date>» next to the link. The app also has «Business Broadcasts» and Meta an AI agent: the post does not say that the app cannot send to many people or cannot use AI. If 1.2 finds that the app sends reminders tied to a calendar, the source wins: stop and tell the PO (note of the story on AC2).
 
 ### D6 Reminders: permission and data
 
@@ -130,7 +134,7 @@ The test imports `AUTOMATION_FROM`, `automatizaciones`, `keywordOwners`, `intern
 1. 1.1: `node --test tests/blog-calendar.test.js tests/blog-approval.test.js`; the second reads the new `tema.md` and fails while the calendar has no slug.
 2. 1.2: `node scripts/blog-outline-lint.mjs seo/contenido/como-automatizar-mensajes-whatsapp/esquema.md`.
 3. 1.3: `node --test tests/blog-covers-content.test.js`; it covers `AC9 SCwhatsapp-automation-post-16` for published posts, and the intent test repeats it for the draft.
-4. 1.4, `tests/whatsapp-automation-post-intent.test.js`, RED because the post does not exist: `AC10 SCwhatsapp-automation-post-1 SCwhatsapp-automation-post-2`; `AC1 SCwhatsapp-automation-post-3`; `AC2 SCwhatsapp-automation-post-4 SCwhatsapp-automation-post-5`; `AC3 SCwhatsapp-automation-post-6 SCwhatsapp-automation-post-7 SCwhatsapp-automation-post-8`; `AC12 SCwhatsapp-automation-post-9`; `AC5 SCwhatsapp-automation-post-10`; `AC14 SCwhatsapp-automation-post-11 SCwhatsapp-automation-post-12`; `AC13 SCwhatsapp-automation-post-13`; `AC6 SCwhatsapp-automation-post-14`; `AC9 SCwhatsapp-automation-post-15 SCwhatsapp-automation-post-16`; `AC8 SCwhatsapp-automation-post-17` (draft); `AC4 SCwhatsapp-automation-post-18` and `AC7 AC8 SCwhatsapp-automation-post-19` (published); `AC11 SCwhatsapp-automation-post-20`. Scenarios 3, 8, 10, 12, 13 and 15 also run on bad samples, and the published checks on samples while the post is a draft.
+4. 1.4, `tests/whatsapp-automation-post-intent.test.js`, RED because the post does not exist: `AC10 SCwhatsapp-automation-post-1 SCwhatsapp-automation-post-2`; `AC1 SCwhatsapp-automation-post-3`; `AC2 SCwhatsapp-automation-post-4 SCwhatsapp-automation-post-5`; `AC3 SCwhatsapp-automation-post-6 SCwhatsapp-automation-post-7 SCwhatsapp-automation-post-8`; `AC12 SCwhatsapp-automation-post-9`; `AC5 SCwhatsapp-automation-post-10`; `AC14 SCwhatsapp-automation-post-11 SCwhatsapp-automation-post-12`; `AC13 SCwhatsapp-automation-post-13`; `AC6 SCwhatsapp-automation-post-14`; `AC9 SCwhatsapp-automation-post-15 SCwhatsapp-automation-post-16`; `AC8 SCwhatsapp-automation-post-17` (draft); `AC4 SCwhatsapp-automation-post-18` and `AC7 AC8 SCwhatsapp-automation-post-19` (published); `AC11 SCwhatsapp-automation-post-20`. Scenarios 3, 8, 10, 11, 12, 13 and 15 also run on bad samples, and the published checks on samples while the post is a draft.
 5. 2.1, RED when the draft line is removed: scenarios 18 and 19. GREEN with the rows and the `llms.txt` line; then `pnpm build`, `node scripts/check-seo-18.mjs --write` once and `pnpm check:seo:dist`.
 6. 2.2: `node scripts/blog-approval-notice.mjs` writes the notice without problems. `tests/publish-approval.test.js` covers the guard.
 
@@ -185,7 +189,7 @@ Direct answer that opens each H2 (all pass `isDirectAnswer`). Assumption: wordin
 | H2 | First paragraph |
 | --- | --- |
 | Qué puedes automatizar tú en WhatsApp Business | «En la aplicación preparas tú tres cosas: un mensaje de bienvenida, un mensaje de ausencia para cuando estás cerrado y respuestas guardadas, que la aplicación llama «respuestas rápidas».» |
-| Qué necesita conectarse con otra herramienta | «Necesita otra herramienta lo que depende de un dato que está fuera de WhatsApp, como la hora de una cita. n8n y Make son programas que conectan tu agenda con WhatsApp.» |
+| Qué necesita conectarse con otra herramienta | «Necesita otra herramienta lo que depende de un dato que está fuera de WhatsApp, como la hora de una cita. n8n es un programa que conecta tu agenda con WhatsApp.» |
 | Qué exige la conexión oficial de WhatsApp | «Para escribir tú primero, la conexión oficial pide el permiso del cliente y una plantilla, un mensaje modelo que WhatsApp aprueba antes. Si te escribe él, puedes contestarle sin plantilla durante 24 horas.» |
 | Por qué no conviene enviar mensajes masivos sin permiso | «No conviene porque la ley española pide permiso previo para enviar publicidad por mensaje, con una excepción para quien ya es cliente, y porque WhatsApp puede limitar o retirar tu acceso.» |
 | Recordatorios de cita: qué permiso necesitas y qué no escribir | «WhatsApp pide que el cliente haya aceptado recibir tus mensajes. En el recordatorio escribe solo el día, la hora y el lugar, y deja fuera cualquier dato de salud.» |
@@ -193,14 +197,14 @@ Direct answer that opens each H2 (all pass `isDirectAnswer`). Assumption: wordin
 | Por dónde empezar | «Empieza por los mensajes que puedes preparar tú en la aplicación y deja la conexión con otra herramienta para lo que depende de tu agenda.» |
 | Preguntas frecuentes | «Estas son tres dudas habituales antes de automatizar los mensajes de WhatsApp, con la respuesta corta de cada una.» |
 
-- Make gets its own cost sentence in the body of the cost section, written only from the page opened in 1.2 (D5).
+- The post names no tool besides WhatsApp and n8n (D5). In the cost section, the sentence on WhatsApp and the sentence on n8n each carry their own official source link with its date.
 - Reminder example, as two bullets, the pattern of `src/content/blog/como-aparecer-en-chatgpt.md` ("Poco claro" / "Claro"). Assumption: an example shows what to leave out faster than a rule.
   - «**Con datos de más:** «Te recordamos tu revisión de la infección de muela, el martes a las 10:30.»»
   - «**Con lo justo:** «Te recordamos tu cita del martes a las 10:30 en [dirección]. Si no puedes venir, llámanos al [teléfono].»»
 - Answer on AI: «No. Un mensaje automático sigue reglas fijas y envía siempre el texto que tú escribiste; una IA interpreta la pregunta y redacta la respuesta en cada caso.» If D8 allows the link, «una IA» becomes «una IA, como un [agente de IA](/blog/que-es-un-agente-de-ia/),» in the same sentence, so the answer stays within 2 sentences. Assumption: wording and place of the link.
 - End of "Por dónde empezar", one paragraph: «Cada automatización cuesta desde 149 €. Si prefieres que la monte yo, así son mis [automatizaciones para tu negocio](/automatizaciones/).» Assumption: second sentence. The paragraph names neither WhatsApp nor a tool, so it cannot read as a statement on costs (D7).
 - Source links: `([name of the page and its owner](url), consultada el 26 de diciembre de 2026)`, in the same line as the claim, with the date on which it was really opened. Same tab, as in the other posts. Assumption: form taken from `como-aparecer-en-chatgpt.md`.
-- Technical words are explained where they first appear: "plantilla", "ejecuciones", "n8n y Make". "API", "webhook" and "opt-in" are not used. Assumption: the reader is an owner, not a developer.
+- Technical words are explained where they first appear: "plantilla", "ejecuciones", "n8n". "API", "webhook" and "opt-in" are not used. Assumption: the reader is an owner, not a developer.
 - Cover: a scene of a small business with appointments (counter, diary, phone face down or with the screen out of view), 16:9. No WhatsApp logo, no invented chat on a screen, no readable text. Alt text in Spanish, 5 to 20 words, describing the scene, without "imagen de". Assumption: scene, so the cover does not suggest a WhatsApp endorsement.
 
 **5. Reuse.** `.post-prose` styles for paragraphs, H2, H3, lists, links and bold; `.post-cover`; tokens `--text-strong`, `--text-secondary`, `--text-body`, `--sky-signal`, `--sky-accent`, `--hairline`. No yellow (Reserved Yellow Rule in `DESIGN.md`). No HTML, class or inline style in the Markdown.

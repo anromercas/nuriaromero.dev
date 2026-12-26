@@ -89,7 +89,8 @@ The post SHALL say whether WhatsApp and each tool it names charge for their use,
 #### Scenario: Cost of each tool
 
 - **WHEN** the intent test reads the section on costs
-- **THEN** WhatsApp, n8n and Make each have a sentence on whether they charge, with a dated official link
+- **THEN** WhatsApp and each tool named anywhere in the post have a sentence on whether they charge, with a dated official link
+- **AND** a sample that names a tool, such as Make, without that sentence fails
 
 #### Scenario: Inclusion stated
 
