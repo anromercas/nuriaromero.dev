@@ -23,14 +23,59 @@ const isNoindex = (html) =>
   /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html);
 
 /**
+ * NRD-770 (ADR 0017): the posts the approved calendar schedules, as a Map from
+ * "/blog/<slug>/" to "YYYY-MM-DD". Empty unless the calendar is `aprobado`;
+ * entries without a slug or «sin tema» are skipped.
+ * @param {{ status?: string|null, entries?: { date: string|null, slug: string|null, noTopic?: boolean }[] }} calendar
+ * @returns {Map<string, string>}
+ */
+export function scheduledPostDates(calendar) {
+  const scheduled = new Map();
+  if (calendar?.status !== "aprobado") return scheduled;
+  for (const { date, slug, noTopic } of calendar.entries ?? []) {
+    if (date && slug && !noTopic) scheduled.set(`/blog/${slug}/`, date);
+  }
+  return scheduled;
+}
+
+const isCalendarDate = (value, day) =>
+  Date.parse(value) === Date.parse(`${day}T00:00:00Z`);
+
+/**
  * @param {{ pages: { route: string, html: string, mtimeMs: number }[],
- *           sitemap: { route: string, lastmod?: string }[] }} input
+ *           sitemap: { route: string, lastmod?: string }[],
+ *           scheduled?: Map<string, string> }} input
  * @returns {{ failures: string[], dated: number }}
  */
-export function freshnessFailures({ pages, sitemap }) {
+export function freshnessFailures({ pages, sitemap, scheduled = new Map() }) {
   const failures = [];
   const articleModified = new Map();
   let dated = 0;
+
+  // A post is accepted when its dateModified is exactly the calendar date of
+  // its own entry; collected first so /blog/ does not depend on page order.
+  const acceptedDates = new Set();
+  for (const { route, html } of pages) {
+    const day = scheduled.get(route);
+    if (!day || !isPost(route)) continue;
+    const modified = jsonLdEntities(html).find(
+      (e) => e["@type"] === "Article" || e["@type"] === "BlogPosting",
+    )?.dateModified;
+    if (modified && isCalendarDate(modified, day))
+      acceptedDates.add(Date.parse(modified));
+  }
+
+  const isScheduledDate = (route, key, value) => {
+    if (isPost(route)) {
+      const day = scheduled.get(route);
+      return day !== undefined && isCalendarDate(value, day);
+    }
+    return (
+      route === "/blog/" &&
+      key === "dateModified" &&
+      acceptedDates.has(Date.parse(value))
+    );
+  };
 
   for (const { route, html, mtimeMs } of pages) {
     const entities = jsonLdEntities(html);
@@ -47,7 +92,10 @@ export function freshnessFailures({ pages, sitemap }) {
           failures.push(
             `${route}: ${key} "${value}" is not ISO 8601 with a time zone`,
           );
-        } else if (Date.parse(value) > mtimeMs + MTIME_TOLERANCE_MS) {
+        } else if (
+          Date.parse(value) > mtimeMs + MTIME_TOLERANCE_MS &&
+          !isScheduledDate(route, key, value)
+        ) {
           failures.push(
             `${route}: ${key} ${value} is later than the build output`,
           );

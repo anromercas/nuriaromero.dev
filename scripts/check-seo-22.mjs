@@ -4,7 +4,11 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { freshnessFailures } from "./lib/freshness-contract.mjs";
+import { parseCalendar } from "./lib/blog-calendar.mjs";
+import {
+  freshnessFailures,
+  scheduledPostDates,
+} from "./lib/freshness-contract.mjs";
 
 const dist = process.argv[2]
   ? path.resolve(process.argv[2])
@@ -49,7 +53,15 @@ const sitemap = [...sitemapXml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
   }),
 );
 
-const { failures, dated } = freshnessFailures({ pages, sitemap });
+// NRD-770: the approved calendar is read from the repository, also when
+// another dist/ is checked. No calendar, no exception.
+const calendar = await readFile(
+  fileURLToPath(new URL("../seo/contenido/calendario.md", import.meta.url)),
+  "utf8",
+).catch(() => null);
+const scheduled = scheduledPostDates(parseCalendar(calendar));
+
+const { failures, dated } = freshnessFailures({ pages, sitemap, scheduled });
 
 if (failures.length > 0) {
   for (const failure of failures) console.error(`check-seo-22: ${failure}`);
