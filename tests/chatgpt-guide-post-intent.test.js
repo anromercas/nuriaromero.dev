@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { mainWordCount } from "../scripts/lib/page-contract.mjs";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 import { parseCalendar } from "../scripts/lib/blog-calendar.mjs";
 import { parseOutline } from "../scripts/lib/outline-lint.mjs";
@@ -755,10 +756,26 @@ test("AC5 AC7 SCchatgpt-guide-post-14 once published, llms.txt has one line with
     );
 });
 
-test("AC4 AC5 SCchatgpt-guide-post-15 the built page has Article and BreadcrumbList and no FAQPage when dist/ holds it", () => {
+test("AC4 AC5 SCchatgpt-guide-post-14 the built page has Article and BreadcrumbList and no FAQPage when dist/ holds it", () => {
   const page = new URL(`../dist/blog/${SLUG}/index.html`, import.meta.url);
   if (!existsSync(page)) return; // a draft is not built; nothing to read
   assert.deepEqual(structuredDataProblems(readFileSync(page, "utf8")), []);
+});
+
+const RATING_ROOM_MAX = 845;
+const overRatingRoom = (html) => mainWordCount(html) > RATING_ROOM_MAX;
+const mainOfWords = (n) => `<main>${"palabra ".repeat(n)}</main>`;
+
+test("SCchatgpt-guide-post-15 the service page built without the reviews key has at most 845 visible words", () => {
+  const page = new URL("../dist/seo-para-ia/index.html", import.meta.url);
+  if (existsSync(page))
+    assert.ok(
+      !overRatingRoom(readFileSync(page, "utf8")),
+      "no room left for the five words of the Google rating",
+    );
+  // failing sample: one word over the limit is caught; the limit itself passes
+  assert.equal(overRatingRoom(mainOfWords(846)), true);
+  assert.equal(overRatingRoom(mainOfWords(845)), false);
 });
 
 test("AC9 SCchatgpt-guide-post-16 a draft whose calendar entry is gone keeps no link and no date rule", () => {
