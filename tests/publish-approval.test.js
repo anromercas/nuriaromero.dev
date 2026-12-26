@@ -5,6 +5,9 @@ import {
   mkdtempSync,
   mkdirSync,
   writeFileSync,
+  readFileSync,
+  existsSync,
+  chmodSync,
   rmSync,
   symlinkSync,
 } from "node:fs";
@@ -17,6 +20,10 @@ import {
   publishedPosts,
   parseLabels,
   checkPublishApproval,
+  NOTICE_MARKER,
+  latestNotice,
+  labelProblem,
+  parseJsonStream,
 } from "../scripts/lib/publish-approval.mjs";
 
 const CLI = resolve("scripts/check-publish-approval.mjs");
@@ -155,7 +162,11 @@ function assertGuardReason({ before, after, reason, name }) {
   assert.equal(blocked.ok, false, name);
   assert.ok(blocked.message.includes(A), name);
   assert.ok(blocked.message.includes(PUBLISH_LABEL), name);
-  const approved = checkPublishApproval({ changes, labels: [PUBLISH_LABEL] });
+  const approved = checkPublishApproval({
+    changes,
+    labels: [PUBLISH_LABEL],
+    approval: { ok: true },
+  });
   assert.equal(approved.ok, true, name);
 }
 
@@ -225,6 +236,7 @@ test("checkPublishApproval blocks without the label and names path and label", (
   const ok = checkPublishApproval({
     changes,
     labels: ["pr-approved", PUBLISH_LABEL],
+    approval: { ok: true },
   });
   assert.equal(ok.ok, true);
   assert.match(ok.message, /approved by the GitHub label "publish-approved"/);
@@ -238,7 +250,11 @@ test("AC8 SCweb-price-guide-post-5: checkPublishApproval blocks a revised post w
     blocked.message,
     `Publish approval guard: ${A} revises a published post and the PR lacks the GitHub label "publish-approved". Only the owner adds it.`,
   );
-  const ok = checkPublishApproval({ changes, labels: [PUBLISH_LABEL] });
+  const ok = checkPublishApproval({
+    changes,
+    labels: [PUBLISH_LABEL],
+    approval: { ok: true },
+  });
   assert.equal(ok.ok, true);
   assert.equal(
     ok.message,
@@ -307,7 +323,7 @@ test("CLI: flipped draft without label exits 1", () => {
 test("CLI: flipped draft with label exits 0", () => {
   const { dir, base, head } = setupRepo(flipped);
   try {
-    const r = runCli(dir, {
+    const r = runGuarded(dir, {
       BASE_SHA: base,
       HEAD_SHA: head,
       PR_LABELS: '["publish-approved"]',
@@ -361,7 +377,7 @@ test("CLI: body-only edit of a published post without label exits 1", () => {
 test("CLI: body-only edit of a published post with label exits 0", () => {
   const { dir, base, head } = setupPublished(removed + "more\n");
   try {
-    const r = runCli(dir, {
+    const r = runGuarded(dir, {
       BASE_SHA: base,
       HEAD_SHA: head,
       PR_LABELS: '["publish-approved"]',
@@ -424,7 +440,7 @@ for (const kind of ["symlink", "gitlink", "nested"]) {
       });
       assert.equal(r.status, 1, r.stdout + r.stderr);
       assert.match(r.stderr, /publish-approved/);
-      const ok = runCli(dir, {
+      const ok = runGuarded(dir, {
         BASE_SHA: base,
         HEAD_SHA: head,
         PR_LABELS: '["publish-approved"]',
@@ -484,5 +500,466 @@ test("CLI: git error exits 2", () => {
     assert.match(r.stderr, /Publish approval guard: git merge-base failed/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------- NRD-755
+// The label only covers what the owner was shown (ADR 0024). Real temporary
+// repositories and a fake `gh` first in PATH.
+
+const SHA = /^[0-9a-f]{40}$/;
+const T = (hour) => `2026-12-26T${hour}:00:00Z`;
+const notice = (head, extra = {}) => ({
+  body: `<!-- post-approval head=${head} -->\nAviso`,
+  author_association: "OWNER",
+  created_at: T("10"),
+  updated_at: T("10"),
+  ...extra,
+});
+const labeled = (hour, name = PUBLISH_LABEL) => ({
+  event: "labeled",
+  label: { name },
+  created_at: T(hour),
+});
+
+const FAKE_GH = `#!/usr/bin/env node
+const fs = require("fs");
+const dir = process.env.GH_FIXTURES;
+fs.appendFileSync(dir + "/calls.log", process.argv.slice(2).join(" ") + "\\n");
+if (process.env.GH_FAIL) { console.error("gh: boom"); process.exit(1); }
+const endpoint = process.argv.slice(2).find((a) => a.startsWith("repos/")) || "";
+const file = endpoint.endsWith("/events") ? "events.json" : endpoint.endsWith("/comments") ? "comments.json" : null;
+if (!file) { console.error("gh: unexpected " + endpoint); process.exit(1); }
+process.stdout.write(fs.readFileSync(dir + "/" + file, "utf8"));
+`;
+
+// Runs the guard with a fake gh. fixtures: { events, comments, fail }.
+// With no fixtures, a valid owner notice for HEAD_SHA and a label added after it.
+function runGuarded(dir, env, fixtures = {}) {
+  const fx = mkdtempSync(join(tmpdir(), "publish-guard-gh-"));
+  try {
+    const events = fixtures.events ?? [labeled("11")];
+    const comments = fixtures.comments ?? [notice(env.HEAD_SHA)];
+    writeFileSync(join(fx, "events.json"), JSON.stringify(events));
+    writeFileSync(join(fx, "comments.json"), JSON.stringify(comments));
+    writeFileSync(join(fx, "gh"), FAKE_GH);
+    chmodSync(join(fx, "gh"), 0o755);
+    const r = spawnSync("node", [CLI], {
+      cwd: dir,
+      encoding: "utf8",
+      env: {
+        PATH: `${fx}:${process.env.PATH}`,
+        GH_FIXTURES: fx,
+        REPO: "owner/repo",
+        PR_NUMBER: "7",
+        ...(fixtures.fail ? { GH_FAIL: "1" } : {}),
+        ...env,
+      },
+    });
+    const calls = existsSync(join(fx, "calls.log"))
+      ? readFileSync(join(fx, "calls.log"), "utf8")
+      : "";
+    return Object.assign(r, { calls });
+  } finally {
+    rmSync(fx, { recursive: true, force: true });
+  }
+}
+
+const LABEL_ENV = (base, head) => ({
+  BASE_SHA: base,
+  HEAD_SHA: head,
+  PR_LABELS: '["publish-approved"]',
+});
+
+// main: shared page + draft post (a published post when `published`).
+// feature: publication commit, and the notice is for that commit.
+function setupPublication({ published = false } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "publish-guard-"));
+  git(dir, "init", "-q", "-b", "main");
+  mkdirSync(join(dir, "src/content/blog"), { recursive: true });
+  mkdirSync(join(dir, "src/pages"), { recursive: true });
+  mkdirSync(join(dir, "src/assets/blog"), { recursive: true });
+  mkdirSync(join(dir, "seo/contenido"), { recursive: true });
+  const lines = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join(
+    "\n",
+  );
+  writeFileSync(join(dir, "src/pages/shared.astro"), `${lines}\n`);
+  writeFileSync(join(dir, "src/assets/blog/a.jpg"), "cover-v1");
+  writeFileSync(join(dir, "seo/contenido/calendario.md"), "v1\n");
+  const body = (flag) =>
+    `---\ntitle: A\ncover:\n  src: "../../assets/blog/a.jpg"\n${flag}---\n${lines}\n`;
+  writeFileSync(join(dir, A), published ? body("") : body("draft: true\n"));
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "base");
+  const base = git(dir, "rev-parse", "HEAD");
+  git(dir, "checkout", "-q", "-b", "feature");
+  writeFileSync(
+    join(dir, A),
+    published ? body("").replace("line 1\n", "line 1 edited\n") : body(""),
+  );
+  writeFileSync(
+    join(dir, "src/pages/shared.astro"),
+    `${lines.replace("line 1\n", "line 1 by the PR\n")}\n`,
+  );
+  git(dir, "commit", "-q", "-am", "publication");
+  const head = git(dir, "rev-parse", "HEAD");
+  return { dir, base, head, lines };
+}
+
+const cleanup = (dir) => rmSync(dir, { recursive: true, force: true });
+
+test("AC6 NOTICE_MARKER and latestNotice read the first line of an owner, member or collaborator comment", () => {
+  const head = "a".repeat(40);
+  assert.match(`<!-- post-approval head=${head} -->`, NOTICE_MARKER);
+  assert.doesNotMatch("<!-- post-approval head=abc -->", NOTICE_MARKER);
+  assert.doesNotMatch(`x\n<!-- post-approval head=${head} -->`, NOTICE_MARKER);
+  for (const association of ["OWNER", "MEMBER", "COLLABORATOR"])
+    assert.deepEqual(
+      latestNotice([notice(head, { author_association: association })]),
+      { head, at: T("10") },
+      association,
+    );
+  for (const association of ["NONE", "CONTRIBUTOR", "FIRST_TIMER", undefined])
+    assert.equal(
+      latestNotice([notice(head, { author_association: association })]),
+      null,
+      String(association),
+    );
+  assert.equal(latestNotice([]), null);
+  assert.equal(
+    latestNotice([{ ...notice(head), body: "something else" }]),
+    null,
+  );
+});
+
+test("AC6 latestNotice takes the latest notice and its last edit", () => {
+  const first = "1".repeat(40);
+  const second = "2".repeat(40);
+  const found = latestNotice([
+    notice(first, { created_at: T("08"), updated_at: T("09") }),
+    notice(second, { created_at: T("10"), updated_at: T("12") }),
+  ]);
+  assert.deepEqual(found, { head: second, at: T("12") });
+});
+
+test("AC7 labelProblem needs a notice and a label added after its last edit", () => {
+  const n = { head: "a".repeat(40), at: T("10") };
+  assert.equal(labelProblem({ labelEvents: [labeled("11")], notice: n }), null);
+  assert.match(
+    labelProblem({ labelEvents: [labeled("09")], notice: n }),
+    /older than the notice/,
+  );
+  assert.match(
+    labelProblem({ labelEvents: [labeled("10")], notice: n }),
+    /older than the notice/,
+  );
+  assert.match(labelProblem({ labelEvents: [], notice: n }), /label/);
+  assert.match(
+    labelProblem({ labelEvents: [labeled("11")], notice: null }),
+    /no approval notice/,
+  );
+  // another label, or a label withdrawn later, does not count
+  assert.match(
+    labelProblem({ labelEvents: [labeled("11", "pr-approved")], notice: n }),
+    /label/,
+  );
+  assert.match(
+    labelProblem({
+      labelEvents: [
+        labeled("11"),
+        {
+          event: "unlabeled",
+          label: { name: PUBLISH_LABEL },
+          created_at: T("12"),
+        },
+      ],
+      notice: n,
+    }),
+    /label/,
+  );
+  // added, withdrawn and added again after the notice
+  assert.equal(
+    labelProblem({
+      labelEvents: [
+        labeled("09"),
+        {
+          event: "unlabeled",
+          label: { name: PUBLISH_LABEL },
+          created_at: T("10"),
+        },
+        labeled("13"),
+      ],
+      notice: n,
+    }),
+    null,
+  );
+});
+
+test("parseJsonStream reads one array, several pages and one object per line", () => {
+  assert.deepEqual(parseJsonStream('[{"a":1}]'), [{ a: 1 }]);
+  assert.deepEqual(parseJsonStream('[{"a":"}]"}][{"b":2}]'), [
+    { a: "}]" },
+    { b: 2 },
+  ]);
+  assert.deepEqual(parseJsonStream('{"a":1}\n{"b":2}\n'), [{ a: 1 }, { b: 2 }]);
+  assert.deepEqual(parseJsonStream(""), []);
+  assert.throws(() => parseJsonStream("[{"));
+});
+
+test("AC6 SCpublish-approval-guard-2 checkPublishApproval needs the approval whenever the label is the only proof", () => {
+  const changes = [{ path: A, before: draft, after: flipped }];
+  const missing = checkPublishApproval({ changes, labels: [PUBLISH_LABEL] });
+  assert.equal(missing.ok, false);
+  const stale = checkPublishApproval({
+    changes,
+    labels: [PUBLISH_LABEL],
+    approval: { ok: false, reason: "the approval is older than the notice" },
+  });
+  assert.equal(stale.ok, false);
+  assert.match(stale.message, /older than the notice/);
+  assert.ok(stale.message.includes(A));
+  assert.equal(
+    checkPublishApproval({ changes, labels: [], approval: { ok: true } }).ok,
+    false,
+  );
+});
+
+test("AC6 SCpublish-approval-guard-2: the label, after the last notice, with the content of the head exits 0", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const r = runGuarded(dir, LABEL_ENV(base, head));
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.calls, /repos\/owner\/repo\/issues\/7\/events/);
+    assert.match(r.calls, /repos\/owner\/repo\/issues\/7\/comments/);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC6 SCpublish-approval-guard-1: published without the label exits 1 without asking GitHub", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const r = runGuarded(dir, {
+      ...LABEL_ENV(base, head),
+      PR_LABELS: '["pr-approved"]',
+    });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /src\/content\/blog\/a\.md/);
+    assert.match(r.stderr, /publish-approved/);
+    assert.equal(r.calls, "");
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC6 SCpublish-approval-guard-3: nothing published and no labels exits 0 and never calls gh", () => {
+  const { dir, base, head } = setupRepo(draft + "more\n");
+  try {
+    const r = runGuarded(
+      dir,
+      { BASE_SHA: base, HEAD_SHA: head, PR_LABELS: "[]" },
+      { fail: true },
+    );
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.calls, "");
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC6 SCpublish-approval-guard-4: missing commits exit non-zero with a usage message", () => {
+  const { dir, base } = setupRepo(flipped);
+  try {
+    const r = runGuarded(dir, { BASE_SHA: base });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /BASE_SHA and HEAD_SHA are required/);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC7 SCpublish-approval-guard-5: a label from before the notice, or a notice edited after it, exits 1", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const before = runGuarded(dir, LABEL_ENV(base, head), {
+      events: [labeled("09")],
+    });
+    assert.equal(before.status, 1);
+    assert.match(before.stderr, /older than the notice/);
+    const edited = runGuarded(dir, LABEL_ENV(base, head), {
+      events: [labeled("11")],
+      comments: [notice(head, { updated_at: T("12") })],
+    });
+    assert.equal(edited.status, 1);
+    assert.match(edited.stderr, /older than the notice/);
+    const second = runGuarded(dir, LABEL_ENV(base, head), {
+      events: [labeled("11")],
+      comments: [
+        notice(head),
+        notice(head, { created_at: T("13"), updated_at: T("13") }),
+      ],
+    });
+    assert.equal(second.status, 1);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC13 SCpublish-approval-guard-6: the post, its cover or another page changed after the notice exits 1 and names the files", () => {
+  for (const [file, content, expected] of [
+    [A, null, "src/content/blog/a.md"],
+    ["src/assets/blog/a.jpg", "cover-v2", "src/assets/blog/a.jpg"],
+    ["src/pages/shared.astro", "other\n", "src/pages/shared.astro"],
+    ["src/pages/new.astro", "new\n", "src/pages/new.astro"],
+    ["public/llms.txt", "x\n", "public/llms.txt"],
+    ["astro.config.mjs", "export default {};\n", "astro.config.mjs"],
+    ["tailwind.config.mjs", "export default {};\n", "tailwind.config.mjs"],
+  ]) {
+    const { dir, base, head } = setupPublication();
+    try {
+      mkdirSync(join(dir, "public"), { recursive: true });
+      writeFileSync(
+        join(dir, file),
+        content ??
+          readFileSync(join(dir, A), "utf8").replace("line 5", "line five"),
+      );
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "after the notice");
+      const newHead = git(dir, "rev-parse", "HEAD");
+      const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+        comments: [notice(head)],
+      });
+      assert.equal(r.status, 1, `${file}: ${r.stdout}${r.stderr}`);
+      assert.ok(r.stderr.includes(expected), `${file}: ${r.stderr}`);
+      assert.match(r.stderr, /approve again/);
+    } finally {
+      cleanup(dir);
+    }
+  }
+});
+
+test("AC13 SCpublish-approval-guard-7: bringing the branch up to date after the approval exits 0", () => {
+  const { dir, base, head, lines } = setupPublication();
+  try {
+    // develop moves on: other lines of a file the PR also changes
+    git(dir, "checkout", "-q", "main");
+    writeFileSync(
+      join(dir, "src/pages/shared.astro"),
+      `${lines.replace("line 25", "line 25 by develop")}\n`,
+    );
+    git(dir, "commit", "-q", "-am", "develop moves on");
+    const develop = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-q", "feature");
+    git(dir, "merge", "-q", "--no-edit", develop);
+    const merged = git(dir, "rev-parse", "HEAD");
+    const r = runGuarded(dir, LABEL_ENV(develop, merged), {
+      comments: [notice(head)],
+    });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    void base;
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC13 SCpublish-approval-guard-7: a merge of develop that changes the post itself exits 1", () => {
+  const { dir, head, lines } = setupPublication({ published: true });
+  try {
+    git(dir, "checkout", "-q", "main");
+    const post = readFileSync(join(dir, A), "utf8");
+    writeFileSync(join(dir, A), post.replace("line 25", "line 25 by develop"));
+    git(dir, "commit", "-q", "-am", "develop edits the post");
+    const develop = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-q", "feature");
+    git(dir, "merge", "-q", "--no-edit", develop);
+    const merged = git(dir, "rev-parse", "HEAD");
+    const r = runGuarded(dir, LABEL_ENV(develop, merged), {
+      comments: [notice(head)],
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.includes(A), r.stderr);
+    void lines;
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC6 SCpublish-approval-guard-8: a missing notice, an unknown commit, a merge that cannot be rebuilt or GitHub failing exits non-zero with the reason", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const none = runGuarded(dir, LABEL_ENV(base, head), { comments: [] });
+    assert.equal(none.status, 1);
+    assert.match(none.stderr, /no approval notice/);
+    const unknown = runGuarded(dir, LABEL_ENV(base, head), {
+      comments: [notice("f".repeat(40))],
+    });
+    assert.equal(unknown.status, 1);
+    assert.match(unknown.stderr, /not in the repository/);
+    const down = runGuarded(dir, LABEL_ENV(base, head), { fail: true });
+    assert.equal(down.status, 1);
+    assert.match(down.stderr, /GitHub/);
+    const noEnv = runGuarded(dir, {
+      ...LABEL_ENV(base, head),
+      REPO: "",
+      PR_NUMBER: "",
+    });
+    assert.equal(noEnv.status, 1);
+    assert.match(noEnv.stderr, /REPO and PR_NUMBER/);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC6 SCpublish-approval-guard-9: a comment with the marker from a stranger is ignored", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    const only = runGuarded(dir, LABEL_ENV(base, head), {
+      comments: [notice(head, { author_association: "NONE" })],
+    });
+    assert.equal(only.status, 1);
+    assert.match(only.stderr, /no approval notice/);
+    // a later stranger comment does not replace the owner's notice
+    const later = runGuarded(dir, LABEL_ENV(base, head), {
+      comments: [
+        notice(head),
+        notice("0".repeat(40), {
+          author_association: "NONE",
+          created_at: T("12"),
+          updated_at: T("12"),
+        }),
+      ],
+    });
+    assert.equal(later.status, 0, later.stdout + later.stderr);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC13 SCpublish-approval-guard-10: files outside the site changed after the approval exit 0", () => {
+  const { dir, base, head } = setupPublication();
+  try {
+    writeFileSync(join(dir, "seo/contenido/calendario.md"), "v2\n");
+    mkdirSync(join(dir, "tests"), { recursive: true });
+    writeFileSync(join(dir, "tests/x.test.js"), "// x\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", "outside the site");
+    const newHead = git(dir, "rev-parse", "HEAD");
+    const r = runGuarded(dir, LABEL_ENV(base, newHead), {
+      comments: [notice(head)],
+    });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("AC6 the notice commit can be the head itself and a revised post is covered too", () => {
+  const { dir, base, head } = setupPublication({ published: true });
+  try {
+    const ok = runGuarded(dir, LABEL_ENV(base, head));
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.match(ok.stdout, /revises a published post/);
+  } finally {
+    cleanup(dir);
   }
 });

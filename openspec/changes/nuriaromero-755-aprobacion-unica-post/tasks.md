@@ -9,7 +9,7 @@
 
 ## 3. Guard
 
-- [ ] 3.1 [NRD-759 app] The label only covers what the owner was shown; tests: `tests/publish-approval.test.js` first (Test plan 4)
+- [x] 3.1 [NRD-759 app] The label only covers what the owner was shown; tests: `tests/publish-approval.test.js` first (Test plan 4)
 
 ## 4. Notice
 
