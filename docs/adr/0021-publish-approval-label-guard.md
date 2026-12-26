@@ -1,6 +1,6 @@
 # 0021. Owner-only `publish-approved` label gates publishing a blog post
 
-- Status: Accepted
+- Status: Accepted (amended by 0022, 0024)
 - Date: 2026-11-21
 
 ## Context
