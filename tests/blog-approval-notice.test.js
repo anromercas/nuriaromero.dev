@@ -710,3 +710,49 @@ test("AC4 a post with a NUL byte, or a cover that is not at the head, exits 1", 
     cleanup(root);
   }
 });
+
+// ------------------------------------------------ NRD-761 ninth review
+
+test("AC5 destinations are decoded (entities, backslash escapes) and an undecodable entity is reported", () => {
+  const diff = [
+    "@@ -0,0 +1,3 @@",
+    "+[a](https://a&#46;example.org/x) [b](https://b.example.org/p\\_q)",
+    "+[c](https://c.example.org/&bogus;)",
+    "+[d](https://d&#x2E;example.org/y)",
+  ].join("\n");
+  const links = addedLinks(diff);
+  assert.ok(links.includes("https://a.example.org/x"));
+  assert.ok(links.includes("https://b.example.org/p_q"));
+  assert.ok(links.includes("https://d.example.org/y"));
+  const missing = missingSources(links, []);
+  assert.ok(missing.some((l) => l.includes("&bogus;")));
+  // a row listing the decoded form covers it
+  const rows = [
+    {
+      source:
+        "https://a.example.org/x https://b.example.org/p_q https://d.example.org/y",
+    },
+  ];
+  assert.deepEqual(
+    missingSources(
+      links.filter((l) => !l.includes("&bogus;")),
+      rows,
+    ),
+    [],
+  );
+});
+
+test("AC5 a www. autolink is read as http://www... and compared with fuentes.md", () => {
+  const diff = "@@ -0,0 +1 @@\n+mira www.autolink.example.org/p y listo";
+  const links = addedLinks(diff);
+  assert.deepEqual(links, ["http://www.autolink.example.org/p"]);
+  assert.deepEqual(missingSources(links, []), links);
+  assert.deepEqual(
+    missingSources(links, [{ source: "http://www.autolink.example.org/p" }]),
+    [],
+  );
+  assert.deepEqual(
+    missingSources(links, [{ source: "www.autolink.example.org/p" }]),
+    [],
+  );
+});

@@ -45,7 +45,8 @@ export function parseSources(markdown) {
   return { rows, problems };
 }
 
-const URL_PATTERN = /(?:https?:)?\/\/[^\s)>\]"'<|]+/gi;
+const URL_PATTERN = /(?:https?:)?\/\/[^\s)>\]"'<|]+|\bwww\.[^\s)>\]"'<|]+/gi;
+const INVALID = "UNPARSABLE: ";
 
 // Absolute form of a link, or null when it is not a web link.
 function normalizeUrl(text) {
@@ -62,18 +63,44 @@ const DESTINATIONS = [
   /\b(?:href|src)\s*=\s*["']?([^"'\s>]+)/gi,
   /<((?:https?:)?\/\/[^>\s]+)>/g,
   /((?:https?:)?\/\/[^\s)>\]"'<|]+)/g,
+  /(?<![/\w.])(www\.[^\s)>\]"'<|]+)/gi,
 ];
+
+const NAMED = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  colon: ":",
+  sol: "/",
+  period: ".",
+};
+// Markdown backslash escapes and HTML character references, as a parser reads them.
+function decodeDestination(text) {
+  return text
+    .replace(/\\([!-/:-@[-`{-~])/g, "$1")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
+      String.fromCodePoint(parseInt(n, 16)),
+    )
+    .replace(/&([a-z]+);/gi, (m, name) => NAMED[name.toLowerCase()] ?? m);
+}
 
 // Absolute form of a destination, resolved against the own site; the raw
 // text when it cannot be parsed (it is then reported); null when it is not
 // a web link.
 function resolveDestination(dest) {
-  const text = dest.replace(/[.,;:]+$/, "");
+  // An entity is decoded before the trailing punctuation is trimmed.
+  const decoded = decodeDestination(dest);
+  if (/&[a-z][a-z0-9]*;/i.test(decoded)) return `${INVALID}${decoded}`;
+  const text = decoded.replace(/[.,;:]+$/, "");
   try {
+    if (/^www\./i.test(text)) return new URL(`http://${text}`).href;
     const url = new URL(text, SITE);
     return /^https?:$/.test(url.protocol) ? url.href : null;
   } catch {
-    return text;
+    return `${INVALID}${text}`;
   }
 }
 
@@ -115,6 +142,7 @@ export function missingSources(links, rows) {
       links
         .map((l) => normalizeUrl(l) ?? l)
         .filter((href) => {
+          if (href.startsWith(INVALID)) return true;
           let host;
           try {
             host = new URL(href).hostname;
