@@ -26,6 +26,10 @@ export function topicOriginProblem({ tema, calendar, ideas }) {
     const entry = (calendar.entries ?? []).find(
       (e) => e.date === match[1] && e.slug === slug,
     );
+    // A discarded post keeps its topic; the calendar rule gave its date to
+    // another post or left it «sin tema» (calendario.md, «Si un post se cae»),
+    // and the topic records it with «- Descartado: <that date>».
+    if (!entry && line(tema, "Descartado") === match[1]) return null;
     return entry
       ? null
       : `Origen ${origin}: no entry of ${match[1]} with slug ${slug} in the calendar`;

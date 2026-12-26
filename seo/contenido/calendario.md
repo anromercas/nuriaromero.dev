@@ -72,12 +72,12 @@ Los volúmenes son búsquedas mensuales en España, con la fuente y la fecha de 
 ### 2027-02-16, 10:00: Cómo automatizar los mensajes de WhatsApp de tu negocio
 
 - Historia: NRD-456
-- Slug: sin definir (se fija en el paso del tema)
+- Slug: como-automatizar-mensajes-whatsapp
 - Tema: cómo automatizar los mensajes de WhatsApp de un negocio, con qué herramientas y hasta dónde
 - Búsqueda principal: automatizar mensajes whatsapp
 - Volumen: 70 al mes en España (DataForSEO Labs, medición 2026-11-16; `.claude/state/seo/questions/2026-11-16.md`)
 - Página de servicio: /automatizaciones/
-- Paso del pipeline: 1 (tema), sin empezar
+- Paso del pipeline: 5 (publicación), solo falta la aprobación única (post terminado)
 - Aprobación única (post terminado): 2027-02-11
 - Fusión: como muy tarde el 2027-02-15 a las 10:00, para que haya una promoción diaria antes de la fecha
 - Difusión: 2027-02-16 en Instagram, Facebook, TikTok, X y Threads; si a las 10:00 el post no se ve en la web pública, espera
