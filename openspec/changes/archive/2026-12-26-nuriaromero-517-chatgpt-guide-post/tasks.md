@@ -8,5 +8,5 @@
 
 ## 2. Publication delivery (waits for the owner's single approval)
 
-- [ ] 2.1 [NRD-768 app] Post without the draft line, links both ways, the six-word cut, `llms.txt` and baseline; tests: design Test plan 7 first
+- [x] 2.1 [NRD-768 app] Post without the draft line, links both ways, the six-word cut, `llms.txt` and baseline; tests: design Test plan 7 first
 - [x] 2.2 [NRD-769 app] Checked sources, screenshots, archive and the approval notice; tests: design Test plan 8
