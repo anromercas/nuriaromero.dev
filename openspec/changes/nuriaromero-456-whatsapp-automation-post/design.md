@@ -35,17 +35,17 @@ Title: «Cómo automatizar los mensajes de WhatsApp de tu negocio». Description
 
 The body opens with `## Respuesta corta`, and its paragraph is the first of the post. Proposal (2 sentences, 34 words): «En la aplicación WhatsApp Business puedes preparar por tu cuenta respuestas guardadas y mensajes de ausencia. Los recordatorios de cita que salen solos desde tu agenda necesitan conectar WhatsApp con otra herramienta, como n8n.»
 
-| H2 | Content |
-| --- | --- |
-| «Respuesta corta» | The paragraph above |
-| «Qué puedes automatizar tú en WhatsApp Business» | Welcome message, away message and saved replies («respuestas rápidas» in the app); numbered steps; official source |
-| «Qué necesita conectarse con otra herramienta» | Reminders and confirmations tied to the calendar; what n8n does, in plain words |
-| «Qué exige la conexión oficial de WhatsApp» | Permission, approved templates, 24-hour window, published privacy policy |
-| «Por qué no conviene enviar mensajes masivos sin permiso» | Law and policy, with the exception for customers (D5) |
-| «Recordatorios de cita: qué permiso necesitas y qué no escribir» | D6 |
-| «Cuánto cobran WhatsApp y las herramientas» | D7 |
-| «Por dónde empezar» | Numbered order of the work, the price sentence and the link to the service |
-| «Preguntas frecuentes» | Three `###` questions |
+| H2                                                               | Content                                                                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| «Respuesta corta»                                                | The paragraph above                                                                                                |
+| «Qué puedes automatizar tú en WhatsApp Business»                 | Welcome message, away message and saved replies («respuestas rápidas» in the app); numbered steps; official source |
+| «Qué necesita conectarse con otra herramienta»                   | Reminders and confirmations tied to the calendar; what n8n does, in plain words                                    |
+| «Qué exige la conexión oficial de WhatsApp»                      | Permission, approved templates, 24-hour window, published privacy policy                                           |
+| «Por qué no conviene enviar mensajes masivos sin permiso»        | Law and policy, with the exception for customers (D5)                                                              |
+| «Recordatorios de cita: qué permiso necesitas y qué no escribir» | D6                                                                                                                 |
+| «Cuánto cobran WhatsApp y las herramientas»                      | D7                                                                                                                 |
+| «Por dónde empezar»                                              | Numbered order of the work, the price sentence and the link to the service                                         |
+| «Preguntas frecuentes»                                           | Three `###` questions                                                                                              |
 
 Questions: «¿Es lo mismo que poner una IA a contestar?» (AC13), «¿Puedo escribir primero a un cliente?», «¿Qué pasa si el cliente contesta al recordatorio?». Each H2 opens with an answer that passes `isDirectAnswer`. Examples are hypothetical («Pongamos que tienes…»). The outline may improve wording, but keeps one section per row.
 
@@ -53,16 +53,16 @@ Questions: «¿Es lo mismo que poner una IA a contestar?» (AC13), «¿Puedo esc
 
 Opened on 2026-12-26 except where noted. 1.2 opens them again and drops any claim its source does not support.
 
-| Source | Supports |
-| --- | --- |
-| https://whatsappbusiness.com/products/business-app-features/ | The app sends a welcome message and away messages outside business hours, and keeps quick replies for frequent questions |
-| https://business.whatsapp.com/policy | Contact only people who gave their number and their permission; respect opt-outs; published privacy policy; start with an approved template; free reply within 24 hours of the customer's message; WhatsApp may limit or remove access; health information not where the law forbids it |
-| https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758 (art. 21, in force since 2014-05-11) | Advertising messages need prior request or authorisation; exception for own products similar to those the customer already bought, with an easy way to refuse in every message |
-| https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf (reviewed October 2024) | A health centre may remind an appointment by message to the patient's phone; only the minimum information, only to that patient, and with another way of contact |
-| https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807 (art. 9) | Health data are a special category |
-| https://whatsappbusiness.com/products/platform-pricing/ | WhatsApp charges the business per delivered message, by category and country; replies to customers are not charged |
-| https://n8n.io/pricing/ | n8n charges its cloud by executions; it also has a Community Edition to host yourself |
-| https://www.make.com/en/pricing | **Not opened**: it answers 403 to requests without a browser, and that block is not worked around. It supports nothing yet, so the post does not name Make |
+| Source                                                                                     | Supports                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| https://whatsappbusiness.com/products/business-app-features/                               | The app sends a welcome message and away messages outside business hours, and keeps quick replies for frequent questions                                                                                                                                                                |
+| https://business.whatsapp.com/policy                                                       | Contact only people who gave their number and their permission; respect opt-outs; published privacy policy; start with an approved template; free reply within 24 hours of the customer's message; WhatsApp may limit or remove access; health information not where the law forbids it |
+| https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758 (art. 21, in force since 2014-05-11) | Advertising messages need prior request or authorisation; exception for own products similar to those the customer already bought, with an easy way to refuse in every message                                                                                                          |
+| https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf (reviewed October 2024)  | A health centre may remind an appointment by message to the patient's phone; only the minimum information, only to that patient, and with another way of contact                                                                                                                        |
+| https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807 (art. 9)                            | Health data are a special category                                                                                                                                                                                                                                                      |
+| https://whatsappbusiness.com/products/platform-pricing/                                    | WhatsApp charges the business per delivered message, by category and country; replies to customers are not charged                                                                                                                                                                      |
+| https://n8n.io/pricing/                                                                    | n8n charges its cloud by executions; it also has a Community Edition to host yourself                                                                                                                                                                                                   |
+| https://www.make.com/en/pricing                                                            | **Not opened**: it answers 403 to requests without a browser, and that block is not worked around. It supports nothing yet, so the post does not name Make                                                                                                                              |
 
 **Make (NRD-772, 2026-12-26).** AC14 asks for the cost of the tools the post names, and no criterion asks for Make, so the post names only n8n and AC14 is met in full. This prevails over the copy of the UI spec that names Make. If an attended session opens the Make page before the approval notice (2.2), Make may be added, always with its own dated cost sentence. No task waits for it.
 
@@ -104,18 +104,19 @@ Before 1.4: no post is written; a small PR keeps `tema.md` (with the `Descartado
 
 **Files** (all layer `app`; `seo/contenido/**` and `openspec/**` are shared paths routed to it):
 
-| Task | Action | Path |
-| --- | --- | --- |
-| 1.1 | create | `seo/contenido/como-automatizar-mensajes-whatsapp/tema.md` |
-| 1.1 | modify | `seo/contenido/calendario.md` (entry 2027-02-16: `Slug`) |
-| 1.2 | create | `seo/contenido/como-automatizar-mensajes-whatsapp/esquema.md` |
-| 1.3 | create | `src/assets/blog/como-automatizar-mensajes-whatsapp.jpg` |
-| 1.3 | modify | `src/assets/blog/credits.json`, `esquema.md` (`- Portada:`) |
-| 1.4 | create | `tests/helpers/post-intent.js`, `tests/whatsapp-automation-post-intent.test.js`, `src/content/blog/como-automatizar-mensajes-whatsapp.md` |
-| 1.4 | modify | `calendario.md` (step 5), `esquema.md` (`- Borrador:`) |
-| 2.1 | modify | the post (draft line, AI link if D8 applies), `src/data/internal-links.ts`, `public/llms.txt`, `tests/fixtures/blog-posts.baseline.json` |
-| 2.2 | create | `seo/contenido/como-automatizar-mensajes-whatsapp/fuentes.md` and `capturas/` |
-| 2.2 | move | this change to the archive, with its living spec |
+| Task | Action | Path                                                                                                                                      |
+| ---- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1  | create | `seo/contenido/como-automatizar-mensajes-whatsapp/tema.md`                                                                                |
+| 1.1  | modify | `seo/contenido/calendario.md` (entry 2027-02-16: `Slug`)                                                                                  |
+| 1.2  | create | `seo/contenido/como-automatizar-mensajes-whatsapp/esquema.md`                                                                             |
+| 1.3  | create | `src/assets/blog/como-automatizar-mensajes-whatsapp.jpg`                                                                                  |
+| 1.3  | modify | `src/assets/blog/credits.json`, `esquema.md` (`- Portada:`)                                                                               |
+| 1.4  | create | `tests/helpers/post-intent.js`, `tests/whatsapp-automation-post-intent.test.js`, `src/content/blog/como-automatizar-mensajes-whatsapp.md` |
+| 1.4  | modify | `calendario.md` (step 5), `esquema.md` (`- Borrador:`)                                                                                    |
+| 2.1  | modify | the post (draft line, AI link if D8 applies), `src/data/internal-links.ts`, `public/llms.txt`, `tests/fixtures/blog-posts.baseline.json`  |
+| 2.2  | create | `seo/contenido/como-automatizar-mensajes-whatsapp/fuentes.md` and `capturas/`                                                             |
+| 1.4  | modify | `scripts/lib/blog-approval.mjs`, `tests/blog-approval.test.js` (changed in the first delivery, PR 370: the `Descartado` line of D12)      |
+| 2.2  | move   | this change to the archive, with its living spec                                                                                          |
 
 **Interfaces** (`tests/helpers/post-intent.js`, pure functions that return the failures found, `[]` when clean):
 
@@ -186,16 +187,16 @@ A guide to read, with one quiet next step. No new component, token, style or lay
 
 Direct answer that opens each H2 (all pass `isDirectAnswer`). Assumption: wording, since D4 fixes only the content; the outline may improve it.
 
-| H2 | First paragraph |
-| --- | --- |
-| Qué puedes automatizar tú en WhatsApp Business | «En la aplicación preparas tú tres cosas: un mensaje de bienvenida, un mensaje de ausencia para cuando estás cerrado y respuestas guardadas, que la aplicación llama «respuestas rápidas».» |
-| Qué necesita conectarse con otra herramienta | «Necesita otra herramienta lo que depende de un dato que está fuera de WhatsApp, como la hora de una cita. n8n es un programa que conecta tu agenda con WhatsApp.» |
-| Qué exige la conexión oficial de WhatsApp | «Para escribir tú primero, la conexión oficial pide el permiso del cliente y una plantilla, un mensaje modelo que WhatsApp aprueba antes. Si te escribe él, puedes contestarle sin plantilla durante 24 horas.» |
-| Por qué no conviene enviar mensajes masivos sin permiso | «No conviene porque la ley española pide permiso previo para enviar publicidad por mensaje, con una excepción para quien ya es cliente, y porque WhatsApp puede limitar o retirar tu acceso.» |
-| Recordatorios de cita: qué permiso necesitas y qué no escribir | «WhatsApp pide que el cliente haya aceptado recibir tus mensajes. En el recordatorio escribe solo el día, la hora y el lugar, y deja fuera cualquier dato de salud.» |
-| Cuánto cobran WhatsApp y las herramientas | «WhatsApp cobra a la empresa por mensaje entregado desde la conexión oficial, según el tipo de mensaje y el país. n8n cobra su versión en la nube por ejecuciones, las veces que se pone en marcha un proceso.» |
-| Por dónde empezar | «Empieza por los mensajes que puedes preparar tú en la aplicación y deja la conexión con otra herramienta para lo que depende de tu agenda.» |
-| Preguntas frecuentes | «Estas son tres dudas habituales antes de automatizar los mensajes de WhatsApp, con la respuesta corta de cada una.» |
+| H2                                                             | First paragraph                                                                                                                                                                                                 |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Qué puedes automatizar tú en WhatsApp Business                 | «En la aplicación preparas tú tres cosas: un mensaje de bienvenida, un mensaje de ausencia para cuando estás cerrado y respuestas guardadas, que la aplicación llama «respuestas rápidas».»                     |
+| Qué necesita conectarse con otra herramienta                   | «Necesita otra herramienta lo que depende de un dato que está fuera de WhatsApp, como la hora de una cita. n8n es un programa que conecta tu agenda con WhatsApp.»                                              |
+| Qué exige la conexión oficial de WhatsApp                      | «Para escribir tú primero, la conexión oficial pide el permiso del cliente y una plantilla, un mensaje modelo que WhatsApp aprueba antes. Si te escribe él, puedes contestarle sin plantilla durante 24 horas.» |
+| Por qué no conviene enviar mensajes masivos sin permiso        | «No conviene porque la ley española pide permiso previo para enviar publicidad por mensaje, con una excepción para quien ya es cliente, y porque WhatsApp puede limitar o retirar tu acceso.»                   |
+| Recordatorios de cita: qué permiso necesitas y qué no escribir | «WhatsApp pide que el cliente haya aceptado recibir tus mensajes. En el recordatorio escribe solo el día, la hora y el lugar, y deja fuera cualquier dato de salud.»                                            |
+| Cuánto cobran WhatsApp y las herramientas                      | «WhatsApp cobra a la empresa por mensaje entregado desde la conexión oficial, según el tipo de mensaje y el país. n8n cobra su versión en la nube por ejecuciones, las veces que se pone en marcha un proceso.» |
+| Por dónde empezar                                              | «Empieza por los mensajes que puedes preparar tú en la aplicación y deja la conexión con otra herramienta para lo que depende de tu agenda.»                                                                    |
+| Preguntas frecuentes                                           | «Estas son tres dudas habituales antes de automatizar los mensajes de WhatsApp, con la respuesta corta de cada una.»                                                                                            |
 
 - The post names no tool besides WhatsApp and n8n (D5). In the cost section, the sentence on WhatsApp and the sentence on n8n each carry their own official source link with its date.
 - Reminder example, as two bullets, the pattern of `src/content/blog/como-aparecer-en-chatgpt.md` ("Poco claro" / "Claro"). Assumption: an example shows what to leave out faster than a rule.
