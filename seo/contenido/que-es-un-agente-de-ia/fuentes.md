@@ -1,0 +1,10 @@
+# Fuentes: Qué es un agente de IA y qué puede hacer en un negocio pequeño
+
+| Dato o afirmación | Fuente | Abierta el | Resultado | Nota |
+| --- | --- | --- | --- | --- |
+| La AEPD aconseja fijar aprobación humana antes de acciones de alto impacto o irreversibles, como los pagos o el borrado de datos | https://www.aepd.es/guias/orientaciones-ia-agentica.pdf | 2026-12-27 | respalda | Página 65 del PDF: puntos de control que requieran aprobación humana ante acciones de alto impacto (decisiones en ámbito sanitario o jurídico) e irreversibles (eliminación permanente de datos, envío de comunicaciones, pagos) |
+| La guía de la AEPD sobre IA agéntica es del 18 de febrero de 2026 | https://www.aepd.es/guias/orientaciones-ia-agentica.pdf | 2026-12-27 | no comprobada | La portada dice «V1.2 de febrero de 2026»: confirma mes y año, no el día 18. El tracker ya lo avisaba |
+| El artículo 50.1 del Reglamento de IA pide que los sistemas que hablan con personas estén diseñados para informarlas de que interactúan con una IA, salvo que sea evidente | https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50 | 2026-12-27 | respalda | Texto del 50.1: los proveedores garantizarán que los sistemas estén diseñados para que las personas sean informadas, salvo que sea evidente para una persona razonablemente informada y atenta |
+| Esa obligación recae en quien ofrece (provee) el sistema | https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50 | 2026-12-27 | respalda | El 50.1 se dirige a «providers» |
+| Las obligaciones de transparencia del artículo 50 se aplican desde el 2 de agosto de 2026 | https://www.garrigues.com/es_ES/garrigues-digital/publicado-reglamento-omnibus-digital-ia-redefine-plazos-simplifica-requisitos | 2026-12-27 | respalda | Garrigues, 24/07/2026: «entran en vigor el 2 de agosto de 2026». La página de la Comisión no indica fecha de aplicación |
+| Un chatbot con la información del negocio cuesta desde 399 € | src/data/services.ts (`AI_FROM`) | 2026-12-27 | respalda | Fuente propia; `AI_FROM = "399 €"` |
