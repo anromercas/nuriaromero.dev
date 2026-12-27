@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { withChromePage, chromeAvailable } from "./helpers/chrome-page.mjs";
 import { withoutWordBudgetExcluded } from "../scripts/lib/page-contract.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -408,5 +409,51 @@ test(
       .split(/\s+/)
       .filter(Boolean).length;
     assert.ok(words <= 890, `${words} words`);
+  },
+);
+
+// NRD-784 AC2: the costs notice reads whole in the price card at every width.
+const distDir = new URL("dist", root).pathname;
+const chromeReady = existsSync(`${distDir}/index.html`) && chromeAvailable();
+const chromeSkip =
+  !chromeReady && process.env.CI !== "true"
+    ? "needs a built dist/ (pnpm build) and Chrome"
+    : false;
+const NOTICE_TEXT =
+  "No incluye lo que cobren WhatsApp o las herramientas por su uso. Te digo cuánto sería antes de empezar.";
+
+test(
+  "NRD-784 AC2 SCautomatizaciones-page-2: the notice is whole inside the price card at 320, 375 and 1280 px",
+  { skip: chromeSkip },
+  async () => {
+    assert.ok(chromeReady, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(distDir, async (page) => {
+      for (const width of [320, 375, 1280]) {
+        await page.open("/automatizaciones/", {
+          width,
+          height: 800,
+          fontPx: 16,
+        });
+        const r = await page.evaluate(`(() => {
+          const n = document.querySelector("#precios .plan-note");
+          if (!n) return { missing: true };
+          const box = n.getBoundingClientRect();
+          const plan = n.closest(".plan")?.getBoundingClientRect();
+          return {
+            text: n.textContent.trim().replace(/\\s+/g, " "),
+            clipped: n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1,
+            inside: !!plan && box.left >= plan.left - 0.5 && box.right <= plan.right + 0.5 && box.bottom <= plan.bottom + 0.5,
+            inDetails: !!n.closest("details"),
+            overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          };
+        })()`);
+        assert.ok(!r.missing, `@${width}px: no .plan-note in #precios`);
+        assert.ok(r.text.endsWith(NOTICE_TEXT), `@${width}px: «${r.text}»`);
+        assert.equal(r.clipped, false, `@${width}px: clipped`);
+        assert.equal(r.inside, true, `@${width}px: outside .plan`);
+        assert.equal(r.inDetails, false, `@${width}px: inside details`);
+        assert.equal(r.overflowX, false, `@${width}px: horizontal scroll`);
+      }
+    });
   },
 );

@@ -170,7 +170,7 @@ test(
 );
 
 test(
-  "NRD-729 AC2 SCnew-tab-links-2: WhatsApp, LinkedIn, GitHub, Google Maps, Preview and AEPD links end with the notice",
+  "NRD-729 AC2 SCnew-tab-links-2: WhatsApp, LinkedIn, GitHub, Google Maps, project and AEPD links end with the notice",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
@@ -191,7 +191,7 @@ test(
         pick("linkedin", (a) => a.innerText.trim().startsWith("LinkedIn") && a.closest("footer"));
         pick("github", (a) => a.innerText.trim().startsWith("GitHub") && a.closest("footer"));
         pick("maps", (a) => a.innerText.trim().startsWith("Ver en Google Maps"));
-        pick("preview", (a) => a.innerText.trim().startsWith("Preview"));
+        pick("project", (a) => a.innerText.trim().startsWith("Visitar "));
         return out;
       })()`);
       for (const [key, found] of Object.entries(hrefs)) {
