@@ -6,7 +6,6 @@ tags: ["whatsapp", "automatizaciones", "negocios"]
 cover:
   src: "../../assets/blog/como-automatizar-mensajes-whatsapp.jpg"
   alt: "Sillón de peluquería vacío junto a una ventana, con tijeras y un peine sobre el mostrador de madera"
-draft: true
 ---
 
 ## Respuesta corta
