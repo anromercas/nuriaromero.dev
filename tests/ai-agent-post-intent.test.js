@@ -529,6 +529,8 @@ export function pendingApprovalsInCalendar(calendar, date) {
 /** Approvals still listed as pending that a published post must not have (everything before 5). */
 export function staleApprovals({ draft, calendar, date }) {
   if (draft) return [];
+  if (!calendar.includes(`### ${date}`))
+    return [`no calendar entry for ${date}`];
   return pendingApprovalsInCalendar(calendar, date).filter(
     (a) => !/^Aprobación 5\b/.test(a),
   );
@@ -551,6 +553,14 @@ test("AC11 SCai-agent-post-16 a published post cannot list Aprobación 4 as pend
   assert.deepEqual(
     staleApprovals({ draft: true, calendar: listed, date: CALENDAR_DATE }),
     [],
+  );
+  assert.deepEqual(
+    staleApprovals({
+      draft: false,
+      calendar: "### 2027-02-02, 10:00: Y\n",
+      date: CALENDAR_DATE,
+    }),
+    ["no calendar entry for 2027-01-19"],
   );
   assert.deepEqual(
     staleApprovals({
@@ -629,6 +639,33 @@ test("AC5 SCai-agent-post-10 the service page text keeps the two cut answers", (
       "Para redactar te basta ChatGPT; para atender a tus clientes compensa una solución con tu información.",
     ),
   );
+});
+
+// The before/after of each cut sentence is a step of the PR body (the owner reads it
+// there); this test only pins the result in the page and never reads the repository history.
+test("AC5 SCai-agent-post-11 the cut shows in the page: new answers in, old longer wording out, price, headlines and FAQ untouched", () => {
+  if (isDraft) return;
+  const page = read("src/pages/inteligencia-artificial.astro");
+  const answers = [...page.matchAll(/answer="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(
+    answers.includes(
+      "Trabajo en cuatro pasos: caso de uso, piloto, ajuste con casos reales y conexión a tu canal.",
+    ),
+  );
+  assert.ok(
+    answers.includes(
+      "Para redactar te basta ChatGPT; para atender a tus clientes compensa una solución con tu información.",
+    ),
+  );
+  assert.ok(!page.includes("piloto con tus datos, ajuste"));
+  assert.ok(!page.includes("Para redactar o buscar ideas te basta"));
+  assert.ok(
+    page.includes("cuesta desde ${inteligenciaArtificial.pricing.from}"),
+    "price is read from the published source",
+  );
+  assert.equal(inteligenciaArtificial.pricing.from, AI_FROM);
+  assert.ok(page.includes("faqs={inteligenciaArtificial.faqs}"));
+  assert.ok(page.includes("inteligenciaArtificial.hero.subtitle"));
 });
 
 test(
