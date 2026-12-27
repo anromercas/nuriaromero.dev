@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
+import {
+  PUBLISH_LABEL,
+  checkPublishApproval,
+} from "../scripts/lib/publish-approval.mjs";
 import { mainWordCount } from "../scripts/lib/page-contract.mjs";
 import {
   firstParagraph,
@@ -530,7 +534,7 @@ export function staleApprovals({ draft, calendar, date }) {
   );
 }
 
-test("AC11 SCai-agent-post-14 a published post cannot list Aprobación 4 as pending in the calendar", () => {
+test("AC11 SCai-agent-post-16 a published post cannot list Aprobación 4 as pending in the calendar", () => {
   const entry = (lines) =>
     `### 2027-01-19, 10:00: X\n\n- Último día de cada aprobación pendiente:\n${lines}\n- Fusión: x\n\n### 2027-02-02, 10:00: Y\n  - Aprobación 4 (borrador): 2027-01-14\n`;
   const listed = entry(
@@ -652,3 +656,33 @@ test(
     assert.ok(!/€|euros?\b/i.test(lines[0]));
   },
 );
+
+// ---- AC2: a discarded topic writes nothing ----
+
+test("AC2 SCai-agent-post-2 a discarded topic writes no post and the calendar has its rule for a dropped post", () => {
+  const skill = read(".claude/skills/blog-pipeline/SKILL.md");
+  const topic = skill.slice(
+    skill.indexOf("## Step 1"),
+    skill.indexOf("## Step 2"),
+  );
+  assert.match(topic, /discards the topic, do not write the post/);
+  const calendar = read("seo/contenido/calendario.md");
+  assert.match(calendar, /^## Si un post se cae$/m);
+  assert.match(calendar, /Si la dueña descarta un post/);
+});
+
+// ---- AC11: the publish label ----
+
+test("AC11 SCai-agent-post-15 a PR that publishes the post without the publish-approved label is blocked", () => {
+  const changes = [
+    {
+      path: POST_FILE,
+      before: "---\ntitle: A\ndraft: true\n---\nBody\n",
+      after: "---\ntitle: A\n---\nBody\n",
+    },
+  ];
+  const blocked = checkPublishApproval({ changes, labels: ["pr-approved"] });
+  assert.equal(blocked.ok, false);
+  assert.ok(blocked.message.includes(POST_FILE));
+  assert.ok(blocked.message.includes(PUBLISH_LABEL));
+});
