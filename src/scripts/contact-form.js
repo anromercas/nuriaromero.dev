@@ -16,6 +16,8 @@ import { validateContactFields } from "./contact-form-validation.js";
 
 function initContactForm() {
   const ENDPOINT = "https://formspree.io/f/mdklbyaz";
+  // NRD-785: one limit for the whole send, both requests included.
+  const SEND_DEADLINE_MS = 20_000;
 
   const form = document.getElementById("contact-form");
 
@@ -35,8 +37,18 @@ function initContactForm() {
   // NRD-782: failed-send notice, markup of ContactForm.astro in its own alert
   // region so editing a field (which clears #form-error) never removes it.
   const notice = document.getElementById("form-failure-notice");
+  // NRD-785: two texts share the notice and its links; one is shown at a time.
+  const failedLead = document.getElementById("form-failed-lead");
+  const timeoutLead = document.getElementById("form-timeout-lead");
 
-  if (!statusEl || !errorEl || !submitBtn || !notice) {
+  if (
+    !statusEl ||
+    !errorEl ||
+    !submitBtn ||
+    !notice ||
+    !failedLead ||
+    !timeoutLead
+  ) {
     console.warn("[ContactForm] Elementos no encontrados en el DOM.");
     return;
   }
@@ -105,7 +117,11 @@ function initContactForm() {
 
   // Two frames, so a failure that comes back before the browser paints still
   // counts as new content of the alert region for a screen reader.
-  async function showFailureNotice() {
+  // reason: "failed" | "timeout". The text is chosen while the notice is
+  // hidden, so the alert announces only the right one.
+  async function showFailureNotice(reason) {
+    failedLead.hidden = reason !== "failed";
+    timeoutLead.hidden = reason !== "timeout";
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(resolve)),
     );
@@ -137,6 +153,26 @@ function initContactForm() {
       },
       body: JSON.stringify(payload),
     });
+  }
+
+  // The answer, or null when the deadline passes first. Rejects if both
+  // requests fail in time. The request is not cancelled (a slow message may
+  // still arrive); its late result is just never read, and a late failure of
+  // the first request does not start the second one.
+  function sendWithDeadline() {
+    let expired = false;
+    let timer;
+    const deadline = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        expired = true;
+        resolve(null);
+      }, SEND_DEADLINE_MS);
+    });
+    const answer = postFormData().catch((err) => {
+      if (expired) throw err;
+      return postJSON();
+    });
+    return Promise.race([answer, deadline]).finally(() => clearTimeout(timer));
   }
 
   form.addEventListener("submit", async (ev) => {
@@ -171,14 +207,13 @@ function initContactForm() {
     setReviewInvite(false);
 
     try {
-      let res;
-      try {
-        res = await postFormData();
-      } catch {
-        res = await postJSON();
-      }
+      const res = await sendWithDeadline();
 
-      if (res.ok) {
+      if (!res) {
+        console.error("[ContactForm] Sin respuesta en 20 s");
+        setReviewInvite(false);
+        await showFailureNotice("timeout");
+      } else if (res.ok) {
         setStatus(
           "✅ ¡Mensaje enviado correctamente! Te responderé en breve.",
           "success",
@@ -197,12 +232,12 @@ function initContactForm() {
         // The answer body is not read: it can repeat what the visitor wrote.
         console.error(`[ContactForm] Envío fallido: estado ${res.status}`);
         setReviewInvite(false);
-        await showFailureNotice();
+        await showFailureNotice("failed");
       }
     } catch (err) {
       console.error("[ContactForm] Error de red/JS:", err);
       setReviewInvite(false);
-      await showFailureNotice();
+      await showFailureNotice("failed");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
