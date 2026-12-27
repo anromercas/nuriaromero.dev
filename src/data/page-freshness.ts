@@ -21,7 +21,11 @@ export const pageSources: Readonly<Record<string, readonly string[]>> = {
     "src/pages/desarrollo-software-medida.astro",
     SERVICES,
   ],
-  "/automatizaciones/": ["src/pages/automatizaciones.astro", SERVICES],
+  "/automatizaciones/": [
+    "src/pages/automatizaciones.astro",
+    SERVICES,
+    "src/data/third-party-costs.ts",
+  ],
   "/inteligencia-artificial/": [
     "src/pages/inteligencia-artificial.astro",
     SERVICES,

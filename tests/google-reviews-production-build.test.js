@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { isolatedBuild } from "./helpers/isolated-build.mjs";
+import { mainWordCount } from "../scripts/lib/page-contract.mjs";
 
 const stub = fileURLToPath(
   new URL("./helpers/places-fetch-stub.mjs", import.meta.url),
@@ -48,6 +49,38 @@ const PAGES = [
   "sobre-mi",
   "portfolio",
 ];
+
+// NRD-784: the text approved for the price card of /automatizaciones/.
+const PRICE_NOTE =
+  "Precio por automatización; los packs tienen descuento. No incluye lo que cobren WhatsApp o las herramientas por su uso. Te digo cuánto sería antes de empezar.";
+const POST_LINK = "/blog/como-automatizar-mensajes-whatsapp/";
+
+// Problems of the price card note, [] when it is right.
+function priceNoteProblems(html) {
+  const section = html.match(
+    /<section\b[^>]*\bid="precios"[^>]*>[\s\S]*?<\/section>/,
+  )?.[0];
+  if (!section) return ["the #precios section is missing"];
+  const notes = [
+    ...section.matchAll(
+      /<p\b[^>]*class="[^"]*\bplan-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/g,
+    ),
+  ];
+  if (notes.length !== 1)
+    return [`expected one .plan-note in #precios, found ${notes.length}`];
+  const problems = [];
+  const text = notes[0][1]
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text !== PRICE_NOTE) problems.push(`the note reads «${text}»`);
+  const at = notes[0].index;
+  const listEnd = section.lastIndexOf("</ul>", at);
+  const cta = section.indexOf('class="plan-cta"', at);
+  if (listEnd < 0 || cta < 0 || !(listEnd < at && at < cta))
+    problems.push("the note is not between the list and the button");
+  return problems;
+}
 
 const htmlOf = (dist, page) =>
   readFileSync(join(dist, page, "index.html"), "utf8");
@@ -184,6 +217,56 @@ describe("production build with Places credentials", () => {
       link[1],
       /Ver todas las reseñas en Google\s*<span class="sr-only" role="img" aria-label="\(se abre en una pestaña nueva\)"><\/span>\s*$/,
     );
+  });
+
+  it("NRD-784 AC1 AC4 SCautomatizaciones-page-1 SCautomatizaciones-page-4: the price card holds the approved note after the list and before the button", () => {
+    const html = htmlOf(build.dist, "automatizaciones");
+    assert.deepEqual(priceNoteProblems(html), []);
+    const noNotice = html.replace(
+      " No incluye lo que cobren WhatsApp o las herramientas por su uso. Te digo cuánto sería antes de empezar.",
+      "",
+    );
+    assert.notDeepEqual(priceNoteProblems(noNotice), []);
+    const oneWord = html.replace("cuánto sería", "cuánto será");
+    assert.notDeepEqual(priceNoteProblems(oneWord), []);
+    const moved =
+      html.replace(
+        /(<p\b[^>]*class="[^"]*\bplan-note\b[^"]*"[^>]*>[\s\S]*?<\/p>)/,
+        "",
+      ) + `<p>${PRICE_NOTE}</p>`;
+    assert.notDeepEqual(priceNoteProblems(moved), []);
+  });
+
+  it("NRD-784 AC3 SCautomatizaciones-page-3: the built page keeps its price, offer, title and description", () => {
+    const html = htmlOf(build.dist, "automatizaciones");
+    assert.match(html, /<p\b[^>]*class="price"[^>]*>\s*149\s€\s*<\/p>/);
+    const offers = jsonLdBlocks(html).flatMap((b) => {
+      const found = [];
+      JSON.stringify(JSON.parse(b), (k, v) => {
+        if (v && v["@type"] === "Offer") found.push(v);
+        return v;
+      });
+      return found;
+    });
+    assert.equal(offers.length, 1);
+    assert.equal(String(offers[0].price), "149");
+    assert.match(
+      html,
+      /<title>Automatización de procesos en Sevilla desde 149 € \| n8n y Make \| Nuria Romero<\/title>/,
+    );
+    assert.ok(
+      html.includes(
+        'content="Automatización de procesos en Sevilla con n8n y Make: facturas, citas e informes que se hacen solos, desde 149 €. Más de 12 años de experiencia."',
+      ),
+    );
+  });
+
+  it("NRD-784 AC5 SCautomatizaciones-page-5 SCautomatizaciones-page-6: with the rating and the post link the page stays between 700 and 890 words", () => {
+    const html = htmlOf(build.dist, "automatizaciones");
+    assert.ok(html.includes(STAT), "the Google rating is not visible");
+    const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
+    const words = mainWordCount(html) + (main.includes(POST_LINK) ? 0 : 7);
+    assert.ok(words >= 700 && words <= 890, `${words} words`);
   });
 
   it("never writes the API key into the output", () => {
