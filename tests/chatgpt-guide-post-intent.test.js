@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mainWordCount } from "../scripts/lib/page-contract.mjs";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
+import { topicOriginProblem } from "../scripts/lib/blog-approval.mjs";
 import { parseCalendar } from "../scripts/lib/blog-calendar.mjs";
 import { parseOutline } from "../scripts/lib/outline-lint.mjs";
 import {
@@ -782,9 +783,45 @@ test("AC9 SCchatgpt-guide-post-16 a draft whose calendar entry is gone keeps no 
   const calendar = parseCalendar(read("seo/contenido/calendario.md"));
   const entry = calendar.entries.find((e) => e.slug === SLUG);
   if (!isDraft || entry) return; // only a discarded draft: the post stays and nothing links to it
+  assert.match(read(temaPath), /^- Descartado: 2027-02-02\s*$/m);
+  assert.equal(
+    topicOriginProblem({
+      tema: read(temaPath),
+      calendar,
+      ideas: [],
+      post: read(POST_FILE),
+    }),
+    null,
+  );
   const files = SCANNED_ROOTS.flatMap((root) => scanTree(root));
   assert.deepEqual(filesLinkingToPost(files), []);
   assert.ok(!llms.includes(POST_PATH));
+});
+
+test("AC5 SCblog-pipeline-skill-7 a sample calendar without the slug (no topic, or another post in the slot) accepts the topic only once it records the discard", () => {
+  const tema = read(temaPath).replace(/^- Descartado:.*\r?\n/m, "");
+  const discarded = `${tema.trimEnd()}\n- Descartado: 2027-02-02\n`;
+  const post = "---\ndraft: true\n---\n";
+  const noTopic = {
+    status: "aprobado",
+    entries: [{ date: "2027-02-02", slug: null, noTopic: true }],
+  };
+  const taken = {
+    status: "aprobado",
+    entries: [{ date: "2027-02-02", slug: "otro-post" }],
+  };
+  for (const calendar of [noTopic, taken]) {
+    assert.equal(
+      topicOriginProblem({ tema: discarded, calendar, ideas: [], post }),
+      null,
+    );
+    assert.match(
+      topicOriginProblem({ tema, calendar, ideas: [], post }),
+      /2027-02-02/,
+      "without the recorded discard the origin fails",
+    );
+  }
+  assert.match(discarded, /^- Origen: calendario 2027-02-02\s*$/m);
 });
 
 test("AC1 AC2 SCchatgpt-guide-post-4 the outline and the post agree on slug, title and sections", () => {
