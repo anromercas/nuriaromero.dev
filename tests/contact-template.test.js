@@ -20,7 +20,7 @@ const form = read("src/components/ContactForm.astro");
 
 // --- ContactForm: style-only restyle (NRD-193) -------------------------------
 
-test("ContactForm markup equals the baseline without classes", () => {
+test("SCcontact-page-1: ContactForm markup equals the baseline without classes", () => {
   const baseline = read("tests/fixtures/contact-form.markup.txt").trim();
   assert.equal(withoutClasses(form), baseline);
 });
