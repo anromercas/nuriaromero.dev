@@ -6,7 +6,6 @@ tags: ["inteligencia artificial", "agentes de ia", "negocios"]
 cover:
   src: "../../assets/blog/que-es-un-agente-de-ia.jpg"
   alt: "Móvil encendido junto a una libreta sobre el mostrador de madera de una tienda de barrio sevillana"
-draft: true
 ---
 
 Un agente de IA es un programa que entiende lo que le escribe un cliente y, además de contestar, completa una tarea por ti: apunta una cita o toma un pedido. Trabaja con tus reglas y te pasa lo que no sabe resolver.

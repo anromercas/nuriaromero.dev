@@ -111,6 +111,11 @@ The post SHALL stay `draft: true` until the topic, outline, cover and draft are 
 - **WHEN** the post has no `draft: true` and `tema.md` or `esquema.md` is not `aprobado (<date>)`, or the `- Portada:` field does not end in `aprobada (<date>)`
 - **THEN** the intent test fails and names the missing approval
 
+#### Scenario: Approval still listed as pending in the calendar
+
+- **WHEN** the post has no `draft: true` and the entry of its date in `seo/contenido/calendario.md` still lists an approval other than Aprobación 5 (for example Aprobación 4) under «Último día de cada aprobación pendiente»
+- **THEN** the intent test fails and names the approval that is still listed
+
 #### Scenario: Missing label
 
 - **WHEN** a PR publishes the post without the label `publish-approved`

@@ -320,7 +320,7 @@ test("related links add the GEO guide before the conversion link", () => {
   assert.equal(rows[geo].anchor, "guía sobre cómo te encuentran las IA");
   assert.equal(rows[geo].kind, "contextual");
   assert.ok(geo < conversion, "before the conversion row");
-  assert.equal(rows.length, 6);
+  assert.equal(rows.length, 7);
   const page = rows.findIndex((r) => r.path === "/seo-para-ia/");
   assert.ok(
     page >= 0 && page < conversion,
