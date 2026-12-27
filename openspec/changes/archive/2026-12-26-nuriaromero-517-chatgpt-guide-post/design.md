@@ -92,8 +92,8 @@ If the merge conflicts anyway, or QA or review change something, a new notice an
 
 ### D11 If the owner discards the post
 
-- Before 1.5: stop, no post is written. A small PR to `develop` keeps `tema.md` and applies the calendar rule.
-- After the first PR: close the publication PR without merging. A small PR to `develop` changes only the calendar, under its rule «Si un post se cae»: the next approved post takes the date, or it reads «sin tema». The post stays `draft: true`.
+- Before 1.5: stop, no post is written. A small PR to `develop` keeps `tema.md` (with the `- Descartado:` line) and applies the calendar rule.
+- After the first PR: close the publication PR without merging. A small PR to `develop` applies the calendar rule «Si un post se cae» (the next approved post takes the date, or it reads «sin tema») and adds `- Descartado: 2027-02-02` to `seo/contenido/como-aparecer-en-chatgpt/tema.md`; changing only the calendar fails `tests/blog-approval.test.js`. The post stays `draft: true`.
 - In both cases the story is closed as discarded, with a comment.
 
 ### D12 Files, interfaces, data and tests
