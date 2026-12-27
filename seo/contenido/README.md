@@ -63,6 +63,8 @@ Cada post pasa por una sola aprobación de la dueña, ya terminado (ADR 0024, pr
 
 Para publicar, la PR de publicación lleva un aviso con el post entero, la portada, las fuentes que abrió otro revisor (`fuentes.md`), los cambios en otras páginas y dos capturas (`capturas/movil.jpg` y `capturas/escritorio.jpg`). Todo se escribe antes del aviso: cualquier cambio posterior anula su etiqueta `publish-approved`.
 
+Si la dueña descarta un post, `tema.md` lleva `- Descartado: <AAAA-MM-DD>` (la fecha de su `- Origen:` si viene del calendario, o el día del descarte si no), el post sigue en `draft: true` o no se escribe, y su fecha se cede según «Si un post se cae» de `calendario.md`. `tests/blog-approval.test.js` falla si el post descartado no es un borrador. Un descarte de revisión no lleva la línea, porque su post sigue publicado. El detalle está en la sección «If the owner discards a post» de la skill `blog-pipeline`.
+
 ## Qué no va aquí
 
 - Los borradores van a `src/content/blog/<slug>.md` con `draft: true`.
