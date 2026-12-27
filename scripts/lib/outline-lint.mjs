@@ -87,7 +87,12 @@ export function lintOutline(markdown) {
   return { ok: errors.length === 0, errors };
 }
 
-/** True when the outline `Estado` is `aprobado`, optionally followed by a date. */
+// `aprobado` (the owner, date optional) or `aprobado automáticamente (<date>)`
+// (ADR 0024; the date is required).
+const APPROVED =
+  /^(aprobado(\s+\(\d{4}-\d{2}-\d{2}\))?|aprobado automáticamente \(\d{4}-\d{2}-\d{2}\))$/;
+
+/** True when the outline `Estado` is an owner or an automatic approval. */
 export function isApproved(outline) {
-  return /^aprobado(\s+\(\d{4}-\d{2}-\d{2}\))?$/.test(outline?.status ?? "");
+  return APPROVED.test(outline?.status ?? "");
 }

@@ -1,6 +1,8 @@
 // CLI: node scripts/blog-shortlist.mjs <export.json>... [--date YYYY-MM-DD] [--limit 10] [--json]
 //   [--queue seo/contenido/ideas.json] [--posts src/content/blog]
-// Reads saved keyword exports only: no API calls, no files written.
+// Reads saved keyword exports only: no API calls, no files written. Without
+// path options the files come from the repository root; a typed path is
+// relative to the launch folder.
 import { readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { normaliseKeywordData } from "./lib/keyword-data.mjs";
@@ -12,7 +14,7 @@ import {
   describeReason,
   groupNearDuplicates,
 } from "./lib/topic-dedup.mjs";
-import { readPosts } from "./lib/blog-posts.mjs";
+import { DEFAULT_POSTS_DIR, readPosts } from "./lib/blog-posts.mjs";
 import { DEFAULT_QUEUE_PATH, readIdeaQueue } from "./lib/idea-queue.mjs";
 import { keywordOwners, intentMatrix } from "../src/data/seo-intents.ts";
 
@@ -30,7 +32,7 @@ let date;
 let limit;
 let asJson = false;
 let queuePath = DEFAULT_QUEUE_PATH;
-let postsDir = "src/content/blog";
+let postsDir = DEFAULT_POSTS_DIR;
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--date") date = args[++i] ?? usage("--date needs a value");

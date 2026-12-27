@@ -46,16 +46,22 @@ La fecha sale de `--date`; si no, de la propia respuesta; si no, del nombre de l
 
 `calendario.md` es una propuesta hasta que la dueña lo aprueba (`- Estado:` pasa a `aprobado (<fecha>)` y la decisión abierta se cierra). Cuando un post avanza, se actualiza su entrada en la misma PR que el paso:
 
-- `Slug`: se fija en la Aprobación 1 y debe coincidir con el `Slug` de su `tema.md` (así su búsqueda no cuenta como repetida).
+- `Slug`: se fija en el paso del tema y debe coincidir con el `Slug` de su `tema.md` (así su búsqueda no cuenta como repetida).
 - `Historia`: la historia que lo publica.
-- `Paso del pipeline` y las aprobaciones pendientes: se quitan las que ya están dadas; las que quedan conservan su último día.
+- `Paso del pipeline` y las aprobaciones pendientes: cada post nuevo lleva una sola línea `- Aprobación única (post terminado): <fecha>`, cinco días antes de su fecha. Solo los posts del 2027-01-19 y del 2027-04-06 conservan las aprobaciones numeradas que les quedan, con sus últimos días; se quitan las que ya están dadas. Un post aprobado después de su último día conserva su fecha si se fusiona a tiempo.
 - Estado de difusión de los posts ya publicados: la fila cambia a `difundido` con la pieza que enlaza y la fecha de comprobación cuando el módulo social lo difunde.
 
 El volumen solo se escribe con una medición guardada (fuente y fecha); sin ella, la fecha queda «sin tema».
 
 ## Revisar un post publicado
 
-Para mejorar un post que ya está publicado se usa el modo revisión de la skill (`## Revise mode (published post)`), con las mismas cinco aprobaciones. `tema.md` y `esquema.md` llevan la línea `- Modo: revisión` (en `tema.md`, `- Modo: revisión (publicado el <pubDate>)`) y el mismo `Slug` que el post. El slug, el nombre del fichero y la URL no cambian, `pubDate` se mantiene y el post nunca vuelve a borrador. El frontmatter lo actualiza `scripts/blog-revise.mjs` (`updatedDate` y, si cambian, título, descripción y portada); el cuerpo se reescribe después. La PR necesita la etiqueta `publish-approved` de la dueña, como un post nuevo.
+Para mejorar un post que ya está publicado se usa el modo revisión de la skill (`## Revise mode (published post)`), con la misma aprobación única al final (`Aprobación única (post terminado)`). `tema.md` y `esquema.md` llevan la línea `- Modo: revisión` (en `tema.md`, `- Modo: revisión (publicado el <pubDate>)`) y el mismo `Slug` que el post. El slug, el nombre del fichero y la URL no cambian, `pubDate` se mantiene y el post nunca vuelve a borrador. El frontmatter lo actualiza `scripts/blog-revise.mjs` (`updatedDate` y, si cambian, título, descripción y portada); el cuerpo se reescribe después. La PR necesita la etiqueta `publish-approved` de la dueña, como un post nuevo.
+
+## Aprobación única del post
+
+Cada post pasa por una sola aprobación de la dueña, ya terminado (ADR 0024, provisional hasta NRD-621). Tema, esquema, portada y borrador se aprueban solos al cumplir sus condiciones y lo dejan escrito: `- Estado: aprobado automáticamente (<fecha>)` en `tema.md` y `esquema.md`, `| aprobada automáticamente (<fecha>)` en `- Portada:` y `- Borrador: aprobado automáticamente (<fecha>)` en `esquema.md`. `tema.md` lleva `- Origen:` (`calendario <fecha>`, `idea <id>` o `historia NRD-<n>`) y, si la demanda no se sostiene o no hay datos mensuales, `- Aviso de demanda:`.
+
+Para publicar, la PR de publicación lleva un aviso con el post entero, la portada, las fuentes que abrió otro revisor (`fuentes.md`), los cambios en otras páginas y dos capturas (`capturas/movil.jpg` y `capturas/escritorio.jpg`). Todo se escribe antes del aviso: cualquier cambio posterior anula su etiqueta `publish-approved`.
 
 ## Qué no va aquí
 

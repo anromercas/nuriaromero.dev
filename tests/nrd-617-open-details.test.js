@@ -83,7 +83,7 @@ test("NRD-617 AC2 AC4 the first reflow pass opens the details, keeps its widths 
   const { command } = passAt(reflowPasses(script), 200);
   assert.equal(
     command,
-    "node scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked",
+    "node scripts/reflow-sweep.mjs --header --open-details --widths 320,375,768,1024,1280 --font browser --skip-parked --pill --drawer",
   );
   assert.match(
     read(".github/workflows/ci.yml"),

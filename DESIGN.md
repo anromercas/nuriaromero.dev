@@ -244,7 +244,7 @@ Full-bleed `ink-closing` band with hairline-quiet edges: large headline with ser
 
 ### Buttons and focus
 
-The booking button is the site-wide pill: `action-blue` fill, `action-blue-border` border, white text, hover one step darker (`action-blue-hover`, AA contrast), ring focus. It stays the single filled control. Text links are underlined. Focus on this world is a 2px `sky-signal` outline with 2-4px offset.
+The booking button is the site-wide pill: `action-blue` fill, `action-blue-border` border, white text, hover one step darker (`action-blue-hover`, AA contrast), ring focus. In the mobile drawer it has a fixed 24px corner, which looks like the pill on one line and stays a button when enlarged text wraps. It stays the single filled control. Text links are underlined. Focus on this world is a 2px `sky-signal` outline with 2-4px offset.
 
 ### Motion
 

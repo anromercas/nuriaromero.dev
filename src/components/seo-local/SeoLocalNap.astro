@@ -1,5 +1,6 @@
 ---
 import "@/styles/template.css";
+import NewTabNotice from "@/components/NewTabNotice.astro";
 import { SITE } from "@/data/site";
 
 interface Props {
@@ -15,7 +16,11 @@ const { headingId, keyword, answer } = Astro.props;
   <h2 id={headingId} class="tpl-kw nap-kw">
     {keyword}
   </h2>
-  {answer?.trim() && <p class="tpl-answer nap-answer" data-direct-answer>{answer}</p>}
+  {answer?.trim() && (
+    <p class="tpl-answer nap-answer" data-direct-answer>
+      {answer}
+    </p>
+  )}
   <address>
     <svg
       viewBox="0 0 24 24"
@@ -40,6 +45,7 @@ const { headingId, keyword, answer } = Astro.props;
   </address>
   <a class="maps" href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">
     Ver en Google Maps
+    <NewTabNotice />
   </a>
 </section>
 

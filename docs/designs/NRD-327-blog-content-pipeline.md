@@ -1,5 +1,7 @@
 # NRD-327 - Blog content pipeline (topic, outline, cover, draft, publish)
 
+> Actualización (2026-12-26): cada post pasa ahora por una sola aprobación de la dueña, ya terminado; ver [ADR 0024](../adr/0024-single-owner-approval-per-post.md).
+
 [NRD-327](https://nuriaromerodev.atlassian.net/browse/NRD-327). Design only: nothing in this document is implemented except the draft-safety test (`tests/blog-drafts.test.js`, NRD-341). Implementation is split into the follow-up stories of section 6, which the PO files.
 
 ## 1. Summary and principles

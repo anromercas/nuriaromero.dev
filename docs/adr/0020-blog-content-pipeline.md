@@ -1,6 +1,6 @@
 # 0020. Blog content pipeline: tracked working folder, deterministic scripts, project skill, owner gates
 
-- Status: Accepted
+- Status: Accepted (amended by 0024)
 - Date: 2026-11-21
 
 ## Context

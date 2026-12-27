@@ -1,25 +1,39 @@
 ---
-import WhatsAppIcon from "@/components/icons/WhatsApp.astro"
-import { whatsappUrl } from "@/data/site"
+import WhatsAppIcon from "@/components/icons/WhatsApp.astro";
+import { whatsappUrl } from "@/data/site";
+import { newTabNotice } from "@/data/link-notice";
 ---
 
 <a
   href={whatsappUrl}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label="Escríbeme por WhatsApp"
-  title="Escríbeme por WhatsApp"
+  aria-label={`Escríbeme por WhatsApp ${newTabNotice}`}
   data-seo12-whatsapp
   id="whatsapp-floating-button"
   class="fixed bottom-[calc(var(--consent-offset,0px)+1rem)] right-4 z-40 flex size-12 items-center justify-center rounded-full bg-green-600 text-white shadow-lg transition hover:scale-110 hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:bottom-[calc(var(--consent-offset,0px)+1.25rem)] sm:right-5 sm:size-14"
 >
-  <WhatsAppIcon aria-hidden="true" class="size-6 sm:size-8" />
+  <span
+    title="Escríbeme por WhatsApp"
+    aria-hidden="true"
+    class="absolute inset-0 flex items-center justify-center rounded-full"
+  >
+    <WhatsAppIcon aria-hidden="true" class="size-6 sm:size-8" />
+  </span>
 </a>
 
 <style>
   /* Own CSS: Tailwind drops max-[19em] because its screens are in px (NRD-631). */
   @media (max-width: 19em) {
-    #whatsapp-floating-button { right: 16px; bottom: calc(var(--consent-offset, 0px) + 16px); width: 56px; height: 56px; }
-    #whatsapp-floating-button :global(svg) { width: 28px; height: 28px; }
+    #whatsapp-floating-button {
+      right: 16px;
+      bottom: calc(var(--consent-offset, 0px) + 16px);
+      width: 56px;
+      height: 56px;
+    }
+    #whatsapp-floating-button :global(svg) {
+      width: 28px;
+      height: 28px;
+    }
   }
 </style>

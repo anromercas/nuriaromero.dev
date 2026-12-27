@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import ts from "typescript";
 import {
   designPaths,
   archivedPath,
@@ -18,6 +19,72 @@ import {
 } from "../scripts/lib/adr-design-links.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
+
+// Every name declared for the whole module, in source order. Function bodies
+// are not entered; blocks are walked for `var` only (it belongs to the module).
+function moduleNames(source) {
+  const file = ts.createSourceFile(
+    "m.mjs",
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.JS,
+  );
+  const names = [];
+  const bindings = (name) => {
+    if (ts.isIdentifier(name)) names.push(name.text);
+    else {
+      for (const el of name.elements) {
+        if (ts.isBindingElement(el)) bindings(el.name);
+      }
+    }
+  };
+  const declare = (node) => {
+    if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) {
+      if (node.name) names.push(node.name.text);
+    } else if (ts.isVariableStatement(node)) {
+      for (const d of node.declarationList.declarations) bindings(d.name);
+    } else if (ts.isImportDeclaration(node) && node.importClause) {
+      const { name, namedBindings } = node.importClause;
+      if (name) names.push(name.text);
+      if (namedBindings && ts.isNamespaceImport(namedBindings)) {
+        names.push(namedBindings.name.text);
+      } else if (namedBindings) {
+        for (const el of namedBindings.elements) names.push(el.name.text);
+      }
+    }
+  };
+  const visitVar = (node) => {
+    if (ts.isFunctionLike(node) || ts.isClassLike(node)) return;
+    if (
+      ts.isVariableDeclarationList(node) &&
+      !(node.flags & ts.NodeFlags.BlockScoped)
+    ) {
+      for (const d of node.declarations) bindings(d.name);
+    }
+    ts.forEachChild(node, visitVar);
+  };
+  for (const statement of file.statements) {
+    declare(statement);
+    if (!ts.isVariableStatement(statement)) {
+      if (
+        !ts.isFunctionDeclaration(statement) &&
+        !ts.isClassDeclaration(statement)
+      ) {
+        ts.forEachChild(statement, visitVar);
+      }
+    } else {
+      for (const d of statement.declarationList.declarations) {
+        if (d.initializer) ts.forEachChild(d.initializer, visitVar);
+      }
+    }
+  }
+  return names;
+}
+
+function moduleGlobals(source) {
+  return moduleNames(source).filter((name) => name in globalThis);
+}
 
 function fixture(files) {
   const dir = mkdtempSync(join(tmpdir(), "adr-links-"));
@@ -92,7 +159,7 @@ test("NRD-662 AC1 the failure is the readable message line, with the archived pa
   }
 });
 
-test("NRD-662 AC2 a wrong archived date fails in both checks and names the ADR and the cited path", () => {
+test("NRD-662 AC2 NRD-682 AC3 a wrong archived date fails in both checks and names the ADR and the cited path", () => {
   const cited = "openspec/changes/archive/2026-01-01-x-1/design.md";
   const dir = fixture({
     "docs/adr/0007-date.md": `Design \`${cited}\`.`,
@@ -102,6 +169,12 @@ test("NRD-662 AC2 a wrong archived date fails in both checks and names the ADR a
     const [b] = brokenDesignLinks(dir);
     assert.equal(b.adr, "docs/adr/0007-date.md");
     assert.equal(b.cited, cited);
+    const proposed = "openspec/changes/archive/2026-11-21-x-1/design.md";
+    assert.equal(b.archived, proposed);
+    assert.equal(
+      b.message,
+      `docs/adr/0007-date.md: ${cited} does not exist; use ${proposed}`,
+    );
     assert.throws(
       () => assertArchivedRoundTrip(dir),
       (error) => {
@@ -152,22 +225,61 @@ test("NRD-662 AC3 an archived folder cited without the trailing slash does not c
   }
 });
 
-test("NRD-662 AC4 no module function shares a JavaScript global name and escapeRegExp is defined before its first use", () => {
+test("NRD-682 AC1 moduleGlobals names a global declared in any form", () => {
+  const cases = [
+    ["function escape(t) {}", "escape"],
+    ["export async function fetch() {}", "fetch"],
+    ["const escape = (t) => t;", "escape"],
+    ["let a1 = 1, structuredClone = 2;", "structuredClone"],
+    ["var URL;", "URL"],
+    ["class Map {}", "Map"],
+    ["const { x: escape } = o;", "escape"],
+    ["const [, ...escape] = o;", "escape"],
+    ['import escape from "node:path"', "escape"],
+    ['import * as escape from "node:path"', "escape"],
+    ['import { join as escape } from "node:path"', "escape"],
+    ["if (true) { var escape = 1; }", "escape"],
+  ];
+  for (const [source, name] of cases) {
+    assert.deepEqual(moduleGlobals(source), [name], source);
+  }
+});
+
+test("NRD-682 AC1 moduleGlobals ignores names that are not declared for the whole file", () => {
+  const sources = [
+    "function f(escape) { return escape; }",
+    "function f() { const escape = 1; return escape; }",
+    "{ let escape = 1; }",
+    "const o = { escape: 1 };",
+    "escape(x);",
+    '// escape\nconst s = "escape";',
+  ];
+  for (const source of sources) {
+    assert.deepEqual(moduleGlobals(source), [], source);
+  }
+});
+
+test("NRD-682 AC2 a function declared below its first use passes", () => {
+  assert.deepEqual(
+    moduleGlobals('const a1 = tidy("x"); function tidy(t) { return t; }'),
+    [],
+  );
+});
+
+test("NRD-662 AC4 NRD-682 AC1 AC2 no name declared for the whole module is a JavaScript global", () => {
   const source = readFileSync(
     new URL("../scripts/lib/adr-design-links.mjs", import.meta.url),
     "utf8",
   );
-  const names = [...source.matchAll(/^(?:export )?function (\w+)/gm)].map(
-    (m) => m[1],
+  const names = moduleNames(source);
+  assert.ok(names.includes("archivedPath"));
+  assert.ok(names.includes("brokenDesignLinks"));
+  const globals = moduleGlobals(source);
+  assert.deepEqual(
+    globals,
+    [],
+    `declared names that are JavaScript globals: ${globals.join(", ")}`,
   );
-  assert.ok(names.includes("escapeRegExp"));
-  for (const name of names) {
-    assert.ok(!(name in globalThis), `${name} shadows a global`);
-  }
-  const definition = source.indexOf("function escapeRegExp");
-  const firstUse = source.indexOf("escapeRegExp(");
-  assert.equal(definition, firstUse - "function ".length);
-  assert.ok(definition < source.indexOf("export function archivedPath("));
 });
 
 test("NRD-639 AC2 designPaths finds openspec and docs/designs paths and normalizes relative forms", () => {

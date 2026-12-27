@@ -57,7 +57,7 @@ const measure = (expand) => `(async () => {
 })()`;
 
 test(
-  "NRD-685 AC1: at 200 % text the collapsed drawer fits at 320 and 375 px",
+  "NRD-685 criterion 1: at 200 % text the collapsed drawer fits at 320 and 375 px",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
@@ -76,7 +76,7 @@ test(
 );
 
 test(
-  "NRD-685 AC2: at 200 % text the expanded Servicios links fit whole",
+  "NRD-685 criterion 2: at 200 % text the expanded Servicios links fit whole",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
@@ -96,7 +96,7 @@ test(
 );
 
 test(
-  "NRD-685 AC3: at 100 % text the drawer keeps its previous size and button width",
+  "NRD-685 criterion 3: at 100 % text the drawer keeps its previous size and button width",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
@@ -129,7 +129,7 @@ test(
 );
 
 test(
-  "NRD-685 AC4: the Servicios button keeps name, state and a 44 px touch area",
+  "NRD-685 criterion 4: the Servicios button keeps name, state and a 44 px touch area",
   opts,
   async () => {
     assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
@@ -137,7 +137,7 @@ test(
       for (const [width, height] of WINDOWS) {
         await open("/", { width, height, fontPx: 32 });
         const a = await evaluate(measure(false));
-        assert.equal(a.label, "Mostrar submenú de Servicios");
+        assert.equal(a.label, "Submenú de Servicios");
         assert.equal(a.expanded, "false");
         assert.ok(
           a.btnW >= 44 - 0.5 && a.btnH >= 44 - 0.5,

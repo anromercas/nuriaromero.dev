@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   normaliseKeywordData,
   isQuestion,
@@ -236,7 +237,10 @@ test("limit keeps the first candidates", () => {
 });
 
 const cli = (...args) =>
-  spawnSync(process.execPath, ["scripts/blog-shortlist.mjs", ...args]);
+  spawnSync(process.execPath, [
+    fileURLToPath(new URL("../scripts/blog-shortlist.mjs", import.meta.url)),
+    ...args,
+  ]);
 
 test("CLI prints the markdown table and the skipped summary", () => {
   const r = cli(

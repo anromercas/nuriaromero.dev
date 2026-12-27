@@ -293,3 +293,29 @@ test("CLI --help prints the Spanish usage and exits 0", () => {
   assert.match(r.stdout.toString(), /^Uso: node scripts\/blog-revise\.mjs/);
   assert.match(r.stdout.toString(), /--outline/);
 });
+
+test("AC3 SCblog-pipeline-skill-4 CLI accepts an outline approved automatically with a date", async () => {
+  await writeFile(
+    join(root, OUTLINE),
+    outlineFixture.replace(
+      "pendiente de aprobación",
+      "aprobado automáticamente (2027-01-20)",
+    ),
+  );
+  const r = cli(["--write"]);
+  assert.equal(r.status, 0, err(r));
+});
+
+test("AC3 SCblog-pipeline-skill-5 CLI refuses the automatic state without a date and leaves the post untouched", async () => {
+  await writeFile(
+    join(root, OUTLINE),
+    outlineFixture.replace(
+      "pendiente de aprobación",
+      "aprobado automáticamente",
+    ),
+  );
+  const r = cli(["--write"]);
+  assert.equal(r.status, 1);
+  assert.match(err(r), /outline is not approved/);
+  assert.equal(await readFile(postPath(), "utf8"), source);
+});

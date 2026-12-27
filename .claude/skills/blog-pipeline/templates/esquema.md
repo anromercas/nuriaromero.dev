@@ -4,8 +4,9 @@
 - Palabra clave: <keyword principal>
 - Pregunta: <pregunta real que responde el artículo>
 - Objetivo de palabras: 900
-- Estado: pendiente de aprobación
+- Estado: pendiente
 - Portada:
+- Borrador:
 
 ## Respuesta directa
 

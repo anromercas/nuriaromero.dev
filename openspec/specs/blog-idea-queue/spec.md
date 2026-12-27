@@ -44,7 +44,7 @@ Ideas SHALL be scored with a fixed formula over volume, difficulty, service fit 
 
 ### Requirement: Each refresh reports at least four proposals or says why not
 
-The refresh SHALL print a section "Ideas para el blog" with the four best `propuesta` ideas, spread across pillars when possible, each with its question, pillar, volume, target page and source. When fewer than four exist it SHALL say how many there are and that no idea is invented.
+The refresh SHALL print a section "Ideas para el blog" with the four best `propuesta` ideas, spread across pillars when possible, each with its question, pillar, volume, target page and source. When fewer than four remain it SHALL say once how many there are and that no idea is invented, and, when queued ideas leave the pending proposals because a post covers them, SHALL add once how many leave. It SHALL use the singular for one and SHALL NOT print «Quedan 0 propuestas».
 
 #### Scenario: Enough data
 
@@ -55,6 +55,21 @@ The refresh SHALL print a section "Ideas para el blog" with the four best `propu
 
 - **WHEN** the exports and queue yield two `propuesta` ideas
 - **THEN** the section lists two and states that there are only two ideas with data and none is invented
+
+#### Scenario: One proposal left
+
+- **WHEN** one `propuesta` idea remains and one queued idea leaves because a draft covers it
+- **THEN** the report holds once «Solo hay 1 idea con datos; no se inventa ninguna.» and once «1 idea de la cola sale de pendientes porque ya la cubre un borrador o un post publicado.»
+
+#### Scenario: No proposal left
+
+- **WHEN** no `propuesta` idea remains and two queued ideas leave because posts cover them
+- **THEN** the report holds once «Sin ideas propuestas con datos: no hay nada que aprobar y no se inventa ninguna.» and once «2 ideas de la cola salen de pendientes porque ya las cubre un borrador o un post publicado.», and neither «Quedan 0 propuestas» nor «Solo hay»
+
+#### Scenario: Two or three proposals and no covered idea
+
+- **WHEN** two or three `propuesta` ideas remain and none leaves
+- **THEN** the report holds once «Solo hay 2 ideas con datos; no se inventa ninguna.» (or 3) and says nothing about ideas that leave
 
 ### Requirement: The owner's decisions are recorded in the queue
 
@@ -108,7 +123,7 @@ An idea in `seo/contenido/ideas.json` MAY have `reference` with `url` and `date`
 
 ### Requirement: Seed files hold only titles and URLs of listed blogs
 
-A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) and `posts[]` whose entries hold only `title`, `url` and an optional `keyword`. Every `url` MUST be an absolute `https://` URL on the listed blog's site, whatever its path. A post that breaks a post rule SHALL be skipped and reported with its reason, while the other posts still enter as seeds. A file-level problem SHALL fail naming the file.
+A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) and `posts[]` whose entries hold only `title`, `url` and an optional `keyword`. Every `url` MUST be a clean absolute `https://` URL on the listed blog's site, whatever its path. A post that breaks a post rule SHALL be skipped and reported with its reason, while the other posts still enter as seeds. A file-level problem SHALL fail naming the file.
 
 #### Scenario: Seed carries its source
 
@@ -183,3 +198,65 @@ A seed file SHALL have `version` 1, `blog` (a listed id), `date` (YYYY-MM-DD) an
 
 - **WHEN** the refresh runs without `--seeds`
 - **THEN** its output and queue are identical to before this change
+
+### Requirement: Seed addresses are clean and never expose credentials
+
+A seed address SHALL be clean: no user, password or written port (`:443` included) and no space or line break. A post whose address is not clean SHALL be skipped and reported with its reason. The user and password of a discarded post's address SHALL never be kept or printed, whatever the reason for discarding it.
+
+#### Scenario: Address that is not clean
+
+- **WHEN** the weekly refresh runs with posts of the listed blog's site whose URLs carry a user (`https://ana@danillamazares.com/x/`), a user and password, a port (`:8443` or `:443`), a space or a line break
+- **THEN** none enters as a seed and the report names each one as «descartada:» with its reason
+
+#### Scenario: No credentials in a discarded row
+
+- **WHEN** a post is discarded for any reason (no title, a disallowed field, another site, an empty keyword, an address that cannot be read) and its address holds `ana:clave@`
+- **THEN** neither `ana` nor `clave` from the address appears in its row or in the rejected entry, and the row still names the rest of the address
+
+#### Scenario: Clean address still enters
+
+- **WHEN** a post has a clean address of the listed blog's site, with or without `www.`, under the index or not, with a query, a fragment or an `@` in its path
+- **THEN** it enters as a seed exactly as before this change
+
+#### Scenario: The strategist's brief states the address rule
+
+- **WHEN** the brief test reads the reference blogs step of `.claude/harness/seo.md`
+- **THEN** it finds that valid addresses are those of the reference blog's site, also when they do not start with the index address, with no user, password or port
+
+### Requirement: Each reference post takes one bounded row
+
+In «Semillas de blogs de referencia» each post, accepted or discarded, SHALL take exactly one table row. Line breaks and runs of spaces SHALL be shown as one space, and a title, address or disallowed field name longer than 200 characters SHALL show its first 200 followed by «… [recortado]».
+
+#### Scenario: Line break in a title or an address
+
+- **WHEN** an accepted post has a line break in its title and a discarded one has it in its title or its address
+- **THEN** each takes one row of three cells and the rows of the other posts are unchanged
+
+#### Scenario: Long texts are cut and marked
+
+- **WHEN** a post has a title, an address or a disallowed field name of 201 characters or more
+- **THEN** the report shows its first 200 characters and «… [recortado]», and a text of exactly 200 characters is shown whole without the mark
+
+### Requirement: The idea commands use the repository's files from any folder
+
+Without `--posts`, `--queue` or `--references`, `scripts/blog-ideas-refresh.mjs` and `scripts/blog-shortlist.mjs` SHALL read the posts, the idea queue and the reference list of the repository they belong to, whatever folder they are launched from, and the refresh SHALL save to that same queue. A path given with an option SHALL stay relative to the launch folder.
+
+#### Scenario: Same queue and proposals from another folder
+
+- **WHEN** the refresh is launched without path options from a folder other than the repository root, with the same exports and `--date` as a run from the root
+- **THEN** it prints the same report as from the root and saves the same content to `seo/contenido/ideas.json` of the repository, and creates no file in the launch folder
+
+#### Scenario: Dry run from another folder
+
+- **WHEN** the same run has `--dry-run`
+- **THEN** it prints the same report and leaves the queue file byte-identical
+
+#### Scenario: Path typed by hand
+
+- **WHEN** a command is launched from `/tmp/x` with `--posts posts --queue ideas.json`
+- **THEN** it uses `/tmp/x/posts` and `/tmp/x/ideas.json`
+
+#### Scenario: Tests launched from another folder
+
+- **WHEN** `tests/blog-topic-dedup.test.js` and `tests/blog-shortlist.test.js` run from a folder other than the repository root
+- **THEN** they pass as from the root

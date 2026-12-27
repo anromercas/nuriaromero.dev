@@ -80,7 +80,7 @@ test("intentMatrix topic is dropped with owned-intent", () => {
   );
 });
 
-test("published post drops a candidate, real titles (AC2, SCblog-topic-dedup-5)", async () => {
+test("NRD-538 criterion 2 blog-topic-dedup scenario «Published post»: published post drops a candidate, real titles", async () => {
   const posts = await readPosts(
     new URL("../src/content/blog", import.meta.url).pathname,
   );
@@ -94,7 +94,7 @@ test("published post drops a candidate, real titles (AC2, SCblog-topic-dedup-5)"
   );
 });
 
-test("readPosts reads title, draft flag and repo-relative source, sorted by slug (AC1, SCblog-topic-dedup-1)", async () => {
+test("NRD-538 criterion 1 blog-topic-dedup scenario «Draft drops a shortlist candidate with its file»: readPosts reads title, draft flag and repo-relative source, sorted by slug", async () => {
   const posts = await readPosts(new URL("posts", dir).pathname);
   assert.deepEqual(posts, [
     {
@@ -114,7 +114,7 @@ test("readPosts reads title, draft flag and repo-relative source, sorted by slug
 
 const hosting = "¿Cómo elegir un hosting para mi web?";
 
-test("draft post drops with draft-post and its file (AC1, SCblog-topic-dedup-1)", async () => {
+test("NRD-538 criterion 1 blog-topic-dedup scenario «Draft drops a shortlist candidate with its file»: draft post drops with draft-post and its file", async () => {
   const posts = await readPosts(new URL("posts", dir).pathname);
   const c = candidate(hosting);
   const { kept, dropped } = dedupeCandidates([c], context({ posts }));
@@ -126,7 +126,7 @@ test("draft post drops with draft-post and its file (AC1, SCblog-topic-dedup-1)"
   });
 });
 
-test("free idea is kept when no post covers it (AC3, SCblog-topic-dedup-7)", async () => {
+test("NRD-538 criterion 3 blog-topic-dedup scenario «Free idea kept»: free idea is kept when no post covers it", async () => {
   const posts = await readPosts(new URL("posts", dir).pathname);
   const c = candidate("¿Qué es un chatbot para una clínica?");
   const { kept, dropped } = dedupeCandidates([c], context({ posts }));
@@ -134,7 +134,7 @@ test("free idea is kept when no post covers it (AC3, SCblog-topic-dedup-7)", asy
   assert.deepEqual(kept, [c]);
 });
 
-test("draft wins over a settled queued idea (AC4, SCblog-topic-dedup-2)", async () => {
+test("NRD-538 criterion 4 blog-topic-dedup scenario «Draft wins over a settled queued idea»: draft wins over a settled queued idea", async () => {
   const posts = await readPosts(new URL("posts", dir).pathname);
   const queue = {
     ideas: [
@@ -152,7 +152,7 @@ test("draft wins over a settled queued idea (AC4, SCblog-topic-dedup-2)", async 
   );
 });
 
-test("published post wins over a draft covering the same candidate (AC2, SCblog-topic-dedup-6)", () => {
+test("NRD-538 criterion 2 blog-topic-dedup scenario «Published post wins over a draft»: published post wins over a draft covering the same candidate", () => {
   const posts = [
     {
       slug: "a-draft",
@@ -175,7 +175,7 @@ test("published post wins over a draft covering the same candidate (AC2, SCblog-
   assert.equal(dropped[0].reason.ref, "/blog/zeta/");
 });
 
-test("ambiguous draft flags read through readPosts drop with draft-post, never published-post (AC6, SCblog-topic-dedup-4)", async () => {
+test("NRD-538 criterion 6 blog-topic-dedup scenario «Ambiguous draft flag counts as a draft»: ambiguous draft flags read through readPosts drop with draft-post, never published-post", async () => {
   const folder = mkdtempSync(join(tmpdir(), "dedup-posts-"));
   const flags = {
     quoted: 'draft: "true"',
@@ -208,7 +208,7 @@ test("ambiguous draft flags read through readPosts drop with draft-post, never p
   assert.equal(dropped[0].reason.kind, "draft-post");
 });
 
-test("quoted draft key or BOM reads as draft with the right title and drops the idea with draft-post (NRD-566 AC3)", async () => {
+test("NRD-566 criterion 3: quoted draft key or BOM reads as draft with the right title and drops the idea with draft-post", async () => {
   const folder = mkdtempSync(join(tmpdir(), "dedup-posts-"));
   const body = (line) =>
     `---\ntitle: Cómo elegir hosting web\n${line}\n---\n\nCuerpo.\n`;

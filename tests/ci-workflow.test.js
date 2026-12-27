@@ -12,10 +12,12 @@ test("CI workflow file exists and is named CI", async () => {
   assert.match(yml, /^name: CI$/m);
 });
 
-test("runs on pull requests to develop and pushes to develop and main", async () => {
+test("NRD-736 runs only on pull requests, to develop and to main, so each change is tested once", async () => {
   const yml = await readSource(workflowPath);
-  assert.match(yml, /pull_request:\s*\n\s+branches: \[develop\]/);
-  assert.match(yml, /push:\s*\n\s+branches: \[develop, main\]/);
+  assert.match(yml, /pull_request:\s*\n\s+branches: \[develop, main\]/);
+  const triggers = yml.match(/^on:\n((?: {2,}.*\n)+)/m)?.[1];
+  assert.ok(triggers, "missing top-level `on:` block");
+  assert.deepEqual(triggers.match(/^ {2}\S+:/gm), ["  pull_request:"]);
 });
 
 test("defines the verify job on ubuntu-latest", async () => {
@@ -103,7 +105,7 @@ test("pull_request types include labeled and unlabeled (NRD-370)", async () => {
   const yml = await readSource(workflowPath);
   assert.match(
     yml,
-    /pull_request:\s*\n\s+branches: \[develop\]\s*\n\s+types: \[opened, synchronize, reopened, labeled, unlabeled\]/,
+    /pull_request:\s*\n\s+branches: \[develop, main\]\s*\n\s+types: \[opened, synchronize, reopened, labeled, unlabeled\]/,
   );
 });
 
@@ -118,7 +120,7 @@ test("publish approval guard runs on pull requests only, with env inputs and liv
     /- name: Publish approval guard\n((?: {8,}.*\n)+)/,
   )?.[1];
   assert.ok(step, "missing `Publish approval guard` step");
-  assert.match(step, /if: github\.event_name == 'pull_request'/);
+  assert.match(step, /if: github\.base_ref == 'develop'/);
   assert.match(
     step,
     /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
@@ -243,7 +245,7 @@ test("NRD-541 Prettier step runs once, on pull requests only, with BASE_SHA, bet
     /- name: Prettier on changed files\n((?: {8,}.*\n)+)/,
   )?.[1];
   assert.ok(step, "missing `Prettier on changed files` step");
-  assert.match(step, /if: github\.event_name == 'pull_request'/);
+  assert.match(step, /if: github\.base_ref == 'develop'/);
   assert.match(
     step,
     /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/,
@@ -267,4 +269,37 @@ test("NRD-615 AC3 SCci-verify-14 the reflow step is found by its command, its na
   assert.doesNotMatch(name, /%/, "the step name has no percentage");
   assert.doesNotMatch(name, /\d/, "the step name has no digit");
   assert.match(step, /^\s+timeout-minutes: 5$/m);
+});
+
+test("NRD-737 AC1 AC2 AC4 the config declares that no CI run exists after the merge", async () => {
+  const { ci } = JSON.parse(await readSource(".claude/harness.json"));
+  assert.ok(
+    Object.hasOwn(ci, "mainHealthWorkflow"),
+    "ci.mainHealthWorkflow must stay present: without it every merge is refused",
+  );
+  assert.strictEqual(
+    ci.mainHealthWorkflow,
+    null,
+    "ci.mainHealthWorkflow must be null: no verify run exists after a merge",
+  );
+});
+
+test("NRD-737 AC3 the verify check stays required on every pull request", async () => {
+  const { ci } = JSON.parse(await readSource(".claude/harness.json"));
+  assert.deepStrictEqual(ci.requiredChecks, ["verify"]);
+  assert.strictEqual(ci.workflowFile, "ci.yml");
+});
+
+test("NRD-737 AC5 ADR 0011 says develop is not checked after a merge", async () => {
+  const adr = await readSource("docs/adr/0011-ci-verify-workflow.md");
+  const section = adr.match(
+    /^## Amendment \([^)]*NRD-737\)[\s\S]*?(?=^## |(?![\s\S]))/m,
+  )?.[0];
+  assert.ok(section, "missing the `## Amendment (..., NRD-737)` section");
+  assert.match(section, /mainHealthWorkflow/);
+  assert.match(section, /`develop` is not checked after a merge/);
+  assert.match(
+    section,
+    /at the latest, in the `develop` to `main` pull request/,
+  );
 });

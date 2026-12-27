@@ -8,7 +8,7 @@ import {
   rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseIdeaQueue } from "../scripts/lib/idea-queue.mjs";
 import {
@@ -134,9 +134,7 @@ test("AC1, SCblog-topic-dedup-5: refresh lists the covered idea with the draft p
   const result = refresh(ws);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.includes(SECTION));
-  assert.ok(
-    result.stdout.includes(`Ya tiene un borrador en ${relative(root, file)}`),
-  );
+  assert.ok(result.stdout.includes(`Ya tiene un borrador en ${file}`));
   assert.equal(rows(result.stdout).length, 0);
   const saved = parseIdeaQueue(JSON.parse(readFileSync(ws.queue, "utf8")));
   assert.equal(saved.ideas[0].status, "propuesta");
@@ -178,7 +176,7 @@ test("AC6, SCblog-topic-dedup-10: a short list says how many remain and how many
   ]);
   writeDraft(ws);
   const out = refresh(ws).stdout;
-  assert.match(out, /Queda 1 propuesta;/);
+  assert.match(out, /Solo hay 1 idea con datos; no se inventa ninguna\./);
   assert.match(out, /2 ideas de la cola salen de pendientes/);
 });
 

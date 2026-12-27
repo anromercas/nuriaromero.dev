@@ -2,6 +2,8 @@
 // de-duplicated merge, pillar-balanced pick, status changes and stable
 // serialization. Pure functions except readIdeaQueue; callers pass all data in.
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { REPO_ROOT } from "./repo-root.mjs";
 import { normaliseTerm } from "./keyword-ownership.mjs";
 import { PILLARS } from "./blog-pillars.mjs";
 import { dedupeCandidates } from "./topic-dedup.mjs";
@@ -13,7 +15,7 @@ export const IDEA_STATUSES = [
   "en curso",
   "publicada",
 ];
-export const DEFAULT_QUEUE_PATH = "seo/contenido/ideas.json";
+export const DEFAULT_QUEUE_PATH = join(REPO_ROOT, "seo/contenido/ideas.json");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ID_LENGTH = 60;
