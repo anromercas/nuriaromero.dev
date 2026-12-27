@@ -51,7 +51,7 @@ A topic with the line `- Descartado:` MUST fail the check when its post exists a
 
 ### Requirement: A topic needs an approved origin
 
-`tema.md` SHALL have the line `- Origen:` with one of three values: `calendario <date>`, `idea <id>` or `historia NRD-<n>`. A topic SHALL be approved automatically only when the origin is an entry with that slug in a calendar whose status is `aprobado`, an idea whose status is `aprobada`, `en curso` or `publicada`, or, in revise mode only, the tracker story that asks for the revision. With any other origin the skill MUST NOT write the post and SHALL ask the owner. A topic with the line `- Descartado:` follows "The origin check covers discarded posts"; without it, the state of the post does not count.
+`tema.md` SHALL have the line `- Origen:` with `calendario <date>`, `idea <id>` or `historia NRD-<n>`. A topic SHALL be approved automatically only when its origin is an entry with that slug in a calendar `aprobado`, an idea `aprobada`, `en curso` or `publicada`, or, in revise mode only, the story that asks for the revision. With any other origin the skill MUST NOT write the post and SHALL ask the owner. A topic with `- Descartado:` follows "The origin check covers discarded posts".
 
 #### Scenario: Topic of the calendar or the queue
 
