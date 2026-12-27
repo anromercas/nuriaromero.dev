@@ -35,14 +35,14 @@ New files: `scripts/lib/blog-approval.mjs`, `scripts/lib/topic-demand.mjs`, `scr
 
 Rules changed in existing files:
 
-| File                                                                     | Rule                                                                        |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `scripts/lib/outline-lint.mjs`                                           | `isApproved` accepts `aprobado automáticamente (<date>)`                    |
-| `scripts/lib/blog-calendar.mjs`                                          | One approval at D-5, except 2027-01-19 and 2027-04-06                       |
-| `scripts/lib/publish-approval.mjs`, `scripts/check-publish-approval.mjs` | The label needs a notice, and content that has not changed since            |
-| `.claude/skills/blog-pipeline/SKILL.md` and its templates                | One stop, `- Origen:`, `- Aviso de demanda:`, `- Borrador:`, publication PR |
-| `seo/contenido/calendario.md`, `seo/contenido/README.md`                 | One last day per post, `fuentes.md`, `capturas/`                            |
-| `CLAUDE.md`                                                              | When to remove `needs-human` from a post                                    |
+| File                                                                     | Rule                                                                                         |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `scripts/lib/outline-lint.mjs`                                           | `isApproved` accepts `aprobado automáticamente (<date>)`                                     |
+| `scripts/lib/blog-calendar.mjs`                                          | One approval at D-5, except 2027-01-19 and 2027-04-06                                        |
+| `scripts/lib/publish-approval.mjs`, `scripts/check-publish-approval.mjs` | The label needs a notice, and content that has not changed since                             |
+| `.claude/skills/blog-pipeline/SKILL.md` and its templates                | One stop, `- Origen:`, `- Descartado:`, `- Aviso de demanda:`, `- Borrador:`, publication PR |
+| `seo/contenido/calendario.md`, `seo/contenido/README.md`                 | One last day per post, `fuentes.md`, `capturas/`                                             |
+| `CLAUDE.md`                                                              | When to remove `needs-human` from a post                                                     |
 
 The guard rule is worth keeping, whatever replaces the rest.
 

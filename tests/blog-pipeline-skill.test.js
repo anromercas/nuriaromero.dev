@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { lintOutline } from "../scripts/lib/outline-lint.mjs";
+import { requirementText } from "./helpers/spec-requirement.mjs";
 
 const repoRoot = new URL("../", import.meta.url).pathname;
 const skillDir = ".claude/skills/blog-pipeline";
@@ -582,4 +583,41 @@ test("AC1 nothing in the repository adds the publish label", () => {
       read(file),
       /--add-label|gh pr edit|issues\/\d+\/labels"[^)]*POST/,
     );
+});
+
+test("AC4 SCblog-pipeline-skill-1 SCblog-pipeline-skill-2 the skill and its specification say the same about a discarded post", () => {
+  const text = skill();
+  const heading = "## If the owner discards a post";
+  const start = text.indexOf(heading);
+  assert.ok(
+    start > text.indexOf("## Revise mode"),
+    "last section of the skill",
+  );
+  const section = text.slice(start);
+  const requirements = [
+    "A discarded post is recorded in its topic",
+    "The calendar date of a discarded post is given up",
+  ].map((name) => {
+    const body = requirementText(repoRoot, "blog-pipeline-skill", name);
+    assert.ok(body, `requirement ${name} exists`);
+    return body;
+  });
+  const fragments = [
+    "`- Descartado: <YYYY-MM-DD>`",
+    "the date of its `- Origen:`",
+    "the day the owner discards it",
+    "the next post that already has its approvals takes that calendar date, or the date reads «sin tema», and the other dates do not move",
+    "changes the date of its own `- Origen:` to the new one",
+    "stays `draft: true` or is never written",
+    "A discarded revision does not carry the line",
+  ];
+  const specification = requirements.join("\n");
+  for (const fragment of fragments) {
+    assert.ok(section.includes(fragment), `skill section: ${fragment}`);
+    assert.ok(specification.includes(fragment), `specification: ${fragment}`);
+  }
+  assert.ok(
+    STEPS_1_TO_4().includes("If the owner discards a post"),
+    "step 1 points to the section",
+  );
 });
