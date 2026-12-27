@@ -148,7 +148,7 @@ const hostnameOf = (link: string) =>
                   rel="noopener noreferrer"
                   class="tpl-link"
                 >
-                  Ver el código en GitHub
+                  Ver el código de {hostnameOf(link)}
                   <span class="sr-only"> (se abre en una pestaña nueva)</span>
                 </a>
               )}
@@ -206,17 +206,21 @@ const hostnameOf = (link: string) =>
             reservas, tiempo de carga medido, etc.) para mostrarla aquí.
             No añadir ninguna cita ni cifra hasta tenerla confirmada por la
             propietaria del negocio. -->
-              <footer class="flex items-end justify-start mt-4 gap-x-4">
+              <footer class="flex flex-wrap items-end justify-start mt-4 gap-x-4 gap-y-3">
                 {github && (
                   <LinkButton href={github}>
                     <GitHub class="size-6" />
-                    Code
+                    <span class="min-w-0 [overflow-wrap:anywhere]">
+                      Ver el código de {hostnameOf(link)}
+                    </span>
                   </LinkButton>
                 )}
                 {link && (
                   <LinkButton href={link}>
                     <Link class="size-4" />
-                    Preview
+                    <span class="min-w-0 [overflow-wrap:anywhere]">
+                      Visitar {hostnameOf(link)}
+                    </span>
                   </LinkButton>
                 )}
               </footer>
