@@ -32,7 +32,11 @@ function initContactForm() {
   // Optional: only rendered when the GBP is verified (see ContactForm.astro).
   const reviewInvite = document.getElementById("form-review-invite");
 
-  if (!statusEl || !errorEl || !submitBtn) {
+  // NRD-782: failed-send notice, markup of ContactForm.astro in its own alert
+  // region so editing a field (which clears #form-error) never removes it.
+  const notice = document.getElementById("form-failure-notice");
+
+  if (!statusEl || !errorEl || !submitBtn || !notice) {
     console.warn("[ContactForm] Elementos no encontrados en el DOM.");
     return;
   }
@@ -95,6 +99,20 @@ function initContactForm() {
     control.addEventListener("change", () => clearFieldError(field));
   }
 
+  function hideFailureNotice() {
+    notice.hidden = true;
+  }
+
+  // Two frames, so a failure that comes back before the browser paints still
+  // counts as new content of the alert region for a screen reader.
+  async function showFailureNotice() {
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    notice.hidden = false;
+    notice.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+
   function setReviewInvite(visible) {
     if (reviewInvite) reviewInvite.hidden = !visible;
   }
@@ -125,6 +143,8 @@ function initContactForm() {
     ev.preventDefault();
 
     if (submitBtn.disabled) return;
+
+    hideFailureNotice();
 
     const errors = validateContactFields(readValues());
     const invalid = new Map(errors.map((e) => [e.field, e.message]));
@@ -174,25 +194,15 @@ function initContactForm() {
           }),
         );
       } else {
-        let msg = `Error ${res.status}`;
-        try {
-          const json = await res.json();
-          if (Array.isArray(json?.errors) && json.errors.length) {
-            msg += " · " + json.errors.map((e) => e?.message || "").join(" ");
-          } else if (json?.message) {
-            msg += " · " + json.message;
-          }
-        } catch {
-          const text = await res.text().catch(() => "");
-          if (text) msg += " · " + text.slice(0, 200);
-        }
+        // The answer body is not read: it can repeat what the visitor wrote.
+        console.error(`[ContactForm] Envío fallido: estado ${res.status}`);
         setReviewInvite(false);
-        setError(msg);
+        await showFailureNotice();
       }
     } catch (err) {
       console.error("[ContactForm] Error de red/JS:", err);
       setReviewInvite(false);
-      setError("Error de conexión. Inténtalo de nuevo en unos minutos.");
+      await showFailureNotice();
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;

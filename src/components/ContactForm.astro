@@ -1,6 +1,8 @@
 ---
 /* ContactForm.astro – envío con fetch tipado (sin redirección) */
 import { localTrust } from "@/data/local-trust";
+import { SITE, whatsappUrl } from "@/data/site";
+import NewTabNotice from "@/components/NewTabNotice.astro";
 import "@/styles/template.css";
 
 interface Props {
@@ -173,6 +175,13 @@ const showReviewInvite =
         >
           Enviar mensaje
         </button>
+      </div>
+
+      <div id="form-failure" role="alert" aria-atomic="true" class="!mt-0">
+        {/* prettier-ignore */}
+        <p id="form-failure-notice" class="scroll-mb-24 text-sm font-medium leading-relaxed text-[var(--status-error)]" hidden>
+          Tu mensaje no se ha enviado. Inténtalo de nuevo o escríbeme por <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="rounded-sm text-sky-300 underline decoration-sky-400/70 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">WhatsApp<NewTabNotice /></a> o por <a href={`mailto:${SITE.email}`} class="rounded-sm text-sky-300 underline decoration-sky-400/70 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">correo</a>.
+        </p>
       </div>
 
       {showReviewInvite &&

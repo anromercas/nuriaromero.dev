@@ -10,7 +10,7 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 const withoutClasses = (source) =>
   source
     .replace('import "@/styles/template.css";\n', "")
-    .replace("{/* prettier-ignore */}", "")
+    .replaceAll("{/* prettier-ignore */}", "")
     .replace("// prettier-ignore", "")
     .replace(/\s(class|class:list)=(\{[^}]*\}|"[^"]*")/g, "")
     .replace(/\s+/g, " ")
