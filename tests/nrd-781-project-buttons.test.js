@@ -228,3 +228,86 @@ test(
     });
   },
 );
+
+const readCards = (selector) => `(() => {
+  const cards = [...document.querySelectorAll(${JSON.stringify(selector)})];
+  return cards.map((c) => ({
+    title: c.querySelector("h3").textContent.replace(/\\s+/g, " ").trim(),
+    alt: c.querySelector("img").getAttribute("alt"),
+    hrefs: [...c.querySelectorAll('a[target="_blank"]')].map((a) => a.href),
+  }));
+})()`;
+
+test(
+  "NRD-781 SCpage-template-5: ink cards on request use hairlines, 0.9rem corners, no shadows and no identical tiles",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.open("/portfolio/", { width: 1280, height: 900, fontPx: 16 });
+      const r = await page.evaluate(`(() => {
+        const cards = [...document.querySelectorAll("main article.ink-project")];
+        const cs = (e) => getComputedStyle(e);
+        return {
+          count: cards.length,
+          rem: parseFloat(cs(document.documentElement).fontSize),
+          legacy: document.querySelectorAll("main article.group").length,
+          shotRadius: cards.map((c) => cs(c.querySelector(".ink-shot")).borderTopLeftRadius),
+          shadows: cards.flatMap((c) => [c, c.querySelector(".ink-shot"), c.querySelector("img")].map((e) => cs(e).boxShadow)),
+          borders: cards.map((c) => cs(c).borderTopWidth + " " + cs(c).borderTopStyle),
+          columns: cards.map((c) => cs(c).gridTemplateColumns),
+        };
+      })()`);
+      assert.equal(r.count, 2);
+      assert.equal(r.legacy, 0, "no legacy card");
+      for (const radius of r.shotRadius)
+        assert.equal(parseFloat(radius), r.rem * 0.9);
+      for (const s of r.shadows) assert.equal(s, "none");
+      for (const b of r.borders) assert.equal(b, "1px solid");
+      assert.notEqual(r.columns[0], r.columns[1], "cards are not identical");
+    });
+  },
+);
+
+test(
+  "NRD-781 SCpage-template-6: default unchanged keeps the shadowed screenshot, tags with icon and buttons with icon",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.open("/", { width: 1280, height: 900, fontPx: 16 });
+      const r = await page.evaluate(`(() => {
+        const cards = [...document.querySelectorAll("main article.group")];
+        return {
+          count: cards.length,
+          ink: document.querySelectorAll("main .ink-project, main .ink-projects").length,
+          shadow: cards.map((c) => getComputedStyle(c.querySelector("img").parentElement).boxShadow),
+          tagIcons: cards.map((c) => [...c.querySelectorAll("ul li span")].every((s) => s.querySelector("svg"))),
+          buttonIcons: cards.map((c) => [...c.querySelectorAll('a[target="_blank"]')].every((a) => a.querySelector("svg"))),
+        };
+      })()`);
+      assert.equal(r.count, 2);
+      assert.equal(r.ink, 0, "no ink surface");
+      for (const s of r.shadow) assert.notEqual(s, "none");
+      assert.deepEqual(r.tagIcons, [true, true]);
+      assert.deepEqual(r.buttonIcons, [true, true]);
+    });
+  },
+);
+
+test(
+  "NRD-781 SCpage-template-7: both variants show the same titles, alt texts and links",
+  opts,
+  async () => {
+    assert.ok(ready, "needs a built dist/ (pnpm build) and Chrome");
+    await withChromePage(dist, async (page) => {
+      await page.open("/", { width: 1280, height: 900, fontPx: 16 });
+      const legacy = await page.evaluate(readCards("main article.group"));
+      await page.open("/portfolio/", { width: 1280, height: 900, fontPx: 16 });
+      const ink = await page.evaluate(readCards("main article.ink-project"));
+      assert.equal(legacy.length, 2);
+      assert.deepEqual(ink, legacy);
+      for (const c of legacy) assert.equal(c.alt, c.title);
+    });
+  },
+);
