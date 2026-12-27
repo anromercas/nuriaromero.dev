@@ -60,7 +60,7 @@ test("contact form renders a hidden optional review invite after the status row"
   assert.match(src, /localTrust/);
   assert.match(
     src,
-    /showReviewInvite\s*=\s*localTrust\.gbp\.status === ["']verified["'] && Boolean\(localTrust\.gbp\.writeReviewUrl\)/,
+    /showReviewInvite\s*=\s*localTrust\.gbp\.status === ["']verified["']\s*&&\s*Boolean\(localTrust\.gbp\.writeReviewUrl\)/,
   );
   assert.match(src, /<p[^>]*id="form-review-invite"[^>]*\shidden[\s>]/);
   const invite =
@@ -96,7 +96,11 @@ test("review invite copy has no incentive or condition wording", async () => {
 });
 
 test("contact-form.js shows the invite only on success and hides it elsewhere", async () => {
-  const src = await readSource("src/scripts/contact-form.js");
+  // Prettier uses double quotes; the patterns below are written with single ones.
+  const src = (await readSource("src/scripts/contact-form.js")).replaceAll(
+    '"',
+    "'",
+  );
 
   assert.match(
     src,

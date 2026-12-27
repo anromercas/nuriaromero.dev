@@ -16,7 +16,7 @@ On every built page, parked pages included, the accessible name of each link tha
 
 #### Scenario: Other links that open a new tab
 
-- **WHEN** Chrome computes the names of the WhatsApp button, the LinkedIn, GitHub, Google Maps, Google reviews and AEPD links and the «Preview» links of the old project cards
+- **WHEN** Chrome computes the names of the WhatsApp button, the LinkedIn, GitHub, Google Maps, Google reviews and AEPD links and the «Visitar …» buttons of the project cards
 - **THEN** each name ends with «(se abre en una pestaña nueva)»
 
 #### Scenario: The WhatsApp button says its name once
