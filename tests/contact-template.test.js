@@ -10,6 +10,8 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 const withoutClasses = (source) =>
   source
     .replace('import "@/styles/template.css";\n', "")
+    .replace("{/* prettier-ignore */}", "")
+    .replace("// prettier-ignore", "")
     .replace(/\s(class|class:list)=(\{[^}]*\}|"[^"]*")/g, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -187,7 +189,8 @@ test("every status class the script toggles is remapped in #form-status", () => 
     [...script.matchAll(/text-(?:red|green|gray)-\d+/g)].map((m) => m[0]),
   );
   assert.ok(toggled.size >= 3, "script toggles its status classes");
-  const status = form.match(/<p id="form-status"\s+class="([^"]*)"/)?.[1] ?? "";
+  const status =
+    form.match(/<p\s+id="form-status"\s+class="([^"]*)"/)?.[1] ?? "";
   assert.ok(status, "#form-status class found");
   const remapped = new Set(
     [...status.matchAll(/\[&\.(text-[\w-]+)\]:/g)].map((m) => m[1]),

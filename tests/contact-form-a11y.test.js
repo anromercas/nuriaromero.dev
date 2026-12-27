@@ -139,8 +139,14 @@ test("submitted data and endpoint are unchanged", () => {
 // --- review round ---------------------------------------------------------
 
 test("clearing the last invalid field clears the #form-error summary", () => {
-  assert.match(script, /querySelector\(\s*['"]\[aria-invalid="true"\]['"]\s*\)/);
-  assert.match(script, /if \(!form\.querySelector\([^)]*\)\) setError\(''\)/);
+  assert.match(
+    script,
+    /querySelector\(\s*['"]\[aria-invalid="true"\]['"]\s*\)/,
+  );
+  assert.match(
+    script,
+    /if \(!form\.querySelector\([^)]*\)\) setError\(['"]{2}\)/,
+  );
 });
 
 test("a repeated invalid submit re-announces the summary", () => {
@@ -154,12 +160,16 @@ test("name, email and phone declare autocomplete tokens (WCAG 1.3.5)", () => {
     ["phone", "tel"],
   ]) {
     const tag =
-      form.match(new RegExp(`<input\\s[^>]*?id="${id}"[^>]*?>`, "s"))?.[0] ?? "";
+      form.match(new RegExp(`<input\\s[^>]*?id="${id}"[^>]*?>`, "s"))?.[0] ??
+      "";
     assert.match(tag, new RegExp(`autocomplete="${token}"`), id);
   }
 });
 
 test("error messages carry no emoji", () => {
   assert.doesNotMatch(script, /⚠️|❌/);
-  assert.match(script, /Error de conexión\. Inténtalo de nuevo en unos minutos\./);
+  assert.match(
+    script,
+    /Error de conexión\. Inténtalo de nuevo en unos minutos\./,
+  );
 });
