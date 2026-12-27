@@ -416,3 +416,17 @@ test(
     });
   },
 );
+
+test("SCcontact-page-1: the markup baseline differs only by the two notice spans", () => {
+  const baseline = readFileSync(
+    new URL("./fixtures/contact-form.markup.txt", import.meta.url),
+    "utf8",
+  );
+  const tail = " WhatsApp o por correo.";
+  const failed = `<span id="form-failed-lead">${FAILED_TEXT.replace(tail, "")}</span>`;
+  const timeout = `<span id="form-timeout-lead" hidden>${TIMEOUT_TEXT.replace(tail, "")}</span>`;
+  assert.ok(baseline.includes(`${failed}${timeout} <a href={whatsappUrl}`));
+  const rest = baseline.replace(failed, "").replace(timeout, "");
+  assert.ok(!rest.includes("form-failed-lead"));
+  assert.ok(!rest.includes("form-timeout-lead"));
+});
