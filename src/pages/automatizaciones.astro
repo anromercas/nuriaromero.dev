@@ -5,6 +5,7 @@ import SeoLocalHero from "@/components/seo-local/SeoLocalHero.astro";
 import ProofStrip from "@/components/seo-local/ProofStrip.astro";
 import ReviewBento from "@/components/seo-local/ReviewBento.astro";
 import BentoTile from "@/components/seo-local/BentoTile.astro";
+import { THIRD_PARTY_COSTS_NOTE } from "@/data/third-party-costs";
 import SeoLocalProcess from "@/components/seo-local/SeoLocalProcess.astro";
 import SeoLocalAgencia from "@/components/seo-local/SeoLocalAgencia.astro";
 import SeoLocalPlans from "@/components/seo-local/SeoLocalPlans.astro";
@@ -36,7 +37,7 @@ const plan = {
   name: "Por automatización",
   from: automatizaciones.pricing.from,
   includes: automatizaciones.pricing.includes ?? [],
-  note: automatizaciones.pricing.note,
+  note: `${automatizaciones.pricing.note} ${THIRD_PARTY_COSTS_NOTE}`,
 };
 
 // No automation project is published, so the strip carries only the
@@ -56,7 +57,7 @@ const proofItems = [
 const comparisonItems = [
   {
     lead: "Empieza por lo repetitivo.",
-    text: "Una tarea de siempre los mismos pasos que te quita tiempo.",
+    text: "Una tarea siempre igual que te quita tiempo.",
   },
   {
     lead: "Deja fuera lo que cambia cada vez.",
@@ -122,7 +123,7 @@ const comparisonItems = [
             text: "Primero se simplifica, luego se automatiza",
             accent: "luego se automatiza",
           }}
-          answer="Trabajo en cinco pasos: mapear, simplificar, elegir la herramienta, probar con casos reales y dejar la tarea funcionando."
+          answer="Trabajo en cinco pasos: mapear, simplificar, elegir la herramienta, probar y dejar la tarea funcionando."
           steps={automatizaciones.process}
         />
       </SectionContainer>

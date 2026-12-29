@@ -125,10 +125,13 @@ test("contact-form.js clears a field error on input/change", () => {
   assert.match(script, /addEventListener\(\s*['"]change['"]/);
 });
 
-test("network and Formspree errors go to #form-error", () => {
+test("send failures go to the #form-failure-notice region, validation to #form-error", () => {
   assert.match(script, /getElementById\(['"]form-error['"]\)/);
-  assert.match(script, /setError\(\s*msg\s*\)/);
-  assert.match(script, /setError\(\s*['"]Error de conexión/);
+  assert.match(script, /getElementById\(['"]form-failure-notice['"]\)/);
+  assert.match(script, /setError\(['"]Revisa los campos marcados\.['"]\)/);
+  assert.doesNotMatch(script, /(?<!function )setError\(\s*msg\s*\)/);
+  assert.doesNotMatch(script, /Error de conexión/);
+  assert.match(form, /id="form-failure"[^>]*role="alert"/);
 });
 
 test("submitted data and endpoint are unchanged", () => {
@@ -139,8 +142,14 @@ test("submitted data and endpoint are unchanged", () => {
 // --- review round ---------------------------------------------------------
 
 test("clearing the last invalid field clears the #form-error summary", () => {
-  assert.match(script, /querySelector\(\s*['"]\[aria-invalid="true"\]['"]\s*\)/);
-  assert.match(script, /if \(!form\.querySelector\([^)]*\)\) setError\(''\)/);
+  assert.match(
+    script,
+    /querySelector\(\s*['"]\[aria-invalid="true"\]['"]\s*\)/,
+  );
+  assert.match(
+    script,
+    /if \(!form\.querySelector\([^)]*\)\) setError\(['"]{2}\)/,
+  );
 });
 
 test("a repeated invalid submit re-announces the summary", () => {
@@ -154,12 +163,17 @@ test("name, email and phone declare autocomplete tokens (WCAG 1.3.5)", () => {
     ["phone", "tel"],
   ]) {
     const tag =
-      form.match(new RegExp(`<input\\s[^>]*?id="${id}"[^>]*?>`, "s"))?.[0] ?? "";
+      form.match(new RegExp(`<input\\s[^>]*?id="${id}"[^>]*?>`, "s"))?.[0] ??
+      "";
     assert.match(tag, new RegExp(`autocomplete="${token}"`), id);
   }
 });
 
 test("error messages carry no emoji", () => {
   assert.doesNotMatch(script, /⚠️|❌/);
-  assert.match(script, /Error de conexión\. Inténtalo de nuevo en unos minutos\./);
+  assert.doesNotMatch(form, /⚠️|❌/);
+  assert.match(
+    form,
+    /Tu mensaje no se ha enviado\. Inténtalo de nuevo o escríbeme por/,
+  );
 });

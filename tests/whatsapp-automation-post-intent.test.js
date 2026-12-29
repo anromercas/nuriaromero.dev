@@ -889,7 +889,12 @@ test("AC11 SCwhatsapp-automation-post-20 a draft whose calendar entry is gone ke
   if (!isDraft || entry) return; // only a discarded draft: the post stays and nothing links to it
   assert.match(read(temaPath), /^- Descartado: 2027-02-16\s*$/m);
   assert.equal(
-    topicOriginProblem({ tema: read(temaPath), calendar, ideas: [] }),
+    topicOriginProblem({
+      tema: read(temaPath),
+      calendar,
+      ideas: [],
+      post: read(POST_FILE),
+    }),
     null,
   );
   assert.deepEqual(
@@ -900,8 +905,9 @@ test("AC11 SCwhatsapp-automation-post-20 a draft whose calendar entry is gone ke
 });
 
 test("AC11 SCwhatsapp-automation-post-20 a sample calendar without the slug (no topic, or another post in the slot) still accepts the topic once it records the drop", () => {
-  const tema = read(temaPath);
+  const tema = read(temaPath).replace(/^- Descartado:.*\r?\n/m, "");
   const dropped = `${tema.trimEnd()}\n- Descartado: 2027-02-16\n`;
+  const post = "---\ndraft: true\n---\n";
   const noTopic = {
     status: "aprobado",
     entries: [{ date: "2027-02-16", slug: null, noTopic: true }],
@@ -912,11 +918,11 @@ test("AC11 SCwhatsapp-automation-post-20 a sample calendar without the slug (no 
   };
   for (const calendar of [noTopic, taken]) {
     assert.equal(
-      topicOriginProblem({ tema: dropped, calendar, ideas: [] }),
+      topicOriginProblem({ tema: dropped, calendar, ideas: [], post }),
       null,
     );
     assert.match(
-      topicOriginProblem({ tema, calendar, ideas: [] }),
+      topicOriginProblem({ tema, calendar, ideas: [], post }),
       /2027-02-16/,
       "without the recorded drop the origin fails",
     );
