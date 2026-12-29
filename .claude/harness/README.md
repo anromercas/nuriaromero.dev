@@ -13,7 +13,7 @@ This repository uses the `team-harness` Claude Code plugin: a Product Owner, a T
 | `.claude/agents/*.md`              | Project specialist agents (reviewers such as `seo-review`, `ux-review`).                                                                                                              |
 | `.claude/state/`                   | Runtime state (sprint lock, `notified.json`, SEO reports). Never committed.                                                                                                           |
 | `seo/ranks/history.jsonl`          | Rank tracking history (append-only, version-controlled).                                                                                                                              |
-| `.claude/settings.json`            | Permissions: project commands allowed, `git push` and `.env` reads denied.                                                                                                            |
+| `.claude/settings.json`            | Permissions: project commands allowed, `git push` and `.env` reads denied. Local, not in git: `permissions.mjs --write` regenerates it.                                               |
 
 ## Daily use
 
