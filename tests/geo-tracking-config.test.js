@@ -12,9 +12,12 @@ import { wasDraft } from "../scripts/lib/blog-posts.mjs";
 const config = JSON.parse(
   await readFile(new URL("../.claude/harness.json", import.meta.url), "utf8"),
 );
-const settings = JSON.parse(
-  await readFile(new URL("../.claude/settings.json", import.meta.url), "utf8"),
-);
+// Machine-local file, not in git: CI has none, so its rules are checked only
+// where it exists.
+const settingsUrl = new URL("../.claude/settings.json", import.meta.url);
+const settings = existsSync(settingsUrl)
+  ? JSON.parse(await readFile(settingsUrl, "utf8"))
+  : null;
 const geo = config.seo.geo;
 
 test("NRD-519 criterion 3: GEO tracking is on, monthly and unattended, with an explicit call cap", () => {
@@ -202,8 +205,9 @@ test("NRD-519 criterion 3: a full run fits under the call cap", () => {
   assert.ok(full <= geo.maxCallsPerRun, `${full} > ${geo.maxCallsPerRun}`);
 });
 
-test("every audited page has its exact pinned allow rule", () => {
+test("every audited page has its exact pinned allow rule", (t) => {
   assert.equal(geo.auditTool.version, "4.19.7");
+  if (!settings) return t.skip("no local .claude/settings.json");
   for (const page of geo.auditPages) {
     const rule = `Bash(uvx --from geo-optimizer-skill==4.19.7 geo audit --url 'https://nuriaromero.dev${page}' --format json)`;
     assert.ok(settings.permissions.allow.includes(rule), `${page} sin regla`);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -58,6 +59,9 @@ function runGeoConfigTestsFrom(base) {
     "src/content/blog",
     "src/pages",
   ]) {
+    // Machine-local file, absent in CI.
+    if (item === ".claude/settings.json" && !existsSync(join(root, item)))
+      continue;
     mkdirSync(join(copy, item, ".."), { recursive: true });
     cpSync(join(root, item), join(copy, item), { recursive: true });
   }
