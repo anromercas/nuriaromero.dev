@@ -186,7 +186,7 @@ export function unsourcedFigureLines(
 export function priceFailures(markdown, price = AI_FROM) {
   const text = normaliseSpaces(markdown);
   const failures = [];
-  const sentence = `Un chatbot con la información de tu negocio cuesta desde ${price}; un agente que además reserva o toma pedidos se presupuesta según el caso.`;
+  const sentence = `Un chatbot con la información de tu negocio cuesta desde ${price} + IVA; un agente que además reserva o toma pedidos se presupuesta según el caso.`;
   if (!text.includes(sentence))
     failures.push("price sentence differs from the published price");
   const amounts = [
@@ -217,6 +217,12 @@ test("AC6 SCai-agent-post-5 the price is the published one and drift fails", () 
   for (const field of ["title", "description"]) {
     assert.ok(!/€|euros?\b/i.test(data[field] ?? ""), `${field} holds a price`);
   }
+});
+
+test("AC6 SCai-agent-post-5 every own price says it is plus VAT (owner decision 2026-12-29)", () => {
+  const prices = body.match(new RegExp(`${AI_FROM}(?! \\+ IVA)`, "g")) ?? [];
+  assert.deepEqual(prices, []);
+  assert.ok(body.includes(`${AI_FROM} + IVA`));
 });
 
 test("AC6 SCai-agent-post-6 unsourced euro amount or time fails", () => {

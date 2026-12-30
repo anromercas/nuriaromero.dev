@@ -36,7 +36,7 @@ The first paragraph SHALL say what an AI agent is in business language, before a
 
 ### Requirement: Only the published price, and third-party figures with source and date
 
-An own price in the post SHALL be `AI_FROM` of `src/data/services.ts`, presented as the starting price of a chatbot as on `/inteligencia-artificial/`; the post SHALL say that an agent is quoted per case. A price or time of a third party SHALL be in a line with a link to its source and its date. The title and the description SHALL carry no price.
+An own price in the post SHALL be `AI_FROM` of `src/data/services.ts`, followed by "+ IVA" (owner decision of 2026-12-29, NRD-793) and presented as the starting price of a chatbot as on `/inteligencia-artificial/`; the post SHALL say that an agent is quoted per case. A price or time of a third party SHALL be in a line with a link to its source and its date. The title and the description SHALL carry no price.
 
 #### Scenario: Price drift fails
 
