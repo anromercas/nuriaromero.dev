@@ -179,8 +179,8 @@ const showReviewInvite =
 
       <div id="form-failure" role="alert" aria-atomic="true" class="!mt-0">
         {/* prettier-ignore */}
-        <p id="form-failure-notice" class="scroll-mb-24 text-sm font-medium leading-relaxed text-[var(--status-error)]" hidden>
-          Tu mensaje no se ha enviado. Inténtalo de nuevo o escríbeme por <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="rounded-sm text-sky-300 underline decoration-sky-400/70 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">WhatsApp<NewTabNotice /></a> o por <a href={`mailto:${SITE.email}`} class="rounded-sm text-sky-300 underline decoration-sky-400/70 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">correo</a>.
+        <p id="form-failure-notice" class="scroll-mb-24 scroll-mt-16 text-sm font-medium leading-relaxed text-[var(--status-error)]" hidden>
+          <span id="form-failed-lead">Tu mensaje no se ha enviado. Inténtalo de nuevo o escríbeme por</span><span id="form-timeout-lead" hidden>No he podido confirmar que tu mensaje haya llegado. Puedes enviarlo otra vez o escribirme por</span> <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="rounded-sm text-sky-300 underline decoration-sky-400/70 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">WhatsApp<NewTabNotice /></a> o por <a href={`mailto:${SITE.email}`} class="rounded-sm text-sky-300 underline decoration-sky-400/70 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">correo</a>.
         </p>
       </div>
 
