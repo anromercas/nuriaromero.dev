@@ -1,8 +1,10 @@
+# chatgpt-guide-post Specification
+
 ## Purpose
 
 Defines what the post `/blog/como-aparecer-en-chatgpt/` guarantees to an owner of a business in Seville: what helps ChatGPT to name a business and how to check it each month, in plain language and without promises, with a link to `/seo-para-ia/` without competing with it, and published only with the owner's single approval.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: The owner knows the demand before the post is written
 
@@ -114,11 +116,11 @@ With the link to the post, `/seo-para-ia/` SHALL stay between 750 and 850 visibl
 
 ### Requirement: A discarded post stays a draft
 
-If the owner discards the written post, it SHALL stay in the repository with `draft: true`, its date SHALL follow the rule of the calendar for a dropped post, and the story SHALL be closed as discarded.
+If the owner discards the written post, it SHALL stay in the repository with `draft: true`, its date SHALL follow the rule of the calendar for a dropped post, its `tema.md` SHALL record the discard with the line `- Descartado: <YYYY-MM-DD>` (the date of its `- Origen:`), and the story SHALL be closed as discarded.
 
 #### Scenario: Draft without a date
 
-- **WHEN** the post has `draft: true` and no calendar entry has its slug
+- **WHEN** the post has `draft: true`, no calendar entry has its slug (the date reads «sin tema» or another post takes it) and its `tema.md` has `- Descartado: 2027-02-02`
 - **THEN** the project tests pass and nothing links to the post
 
 ### Requirement: The calendar says which measurement the warning uses

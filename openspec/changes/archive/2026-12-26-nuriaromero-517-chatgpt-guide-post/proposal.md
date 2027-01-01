@@ -8,6 +8,7 @@ Story [NRD-517](https://nuriaromerodev.atlassian.net/browse/NRD-517). No page of
 - First delivery: topic with the demand warning, outline, cover and the post with `draft: true`. It publishes nothing.
 - Second delivery: the post goes live and links both ways with `/seo-para-ia/`, enters `llms.txt`, and two short texts of that page lose six words so it stays within 850.
 - The calendar says that the warning uses the saved measurement.
+- `check-seo-22` accepts the future date of a post merged before its date in the approved calendar (added 2026-12-26, NRD-770).
 
 ## Capabilities
 
@@ -17,11 +18,13 @@ Story [NRD-517](https://nuriaromerodev.atlassian.net/browse/NRD-517). No page of
 
 ### Modified Capabilities
 
-None. `blog-calendar`, `publish-approval-guard` and `seo-para-ia-page` already allow this change.
+- `content-freshness`: a published date later than the build is valid only when it is the calendar date of the post.
+
+`blog-calendar`, `publish-approval-guard` and `seo-para-ia-page` already allow this change.
 
 ## Impact
 
-Layer `app`: `seo/contenido/`, the post and its cover, `src/data/internal-links.ts`, `src/pages/seo-para-ia.astro` (two texts), `public/llms.txt` and tests. No dependency, service, price, configuration or CI change. Not radical.
+Layer `app`: `seo/contenido/`, the post and its cover, `src/data/internal-links.ts`, `src/pages/seo-para-ia.astro` (two texts), `public/llms.txt`, `scripts/check-seo-22.mjs` with its library, and tests. No dependency, service, price, configuration or CI change. Not radical.
 
 ## Out of scope
 

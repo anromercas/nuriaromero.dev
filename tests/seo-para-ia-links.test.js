@@ -12,6 +12,7 @@ const { seoParaIa, seoLocal, tierFrom } = await import(
 );
 
 const GEO_POST = "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/";
+const CHATGPT_POST = "/blog/como-aparecer-en-chatgpt/";
 const PAGE = "/seo-para-ia/";
 
 // [source, path, anchor, kind] from design.md "Rows".
@@ -26,6 +27,7 @@ const rows = [
   [GEO_POST, PAGE, "servicio de SEO para IA", "contextual"],
   ["/inteligencia-artificial/", PAGE, "SEO para IA", "contextual"],
   [PAGE, GEO_POST, "guía sobre qué es el GEO", "contextual"],
+  [PAGE, CHATGPT_POST, "guía para aparecer en ChatGPT", "contextual"],
   [
     PAGE,
     "/seo-local-sevilla/",
@@ -70,7 +72,7 @@ test("the new page block has no row to the home", () => {
     block.some((l) => l.path === "/"),
     false,
   );
-  assert.equal(block.length, 5);
+  assert.equal(block.length, 6);
 });
 
 test("anchor rules across all sources", () => {
