@@ -223,6 +223,11 @@ async function capture(client, url, width, maxBytes) {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  // The site then shows every section without its scroll animation and jumps
+  // back to the top at once, so the shot has no hidden block or covered title.
+  await send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
   const loaded = client.waitFor("Page.loadEventFired", 30000);
   loaded.catch(() => {});
   const nav = await send("Page.navigate", { url: url.href });
