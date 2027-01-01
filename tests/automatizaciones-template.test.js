@@ -408,7 +408,7 @@ test(
       .replace(/<[^>]+>/g, " ")
       .split(/\s+/)
       .filter(Boolean).length;
-    assert.ok(words <= 890, `${words} words`);
+    assert.ok(words <= 891, `${words} words`);
   },
 );
 

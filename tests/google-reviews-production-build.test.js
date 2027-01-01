@@ -239,7 +239,7 @@ describe("production build with Places credentials", () => {
 
   it("NRD-784 AC3 SCautomatizaciones-page-3: the built page keeps its price, offer, title and description", () => {
     const html = htmlOf(build.dist, "automatizaciones");
-    assert.match(html, /<p\b[^>]*class="price"[^>]*>\s*149\s€\s*<\/p>/);
+    assert.match(html, /<p\b[^>]*class="price"[^>]*>\s*Desde 149\s€\s*<\/p>/);
     const offers = jsonLdBlocks(html).flatMap((b) => {
       const found = [];
       JSON.stringify(JSON.parse(b), (k, v) => {
@@ -261,12 +261,37 @@ describe("production build with Places credentials", () => {
     );
   });
 
-  it("NRD-784 AC5 SCautomatizaciones-page-5 SCautomatizaciones-page-6: with the rating and the post link the page stays between 700 and 890 words", () => {
+  it("NRD-791 AC1 AC2 SCprice-display-1 SCprice-display-2: the built plan cards say «Desde» only before one-time prices", () => {
+    const expected = {
+      "diseno-web-sevilla": ["Desde 149 €", "Desde 399 €"],
+      "tienda-online-sevilla": ["Desde 499 €", "Desde 499 €", "Desde 499 €"],
+      "desarrollo-software-medida": ["Desde 999 €"],
+      automatizaciones: ["Desde 149 €"],
+      "inteligencia-artificial": ["Desde 399 €"],
+      "seo-local-sevilla": ["300 €/mes + IVA", "500 €/mes + IVA"],
+      "seo-para-ia": ["500 €/mes + IVA"],
+    };
+    for (const [page, prices] of Object.entries(expected)) {
+      const found = [
+        ...htmlOf(build.dist, page).matchAll(
+          /<p\b[^>]*class="price"[^>]*>([\s\S]*?)<\/p>/g,
+        ),
+      ].map((m) => m[1].trim());
+      assert.deepEqual(
+        found.map((price) => price.replaceAll("\u00a0", " ")),
+        prices,
+        page,
+      );
+      for (const price of found) assert.match(price, /\d\u00a0€/, page);
+    }
+  });
+
+  it("NRD-784 AC5 NRD-791 SCautomatizaciones-page-1 SCautomatizaciones-page-2 SCautomatizaciones-page-5 SCautomatizaciones-page-6: with the rating and the post link the page stays between 700 and 891 words", () => {
     const html = htmlOf(build.dist, "automatizaciones");
     assert.ok(html.includes(STAT), "the Google rating is not visible");
     const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
     const words = mainWordCount(html) + (main.includes(POST_LINK) ? 0 : 7);
-    assert.ok(words >= 700 && words <= 890, `${words} words`);
+    assert.ok(words >= 700 && words <= 891, `${words} words`);
   });
 
   it("never writes the API key into the output", () => {
