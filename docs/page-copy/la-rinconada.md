@@ -1,14 +1,14 @@
 # Texto de la página de La Rinconada
 
-Estado: pendiente de la aprobación de la dueña
+Estado: aprobado por la dueña el 2026-12-26
 
-Este documento reúne el texto completo de una página para negocios de La Rinconada y San José de la Rinconada. Aún no está construida ni publicada. Nada del sitio cambia hasta que lo apruebes (NRD-746, antes de NRD-329).
+Este documento reúne el texto completo de una página para negocios de La Rinconada y San José de la Rinconada. Aprobaste el texto y la dirección el 2026-12-26 (NRD-746) y NRD-329 construye la página con él. El «+ IVA» de los precios de diseño web es tu decisión del 2026-12-29 (NRD-793).
 
 ## Datos de la página
 
 - Dirección propuesta: `/diseno-web-seo-la-rinconada/`
-- Título: Diseño web en La Rinconada y SEO local | Web desde 149 €
-- Descripción: Diseño web, SEO local y ficha de Google para negocios de La Rinconada y San José de la Rinconada. Web desde 149 € y SEO desde 300 €/mes + IVA.
+- Título: Diseño web en La Rinconada y SEO local | Web desde 149 € + IVA
+- Descripción: Diseño web, SEO local y ficha de Google para negocios de La Rinconada y San José de la Rinconada. Web desde 149 € + IVA y SEO desde 300 €/mes + IVA.
 
 El título no lleva la marca: la web la añade sola al publicar la página.
 
@@ -58,10 +58,10 @@ La Rinconada y San José de la Rinconada están dentro de la zona donde trabajo.
 
 ## Cuánto cuesta una web o el SEO en La Rinconada
 
-Una web cuesta desde 149 € (landing) o desde 399 € (web completa), en pago único. El SEO local cuesta desde 300 €/mes + IVA (Local) o desde 500 €/mes + IVA (Local Pro).
+Una web cuesta desde 149 € + IVA (landing) o desde 399 € + IVA (web completa), en pago único. El SEO local cuesta desde 300 €/mes + IVA (Local) o desde 500 €/mes + IVA (Local Pro).
 
-- **Landing de una página, desde 149 €, pago único.** Una sola página con lo esencial: tu servicio, tu contacto y un botón de WhatsApp.
-- **Web completa (hasta 5 páginas), desde 399 €, pago único.** Varias páginas para explicar cada servicio, con el alta en Google Search Console y en tu ficha de Google.
+- **Landing de una página, desde 149 € + IVA, pago único.** Una sola página con lo esencial: tu servicio, tu contacto y un botón de WhatsApp.
+- **Web completa (hasta 5 páginas), desde 399 € + IVA, pago único.** Varias páginas para explicar cada servicio, con el alta en Google Search Console y en tu ficha de Google.
 - **Local, desde 300 €/mes + IVA.** Cuidado mensual de tu ficha de Google, con un vídeo-informe cada mes.
 - **Local Pro, desde 500 €/mes + IVA.** Todo lo de Local y además trabajo sobre tu web, para que ficha y web vayan juntas.
 
@@ -109,7 +109,7 @@ Cuéntame qué haces y desde dónde, y vemos juntos por dónde empezar.
 
 ## Palabras
 
-Total: 819 palabras
+Total: 823 palabras
 Rango propuesto: 750-1000 palabras
 
 El total cuenta solo el texto de la página, sin las líneas opcionales. El rango propuesto es mayor porque la página construida añade botones, enlaces y el bloque de dirección.
@@ -125,7 +125,7 @@ Los precios del texto son los que la web ya publica. El texto siempre dice «des
 | Local                          | 300 €/mes + IVA  | mensual    | `src/data/services.ts, seoLocal.pricing.tiers[0].from`  |
 | Local Pro                      | 500 €/mes + IVA  | mensual    | `src/data/services.ts, seoLocal.pricing.tiers[1].from`  |
 
-El «pago único» de los dos planes de diseño web sale de `disenoWeb.tierBilling` (`one-time`). Sobre el IVA de los precios de diseño web el texto no dice nada: es la pregunta P5 de la lista del final.
+El «pago único» de los dos planes de diseño web sale de `disenoWeb.tierBilling` (`one-time`). Los precios de diseño web llevan «+ IVA» en el texto por la decisión del 2026-12-29 (NRD-793). La tabla muestra el importe tal como está en los datos del sitio; la página le añade el «+ IVA».
 
 ## Datos y fuentes
 
@@ -201,4 +201,4 @@ El texto está completo sin estas respuestas. Las líneas «Opcional» del texto
 - P2: si hay un cliente o un trabajo allí que puedas nombrar.
 - P3: si te reúnes con clientes allí en persona y cuánto tardas en llegar.
 - P4: qué lugares merece la pena nombrar.
-- P5: si los precios de diseño web llevan el IVA incluido. El texto no lo dice.
+- P5: si los precios de diseño web llevan el IVA incluido. Contestada el 2026-12-29 (NRD-793): no lo incluyen y el texto dice «+ IVA».

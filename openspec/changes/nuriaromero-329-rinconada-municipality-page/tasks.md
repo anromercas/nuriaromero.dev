@@ -1,6 +1,6 @@
 ## 1. Approved copy
 
-- [ ] 1.1 [NRD-803 app] «+ IVA» on the web prices and approved status in the copy document; tests: tests/la-rinconada-copy.test.js (SCla-rinconada-page-3, SCla-rinconada-page-14)
+- [x] 1.1 [NRD-803 app] «+ IVA» on the web prices and approved status in the copy document; tests: tests/la-rinconada-copy.test.js (SCla-rinconada-page-3, SCla-rinconada-page-14)
 
 ## 2. Contract
 
