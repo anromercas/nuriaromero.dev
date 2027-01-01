@@ -21,7 +21,7 @@ Each template section (hero, proof strip, bento, process, real proof, comparison
 
 ### Requirement: Every section heading has one keyword heading and one accent phrase
 
-A section SHALL open with a sentence-case keyword heading (the real `h2`, or the `h1` in the hero) followed by a display title paragraph in which at most one phrase, given by the page, is set as the serif accent.
+A section SHALL open with a sentence-case keyword heading (the real `h2`, or the `h1` in the hero) followed by a display title paragraph in which at most one phrase, given by the page, is set as the serif accent. A page whose copy gives one heading per section MAY pass only the title: the title is then the real `h2` or `h1`, set in the display style with the same accent rule, and no second paragraph repeats it.
 
 #### Scenario: Accent phrase present in the title
 
@@ -32,6 +32,11 @@ A section SHALL open with a sentence-case keyword heading (the real `h2`, or the
 
 - **WHEN** the accent phrase is not part of the title or no accent is given
 - **THEN** the display title renders the whole title as plain text with no `em`
+
+#### Scenario: Title without a keyword heading
+
+- **WHEN** a page passes a title and no keyword heading
+- **THEN** the section renders one heading element with the title in the display style and its accent, and no separate display paragraph
 
 ### Requirement: Ink tokens live in one place
 
