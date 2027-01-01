@@ -6,7 +6,6 @@ tags: ["inteligencia artificial", "agentes de ia", "negocios"]
 cover:
   src: "../../assets/blog/que-es-un-agente-de-ia.jpg"
   alt: "Móvil encendido junto a una libreta sobre el mostrador de madera de una tienda de barrio sevillana"
-draft: true
 ---
 
 Un agente de IA es un programa que entiende lo que le escribe un cliente y, además de contestar, completa una tarea por ti: apunta una cita o toma un pedido. Trabaja con tus reglas y te pasa lo que no sabe resolver.
@@ -24,7 +23,7 @@ Un chatbot contesta preguntas; un agente de IA además hace algo con la respuest
 | Qué hace     | Contesta preguntas con la información de tu negocio | Contesta y además completa una tarea        |
 | Ejemplo      | Dice a qué hora abres                               | Reserva la hora de una cita                 |
 | Qué necesita | Tus textos, precios y horarios                      | Lo mismo y acceso a tu agenda o tus pedidos |
-| Precio       | Desde 399 €                                         | Se presupuesta según el caso                |
+| Precio       | Desde 399 € + IVA                                   | Se presupuesta según el caso                |
 
 La diferencia práctica es quién hace el último paso. Con un chatbot, el cliente lee la respuesta y luego te escribe o te llama para reservar. Con un agente, la reserva queda apuntada sin que tengas que tocarla.
 
@@ -52,7 +51,7 @@ La Agencia Española de Protección de Datos (AEPD) aconseja lo mismo: fijar una
 
 ## Cuánto cuesta un agente de IA
 
-Un chatbot con la información de tu negocio cuesta desde 399 €; un agente que además reserva o toma pedidos se presupuesta según el caso.
+Un chatbot con la información de tu negocio cuesta desde 399 € + IVA; un agente que además reserva o toma pedidos se presupuesta según el caso.
 
 El precio de un agente depende de tres cosas: qué tarea hace, con qué herramientas se conecta y cuánta información hay que preparar. Por eso no hay una tarifa única que pueda darte sin conocer tu caso.
 

@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { normaliseTerm } from "../scripts/lib/keyword-ownership.mjs";
 import {
+  PUBLISH_LABEL,
+  checkPublishApproval,
+} from "../scripts/lib/publish-approval.mjs";
+import { mainWordCount } from "../scripts/lib/page-contract.mjs";
+import {
   firstParagraph,
   isDirectAnswer,
   plainText,
@@ -181,7 +186,7 @@ export function unsourcedFigureLines(
 export function priceFailures(markdown, price = AI_FROM) {
   const text = normaliseSpaces(markdown);
   const failures = [];
-  const sentence = `Un chatbot con la información de tu negocio cuesta desde ${price}; un agente que además reserva o toma pedidos se presupuesta según el caso.`;
+  const sentence = `Un chatbot con la información de tu negocio cuesta desde ${price} + IVA; un agente que además reserva o toma pedidos se presupuesta según el caso.`;
   if (!text.includes(sentence))
     failures.push("price sentence differs from the published price");
   const amounts = [
@@ -212,6 +217,12 @@ test("AC6 SCai-agent-post-5 the price is the published one and drift fails", () 
   for (const field of ["title", "description"]) {
     assert.ok(!/€|euros?\b/i.test(data[field] ?? ""), `${field} holds a price`);
   }
+});
+
+test("AC6 SCai-agent-post-5 every own price says it is plus VAT (owner decision 2026-12-29)", () => {
+  const prices = body.match(new RegExp(`${AI_FROM}(?! \\+ IVA)`, "g")) ?? [];
+  assert.deepEqual(prices, []);
+  assert.ok(body.includes(`${AI_FROM} + IVA`));
 });
 
 test("AC6 SCai-agent-post-6 unsourced euro amount or time fails", () => {
@@ -503,4 +514,218 @@ test("AC11 SCai-agent-post-14 a published post needs every approval in the files
 
 test("AC11 SCai-agent-post-14 the publication date is a plain date", () => {
   assert.match(data.pubDate, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+// ---- AC11: Aprobación 4 in the calendar entry ----
+
+const CALENDAR_DATE = "2027-01-19";
+
+/** Approvals the calendar entry of a date still lists as pending (`Último día de cada aprobación pendiente`). */
+export function pendingApprovalsInCalendar(calendar, date) {
+  const start = calendar.indexOf(`### ${date}`);
+  if (start < 0) return [];
+  const rest = calendar.slice(start + 4);
+  const end = rest.search(/^### /m);
+  const entry = end < 0 ? rest : rest.slice(0, end);
+  return [...entry.matchAll(/^\s*- (Aprobación \d+[^:\n]*):/gm)].map(
+    (m) => m[1],
+  );
+}
+
+/** Approvals still listed as pending that a published post must not have (everything before 5). */
+export function staleApprovals({ draft, calendar, date }) {
+  if (draft) return [];
+  if (!calendar.includes(`### ${date}`))
+    return [`no calendar entry for ${date}`];
+  return pendingApprovalsInCalendar(calendar, date).filter(
+    (a) => !/^Aprobación 5\b/.test(a),
+  );
+}
+
+test("AC11 SCai-agent-post-16 a published post cannot list Aprobación 4 as pending in the calendar", () => {
+  const entry = (lines) =>
+    `### 2027-01-19, 10:00: X\n\n- Último día de cada aprobación pendiente:\n${lines}\n- Fusión: x\n\n### 2027-02-02, 10:00: Y\n  - Aprobación 4 (borrador): 2027-01-14\n`;
+  const listed = entry(
+    "  - Aprobación 4 (borrador): 2027-01-14\n  - Aprobación 5 (publicación): 2027-01-18",
+  );
+  assert.deepEqual(pendingApprovalsInCalendar(listed, CALENDAR_DATE), [
+    "Aprobación 4 (borrador)",
+    "Aprobación 5 (publicación)",
+  ]);
+  assert.deepEqual(
+    staleApprovals({ draft: false, calendar: listed, date: CALENDAR_DATE }),
+    ["Aprobación 4 (borrador)"],
+  );
+  assert.deepEqual(
+    staleApprovals({ draft: true, calendar: listed, date: CALENDAR_DATE }),
+    [],
+  );
+  assert.deepEqual(
+    staleApprovals({
+      draft: false,
+      calendar: "### 2027-02-02, 10:00: Y\n",
+      date: CALENDAR_DATE,
+    }),
+    ["no calendar entry for 2027-01-19"],
+  );
+  assert.deepEqual(
+    staleApprovals({
+      draft: false,
+      calendar: entry("  - Aprobación 5 (publicación): 2027-01-18"),
+      date: CALENDAR_DATE,
+    }),
+    [],
+  );
+  assert.deepEqual(
+    staleApprovals({
+      draft: isDraft,
+      calendar: read("seo/contenido/calendario.md"),
+      date: CALENDAR_DATE,
+    }),
+    [],
+  );
+});
+
+// ---- AC4, AC5, AC8, AC9: the built site ----
+
+const distFile = (relative) => new URL(`../dist/${relative}`, import.meta.url);
+const built = existsSync(distFile("inteligencia-artificial/index.html"));
+const builtPublished =
+  built && !isDraft && existsSync(distFile(`blog/${SLUG}/index.html`));
+const mainLinks = (html) =>
+  [
+    ...(/<main[\s\S]*<\/main>/.exec(html)?.[0] ?? "").matchAll(
+      /href="([^"]+)"/g,
+    ),
+  ].map((m) => m[1]);
+
+test(
+  "AC4 SCai-agent-post-9 the built service page links to the post before its conversion link and the post links back",
+  { skip: !builtPublished },
+  () => {
+    const service = mainLinks(
+      readFileSync(distFile("inteligencia-artificial/index.html"), "utf8"),
+    );
+    const toPost = service.indexOf(POST_PATH);
+    assert.ok(toPost >= 0, "the built service page does not link to the post");
+    assert.ok(toPost < service.lastIndexOf("/contacto/"));
+    const post = mainLinks(
+      readFileSync(distFile(`blog/${SLUG}/index.html`), "utf8"),
+    );
+    assert.ok(
+      post.filter((h) => h === SERVICE).length >= 2,
+      "text and related",
+    );
+  },
+);
+
+test(
+  "AC5 SCai-agent-post-10 the built service page keeps at most 845 words without the rating",
+  { skip: !builtPublished },
+  () => {
+    const html = readFileSync(
+      distFile("inteligencia-artificial/index.html"),
+      "utf8",
+    );
+    if (/5,0 en Google/.test(html)) return; // built with the reviews key
+    assert.ok(mainWordCount(html) <= 845, `${mainWordCount(html)} words`);
+  },
+);
+
+test("AC5 SCai-agent-post-10 the service page text keeps the two cut answers", () => {
+  const page = read("src/pages/inteligencia-artificial.astro");
+  if (isDraft) return;
+  assert.ok(
+    page.includes(
+      "Trabajo en cuatro pasos: caso de uso, piloto, ajuste con casos reales y conexión a tu canal.",
+    ),
+  );
+  assert.ok(
+    page.includes(
+      "Para redactar te basta ChatGPT; para atender a tus clientes compensa una solución con tu información.",
+    ),
+  );
+});
+
+// The before/after of each cut sentence is a step of the PR body (the owner reads it
+// there); this test only pins the result in the page and never reads the repository history.
+test("AC5 SCai-agent-post-11 the cut shows in the page: new answers in, old longer wording out, price, headlines and FAQ untouched", () => {
+  if (isDraft) return;
+  const page = read("src/pages/inteligencia-artificial.astro");
+  const answers = [...page.matchAll(/answer="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(
+    answers.includes(
+      "Trabajo en cuatro pasos: caso de uso, piloto, ajuste con casos reales y conexión a tu canal.",
+    ),
+  );
+  assert.ok(
+    answers.includes(
+      "Para redactar te basta ChatGPT; para atender a tus clientes compensa una solución con tu información.",
+    ),
+  );
+  assert.ok(!page.includes("piloto con tus datos, ajuste"));
+  assert.ok(!page.includes("Para redactar o buscar ideas te basta"));
+  assert.ok(
+    page.includes("cuesta desde ${inteligenciaArtificial.pricing.from}"),
+    "price is read from the published source",
+  );
+  assert.equal(inteligenciaArtificial.pricing.from, AI_FROM);
+  assert.ok(page.includes("faqs={inteligenciaArtificial.faqs}"));
+  assert.ok(page.includes("inteligenciaArtificial.hero.subtitle"));
+});
+
+test(
+  "AC8 AC9 SCai-agent-post-12 the post has only Article and BreadcrumbList, is in the sitemap and in llms.txt",
+  { skip: !builtPublished },
+  () => {
+    const baseline = JSON.parse(
+      read("tests/fixtures/blog-posts.baseline.json"),
+    );
+    const entry = baseline[SLUG];
+    assert.ok(entry, "the baseline has no entry for the post");
+    assert.deepEqual(entry.jsonld.map((n) => n["@type"]).sort(), [
+      "Article",
+      "BreadcrumbList",
+    ]);
+    const sitemap = readFileSync(distFile("sitemap-0.xml"), "utf8");
+    assert.ok(
+      sitemap.includes(POST_PATH),
+      "the sitemap does not list the post",
+    );
+    const lines = llms
+      .split(/\r?\n/)
+      .filter((l) => l.includes(`${SITE}${POST_PATH}`));
+    assert.equal(lines.length, 1);
+    assert.ok(!/€|euros?\b/i.test(lines[0]));
+  },
+);
+
+// ---- AC2: a discarded topic writes nothing ----
+
+test("AC2 SCai-agent-post-2 a discarded topic writes no post and the calendar has its rule for a dropped post", () => {
+  const skill = read(".claude/skills/blog-pipeline/SKILL.md");
+  const topic = skill.slice(
+    skill.indexOf("## Step 1"),
+    skill.indexOf("## Step 2"),
+  );
+  assert.match(topic, /discards the topic, do not write the post/);
+  const calendar = read("seo/contenido/calendario.md");
+  assert.match(calendar, /^## Si un post se cae$/m);
+  assert.match(calendar, /Si la dueña descarta un post/);
+});
+
+// ---- AC11: the publish label ----
+
+test("AC11 SCai-agent-post-15 a PR that publishes the post without the publish-approved label is blocked", () => {
+  const changes = [
+    {
+      path: POST_FILE,
+      before: "---\ntitle: A\ndraft: true\n---\nBody\n",
+      after: "---\ntitle: A\n---\nBody\n",
+    },
+  ];
+  const blocked = checkPublishApproval({ changes, labels: ["pr-approved"] });
+  assert.equal(blocked.ok, false);
+  assert.ok(blocked.message.includes(POST_FILE));
+  assert.ok(blocked.message.includes(PUBLISH_LABEL));
 });

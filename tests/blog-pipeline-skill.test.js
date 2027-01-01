@@ -449,32 +449,32 @@ test("the content README documents the revise mode field", () => {
 const stepText = (text, from, to) =>
   text.slice(text.indexOf(from), text.indexOf(to));
 
-test("NRD-455 AC1 SCblog-pipeline-skill-1: an approved calendar entry is a valid topic input", () => {
+test("NRD-455 AC1 SCblog-pipeline-skill-1: step 1 names the calendar row as a valid topic input", () => {
   const text = skill();
   const zero = stepText(text, "## Step 0", "## Step 1");
   const topic = stepText(text, "## Step 1", "## Step 2");
-  assert.ok(
-    zero.includes("seo/contenido/calendario.md"),
-    "step 0 must name the calendar as the exception to its stop",
-  );
-  assert.match(zero, /unless the topic comes from an approved calendar entry/);
-  assert.ok(
-    topic.includes("seo/contenido/calendario.md"),
-    "step 1 must name the calendar",
-  );
+  assert.ok(zero.includes("seo/contenido/calendario.md"));
+  assert.ok(topic.includes("seo/contenido/calendario.md"));
   assert.match(topic, /`- Estado:` is `aprobado`/);
   assert.match(
     topic,
     /never add or change an idea of `seo\/contenido\/ideas\.json`/,
   );
   assert.match(topic, /set the entry's `Slug`/);
-  assert.ok(
-    topic.includes("aprobado automáticamente"),
-    "the calendar input is approved automatically since NRD-755",
-  );
 });
 
-test("NRD-455 AC2 SCblog-pipeline-skill-2: a measurement that is not repeated is said", () => {
+test("NRD-455 AC1 SCblog-pipeline-skill-2: step 0 does not stop for a calendar entry", () => {
+  const zero = stepText(skill(), "## Step 0", "## Step 1");
+  assert.match(zero, /unless the topic comes from an approved calendar entry/);
+});
+
+test("NRD-455 AC1 SCblog-pipeline-skill-3: a valid origin records the automatic approval and goes on to step 2", () => {
+  const topic = stepText(skill(), "## Step 1", "## Step 2");
+  assert.ok(topic.includes("aprobado automáticamente"));
+  assert.match(topic, /go on to step 2\. Do not wait for the owner/);
+});
+
+test("NRD-455 AC2 SCblog-pipeline-skill-4: a measurement that is not repeated is said", () => {
   const topic = stepText(skill(), "## Step 1", "## Step 2");
   assert.match(topic, /last saved volume with its source and date/);
   assert.match(topic, /has not been measured again/);

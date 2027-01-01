@@ -192,6 +192,11 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     },
     { path: "/seo-para-ia/", anchor: "SEO para IA", kind: "contextual" },
     {
+      path: "/blog/que-es-un-agente-de-ia/",
+      anchor: "guía sobre agentes de IA",
+      kind: "contextual",
+    },
+    {
       path: "/contacto/",
       anchor: "cuéntame qué solución de IA necesitas",
       kind: "conversion",
@@ -495,6 +500,23 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     {
       path: "/contacto/",
       anchor: "cuéntame qué necesita tu negocio",
+      kind: "conversion",
+    },
+  ],
+  "/blog/que-es-un-agente-de-ia/": [
+    {
+      path: "/inteligencia-artificial/",
+      anchor: "chatbots y agentes de IA para tu negocio",
+      kind: "contextual",
+    },
+    {
+      path: "/automatizaciones/",
+      anchor: "automatizaciones para las tareas repetitivas",
+      kind: "contextual",
+    },
+    {
+      path: "/contacto/",
+      anchor: "cuéntame qué tarea te quita más tiempo",
       kind: "conversion",
     },
   ],
