@@ -14,19 +14,25 @@ const DATA = "src/data/municipality-pages.ts";
 
 const load = async () => import("../src/data/municipality-pages.ts");
 
-test("SCla-rinconada-page-4 AC3: the four plans carry the amounts of services.ts", async () => {
+test("SCla-rinconada-page-4 AC3: the four plans carry the amounts of services.ts, web ones plus VAT", async () => {
   const { laRinconada } = await load();
   const { disenoWeb, seoLocal } = await import("../src/data/services.ts");
   const pick = ({ name, from }) => ({ name, from });
-  assert.deepEqual(
-    laRinconada.pricing.tiers.map(pick),
-    [...disenoWeb.pricing.tiers, ...seoLocal.pricing.tiers].map(pick),
-  );
+  assert.deepEqual(laRinconada.pricing.tiers.map(pick), [
+    ...disenoWeb.pricing.tiers.map(({ name, from }) => ({
+      name,
+      from: `${from} + IVA`,
+    })),
+    ...seoLocal.pricing.tiers.map(pick),
+  ]);
   assert.deepEqual(
     laRinconada.pricing.tiers.map((t) => t.billing),
     ["one-time", "one-time", "monthly", "monthly"],
   );
-  assert.equal(laRinconada.pricing.from, disenoWeb.pricing.tiers[0].from);
+  assert.equal(
+    laRinconada.pricing.from,
+    `${disenoWeb.pricing.tiers[0].from} + IVA`,
+  );
 });
 
 test("SCla-rinconada-page-4 AC3: no amount, address or phone is typed in the page or its data", async () => {
@@ -55,7 +61,12 @@ test("SCla-rinconada-page-6 AC4: summary.json, faq.json and llms.txt list the pa
   assert.ok(service, "summary.json lists the page");
   assert.equal(service.description, laRinconada.seo.description);
   assert.equal(service.priceFrom, laRinconada.pricing.from);
-  assert.equal(service.plans.length, 4);
+  assert.deepEqual(
+    [service.priceFrom, ...service.plans.map((plan) => plan.from)].map((from) =>
+      from.endsWith("+ IVA"),
+    ),
+    [true, true, true, true, true],
+  );
 
   const faq = buildAiFaq().pages.find((p) => p.url === url);
   assert.ok(faq, "faq.json lists the page");

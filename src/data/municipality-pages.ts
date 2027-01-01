@@ -21,7 +21,8 @@ const plans = (
 ): NonNullable<ServicePageData["pricing"]["tiers"]> =>
   (service.pricing.tiers ?? []).map(({ name, from }) => ({
     name,
-    from,
+    // Monthly prices already state VAT; one-time web prices do not yet.
+    from: billing === "one-time" ? `${from} + IVA` : from,
     includes: [],
     billing,
   }));
@@ -85,7 +86,7 @@ export const laRinconada: ServicePageData = {
     })),
   ],
   pricing: {
-    from: tierFrom(disenoWeb, "Landing de una página"),
+    from: landing,
     tiers: [...plans(disenoWeb, "one-time"), ...plans(seoLocal, "monthly")],
   },
   faqs: [
