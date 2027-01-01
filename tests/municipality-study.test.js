@@ -523,6 +523,36 @@ test("SC12 if only the owned query reaches 10 the municipality fails ownership (
   );
 });
 
+test("SC12 the report does not count a municipality page's own searches as another page's (NRD-805)", () => {
+  const data = {
+    version: 1,
+    calls: calls(7).concat(calls(1, "serp_organic_live_advanced")),
+    // The CLI needs the 64 rows of the plan; only one search has volume.
+    volumes: buildPlan(ZONES).queries.map(({ municipality, query }) =>
+      query === "seo la rinconada"
+        ? row(municipality, query, 20)
+        : {
+            ...row(municipality, query, null),
+            status: "not-measured",
+            source: "",
+            date: "",
+            call: null,
+          },
+    ),
+    serps: [serp("La Rinconada", "seo la rinconada", 0)],
+  };
+  const dir = mkdtempSync(join(tmpdir(), "muni-"));
+  try {
+    const file = join(dir, "data.json");
+    writeFileSync(file, JSON.stringify(data));
+    const out = spawnSync("node", [CLI, "report", file], { encoding: "utf8" });
+    assert.equal(out.status, 0, out.stderr);
+    assert.doesNotMatch(out.stdout, /La Rinconada:[^\n]*otra página/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("validateData accepts a complete well-formed file and flags bad rows", () => {
   const plan = buildPlan(ZONES);
   const volumes = plan.queries.map((q) => ({
