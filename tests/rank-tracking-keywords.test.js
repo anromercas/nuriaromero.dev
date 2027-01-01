@@ -162,3 +162,32 @@ test("NRD-747 AC3: the unpublished La Rinconada page is documented as pending", 
     assert.ok(row.includes("pendiente de publicar"));
   }
 });
+
+test("SCla-rinconada-page-15 AC10: the published page has its starting position in the tracking table", async () => {
+  const pageUrl = new URL(
+    "../src/pages/diseno-web-seo-la-rinconada.astro",
+    import.meta.url,
+  );
+  if (!existsSync(pageUrl)) return;
+  const doc = await readFile(
+    new URL("../docs/seo-audit/measurement-seo.md", import.meta.url),
+    "utf8",
+  );
+  const start = doc.indexOf("## Seguimiento de La Rinconada (NRD-747)");
+  const end = doc.indexOf("\n## ", start + 1);
+  const section = doc.slice(start, end < 0 ? undefined : end);
+  assert.doesNotMatch(section, /pendiente de publicar/);
+  for (const keyword of [
+    "diseño web la rinconada",
+    "seo la rinconada",
+    "consultor seo la rinconada",
+  ]) {
+    const row = section
+      .split("\n")
+      .find((l) => l.startsWith("|") && l.split("|")[1]?.trim() === keyword);
+    assert.ok(row, `fila de ${keyword} no encontrada`);
+    assert.match(row, /no aparece entre los resultados devueltos/);
+    assert.match(row, /2027-01-01/);
+  }
+  assert.match(section, /día de publicación[^\n]*NRD-329/);
+});

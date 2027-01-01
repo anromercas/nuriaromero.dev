@@ -16,4 +16,4 @@
 
 ## 5. Tracking
 
-- [ ] 5.1 [NRD-807 app] Starting position in the La Rinconada tracking table; tests: tests/rank-tracking-keywords.test.js (SCla-rinconada-page-15)
+- [x] 5.1 [NRD-807 app] Starting position in the La Rinconada tracking table; tests: tests/rank-tracking-keywords.test.js (SCla-rinconada-page-15)

@@ -492,15 +492,16 @@ Resumen observado: las tres consultas muestran AI Overview en Sevilla (móvil) e
 
 ## Seguimiento de La Rinconada (NRD-747)
 
-| Búsqueda                   | Página asignada               | Estado                                                   |
-| -------------------------- | ----------------------------- | -------------------------------------------------------- |
-| diseño web la rinconada    | /diseno-web-seo-la-rinconada/ | pendiente de publicar (NRD-329); sin posición de partida |
-| seo la rinconada           | /diseno-web-seo-la-rinconada/ | pendiente de publicar (NRD-329); sin posición de partida |
-| consultor seo la rinconada | /seo-local-sevilla/           | página publicada; sin posición de partida                |
+| Búsqueda                   | Página asignada               | Posición de partida                                    |
+| -------------------------- | ----------------------------- | ------------------------------------------------------ |
+| diseño web la rinconada    | /diseno-web-seo-la-rinconada/ | no aparece entre los resultados devueltos (2027-01-01) |
+| seo la rinconada           | /diseno-web-seo-la-rinconada/ | no aparece entre los resultados devueltos (2027-01-01) |
+| consultor seo la rinconada | /seo-local-sevilla/           | no aparece entre los resultados devueltos (2027-01-01) |
 
-- **Por qué se asigna antes de publicar:** la página de destino de cada búsqueda queda fijada en la configuración desde ahora para que el seguimiento semanal no cambie de definición cuando se publique; hasta entonces, la página nueva no existe en el sitio.
-- **Posición de partida:** la primera medición correcta, en móvil y hasta el puesto 30, anotada en NRD-329.
-- **`keywordOwners`:** las filas de `src/data/seo-intents.ts` para estas búsquedas las añade NRD-329, no esta historia.
+- **Fuente de la posición de partida:** DataForSEO, móvil, Sevilla, 2027-01-01, unos 10 resultados devueltos por búsqueda (`seo/ranks/history.jsonl`). «No aparece» se refiere solo a esos resultados.
+- **Publicación:** el día de publicación de la página nueva está anotado en NRD-329 y NRD-796.
+- **Por qué se asignó antes de publicar:** la página de destino de cada búsqueda quedó fijada en la configuración para que el seguimiento semanal no cambiara de definición al publicarse.
+- **`keywordOwners`:** NRD-329 añade en `src/data/seo-intents.ts` las filas de las dos búsquedas de la página nueva.
 
 ## Validación reproducible
 
