@@ -499,7 +499,9 @@ Resumen observado: las tres consultas muestran AI Overview en Sevilla (móvil) e
 | consultor seo la rinconada | /seo-local-sevilla/           | no aparece entre los resultados devueltos (2027-01-01) |
 
 - **Fuente de la posición de partida:** DataForSEO, móvil, Sevilla, 2027-01-01, unos 10 resultados devueltos por búsqueda (`seo/ranks/history.jsonl`). «No aparece» se refiere solo a esos resultados.
-- **Publicación:** el día de publicación de la página nueva está anotado en NRD-329 y NRD-796.
+- **Objetivo de la medición:** móvil y hasta el puesto 30; la captura del 2027-01-01 solo devolvió unos 10 resultados por búsqueda.
+- **Referencia anterior:** el 2026-12-25, en una medición suelta, `/seo-local-sevilla/` estaba en el puesto 18 para «seo la rinconada». No es la posición de partida; sirve para saber que la búsqueda puede perder esa posición al pasar a la página nueva.
+- **Publicación:** el día de publicación de la página nueva se anotará en NRD-329 y NRD-796 cuando llegue a producción.
 - **Por qué se asignó antes de publicar:** la página de destino de cada búsqueda quedó fijada en la configuración para que el seguimiento semanal no cambiara de definición al publicarse.
 - **`keywordOwners`:** NRD-329 añade en `src/data/seo-intents.ts` las filas de las dos búsquedas de la página nueva.
 

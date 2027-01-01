@@ -189,5 +189,14 @@ test("SCla-rinconada-page-15 AC10: the published page has its starting position 
     assert.match(row, /no aparece entre los resultados devueltos/);
     assert.match(row, /2027-01-01/);
   }
-  assert.match(section, /día de publicación[^\n]*NRD-329/);
+  assert.match(
+    section,
+    /día de publicación[^\n]*se anotará[^\n]*NRD-329[^\n]*cuando llegue a producción/,
+  );
+  assert.doesNotMatch(section, /está anotado/);
+  assert.match(section, /móvil[^\n]*hasta el puesto 30/);
+  assert.match(
+    section,
+    /2026-12-25[^\n]*\/seo-local-sevilla\/[^\n]*puesto 18[^\n]*«seo la rinconada»/,
+  );
 });
