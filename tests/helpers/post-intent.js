@@ -24,17 +24,24 @@ export function externalLinkFailures(markdown, { hosts }) {
   return failures;
 }
 
-/** The only sentence of the post that carries the price of the service (design D7). */
+/** The only sentence of the post that carries the price of the service (design D7, NRD-793). */
 export const priceSentence = (price) =>
-  `Cada automatización cuesta desde ${price}.`;
+  `Cada automatización cuesta desde ${price} + IVA.`;
 
-/** Reasons the post does not carry the price sentence, or carries another amount without a dated link. */
+/** Reasons the post does not carry the price sentence, gives the price without VAT apart, or carries another amount without a dated link. */
 export function servicePriceFailures(markdown, price) {
   const failures = [];
   const sentence = priceSentence(price);
   if (!markdown.includes(sentence))
     failures.push(`lacks the sentence "${sentence}"`);
   for (const line of markdown.split(/\r?\n/)) {
+    if (
+      line
+        .split(price)
+        .slice(1)
+        .some((after) => !after.startsWith(" + IVA"))
+    )
+      failures.push(`gives "${price}" without "+ IVA": ${line}`);
     if (!line.trim() || /^#{1,6} /.test(line)) continue;
     const rest = line.replace(sentence, "");
     if (!(rest.match(AMOUNT) ?? []).length) continue;
@@ -45,17 +52,34 @@ export function servicePriceFailures(markdown, price) {
   return failures;
 }
 
+/** The sentence that keeps the costs of WhatsApp and the tools out of the price (AC14). */
+export const COST_EXCLUSION_SENTENCE =
+  "Ese precio no incluye lo que cobran WhatsApp y las herramientas por su uso: lo pagas tú aparte.";
+
 const SERVICE_TERMS =
-  /mi precio|precio del servicio|cada automatización|mi servicio|presupuesto/i;
-const JOINS = /inclu|aparte|además|cubre/i;
+  /mi precio|el precio|ese precio|precio del servicio|cada automatización|mi servicio|presupuesto|incluid/i;
+const COVERS = /inclu|cubre|\bpaga\b/i;
+const NOT_COVERED = /\bno\s+(?:te\s+)?(?:inclu|cubre|paga|están? incluid)/i;
 const COST_SUBJECTS =
   /whatsapp|n8n|\bmake\b|zapier|herramientas?|plataformas?|coste|costes|cobra|tarifas?/i;
 
-/** Sentences that join the price of the service with WhatsApp, a tool or its cost. */
+/** Sentences that say the price of the service includes the costs of WhatsApp or a tool. */
 export function costInclusionSentences(markdown) {
   return sentences(plainText(markdown)).filter(
-    (s) => SERVICE_TERMS.test(s) && JOINS.test(s) && COST_SUBJECTS.test(s),
+    (s) =>
+      SERVICE_TERMS.test(s) &&
+      COVERS.test(s) &&
+      COST_SUBJECTS.test(s) &&
+      !NOT_COVERED.test(s),
   );
+}
+
+/** Reasons the post does not say that the price leaves the costs out, or says they are in it. */
+export function costExclusionFailures(markdown) {
+  const failures = markdown.includes(COST_EXCLUSION_SENTENCE)
+    ? []
+    : ["lacks the exclusion sentence"];
+  return [...failures, ...costInclusionSentences(markdown)];
 }
 
 const PROMISE = /garantiz|ahorr|m[aá]s ventas|m[aá]s clientes|vender m[aá]s/i;

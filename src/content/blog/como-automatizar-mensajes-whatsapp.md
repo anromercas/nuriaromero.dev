@@ -78,6 +78,7 @@ WhatsApp cobra a la empresa por mensaje entregado desde la conexión oficial, se
 
 - **WhatsApp:** cobra por cada mensaje entregado, no enviado, según su categoría (marketing, utilidad, autenticación y servicio) y el país, y no cobra los mensajes de servicio, que son las respuestas dentro de las 24 horas ([precios de la plataforma de WhatsApp Business](https://whatsappbusiness.com/products/platform-pricing/), consultados el 26 de diciembre de 2026).
 - **n8n:** cobra su versión en la nube por ejecuciones al mes y ofrece también una Community Edition, que instalas tú en tu propio servidor ([precios de n8n](https://n8n.io/pricing/), consultados el 26 de diciembre de 2026).
+- **Make:** cobra por créditos, que gastan las acciones de cada automatización; tiene un plan gratuito con un cupo mensual y planes de pago cuyo precio sube con los créditos contratados ([precios de Make](https://www.make.com/pricing), consultados el 27 de diciembre de 2026).
 
 Las tarifas cambian y dependen del país, por eso aquí no escribo importes: mira cada página el día que vayas a decidir.
 
@@ -91,7 +92,7 @@ Empieza por los mensajes que puedes preparar tú en la aplicación y deja la con
 4. Pide permiso a tus clientes antes de escribirles tú primero.
 5. Decide si conectas otra herramienta para esos mensajes.
 
-Cada automatización cuesta desde 149 €. Si prefieres que la monte yo, así son mis [automatizaciones para tu negocio](/automatizaciones/).
+Cada automatización cuesta desde 149 € + IVA. Ese precio no incluye lo que cobran WhatsApp y las herramientas por su uso: lo pagas tú aparte. Si prefieres que la monte yo, así son mis [automatizaciones para tu negocio](/automatizaciones/).
 
 ## Preguntas frecuentes
 

@@ -76,27 +76,27 @@ The section on appointment reminders SHALL say what permission of the customer i
 
 ### Requirement: The service price is the published one
 
-A price of the service in the post SHALL be the automation starting price of the site data, presented as a price per automation. The post SHALL have no other amount of the service, and the title and the description SHALL carry no price.
+A price of the service in the post SHALL be the automation starting price of the site data, followed by "+ IVA" (owner decision of 2026-12-29, NRD-793) and presented as a price per automation. The post SHALL have no other amount of the service, and the title and the description SHALL carry no price.
 
 #### Scenario: Price drift fails
 
-- **WHEN** the starting price of the site data changes and the post does not
+- **WHEN** the starting price of the site data changes and the post does not, or the post gives the amount without "+ IVA"
 - **THEN** the intent test fails
 
-### Requirement: The post says who charges for use, not what the service covers
+### Requirement: The post says who charges for use and that the service price leaves it out
 
-The post SHALL say whether WhatsApp and each tool it names charge for their use, with an official source and date. While the owner has not decided it, the post SHALL NOT say or imply that the price of the service includes or excludes those costs.
+The post SHALL say whether WhatsApp and each tool it names charge for their use, with an official source and date. It SHALL say that the price of the service does not include what WhatsApp and the tools charge for their use and that the customer pays it apart, and SHALL NOT say that the price includes those costs (owner decision of 2026-12-27).
 
 #### Scenario: Cost of each tool
 
 - **WHEN** the intent test reads the section on costs
 - **THEN** WhatsApp and each tool named anywhere in the post have a sentence on whether they charge, with a dated official link
-- **AND** a sample that names a tool, such as Make, without that sentence fails
+- **AND** a sample that names a tool, such as Zapier, without that sentence fails
 
-#### Scenario: Inclusion stated
+#### Scenario: Costs left out of the price
 
-- **WHEN** a sentence says that the price of the service includes, excludes or is apart from the costs of WhatsApp or of a tool
-- **THEN** the intent test fails and shows the sentence
+- **WHEN** the post lacks the sentence that leaves those costs out of the price, or a sentence says that the price of the service includes the costs of WhatsApp or of a tool
+- **THEN** the intent test fails and says which
 
 ### Requirement: Fixed rules and an AI are told apart
 
