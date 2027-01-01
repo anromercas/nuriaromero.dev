@@ -37,6 +37,8 @@ test("keywordOwners records the local head terms", () => {
       "/blog/cuanto-cuesta-una-pagina-web-en-sevilla/",
     "que es geo": "/blog/que-es-geo-posicionamiento-ia-negocios-sevilla/",
     "precio seo mensual": "/blog/precio-seo-local-sevilla/",
+    "diseño web la rinconada": "/diseno-web-seo-la-rinconada/",
+    "seo la rinconada": "/diseno-web-seo-la-rinconada/",
   });
 });
 

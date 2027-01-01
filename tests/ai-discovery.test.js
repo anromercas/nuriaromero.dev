@@ -44,6 +44,7 @@ import { CRAWLER_POLICY } from "../src/data/crawler-policy.ts";
 import { homeFaqs, contactFaqs } from "../src/data/page-faqs.ts";
 import { services, seoParaIa } from "../src/data/services.ts";
 import { niches } from "../src/data/niches.ts";
+import { municipalityPages } from "../src/data/municipality-pages.ts";
 import { faqSchema, faqAnswerText } from "../src/lib/schema.ts";
 import {
   faqPages,
@@ -65,6 +66,7 @@ test("faqPages lists home, contact, services and niches in order", () => {
       "/",
       "/contacto/",
       ...services.map((s) => s.slug),
+      ...municipalityPages.map((p) => p.slug),
       ...niches.map((n) => n.slug),
     ],
   );
@@ -109,8 +111,9 @@ test("buildAiSummary carries brand, contact, address and area", () => {
 
 test("buildAiSummary prices equal the data, and SEO para IA has none", () => {
   const s = buildAiSummary();
-  assert.equal(s.services.length, services.length);
-  services.forEach((svc, i) => {
+  const pages = [...services, ...municipalityPages];
+  assert.equal(s.services.length, pages.length);
+  pages.forEach((svc, i) => {
     const entry = s.services[i];
     assert.equal(entry.name, svc.breadcrumbName);
     assert.equal(entry.url, abs(svc.slug));

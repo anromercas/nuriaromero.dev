@@ -3,6 +3,7 @@
 // Everything is read from src/data; there are no build dates (ADR 0017).
 import type { ServicePageData } from "@/data/types";
 import { CRAWLER_POLICY } from "../data/crawler-policy.ts";
+import { municipalityPages } from "../data/municipality-pages.ts";
 import { contactFaqs, homeFaqs } from "../data/page-faqs.ts";
 import { niches } from "../data/niches.ts";
 import { services } from "../data/services.ts";
@@ -13,12 +14,14 @@ type FaqEntry = ServicePageData["faqs"][number];
 
 const abs = (path: string) => new URL(path, SITE.url).href;
 
+const servicePages = [...services, ...municipalityPages];
+
 /** Every page that publishes a FAQPage, in a stable order. */
 export function faqPages(): { url: string; faqs: FaqEntry[] }[] {
   return [
     { url: "/", faqs: homeFaqs },
     { url: "/contacto/", faqs: contactFaqs },
-    ...services.map((page) => ({ url: page.slug, faqs: page.faqs })),
+    ...servicePages.map((page) => ({ url: page.slug, faqs: page.faqs })),
     ...niches.map((page) => ({ url: page.slug, faqs: page.faqs })),
   ];
 }
@@ -53,7 +56,7 @@ export function buildAiSummary() {
     },
     areaServed: SERVICE_AREA.map((area) => area.name),
     sameAs: [...SITE.sameAs],
-    services: services.map((service) => ({
+    services: servicePages.map((service) => ({
       name: service.breadcrumbName,
       url: abs(service.slug),
       description: service.seo.description,

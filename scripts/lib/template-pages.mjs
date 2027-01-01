@@ -56,6 +56,17 @@ export const templatePages = [
       "faq-title",
     ],
   },
+  {
+    route: "/diseno-web-seo-la-rinconada/",
+    words: [800, 1100],
+    service: true,
+    keySections: [
+      "que-hago-title",
+      "precios-title",
+      "como-trabajo-title",
+      "faq-title",
+    ],
+  },
   { route: "/contacto/", words: [150, 450], service: false },
   {
     route: "/tienda-online-sevilla/",

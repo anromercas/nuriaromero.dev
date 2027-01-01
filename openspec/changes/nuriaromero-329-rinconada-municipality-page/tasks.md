@@ -8,7 +8,7 @@
 
 ## 3. Page
 
-- [ ] 3.1 [NRD-805 app] La Rinconada page, data, discovery listing, search ownership and check-seo-30; tests: tests/la-rinconada-page.test.js, scripts/check-seo-30.mjs (SCla-rinconada-page-1..9, 11..13, 17)
+- [x] 3.1 [NRD-805 app] La Rinconada page, data, discovery listing, search ownership and check-seo-30; tests: tests/la-rinconada-page.test.js, scripts/check-seo-30.mjs (SCla-rinconada-page-1..9, 11..13, 17)
 
 ## 4. Seville pages
 

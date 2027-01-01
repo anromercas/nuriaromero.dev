@@ -1,0 +1,161 @@
+---
+import ServiceLayout from "@/layouts/ServiceLayout.astro";
+import SectionContainer from "@/components/SectionContainer.astro";
+import SeoLocalHero from "@/components/seo-local/SeoLocalHero.astro";
+import SeoLocalAgencia from "@/components/seo-local/SeoLocalAgencia.astro";
+import SeoLocalProcess from "@/components/seo-local/SeoLocalProcess.astro";
+import SeoLocalFaq from "@/components/seo-local/SeoLocalFaq.astro";
+import SeoLocalClosing from "@/components/seo-local/SeoLocalClosing.astro";
+import WebMock from "@/components/diseno-web/WebMock.astro";
+import { laRinconada, laRinconadaPrices } from "@/data/municipality-pages";
+import { SITE } from "@/data/site";
+
+const { hero } = laRinconada;
+const asItems = (list: { title: string; text: string }[]) =>
+  list.map(({ title, text }) => ({ lead: title, text }));
+---
+
+<ServiceLayout page={laRinconada} variant="template">
+  <Fragment slot="hero">
+    <SeoLocalHero
+      title={{ text: hero.h1, accent: hero.titleAccent }}
+      subtitle={hero.subtitle}
+      primaryCtaLabel={hero.primaryCtaLabel}
+    >
+      <WebMock slot="visual" />
+    </SeoLocalHero>
+  </Fragment>
+  <Fragment slot="benefits">
+    <SectionContainer>
+      <SeoLocalAgencia
+        id="que-hago"
+        headingId="que-hago-title"
+        title={{
+          text: "Qué puedo hacer por tu negocio en La Rinconada",
+          accent: "tu negocio",
+        }}
+        answer="Te ayudo a que tu negocio tenga una web clara, una ficha de Google bien puesta y un trabajo de SEO local continuo, para que quien te busca cerca te encuentre y sepa cómo contactarte."
+        items={asItems(laRinconada.benefits)}
+      />
+    </SectionContainer>
+    <div class="band">
+      <SectionContainer>
+        <SeoLocalAgencia
+          id="donde-esta"
+          headingId="donde-esta-title"
+          title={{
+            text: "La Rinconada y San José: dónde está tu negocio",
+            accent: "dónde está tu negocio",
+          }}
+        >
+          <p>
+            La Rinconada tiene 41.103 habitantes a 1 de enero de 2026. Los
+            núcleos principales son La Rinconada, el pueblo, y San José de la
+            Rinconada.
+          </p>
+          <p>
+            A 1 de enero de 2025 había 2.239 empresas en el municipio, 909 de
+            ellas en comercio, transporte y hostelería.
+          </p>
+        </SeoLocalAgencia>
+      </SectionContainer>
+    </div>
+    <SectionContainer>
+      <SeoLocalAgencia
+        id="ficha-google"
+        headingId="ficha-google-title"
+        title={{
+          text: "Tu ficha de Google, con la dirección bien puesta",
+          accent: "bien puesta",
+        }}
+      >
+        <p>
+          Tu dirección debe ser la real y estar escrita igual en tu ficha de
+          Google, en tu web y en los directorios. Así quien te busca ve siempre
+          los mismos datos.
+        </p>
+        <p>
+          Tu negocio puede estar en La Rinconada o en San José de la Rinconada.
+          Usa el nombre que figura en tu dirección postal y no cambies de uno a
+          otro según el sitio.
+        </p>
+        <p>
+          Con el plan Local reviso que esos datos coincidan y los dejo
+          ordenados.
+        </p>
+      </SeoLocalAgencia>
+    </SectionContainer>
+    <SectionContainer>
+      <SeoLocalAgencia
+        id="trabajo-desde"
+        headingId="trabajo-desde-title"
+        title={{
+          text: "Trabajo desde La Rinconada",
+          accent: "desde La Rinconada",
+        }}
+      >
+        <!-- prettier-ignore -->
+        <p>
+          Soy {SITE.name} y llevo más de 12 años haciendo software. Mi dirección publicada es {SITE.address.full}, y mi teléfono, <a class="tpl-link" href={`tel:+${SITE.whatsapp}`}>{SITE.phone}</a>. Puedes escribirme o llamarme directamente.
+        </p>
+        <p>
+          La Rinconada y San José de la Rinconada están dentro de la zona donde
+          trabajo.
+        </p>
+      </SeoLocalAgencia>
+    </SectionContainer>
+    <div class="band">
+      <SectionContainer>
+        <SeoLocalAgencia
+          id="precios"
+          headingId="precios-title"
+          title={{
+            text: "Cuánto cuesta una web o el SEO en La Rinconada",
+            accent: "Cuánto cuesta",
+          }}
+          answer={laRinconadaPrices.answer}
+          items={laRinconadaPrices.items}
+        />
+      </SectionContainer>
+    </div>
+  </Fragment>
+  <Fragment slot="process">
+    <SectionContainer>
+      <SeoLocalProcess
+        id="como-trabajo"
+        headingId="como-trabajo-title"
+        title={{
+          text: "Cómo trabajo con tu negocio",
+          accent: "con tu negocio",
+        }}
+        answer="Empezamos con una llamada para entender tu negocio; después te cuento por escrito qué haré y cuánto cuesta, y empiezo con tu web o con el trabajo mensual de tu ficha."
+        steps={laRinconada.process}
+        portrait={false}
+      />
+    </SectionContainer>
+  </Fragment>
+  <Fragment slot="faq">
+    <SectionContainer id="faq">
+      <SeoLocalFaq
+        headingId="faq-title"
+        title={{
+          text: "Preguntas frecuentes sobre web y SEO en La Rinconada",
+          accent: "web y SEO",
+        }}
+        answer="Sí, trabajo con negocios de La Rinconada y de San José de la Rinconada, y puedes empezar por la web, por la ficha o por las dos. Estas son cinco dudas con su respuesta."
+        faqs={laRinconada.faqs}
+      />
+    </SectionContainer>
+  </Fragment>
+  <Fragment slot="closing">
+    <SeoLocalClosing
+      headingId="cierre-title"
+      title={{
+        text: "Reserva una llamada sobre tu negocio en La Rinconada",
+        accent: "Reserva una llamada",
+      }}
+      text="Cuéntame qué haces y desde dónde, y vemos juntos por dónde empezar."
+      meta=""
+    />
+  </Fragment>
+</ServiceLayout>

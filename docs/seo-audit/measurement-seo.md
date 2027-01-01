@@ -230,6 +230,7 @@ Rutina para revisar, página a página, el efecto de los cambios sobre las pági
 | `/seo-local-sevilla/`                                   | seo local sevilla, agencia seo sevilla, posicionamiento web sevilla |
 | `/tienda-online-sevilla/`                               | diseño tienda online sevilla                                        |
 | `/diseno-web-sevilla/`                                  | diseño web sevilla                                                  |
+| `/diseno-web-seo-la-rinconada/`                         | diseño web la rinconada, seo la rinconada                           |
 | `/desarrollo-software-medida/`                          | desarrollo de software a medida sevilla                             |
 | `/inteligencia-artificial/`                             | inteligencia artificial para empresas sevilla                       |
 | `/seo-para-ia/`                                         | posicionamiento en ia, seo para ia                                  |

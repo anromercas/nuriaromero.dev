@@ -18,6 +18,15 @@ const { keywordOwners } = await import(
   new URL("../src/data/seo-intents.ts", import.meta.url)
 );
 
+const { municipalityPages } = await import(
+  new URL("../src/data/municipality-pages.ts", import.meta.url)
+);
+
+// A municipality's own page does not make its searches "another page's".
+const otherPagesOwners = keywordOwners.filter(
+  (owner) => !municipalityPages.some((page) => page.slug === owner.url),
+);
+
 const municipalities = SERVICE_ZONES.municipalities.filter(
   (name) => name !== "Sevilla capital",
 );
@@ -61,7 +70,7 @@ if (command === "plan") {
   });
 } else if (command === "serps") {
   const data = load(file);
-  const plan = serpPlan(data, municipalities, keywordOwners);
+  const plan = serpPlan(data, municipalities, otherPagesOwners);
   console.log(
     `Consultas de resultados por hacer: ${plan.length} (quedan ${Math.max(0, MAX_CALLS - data.calls.length)} de ${MAX_CALLS})`,
   );
@@ -70,7 +79,7 @@ if (command === "plan") {
 } else if (command === "report") {
   const data = load(file);
   console.log(
-    renderReport(evaluate(data, municipalities, keywordOwners), data),
+    renderReport(evaluate(data, municipalities, otherPagesOwners), data),
   );
 } else {
   usage(command ? `unknown command ${command}` : "missing command");

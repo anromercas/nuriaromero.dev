@@ -17,6 +17,11 @@ export const pageSources: Readonly<Record<string, readonly string[]>> = {
   ],
   "/seo-para-ia/": ["src/pages/seo-para-ia.astro", SERVICES],
   "/diseno-web-sevilla/": ["src/pages/diseno-web-sevilla.astro", SERVICES],
+  "/diseno-web-seo-la-rinconada/": [
+    "src/pages/diseno-web-seo-la-rinconada.astro",
+    "src/data/municipality-pages.ts",
+    SERVICES,
+  ],
   "/desarrollo-software-medida/": [
     "src/pages/desarrollo-software-medida.astro",
     SERVICES,
