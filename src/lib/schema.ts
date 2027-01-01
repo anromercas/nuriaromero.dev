@@ -1,12 +1,12 @@
 // Constructores de JSON-LD (schema.org). Cada página inyecta los suyos
 // con <Schema slot="head" schema={...} />; el de negocio va global en Layout.
-import { SERVICE_AREA, SITE } from "../data/site.ts"
-import { localTrust } from "../data/local-trust.ts"
-import { quotedReview, type GoogleReviewsData } from "./google-reviews.ts"
+import { SERVICE_AREA, SITE } from "../data/site.ts";
+import { localTrust } from "../data/local-trust.ts";
+import { quotedReview, type GoogleReviewsData } from "./google-reviews.ts";
 
-const BUSINESS_ID = `${SITE.url}/#business`
-const PERSON_ID = `${SITE.url}/#person`
-const WEBSITE_ID = `${SITE.url}/#website`
+const BUSINESS_ID = `${SITE.url}/#business`;
+const PERSON_ID = `${SITE.url}/#person`;
+const WEBSITE_ID = `${SITE.url}/#website`;
 
 export function localBusinessSchema() {
   return {
@@ -36,7 +36,7 @@ export function localBusinessSchema() {
     ...(localTrust.gbp.status === "verified" && localTrust.gbp.profileUrl
       ? { hasMap: SITE.mapsUrl }
       : {}),
-  }
+  };
 }
 
 // Reseñas reales de Google Business Profile (ver src/lib/google-reviews.ts).
@@ -45,7 +45,7 @@ export function localBusinessSchema() {
 // ya declarada en localBusinessSchema(). Solo se llama cuando
 // getGoogleReviews() devolvió datos reales — nunca con reseñas inventadas.
 export function reviewsSchema(data: GoogleReviewsData) {
-  const quote = quotedReview(data)
+  const quote = quotedReview(data);
   return {
     "@context": "https://schema.org",
     "@type": ["ProfessionalService", "Organization"],
@@ -76,7 +76,7 @@ export function reviewsSchema(data: GoogleReviewsData) {
           ],
         }
       : {}),
-  }
+  };
 }
 
 export function personSchema() {
@@ -88,7 +88,8 @@ export function personSchema() {
     alternateName: "Nuria Romero Castillo",
     url: `${SITE.url}/sobre-mi/`,
     jobTitle: "Consultor SEO y desarrolladora web freelance",
-    description: "Consultor SEO en Sevilla y desarrolladora web. Ayudo a negocios locales a aparecer en Google, Google Maps y buscadores con IA.",
+    description:
+      "Consultor SEO en Sevilla y desarrolladora web. Ayudo a negocios locales a aparecer en Google, Google Maps y buscadores con IA.",
     worksFor: { "@id": BUSINESS_ID },
     address: {
       "@type": "PostalAddress",
@@ -112,46 +113,59 @@ export function personSchema() {
       "Next.js",
     ],
     sameAs: [...SITE.sameAs],
-  }
+  };
 }
 
 export function serviceSchema(service: {
-  name: string
-  description: string
-  url: string
-  serviceType: string
+  name: string;
+  description: string;
+  url: string;
+  serviceType: string;
   // Precio de salida tal cual se muestra en la página (p. ej. "399 €"),
   // definido en src/data/services.ts o src/data/niches.ts.
   // Omitido: no se emite Offer salvo que se pasen `tiers`.
-  price?: string
+  price?: string;
   // Opt-in: un Offer mensual por plan. Si no se pasa, el JSON-LD queda como siempre.
-  tiers?: { name: string; from: string }[]
+  tiers?: {
+    name: string;
+    from: string;
+    // Overrides `billing`; a "one-time" tier also declares VAT not included.
+    billing?: "monthly" | "one-time";
+  }[];
   // "monthly" (por defecto) emite UnitPriceSpecification mensual; "one-time" emite Offers simples.
-  billing?: "monthly" | "one-time"
-  id?: string
+  billing?: "monthly" | "one-time";
+  id?: string;
+  areaServed?: readonly { "@type": string; name: string }[];
 }) {
-  const priceValue = service.price?.replace(/[^\d,.]/g, "").replace(",", ".")
-  const serviceUrl = new URL(service.url, SITE.url).href
+  const priceValue = service.price?.replace(/[^\d,.]/g, "").replace(",", ".");
+  const serviceUrl = new URL(service.url, SITE.url).href;
 
-  const parsePrice = (text: string) => text.replace(/[^\d,.]/g, "").replace(",", ".")
+  const parsePrice = (text: string) =>
+    text.replace(/[^\d,.]/g, "").replace(",", ".");
+  const specification = (tier: {
+    from: string;
+    billing?: "monthly" | "one-time";
+  }) => {
+    const oneTime = (tier.billing ?? service.billing) === "one-time";
+    return {
+      "@type": oneTime ? "PriceSpecification" : "UnitPriceSpecification",
+      price: Number(parsePrice(tier.from)),
+      priceCurrency: "EUR",
+      ...(oneTime ? {} : { unitText: "MON" }),
+      valueAddedTaxIncluded: false,
+    };
+  };
   const tierOffers = service.tiers?.map((tier) => ({
     "@type": "Offer",
     name: tier.name,
     url: serviceUrl,
     price: parsePrice(tier.from),
     priceCurrency: "EUR",
-    ...(service.billing === "one-time"
+    // A one-time billing inherited from the service has no specification.
+    ...(service.billing === "one-time" && !tier.billing
       ? {}
-      : {
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: Number(parsePrice(tier.from)),
-            priceCurrency: "EUR",
-            unitText: "MON",
-            valueAddedTaxIncluded: false,
-          },
-        }),
-  }))
+      : { priceSpecification: specification(tier) }),
+  }));
 
   const offers =
     tierOffers ??
@@ -162,20 +176,22 @@ export function serviceSchema(service: {
           price: priceValue,
           priceCurrency: "EUR",
         }
-      : undefined)
+      : undefined);
 
   return {
     "@context": "https://schema.org",
     "@type": "Service",
-    ...(tierOffers && service.id ? { "@id": `${serviceUrl}#${service.id}` } : {}),
+    ...(tierOffers && service.id
+      ? { "@id": `${serviceUrl}#${service.id}` }
+      : {}),
     name: service.name,
     description: service.description,
     url: serviceUrl,
     serviceType: service.serviceType,
     provider: { "@id": BUSINESS_ID },
-    areaServed: SERVICE_AREA,
+    areaServed: service.areaServed ?? SERVICE_AREA,
     ...(offers ? { offers } : {}),
-  }
+  };
 }
 
 export function websiteSchema() {
@@ -186,14 +202,14 @@ export function websiteSchema() {
     url: SITE.url,
     name: SITE.name,
     publisher: { "@id": BUSINESS_ID },
-  }
+  };
 }
 
 /** Build-derived freshness node: only emitted when the date comes from the version history. */
 export function webPageSchema(page: {
-  url: string
-  name: string
-  dateModified: string
+  url: string;
+  name: string;
+  dateModified: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -205,14 +221,14 @@ export function webPageSchema(page: {
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": BUSINESS_ID },
     inLanguage: "es",
-  }
+  };
 }
 
 // Answers may use \n\n paragraph breaks for visual scannability (SEO-20, see
 // FAQ.astro's splitAnswer). Collapse that whitespace convention so structured
 // data and the AI discovery files carry clean, continuous prose.
 export function faqAnswerText(answer: string): string {
-  return answer.replace(/\s+/g, " ").trim()
+  return answer.replace(/\s+/g, " ").trim();
 }
 
 export function faqSchema(faqs: { q: string; a: string }[]) {
@@ -227,16 +243,16 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
         text: faqAnswerText(faq.a),
       },
     })),
-  }
+  };
 }
 
 export function articleSchema(post: {
-  title: string
-  description: string
-  url: string
-  pubDate: Date
-  updatedDate?: Date
-  image?: string
+  title: string;
+  description: string;
+  url: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  image?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -250,7 +266,7 @@ export function articleSchema(post: {
     author: { "@id": PERSON_ID },
     publisher: { "@id": BUSINESS_ID },
     inLanguage: "es",
-  }
+  };
 }
 
 export function breadcrumbSchema(items: { name: string; url: string }[]) {
@@ -263,5 +279,5 @@ export function breadcrumbSchema(items: { name: string; url: string }[]) {
       name: item.name,
       item: new URL(item.url, SITE.url).href,
     })),
-  }
+  };
 }

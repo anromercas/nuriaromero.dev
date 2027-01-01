@@ -1,19 +1,19 @@
 ---
-import { Image } from "astro:assets"
-import profileHome from "@/assets/perfil-home.webp"
-import SectionHeading from "@/components/seo-local/SectionHeading.astro"
-import "@/styles/template.css"
-import type { AccentTitle, Step } from "./types"
+import { Image } from "astro:assets";
+import profileHome from "@/assets/perfil-home.webp";
+import SectionHeading from "@/components/seo-local/SectionHeading.astro";
+import "@/styles/template.css";
+import type { AccentTitle, Step } from "./types";
 
 interface Props {
-  headingId?: string
-  id?: string
-  keyword: string
-  title: AccentTitle
-  steps: Step[]
-  portrait?: boolean
-  portraitAlt?: string
-  answer?: string
+  headingId?: string;
+  id?: string;
+  keyword?: string;
+  title: AccentTitle;
+  steps: Step[];
+  portrait?: boolean;
+  portraitAlt?: string;
+  answer?: string;
 }
 
 const {
@@ -25,40 +25,50 @@ const {
   portrait = true,
   portraitAlt = "Nuria Romero, desarrolladora web freelance en Sevilla",
   answer,
-} = Astro.props
+} = Astro.props;
 ---
 
-<section id={id} class:list={["process", { "scroll-m-20": id }]} aria-labelledby={headingId}>
-  <SectionHeading id={headingId} keyword={keyword} title={title} class="process-display" answer={answer} />
-  {Astro.slots.has("byline") && <p class="byline"><slot name="byline" /></p>}
+<section
+  id={id}
+  class:list={["process", { "scroll-m-20": id }]}
+  aria-labelledby={headingId}
+>
+  <SectionHeading
+    id={headingId}
+    keyword={keyword}
+    title={title}
+    class="process-display"
+    answer={answer}
+  />
+  {Astro.slots.has("byline") && (
+    <p class="byline">
+      <slot name="byline" />
+    </p>
+  )}
 
   <div class:list={["process-grid", { "no-portrait": !portrait }]}>
-    {
-      portrait && (
-        <figure class="person">
-          <Image
-            src={profileHome}
-            alt={portraitAlt}
-            widths={[320, 480, 640]}
-            sizes="(min-width: 1024px) 320px, 70vw"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>{portraitAlt}</figcaption>
-        </figure>
-      )
-    }
+    {portrait && (
+      <figure class="person">
+        <Image
+          src={profileHome}
+          alt={portraitAlt}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 1024px) 320px, 70vw"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>{portraitAlt}</figcaption>
+      </figure>
+    )}
 
     <div class="steps">
       <ol class="timeline">
-        {
-          steps.map((step) => (
-            <li>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))
-        }
+        {steps.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
       </ol>
 
       <slot name="aside" />

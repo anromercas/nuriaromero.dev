@@ -6,15 +6,26 @@ import type { AccentTitle } from "./types";
 
 interface Props {
   id?: string;
-  keyword: string;
+  // Omitted when the page copy has one heading: the title is then the heading.
+  keyword?: string;
   title: AccentTitle;
   level?: "h1" | "h2";
   class?: string;
   answer?: string;
 }
 
-const { id, keyword, title, level = "h2", class: className, answer } = Astro.props;
+const {
+  id,
+  keyword,
+  title,
+  level = "h2",
+  class: className,
+  answer,
+} = Astro.props;
 const Heading = level;
+// Without a keyword the display title is the heading and takes its id.
+const Display = keyword ? "p" : Heading;
+const displayId = keyword ? undefined : id;
 
 const { text, accent } = title;
 const accentAt = accent ? text.indexOf(accent) : -1;
@@ -29,6 +40,18 @@ const hasAnswer = answerText.length > 0;
 const answerHtml = keepPricesTogether(answerText);
 ---
 
-<Heading id={id} class="tpl-kw">{keyword}</Heading>
-{hasAccent ? <p class:list={["tpl-display", className]}>{before}<em class="tpl-accent">{accent}</em>{after}</p> : <p class:list={["tpl-display", className]}>{text}</p>}
-{hasAnswer && <p class="tpl-answer" data-direct-answer>{answerHtml}</p>}
+{keyword && (
+  <Heading id={id} class="tpl-kw">
+    {keyword}
+  </Heading>
+)}
+{
+  /* Kept on one line: a line break here would put spaces around the accent. */
+  // prettier-ignore
+  hasAccent ? <Display id={displayId} class:list={["tpl-display", className]}>{before}<em class="tpl-accent">{accent}</em>{after}</Display> : <Display id={displayId} class:list={["tpl-display", className]}>{text}</Display>
+}
+{hasAnswer && (
+  <p class="tpl-answer" data-direct-answer>
+    {answerHtml}
+  </p>
+)}

@@ -6,7 +6,7 @@ import type { AccentTitle } from "./types";
 
 interface Props {
   headingId: string;
-  keyword: string;
+  keyword?: string;
   title: AccentTitle;
   text: string;
   ctaLabel?: string;
@@ -38,7 +38,7 @@ const hasVisual = Astro.slots.has("visual");
       />
       <p class="lede">{text}</p>
       <BookingButton label={ctaLabel} />
-      <p class="meta">{meta}</p>
+      {meta && <p class="meta">{meta}</p>}
     </div>
     {hasVisual && (
       <div class="closing-visual">

@@ -183,7 +183,7 @@ test("SCpage-template-7 SCpage-template-9 AC3 related pills are at most the row 
 test("SCpage-template-8 AC3 the accent phrase stays inside the tpl-display element", () => {
   assert.match(
     heading,
-    /<p class:list=\{\["tpl-display", className\]\}>[^\n]*<em class="tpl-accent">[^\n]*<\/em>[^\n]*<\/p>/,
+    /<Display [^>]*class:list=\{\["tpl-display", className\]\}>[^\n]*<em class="tpl-accent">[^\n]*<\/em>[^\n]*<\/Display>/,
   );
 });
 

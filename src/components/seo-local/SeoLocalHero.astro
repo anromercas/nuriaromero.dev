@@ -5,7 +5,7 @@ import "@/styles/template.css";
 import type { AccentTitle, TextLink } from "./types";
 
 interface Props {
-  keyword: string;
+  keyword?: string;
   title: AccentTitle;
   subtitle: string;
   primaryCtaLabel?: string;
@@ -35,7 +35,11 @@ const hasVisual = Astro.slots.has("visual");
     <p class="hero-subtitle">{subtitle}</p>
     <div class="hero-actions" data-consent-avoid {...actionsAttrs}>
       <BookingButton label={primaryCtaLabel} />
-      {secondaryLink && <a class="hero-link" href={secondaryLink.href}>{secondaryLink.label}</a>}
+      {secondaryLink && (
+        <a class="hero-link" href={secondaryLink.href}>
+          {secondaryLink.label}
+        </a>
+      )}
     </div>
   </div>
   {hasVisual && (

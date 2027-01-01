@@ -4,7 +4,7 @@
 
 ## 2. Contract
 
-- [ ] 2.1 [NRD-804 app] Title-only headings, per-service area and per-tier billing; tests: tests/template-components.test.js, tests/service-schema-municipality.test.js (SCpage-template-1..3, SCla-rinconada-page-8..10)
+- [x] 2.1 [NRD-804 app] Title-only headings, per-service area and per-tier billing; tests: tests/template-components.test.js, tests/service-schema-municipality.test.js (SCpage-template-1..3, SCla-rinconada-page-8..10)
 
 ## 3. Page
 

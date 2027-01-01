@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { isolatedBuild } from "./helpers/isolated-build.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -157,7 +158,10 @@ test("proof strip renders the items it is given and nothing when empty", () => {
   const site = read("src/data/site.ts");
   assert.match(site, /export const SITE_PROOF/);
   assert.match(site, /stat: "\+12 años", label: "haciendo software"/);
-  assert.match(site, /stat: "NTT DATA, CNA y Vixion", label: "equipos donde he trabajado"/);
+  assert.match(
+    site,
+    /stat: "NTT DATA, CNA y Vixion", label: "equipos donde he trabajado"/,
+  );
 });
 
 test("closing takes copy by props and the drawing by the visual slot", () => {
@@ -668,3 +672,63 @@ test("no page answer or plan note claims a Landing-tier feature for every web pl
   assert.doesNotMatch(answer, /alta en Google(?!\.)/);
   assert.match(answer, /la web completa suma el alta en Google/);
 });
+
+const FIXTURE_PAGE = `---
+import SectionHeading from "@/components/seo-local/SectionHeading.astro";
+import SeoLocalAgencia from "@/components/seo-local/SeoLocalAgencia.astro";
+import SeoLocalClosing from "@/components/seo-local/SeoLocalClosing.astro";
+---
+<div id="with-accent"><SectionHeading title={{ text: "Uno dos tres", accent: "dos" }} class="own" /></div>
+<div id="without-accent"><SectionHeading title={{ text: "Uno dos tres", accent: "cuatro" }} /></div>
+<div id="with-keyword"><SectionHeading keyword="Clave" title={{ text: "Uno dos tres" }} /></div>
+<SeoLocalAgencia id="prose" headingId="prose-title" title={{ text: "Solo prosa" }}>
+  <p>Primer párrafo.</p>
+</SeoLocalAgencia>
+<SeoLocalClosing headingId="end-title" title={{ text: "Final" }} text="Texto." meta="" />
+`;
+
+test(
+  "SCpage-template-1 SCpage-template-2 SCpage-template-3 a title without a keyword is the one heading, in display style",
+  { timeout: 240_000 },
+  async () => {
+    const site = await isolatedBuild({
+      files: [
+        { path: "src/pages/fixture-headings.astro", contents: FIXTURE_PAGE },
+      ],
+    });
+    try {
+      const html = readFileSync(
+        `${site.dist}/fixture-headings/index.html`,
+        "utf8",
+      ).replace(/ data-astro-cid-\w+(="[^"]*")?/g, "");
+      const block = (id) =>
+        html.match(new RegExp(`<div id="${id}">([\\s\\S]*?)</div>`))[1].trim();
+
+      assert.equal(
+        block("with-accent"),
+        '<h2 class="tpl-display own">Uno <em class="tpl-accent">dos</em> tres</h2>',
+      );
+      assert.equal(
+        block("without-accent"),
+        '<h2 class="tpl-display">Uno dos tres</h2>',
+      );
+      assert.match(
+        block("with-keyword"),
+        /^<h2 class="tpl-kw">Clave<\/h2>\s*<p class="tpl-display">Uno dos tres<\/p>$/,
+      );
+
+      const prose = html.match(/<section id="prose"[\s\S]*?<\/section>/)[0];
+      assert.match(prose, /<h2 id="prose-title"[^>]*>Solo prosa<\/h2>/);
+      assert.match(prose, /<p>Primer párrafo\.<\/p>/);
+      assert.doesNotMatch(prose, /<ul|tpl-kw/);
+
+      const closing = html.match(
+        /<section class="closing[\s\S]*?<\/section>/,
+      )[0];
+      assert.match(closing, /<h2 id="end-title"[^>]*>Final<\/h2>/);
+      assert.doesNotMatch(closing, /class="meta"|tpl-kw/);
+    } finally {
+      await site.cleanup();
+    }
+  },
+);
