@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { chromePath } from "../scripts/lib/reflow-sweep.mjs";
 
 const chrome = chromePath(process.env, process.platform);
@@ -30,11 +31,37 @@ ${broken ? '<img width="10" height="10" alt="roto" src="/missing.png">' : ""}
 <p>fin</p></body></html>`;
 }
 
-function serve({ broken = false, status = 200 } = {}) {
+// Mimics the site: smooth scrolling, a fixed header and a last section that
+// only fades in while it enters the screen, all off with reduced motion.
+function animatedPage() {
+  return `<!doctype html><html lang="es"><head><style>
+html { scroll-behavior: smooth }
+body { margin: 0; background: #fff }
+header { position: fixed; top: 0; left: 0; right: 0; height: 40px; background: #f00 }
+h1 { margin: 100px 0 0; height: 300px; background: #00f }
+section { height: 200px; background: #0f0 }
+@keyframes aparecer { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  section {
+    animation: aparecer linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+</style></head><body>
+<header></header>
+<h1></h1>
+<div style="height:3000px"></div>
+<section></section></body></html>`;
+}
+
+function serve({ broken = false, status = 200, animated = false } = {}) {
   const server = http.createServer((req, res) => {
     if (req.url === `/blog/${SLUG}/`) {
       res.writeHead(status, { "content-type": "text/html; charset=utf-8" });
-      return res.end(status === 200 ? page({ broken }) : "not found");
+      if (status !== 200) return res.end("not found");
+      return res.end(animated ? animatedPage() : page({ broken }));
     }
     if (req.url === "/ok.png") {
       res.writeHead(200, { "content-type": "image/png" });
@@ -183,6 +210,55 @@ test(
     } finally {
       good.server.close();
       bad.server.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);
+
+// Colour name of one pixel, with room for JPEG compression.
+async function pixelReader(file) {
+  const { data, info } = await sharp(file)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    height: info.height,
+    at(x, y) {
+      const i = (y * info.width + x) * info.channels;
+      const [r, g, b] = data.subarray(i, i + 3);
+      const high = (v) => v > 200;
+      const low = (v) => v < 60;
+      if (high(r) && low(g) && low(b)) return "red";
+      if (low(r) && high(g) && low(b)) return "green";
+      if (low(r) && low(g) && high(b)) return "blue";
+      return `rgb(${r},${g},${b})`;
+    },
+  };
+}
+
+test(
+  "AC1 AC2 SCblog-approval-notice-6 the last section is visible and the fixed header stays at the top",
+  { skip: noChrome },
+  async () => {
+    const { server, url } = await serve({ animated: true });
+    const root = await mkdtemp(path.join(tmpdir(), "shots-"));
+    try {
+      const r = await run(["--slug", SLUG, "--base-url", url, "--root", root]);
+      assert.equal(r.status, 0, r.stderr);
+      for (const file of ["movil.jpg", "escritorio.jpg"]) {
+        const shot = await pixelReader(path.join(shotsDir(root), file));
+        assert.equal(
+          shot.at(50, shot.height - 20),
+          "green",
+          `${file}: last section`,
+        );
+        assert.equal(shot.at(50, 20), "red", `${file}: header at the top`);
+        // the whole title (y 100 to 400), away from its blurred edges
+        for (let y = 104; y < 396; y += 4)
+          assert.equal(shot.at(50, y), "blue", `${file}: title at y=${y}`);
+      }
+    } finally {
+      server.close();
       await rm(root, { recursive: true, force: true });
     }
   },
