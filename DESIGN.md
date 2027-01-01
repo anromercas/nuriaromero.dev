@@ -228,7 +228,7 @@ One real review in a card: large `text-strong` quote (1.15-1.5rem), five stars d
 
 ### Plan cards (two)
 
-Equal-height cards on `card-surface`: name, price capped at 1.75rem and 16 % of the card width (minimum and fallback `1em`, the card's normal text, so it grows with the browser text size), a hairline, drawn check list (sky checks). The recommended plan swaps to a yellow border, `card-surface-recommended`, yellow checks, a "Recomendado" yellow pill badge, and lifts 0.75rem on desktop. Side padding is `min(1.5rem, 26px)`. `PricingCard` (parked pages) follows the same rule with caps of 1.875rem (2.25rem for the single price) and 17 %, and the same `1em` minimum. Buttons share one baseline via `margin-top: auto`.
+Equal-height cards on `card-surface`: name, price capped at 1.75rem and 16 % of the card width (minimum and fallback `1em`, the card's normal text, so it grows with the browser text size; a one-time price is a minimum and starts with "Desde", a monthly one does not), a hairline, drawn check list (sky checks). The recommended plan swaps to a yellow border, `card-surface-recommended`, yellow checks, a "Recomendado" yellow pill badge, and lifts 0.75rem on desktop. Side padding is `min(1.5rem, 26px)`. `PricingCard` (parked pages) follows the same rule with caps of 1.875rem (2.25rem for the single price) and 17 %, and the same `1em` minimum. Buttons share one baseline via `margin-top: auto`.
 
 ### FAQ (two columns, drawn accordions)
 
