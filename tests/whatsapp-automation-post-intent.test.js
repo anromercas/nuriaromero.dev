@@ -15,6 +15,8 @@ import {
   sentences,
 } from "./helpers/post-sections.js";
 import {
+  COST_EXCLUSION_SENTENCE,
+  costExclusionFailures,
   costInclusionSentences,
   externalLinkFailures,
   filesContaining,
@@ -42,6 +44,7 @@ const OFFICIAL_HOSTS = [
   "www.aepd.es",
   "n8n.io",
   "docs.n8n.io",
+  "www.make.com",
 ];
 // Tools the post may name; each one named needs its own dated cost sentence (AC14).
 const TOOLS = ["n8n", "Make", "Zapier", "Twilio", "Chatwoot", "Botpress"];
@@ -459,31 +462,38 @@ test("AC12 SCwhatsapp-automation-post-9 the reminders section names the customer
 
 // ---- AC5: the price is the published one ----
 
-test("AC5 SCwhatsapp-automation-post-10 the service price is the published one and appears in no title, description or other amount", () => {
+test("AC5 AC15 SCwhatsapp-automation-post-10 the service price is the published one plus VAT and appears in no title, description or other amount", () => {
   assert.deepEqual(servicePriceFailures(body, AUTOMATION_FROM), []);
   assert.doesNotMatch(data.title, /€|euros?\b/i);
   assert.doesNotMatch(data.description, /€|euros?\b/i);
   // price drift: the data changes and the post does not
-  assert.deepEqual(servicePriceFailures(body, "199 €"), [
-    'lacks the sentence "Cada automatización cuesta desde 199 €."',
-    "Cada automatización cuesta desde 149 €. Si prefieres que la monte yo, así son mis [automatizaciones para tu negocio](/automatizaciones/).",
-  ]);
+  assert.equal(
+    servicePriceFailures(body, "199 €")[0],
+    'lacks the sentence "Cada automatización cuesta desde 199 € + IVA."',
+  );
+  const sentence = "Cada automatización cuesta desde 149 € + IVA.";
   const extra = `${body}\nTambién hay un pack de 300 € al mes.\n`;
   assert.deepEqual(servicePriceFailures(extra, AUTOMATION_FROM), [
     "También hay un pack de 300 € al mes.",
   ]);
+  // the amount without VAT apart fails, even next to a dated link
+  const bare = "Son 149 € en total ([precio](/automatizaciones/), 2026).";
+  assert.deepEqual(servicePriceFailures(`${sentence}\n${bare}`, "149 €"), [
+    `gives "149 €" without "+ IVA": ${bare}`,
+  ]);
+  assert.ok(
+    servicePriceFailures("Cada automatización cuesta desde 149 €.", "149 €")
+      .length > 0,
+  );
   const sourced =
     "WhatsApp cobra 0,05 € ([precios](https://whatsappbusiness.com/products/platform-pricing/), 2026).";
   assert.deepEqual(
-    servicePriceFailures(
-      `Cada automatización cuesta desde 149 €.\n${sourced}`,
-      "149 €",
-    ),
+    servicePriceFailures(`${sentence}\n${sourced}`, "149 €"),
     [],
   );
 });
 
-// ---- AC14: who charges for use; nothing about what the service covers ----
+// ---- AC14: who charges for use; the price leaves those costs out ----
 
 /** Names of the tools the text names, WhatsApp always counted. */
 const namedTools = (markdown) => [
@@ -517,13 +527,13 @@ export function costSentenceFailures(markdown) {
 test("AC14 SCwhatsapp-automation-post-11 WhatsApp and each tool the post names have a dated official sentence on whether they charge", () => {
   assert.deepEqual(costSentenceFailures(body), []);
   assert.ok(namedTools(body).includes("n8n"), "the post names n8n");
-  assert.ok(!namedTools(body).includes("Make"), "the post does not name Make");
-  const withMake = body.replace(
+  assert.ok(namedTools(body).includes("Make"), "the post names Make");
+  const withZapier = body.replace(
     "## Por dónde empezar",
-    "Con Make también se monta.\n\n## Por dónde empezar",
+    "Con Zapier también se monta.\n\n## Por dónde empezar",
   );
-  assert.deepEqual(costSentenceFailures(withMake), [
-    "Make: no dated sentence on whether it charges",
+  assert.deepEqual(costSentenceFailures(withZapier), [
+    "Zapier: no dated sentence on whether it charges",
   ]);
   const undated = body.replaceAll(
     ", consultados el 26 de diciembre de 2026",
@@ -539,20 +549,24 @@ test("AC14 SCwhatsapp-automation-post-11 WhatsApp and each tool the post names h
   ]);
 });
 
-test("AC14 SCwhatsapp-automation-post-12 no sentence says or implies that the service price includes, excludes or is apart from the costs", () => {
-  assert.deepEqual(costInclusionSentences(body), []);
+test("AC14 SCwhatsapp-automation-post-12 the post says the service price does not include what WhatsApp and the tools charge, and never that it does", () => {
+  assert.deepEqual(costExclusionFailures(body), []);
+  assert.deepEqual(
+    costExclusionFailures(body.replace(COST_EXCLUSION_SENTENCE, "")),
+    ["lacks the exclusion sentence"],
+  );
   for (const sample of [
     "Mi precio incluye los costes de WhatsApp.",
-    "Cada automatización cuesta desde 149 €, aparte de lo que cobra n8n.",
-    "El precio del servicio no cubre las tarifas de la plataforma.",
+    "El precio del servicio cubre las tarifas de la plataforma, sin extras.",
     "Además, mi servicio paga las herramientas.",
     "El presupuesto incluye lo que cobra WhatsApp.",
+    "Las tarifas de Make están incluidas.",
   ])
-    assert.deepEqual(costInclusionSentences(sample), [sample], sample);
-  assert.deepEqual(
-    costInclusionSentences("Cada automatización cuesta desde 149 €."),
-    [],
-  );
+    assert.deepEqual(
+      costExclusionFailures(`${COST_EXCLUSION_SENTENCE}\n\n${sample}`),
+      [sample],
+      sample,
+    );
   assert.deepEqual(
     costInclusionSentences("WhatsApp cobra por mensaje entregado."),
     [],

@@ -154,6 +154,11 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
   ],
   "/automatizaciones/": [
     {
+      path: "/blog/como-automatizar-mensajes-whatsapp/",
+      anchor: "guía para automatizar los mensajes de WhatsApp",
+      kind: "contextual",
+    },
+    {
       path: "/desarrollo-software-medida/",
       anchor: "software a medida para procesos más complejos",
       kind: "contextual",
@@ -423,6 +428,18 @@ export const internalLinksBySource: Record<string, InternalLink[]> = {
     {
       path: "/contacto/",
       anchor: "cuéntame cómo está tu ficha",
+      kind: "conversion",
+    },
+  ],
+  "/blog/como-automatizar-mensajes-whatsapp/": [
+    {
+      path: "/automatizaciones/",
+      anchor: "automatizaciones para tu negocio",
+      kind: "contextual",
+    },
+    {
+      path: "/contacto/",
+      anchor: "cuéntame qué mensajes repites cada día",
       kind: "conversion",
     },
   ],

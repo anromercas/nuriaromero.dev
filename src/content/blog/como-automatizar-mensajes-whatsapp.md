@@ -6,7 +6,6 @@ tags: ["whatsapp", "automatizaciones", "negocios"]
 cover:
   src: "../../assets/blog/como-automatizar-mensajes-whatsapp.jpg"
   alt: "Sillón de peluquería vacío junto a una ventana, con tijeras y un peine sobre el mostrador de madera"
-draft: true
 ---
 
 ## Respuesta corta
@@ -64,7 +63,7 @@ WhatsApp pide que el cliente haya aceptado recibir tus mensajes. En el recordato
 
 La política de WhatsApp exige que la persona te haya dado su número y su permiso, y pide no enviar ni solicitar información de salud si la normativa lo prohíbe ([política de mensajes de WhatsApp Business](https://whatsappbusiness.com/es-la/policy/), consultada el 26 de diciembre de 2026). El Reglamento europeo de protección de datos trata los datos de salud como una categoría especial ([Reglamento (UE) 2016/679, artículo 9](https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807), consultado el 26 de diciembre de 2026).
 
-La guía de la AEPD, la agencia española de protección de datos, está escrita para profesionales sanitarios. Dice que un centro puede recordar una cita al teléfono que el paciente facilitó, también con un mensaje instantáneo, si llega solo a esa persona y lleva la mínima información para identificar la cita (día, hora, centro, unidad), sin su causa, y ofreciendo siempre otros medios de contacto ([guía de la AEPD para profesionales del sector sanitario](https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf), revisada en octubre de 2024, consultada el 26 de diciembre de 2026).
+La guía de la AEPD, la agencia española de protección de datos, está escrita para profesionales sanitarios. Dice que un centro puede recordar una cita al teléfono que el paciente facilitó, también con un mensaje instantáneo, si llega solo a esa persona y lleva la mínima información necesaria, ofreciendo siempre otros medios de contacto ([guía de la AEPD para profesionales del sector sanitario](https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf), revisada en octubre de 2024, consultada el 26 de diciembre de 2026).
 
 Para otros sectores esta guía no da una regla, porque no he encontrado una fuente oficial que la dé. Por prudencia, escribe también lo mínimo.
 
@@ -79,6 +78,7 @@ WhatsApp cobra a la empresa por mensaje entregado desde la conexión oficial, se
 
 - **WhatsApp:** cobra por cada mensaje entregado, no enviado, según su categoría (marketing, utilidad, autenticación y servicio) y el país, y no cobra los mensajes de servicio, que son las respuestas dentro de las 24 horas ([precios de la plataforma de WhatsApp Business](https://whatsappbusiness.com/products/platform-pricing/), consultados el 26 de diciembre de 2026).
 - **n8n:** cobra su versión en la nube por ejecuciones al mes y ofrece también una Community Edition, que instalas tú en tu propio servidor ([precios de n8n](https://n8n.io/pricing/), consultados el 26 de diciembre de 2026).
+- **Make:** cobra por créditos, que gastan las acciones de cada automatización; tiene un plan gratuito con un cupo mensual y planes de pago cuyo precio sube con los créditos contratados ([precios de Make](https://www.make.com/pricing), consultados el 27 de diciembre de 2026).
 
 Las tarifas cambian y dependen del país, por eso aquí no escribo importes: mira cada página el día que vayas a decidir.
 
@@ -92,7 +92,7 @@ Empieza por los mensajes que puedes preparar tú en la aplicación y deja la con
 4. Pide permiso a tus clientes antes de escribirles tú primero.
 5. Decide si conectas otra herramienta para esos mensajes.
 
-Cada automatización cuesta desde 149 €. Si prefieres que la monte yo, así son mis [automatizaciones para tu negocio](/automatizaciones/).
+Cada automatización cuesta desde 149 € + IVA. Ese precio no incluye lo que cobran WhatsApp y las herramientas por su uso: lo pagas tú aparte. Si prefieres que la monte yo, así son mis [automatizaciones para tu negocio](/automatizaciones/).
 
 ## Preguntas frecuentes
 
