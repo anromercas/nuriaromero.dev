@@ -12,7 +12,7 @@ The copy in `docs/page-copy/la-rinconada.md` is approved. Service pages are `Ser
 
 ### D1 The page data lives in a new `src/data/municipality-pages.ts`
 
-It exports `laRinconada: ServicePageData`, the prose sections that type has no field for, `municipalityPages` and `laRinconadaLink`. It is not added to `services.ts`: editing that file would bump `dateModified` on every service page without a content change.
+It exports `laRinconada: ServicePageData`, `laRinconadaPrices` (the price answer and list, composed from the data), `municipalityPages` and `laRinconadaLink`. The section headings and the rest of the prose live in `src/pages/diseno-web-seo-la-rinconada.astro`, as in the other service pages (`diseno-web-sevilla.astro`); `check-seo-30` keeps them equal to the approved document. The data is not added to `services.ts`: editing that file would bump `dateModified` on every service page without a content change.
 
 ### D2 Discovery files append `municipalityPages` to `services`
 
