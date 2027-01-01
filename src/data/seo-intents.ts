@@ -1,12 +1,12 @@
 export interface SeoIntentRow {
-  url: string
-  intent: string
-  topic: string
-  cta: string
-  titleSignal: string
-  descriptionSignal: string
-  h1Signal: string
-  contentSignals: string[]
+  url: string;
+  intent: string;
+  topic: string;
+  cta: string;
+  titleSignal: string;
+  descriptionSignal: string;
+  h1Signal: string;
+  contentSignals: string[];
 }
 
 // Editorial guardrail: these rows define the role each potentially overlapping URL owns.
@@ -20,7 +20,10 @@ export const intentMatrix: SeoIntentRow[] = [
     titleSignal: "Qué es el GEO",
     descriptionSignal: "Guía práctica",
     h1Signal: "Qué es el GEO",
-    contentSignals: ["Qué cuatro cosas puedes hacer ya", "Prefieres que te lo monte alguien"],
+    contentSignals: [
+      "Qué cuatro cosas puedes hacer ya",
+      "Prefieres que te lo monte alguien",
+    ],
   },
   {
     url: "/seo-local-sevilla/",
@@ -53,13 +56,17 @@ export const intentMatrix: SeoIntentRow[] = [
   },
   {
     url: "/seo-para-clinicas-capilares-sevilla/",
-    intent: "Commercial: contract local SEO and conversion foundations for a hair-transplant clinic",
+    intent:
+      "Commercial: contract local SEO and conversion foundations for a hair-transplant clinic",
     topic: "SEO para clínicas capilares en Sevilla",
     cta: "Request a CAPILAR LOCAL plan",
     titleSignal: "SEO para clínicas capilares en Sevilla",
     descriptionSignal: "planes mensuales desde 300 €/mes + IVA",
     h1Signal: "CAPILAR LOCAL",
-    contentSignals: ["Visibilidad, confianza y contacto", "CAPILAR LOCAL: planes y precio mensual"],
+    contentSignals: [
+      "Visibilidad, confianza y contacto",
+      "CAPILAR LOCAL: planes y precio mensual",
+    ],
   },
   {
     url: "/blog/cuanto-cuesta-una-pagina-web-en-sevilla/",
@@ -69,11 +76,15 @@ export const intentMatrix: SeoIntentRow[] = [
     titleSignal: "¿Cuánto cuesta una página web",
     descriptionSignal: "Cuánto cuesta una página web en Sevilla",
     h1Signal: "¿Cuánto cuesta una página web",
-    contentSignals: ["Qué debo revisar en una propuesta económica", "Qué preguntas debo hacer antes de contratar"],
+    contentSignals: [
+      "Qué debo revisar en una propuesta económica",
+      "Qué preguntas debo hacer antes de contratar",
+    ],
   },
   {
     url: "/diseno-web-sevilla/",
-    intent: "Commercial: contract design and development for a local business website",
+    intent:
+      "Commercial: contract design and development for a local business website",
     topic: "diseño web para negocios locales en Sevilla",
     cta: "Request a fixed-price web proposal",
     titleSignal: "Diseño web Sevilla",
@@ -87,23 +98,31 @@ export const intentMatrix: SeoIntentRow[] = [
   },
   {
     url: "/web-para-comercios-sevilla/",
-    intent: "Commercial: local catalogue and shop presence for a physical retailer",
+    intent:
+      "Commercial: local catalogue and shop presence for a physical retailer",
     topic: "web para comercios de barrio en Sevilla",
     cta: "Request a commerce website proposal",
     titleSignal: "Página web para comercios",
     descriptionSignal: "webs y tiendas online para comercios",
     h1Signal: "Página web para comercios y tiendas",
-    contentSignals: ["Catálogo de productos", "Web de catálogo o tienda online completa"],
+    contentSignals: [
+      "Catálogo de productos",
+      "Web de catálogo o tienda online completa",
+    ],
   },
   {
     url: "/tienda-online-sevilla/",
-    intent: "Transactional: build an ecommerce with checkout, products and stock",
+    intent:
+      "Transactional: build an ecommerce with checkout, products and stock",
     topic: "diseño de tienda online para negocios en Sevilla",
     cta: "Request an ecommerce scope and quote",
     titleSignal: "Diseño de tienda online en Sevilla",
     descriptionSignal: "pasarela de pago propia",
     h1Signal: "Diseño de tienda online en Sevilla",
-    contentSignals: ["Así es el proceso de crear tu tienda online", "¿WooCommerce, Shopify o a medida?"],
+    contentSignals: [
+      "Así es el proceso de crear tu tienda online",
+      "¿WooCommerce, Shopify o a medida?",
+    ],
   },
   {
     url: "/desarrollo-software-medida/",
@@ -159,19 +178,37 @@ export const intentMatrix: SeoIntentRow[] = [
   },
   {
     url: "/blog/precio-seo-local-sevilla/",
-    intent: "Informational: understand what the local SEO plans cost and what the price depends on",
+    intent:
+      "Informational: understand what the local SEO plans cost and what the price depends on",
     topic: "precio mensual del SEO local con mis planes en Sevilla",
     cta: "Read the service when the plan needs a first call",
     titleSignal: "Precio mensual del SEO local",
     descriptionSignal: "de qué depende el precio",
     h1Signal: "Precio mensual del SEO local",
-    contentSignals: ["Respuesta corta", "¿De qué depende el precio del SEO local?"],
+    contentSignals: [
+      "Respuesta corta",
+      "¿De qué depende el precio del SEO local?",
+    ],
   },
-]
+  {
+    url: "/diseno-web-seo-la-rinconada/",
+    intent:
+      "Commercial: a business of La Rinconada hires web design or local SEO",
+    topic: "diseño web y SEO en La Rinconada",
+    cta: "Book a call",
+    titleSignal: "Diseño web en La Rinconada",
+    descriptionSignal: "La Rinconada y San José de la Rinconada",
+    h1Signal: "Diseño web y SEO en La Rinconada",
+    contentSignals: [
+      "La Rinconada y San José: dónde está tu negocio",
+      "Cuánto cuesta una web o el SEO en La Rinconada",
+    ],
+  },
+];
 
 export interface KeywordOwner {
-  keyword: string // lowercase search query, as tracked in seo.rankTracking
-  url: string // owner route, trailing slash
+  keyword: string; // lowercase search query, as tracked in seo.rankTracking
+  url: string; // owner route, trailing slash
 }
 
 // One owner page per head term (ADR 0012). Other pages may mention a term in
@@ -183,6 +220,11 @@ export const keywordOwners: KeywordOwner[] = [
   { keyword: "posicionamiento web sevilla", url: "/seo-local-sevilla/" },
   { keyword: "diseño tienda online sevilla", url: "/tienda-online-sevilla/" },
   { keyword: "diseño web sevilla", url: "/diseno-web-sevilla/" },
+  {
+    keyword: "diseño web la rinconada",
+    url: "/diseno-web-seo-la-rinconada/",
+  },
+  { keyword: "seo la rinconada", url: "/diseno-web-seo-la-rinconada/" },
   {
     keyword: "desarrollo de software a medida sevilla",
     url: "/desarrollo-software-medida/",
@@ -209,21 +251,21 @@ export const keywordOwners: KeywordOwner[] = [
     keyword: "precio seo mensual",
     url: "/blog/precio-seo-local-sevilla/",
   },
-]
+];
 
 export const nicheRoutes = [
   "/web-para-restaurantes-sevilla/",
   "/web-para-clinicas-sevilla/",
   "/web-para-comercios-sevilla/",
   "/web-para-abogados-gestorias-sevilla/",
-]
+];
 
 // Pages parked by PRD section 5 ("Out of focus for now"): the niche pages and
 // CAPILAR LOCAL. Single source for the SEO inventory and the CI reflow check.
 export const parkedRoutes = [
   ...nicheRoutes,
   "/seo-para-clinicas-capilares-sevilla/",
-]
+];
 
 // Service routes rendered from src/data/services.ts. Used to catch near-duplicate
 // FAQ questions between a niche page and a service page (e.g. comercios vs.
@@ -237,7 +279,7 @@ export const serviceRoutes = [
   "/seo-para-ia/",
   "/seo-para-clinicas-capilares-sevilla/",
   "/tienda-online-sevilla/",
-]
+];
 
 export const reciprocalLinks = [
   {
@@ -297,4 +339,4 @@ export const reciprocalLinks = [
     sourceAnchor: "qué incluye cada plan de SEO local",
     targetAnchor: "guía sobre el precio del SEO local",
   },
-]
+];

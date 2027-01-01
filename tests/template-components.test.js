@@ -1,6 +1,7 @@
 import { test } from "node:test";
+import { isolatedBuild } from "./helpers/isolated-build.mjs";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -157,7 +158,10 @@ test("proof strip renders the items it is given and nothing when empty", () => {
   const site = read("src/data/site.ts");
   assert.match(site, /export const SITE_PROOF/);
   assert.match(site, /stat: "\+12 años", label: "haciendo software"/);
-  assert.match(site, /stat: "NTT DATA, CNA y Vixion", label: "equipos donde he trabajado"/);
+  assert.match(
+    site,
+    /stat: "NTT DATA, CNA y Vixion", label: "equipos donde he trabajado"/,
+  );
 });
 
 test("closing takes copy by props and the drawing by the visual slot", () => {
@@ -211,7 +215,7 @@ test("the reference page passes the hero, proof, closing and NAP content", () =>
   assert.match(src, /accent: "tu presencia local"/);
   assert.match(
     src,
-    /<SeoLocalNap\s+headingId="nap-title"\s+keyword="SEO local desde La Rinconada, Sevilla"/,
+    /<SeoLocalNap\s+headingId="nap-title"\s+keyword="Consultora SEO en La Rinconada: dirección y teléfono"/,
   );
 });
 
@@ -668,3 +672,145 @@ test("no page answer or plan note claims a Landing-tier feature for every web pl
   assert.doesNotMatch(answer, /alta en Google(?!\.)/);
   assert.match(answer, /la web completa suma el alta en Google/);
 });
+
+const FIXTURE_PAGE = `---
+import SectionHeading from "@/components/seo-local/SectionHeading.astro";
+import SeoLocalAgencia from "@/components/seo-local/SeoLocalAgencia.astro";
+import SeoLocalClosing from "@/components/seo-local/SeoLocalClosing.astro";
+---
+<div id="with-accent"><SectionHeading title={{ text: "Uno dos tres", accent: "dos" }} class="own" /></div>
+<div id="without-accent"><SectionHeading title={{ text: "Uno dos tres", accent: "cuatro" }} /></div>
+<div id="with-keyword"><SectionHeading keyword="Clave" title={{ text: "Uno dos tres" }} /></div>
+<SeoLocalAgencia id="prose" headingId="prose-title" title={{ text: "Solo prosa" }}>
+  <p>Primer párrafo.</p>
+</SeoLocalAgencia>
+<SeoLocalClosing headingId="end-title" title={{ text: "Final" }} text="Texto." meta="" />
+`;
+
+test(
+  "SCpage-template-1 SCpage-template-2 SCpage-template-3 a title without a keyword is the one heading, in display style",
+  { timeout: 240_000 },
+  async () => {
+    const site = await isolatedBuild({
+      files: [
+        { path: "src/pages/fixture-headings.astro", contents: FIXTURE_PAGE },
+      ],
+    });
+    try {
+      const html = readFileSync(
+        `${site.dist}/fixture-headings/index.html`,
+        "utf8",
+      ).replace(/ data-astro-cid-\w+(="[^"]*")?/g, "");
+      const block = (id) =>
+        html.match(new RegExp(`<div id="${id}">([\\s\\S]*?)</div>`))[1].trim();
+
+      assert.equal(
+        block("with-accent"),
+        '<h2 class="tpl-display own">Uno <em class="tpl-accent">dos</em> tres</h2>',
+      );
+      assert.equal(
+        block("without-accent"),
+        '<h2 class="tpl-display">Uno dos tres</h2>',
+      );
+      assert.match(
+        block("with-keyword"),
+        /^<h2 class="tpl-kw">Clave<\/h2>\s*<p class="tpl-display">Uno dos tres<\/p>$/,
+      );
+
+      const prose = html.match(/<section id="prose"[\s\S]*?<\/section>/)[0];
+      assert.match(prose, /<h2 id="prose-title"[^>]*>Solo prosa<\/h2>/);
+      assert.match(prose, /<p>Primer párrafo\.<\/p>/);
+      assert.doesNotMatch(prose, /<ul|tpl-kw/);
+
+      const closing = html.match(
+        /<section class="closing[\s\S]*?<\/section>/,
+      )[0];
+      assert.match(closing, /<h2 id="end-title"[^>]*>Final<\/h2>/);
+      assert.doesNotMatch(closing, /class="meta"|tpl-kw/);
+    } finally {
+      await site.cleanup();
+    }
+  },
+);
+
+const napPages = [
+  "",
+  "contacto",
+  "automatizaciones",
+  "inteligencia-artificial",
+  "desarrollo-software-medida",
+  "diseno-web-sevilla",
+  "seo-local-sevilla",
+  "seo-para-ia",
+  "tienda-online-sevilla",
+];
+const builtPage = (route) =>
+  new URL(`dist/${route ? `${route}/` : ""}index.html`, root);
+const needsDist = {
+  skip: napPages.every((route) => existsSync(builtPage(route)))
+    ? false
+    : "needs a built dist/",
+};
+const napOf = (html) =>
+  html.match(/<section class="nap"[\s\S]*?<\/section>/)?.[0] ?? "";
+const textOf = (fragment) =>
+  fragment
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const LINK =
+  /<a\b[^>]*href="\/diseno-web-seo-la-rinconada\/"[^>]*>([\s\S]*?)<\/a>/;
+
+for (const [ids, route, heading] of [
+  [
+    "SCseo-local-page-1 SCseo-local-page-4 AC5",
+    "seo-local-sevilla",
+    "Consultora SEO en La Rinconada: dirección y teléfono",
+  ],
+  [
+    "SCdiseno-web-page-1 AC5",
+    "diseno-web-sevilla",
+    "Dónde trabajo: dirección y teléfono",
+  ],
+]) {
+  test(
+    `${ids}: /${route}/ heads the address section as approved and links La Rinconada`,
+    needsDist,
+    () => {
+      const html = readFileSync(builtPage(route), "utf8");
+      const nap = napOf(html);
+      assert.equal(textOf(nap.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]), heading);
+      assert.equal(
+        textOf(nap.match(LINK)?.[1] ?? ""),
+        "Diseño web y SEO en La Rinconada",
+      );
+      assert.ok(
+        nap.search(LINK) > nap.indexOf("Ver en Google Maps"),
+        "the link comes after the map link",
+      );
+      assert.match(html.match(/<title>([^<]*)<\/title>/)[1], /Sevilla/);
+      assert.match(
+        textOf(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]),
+        /Sevilla/,
+      );
+    },
+  );
+}
+
+test(
+  "SCseo-local-page-2 SCseo-local-page-3: the other address blocks have no answer and no La Rinconada link, and the lines come from SITE",
+  needsDist,
+  () => {
+    for (const route of napPages) {
+      const nap = napOf(readFileSync(builtPage(route), "utf8"));
+      assert.ok(nap.includes("611 812 431"), `${route} NAP block`);
+      if (route === "seo-local-sevilla") continue;
+      assert.doesNotMatch(nap, /data-direct-answer/, route);
+      if (route !== "diseno-web-sevilla") assert.doesNotMatch(nap, LINK, route);
+    }
+    const src = component("SeoLocalNap");
+    assert.match(src, /SITE\.address\.full/);
+    assert.match(src, /`tel:\+\$\{SITE\.whatsapp\}`/);
+    assert.doesNotMatch(src, /La Rinconada|611/);
+  },
+);

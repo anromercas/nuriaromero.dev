@@ -2,14 +2,16 @@
 import "@/styles/template.css";
 import NewTabNotice from "@/components/NewTabNotice.astro";
 import { SITE } from "@/data/site";
+import type { TextLink } from "./types";
 
 interface Props {
   headingId: string;
   keyword: string;
   answer?: string;
+  link?: TextLink;
 }
 
-const { headingId, keyword, answer } = Astro.props;
+const { headingId, keyword, answer, link } = Astro.props;
 ---
 
 <section class="nap" aria-labelledby={headingId}>
@@ -47,6 +49,11 @@ const { headingId, keyword, answer } = Astro.props;
     Ver en Google Maps
     <NewTabNotice />
   </a>
+  {link && (
+    <a class="more" href={link.href}>
+      {link.label}
+    </a>
+  )}
 </section>
 
 <style>
@@ -107,7 +114,8 @@ const { headingId, keyword, answer } = Astro.props;
     outline-offset: 3px;
   }
 
-  .maps {
+  .maps,
+  .more {
     justify-self: start;
   }
 </style>

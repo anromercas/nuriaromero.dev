@@ -1,39 +1,65 @@
 ---
-import SectionHeading from "@/components/seo-local/SectionHeading.astro"
-import "@/styles/template.css"
-import type { AccentTitle, ComparisonItem, TextLink } from "./types"
+import SectionHeading from "@/components/seo-local/SectionHeading.astro";
+import "@/styles/template.css";
+import type { AccentTitle, ComparisonItem, TextLink } from "./types";
 
 interface Props {
-  id?: string
-  headingId: string
-  keyword: string
-  title: AccentTitle
-  items: ComparisonItem[]
-  link?: TextLink
-  answer?: string
+  id?: string;
+  headingId: string;
+  keyword?: string;
+  title: AccentTitle;
+  items?: ComparisonItem[];
+  link?: TextLink;
+  answer?: string;
 }
 
-const { id = "agencia-o-consultora", headingId, keyword, title, items, link, answer } = Astro.props
+const {
+  id = "agencia-o-consultora",
+  headingId,
+  keyword,
+  title,
+  items = [],
+  link,
+  answer,
+} = Astro.props;
+const hasProse = Astro.slots.has("default");
 ---
 
 <section id={id} class="agencia scroll-m-20" aria-labelledby={headingId}>
   <div class="agencia-intro">
-    <SectionHeading id={headingId} keyword={keyword} title={title} class="agencia-display" answer={answer} />
+    <SectionHeading
+      id={headingId}
+      keyword={keyword}
+      title={title}
+      class="agencia-display"
+      answer={answer}
+    />
   </div>
 
   <div class="agencia-body">
-    <ul class="agencia-list">
-      {
-        items.map((item) => (
+    {hasProse && (
+      <div class="agencia-prose">
+        <slot />
+      </div>
+    )}
+    {items.length > 0 && (
+      <ul class="agencia-list">
+        {items.map((item) => (
           <li>
             <p>
-              <strong>{item.lead}</strong>{" "}{item.text}
+              <strong>{item.lead}</strong> {item.text}
             </p>
           </li>
-        ))
-      }
-    </ul>
-    {link && <p class="agencia-more"><a class="agencia-link" href={link.href}>{link.label}</a></p>}
+        ))}
+      </ul>
+    )}
+    {link && (
+      <p class="agencia-more">
+        <a class="agencia-link" href={link.href}>
+          {link.label}
+        </a>
+      </p>
+    )}
   </div>
 </section>
 
@@ -78,6 +104,24 @@ const { id = "agencia-o-consultora", headingId, keyword, title, items, link, ans
   .agencia-list strong {
     color: var(--text-strong);
     font-weight: 600;
+  }
+
+  .agencia-prose {
+    overflow-wrap: break-word;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .agencia-prose :global(p) {
+    max-width: 65ch;
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .agencia-prose :global(p:last-child) {
+    margin-bottom: 0;
   }
 
   .agencia-more {

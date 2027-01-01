@@ -100,12 +100,15 @@ function llmsServiceLines(llms) {
 const { services } = await import(
   new URL("../src/data/services.ts", import.meta.url)
 );
+const { municipalityPages } = await import(
+  new URL("../src/data/municipality-pages.ts", import.meta.url)
+);
 const { STORE_FROM } = await import(
   new URL("../src/data/store-offer.ts", import.meta.url)
 );
 
 function dataPrices(path) {
-  const page = services.find((s) => s.slug === path);
+  const page = [...services, ...municipalityPages].find((s) => s.slug === path);
   if (!page) return null;
   const tiers = (page.pricing.tiers ?? [])
     .map((t) => toPrice(t.from))

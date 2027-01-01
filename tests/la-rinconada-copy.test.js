@@ -13,9 +13,9 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const doc = read("../docs/page-copy/la-rinconada.md");
 
 const ADDRESS = "/diseno-web-seo-la-rinconada/";
-const TITLE = "Diseño web en La Rinconada y SEO local | Web desde 149 €";
+const TITLE = "Diseño web en La Rinconada y SEO local | Web desde 149 € + IVA";
 const DESCRIPTION =
-  "Diseño web, SEO local y ficha de Google para negocios de La Rinconada y San José de la Rinconada. Web desde 149 € y SEO desde 300 €/mes + IVA.";
+  "Diseño web, SEO local y ficha de Google para negocios de La Rinconada y San José de la Rinconada. Web desde 149 € + IVA y SEO desde 300 €/mes + IVA.";
 const SECTIONS = [
   "Qué puedo hacer por tu negocio en La Rinconada",
   "La Rinconada y San José: dónde está tu negocio",
@@ -74,13 +74,10 @@ const publishedAmounts = new Set(
   ),
 );
 
-test("SC1 (AC1, AC7): the document is complete and pending the owner's approval", () => {
+test("SC1 (AC1, AC7) SCla-rinconada-page-14: the document is complete and states the owner's approval", () => {
   const blocks = doc.split(/\n\s*\n/);
   assert.match(blocks[0], /^# /);
-  assert.match(
-    blocks[1],
-    /^Estado: (pendiente de la aprobación de la dueña|aprobado por la dueña el \d{4}-\d{2}-\d{2})$/m,
-  );
+  assert.match(blocks[1], /^Estado: aprobado por la dueña el 2026-12-26$/m);
   const data = section(doc, "Datos de la página");
   assert.ok(data.includes(`\`${ADDRESS}\``), "address");
   assert.ok(data.includes(TITLE), "title");
@@ -120,13 +117,15 @@ test("SC3 (AC3, AC11): every amount in the copy, title and description is a publ
   }
 });
 
-test("SC4 (AC11): the web prices carry no mention of VAT", () => {
-  const webLines = mandatory
-    .split(/\n|(?<=[.!?])\s+/)
-    .filter((line) => /\b(149|399) €/.test(line));
-  assert.ok(webLines.length >= 2);
-  for (const line of webLines) assert.doesNotMatch(line, /IVA/);
-  assert.doesNotMatch(DESCRIPTION.split(" y SEO")[0], /IVA/);
+test("SCla-rinconada-page-3 AC2: every web price in the title, description and copy carries + IVA", () => {
+  const texts = [TITLE, DESCRIPTION, mandatory];
+  const prices = texts.flatMap((text) => [
+    ...text.matchAll(/\b(?:149|399) €( \+ IVA)?/g),
+  ]);
+  assert.ok(prices.length >= 6, `${prices.length} web prices found`);
+  for (const [found, vat] of prices) {
+    assert.ok(vat, `"${found}" is not followed by + IVA`);
+  }
 });
 
 test("SC7 (AC10): the copy is complete without her answers and says nothing about meetings in person", () => {
@@ -170,7 +169,9 @@ test("SC8 (AC5, AC9): title and headings target only La Rinconada", () => {
     "sevilla",
     "consultor seo",
     "consultora seo",
-    ...keywordOwners.map((o) => normaliseTerm(o.keyword)),
+    ...keywordOwners
+      .filter((o) => o.url !== ADDRESS)
+      .map((o) => normaliseTerm(o.keyword)),
   ];
   for (const heading of headings) {
     for (const term of banned) {
@@ -285,13 +286,15 @@ test("SC3 (AC3, AC11): the price table shows plan, price, billing and the site d
 
 const ownerList = () => section(doc, "Datos que solo puedes confirmar tú");
 
-test("SC4 (AC11): the VAT question on the web prices is left open in the owner's list", () => {
+test("SC4 (AC11): the VAT question on the web prices is answered in the owner's list", () => {
   const p5 = ownerList()
     .split("\n")
     .find((l) => l.startsWith("- P5"));
   assert.ok(p5, "P5 is missing");
   assert.match(p5, /IVA/);
   assert.match(p5, /diseño web/i);
+  assert.match(p5, /2026-12-29/);
+  assert.match(p5, /NRD-793/);
 });
 
 test("SC7 (AC10): her four questions and the VAT one are in the owner's list", () => {

@@ -119,6 +119,8 @@ test("NRD-617 AC3 the FAQ markup and the layout at 100 % text (375 and 1280 px) 
   assert.equal(src.split("\n").length - without.split("\n").length, 1);
   assert.equal(
     createHash("sha256").update(without).digest("hex"),
-    "141cf7c3afea51e5df1c30f9fe6be208387739856474773c0ecdb09d5c1c4bb3",
+    // NRD-804 made `keyword` optional and ran Prettier on the file; the built
+    // pages were compared and did not change.
+    "55485044312e6ca1bbaa793069dc574d70fd388ca1b033a7ad0cd9919fe5fbe9",
   );
 });

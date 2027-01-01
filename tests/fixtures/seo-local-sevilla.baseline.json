@@ -1,10 +1,7 @@
 {
   "jsonld": [
     {
-      "@type": [
-        "ProfessionalService",
-        "Organization"
-      ],
+      "@type": ["ProfessionalService", "Organization"],
       "@id": "https://nuriaromero.dev/#business",
       "name": "Nuria Romero",
       "alternateName": "nuriaromero.dev",
@@ -327,7 +324,7 @@
     },
     {
       "level": 2,
-      "text": "SEO local desde La Rinconada, Sevilla"
+      "text": "Consultora SEO en La Rinconada: dirección y teléfono"
     }
   ]
 }

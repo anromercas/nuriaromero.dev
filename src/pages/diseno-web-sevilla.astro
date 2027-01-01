@@ -17,6 +17,7 @@ import SeoLocalZones from "@/components/seo-local/SeoLocalZones.astro";
 import WebMock from "@/components/diseno-web/WebMock.astro";
 import WebTileArt from "@/components/diseno-web/WebTileArt.astro";
 import { disenoWeb, tierFrom } from "@/data/services";
+import { laRinconadaLink } from "@/data/municipality-pages";
 import { internalLinksBySource } from "@/data/internal-links";
 import { SITE_PROOF } from "@/data/site";
 import { STORE_FROM, STORE_FINAL_PRICE_NOTE } from "@/data/store-offer";
@@ -319,7 +320,8 @@ const proofItems = [
     <SectionContainer>
       <SeoLocalNap
         headingId="nap-title"
-        keyword="Diseño web desde La Rinconada, Sevilla"
+        keyword="Dónde trabajo: dirección y teléfono"
+        link={laRinconadaLink}
       />
     </SectionContainer>
   </Fragment>

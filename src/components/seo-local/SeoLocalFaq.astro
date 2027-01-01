@@ -1,69 +1,99 @@
 ---
-import BookingButton from "@/components/BookingButton.astro"
-import SectionHeading from "@/components/seo-local/SectionHeading.astro"
-import "@/styles/template.css"
-import type { AccentTitle, FaqItem } from "./types"
+import BookingButton from "@/components/BookingButton.astro";
+import SectionHeading from "@/components/seo-local/SectionHeading.astro";
+import "@/styles/template.css";
+import type { AccentTitle, FaqItem } from "./types";
 
 interface Props {
-  headingId: string
-  keyword: string
-  title: AccentTitle
-  lede?: string
-  answer?: string
-  faqs: FaqItem[]
-  ctaLabel?: string
+  headingId: string;
+  keyword?: string;
+  title: AccentTitle;
+  lede?: string;
+  answer?: string;
+  faqs: FaqItem[];
+  ctaLabel?: string;
 }
 
-const { headingId, keyword, title, lede, answer, faqs, ctaLabel = "Reservar una llamada" } = Astro.props
+const {
+  headingId,
+  keyword,
+  title,
+  lede,
+  answer,
+  faqs,
+  ctaLabel = "Reservar una llamada",
+} = Astro.props;
 
 const splitAnswer = (answer: string) => {
-  const match = answer.match(/^[\s\S]*?[.!?](?=\s|$)/)
-  if (!match) return { lead: answer, context: [] as string[] }
-  const rest = answer.slice(match[0].length).trim()
+  const match = answer.match(/^[\s\S]*?[.!?](?=\s|$)/);
+  if (!match) return { lead: answer, context: [] as string[] };
+  const rest = answer.slice(match[0].length).trim();
   return {
     lead: match[0],
-    context: rest ? rest.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean) : [],
-  }
-}
+    context: rest
+      ? rest
+          .split(/\n\s*\n/)
+          .map((paragraph) => paragraph.trim())
+          .filter(Boolean)
+      : [],
+  };
+};
 ---
 
 <section class="faq" aria-labelledby={headingId}>
   <div class="faq-intro">
-    <SectionHeading id={headingId} keyword={keyword} title={title} class="faq-display" answer={answer} />
+    <SectionHeading
+      id={headingId}
+      keyword={keyword}
+      title={title}
+      class="faq-display"
+      answer={answer}
+    />
     {lede && <p class="lede">{lede}</p>}
     <BookingButton label={ctaLabel} />
   </div>
 
   <div class="faq-list">
-    {
-      faqs.map((faq) => (
-        <details>
-          <summary>
-            <span class="question">{faq.q}</span>
-            <svg class="indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
-              <path d="M5 12h14"></path>
-              <path class="vertical" d="M12 5v14"></path>
-            </svg>
-          </summary>
-          <div class="answer">
-            <p><strong>{splitAnswer(faq.a).lead}</strong></p>
-            {splitAnswer(faq.a).context.map((paragraph) => <p>{paragraph}</p>)}
-            {
-              faq.links && faq.links.length > 0 && (
-                <p class="answer-links">
-                  {faq.links.map((link, index) => (
-                    <Fragment>
-                      {index > 0 && <span aria-hidden="true"> · </span>}
-                      <a class="tpl-link" href={link.href}>{link.label}</a>
-                    </Fragment>
-                  ))}
-                </p>
-              )
-            }
-          </div>
-        </details>
-      ))
-    }
+    {faqs.map((faq) => (
+      <details>
+        <summary>
+          <span class="question">{faq.q}</span>
+          <svg
+            class="indicator"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12h14"></path>
+            <path class="vertical" d="M12 5v14"></path>
+          </svg>
+        </summary>
+        <div class="answer">
+          <p>
+            <strong>{splitAnswer(faq.a).lead}</strong>
+          </p>
+          {splitAnswer(faq.a).context.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          {faq.links && faq.links.length > 0 && (
+            <p class="answer-links">
+              {faq.links.map((link, index) => (
+                <Fragment>
+                  {index > 0 && <span aria-hidden="true"> · </span>}
+                  <a class="tpl-link" href={link.href}>
+                    {link.label}
+                  </a>
+                </Fragment>
+              ))}
+            </p>
+          )}
+        </div>
+      </details>
+    ))}
   </div>
 </section>
 

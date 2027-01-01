@@ -11,6 +11,7 @@ import {
 } from "./lib/ai-discovery-contract.mjs";
 import { services } from "../src/data/services.ts";
 import { niches } from "../src/data/niches.ts";
+import { municipalityPages } from "../src/data/municipality-pages.ts";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const errors = [];
@@ -50,7 +51,14 @@ const faqJson = await readJson("ai/faq.json");
 if (aiTxt !== null && robotsTxt !== null)
   errors.push(...aiTxtFailures({ aiTxt, robotsTxt }));
 
-if (summary) errors.push(...priceFailures({ summary, services, niches }));
+if (summary)
+  errors.push(
+    ...priceFailures({
+      summary,
+      services: [...services, ...municipalityPages],
+      niches,
+    }),
+  );
 
 let pageCount = 0;
 if (faqJson) {
