@@ -110,10 +110,10 @@ test("batch A review fixes: singular opinion, caption attached to grid, balanced
   );
   assert.match(bento, /caption = "Ejemplo ilustrativo"/);
   assert.match(bento, /class="bento-caption"/);
-  assert.match(route, /<svg viewBox="0 40 360 150"/);
+  assert.match(route, /<svg\s+viewBox="0 40 360 150"/);
   assert.doesNotMatch(
     route,
-    /<circle cx="28" cy="(24|65|106)" r="7" class="soft">/,
+    /<circle\s+cx="28"\s+cy="(24|65|106)"\s+r="7"\s+class="soft"/,
   );
 });
 
@@ -127,7 +127,7 @@ test("T4: process section shows the real person, a timeline without numerals and
 
   assert.match(
     route,
-    /text: "Hablas con quien hace el trabajo", accent: "quien hace el trabajo"/,
+    /text: "Hablas con quien hace el trabajo",\s*accent: "quien hace el trabajo"/,
   );
   assert.match(cycle, /instrument-serif\/400-italic\.css/);
   assert.match(proc, /import \{ Image \} from "astro:assets"/);
@@ -593,7 +593,7 @@ test("T8: llms.txt carries the real offer, schema opts in to two monthly offers,
   );
   assert.match(
     route,
-    /<SeoLocalNap\s+headingId="nap-title"\s+keyword="SEO local desde La Rinconada, Sevilla"/,
+    /<SeoLocalNap\s+headingId="nap-title"\s+keyword="Consultora SEO en La Rinconada: dirección y teléfono"/,
   );
   assert.match(
     nap,

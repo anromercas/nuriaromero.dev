@@ -12,7 +12,7 @@
 
 ## 4. Seville pages
 
-- [ ] 4.1 [NRD-806 app] Approved address headings and link on both Seville pages; tests: template and NAP tests, check-seo-16 baseline (SCseo-local-page-1..4, SCdiseno-web-page-1)
+- [x] 4.1 [NRD-806 app] Approved address headings and link on both Seville pages; tests: template and NAP tests, check-seo-16 baseline (SCseo-local-page-1..4, SCdiseno-web-page-1)
 
 ## 5. Tracking
 

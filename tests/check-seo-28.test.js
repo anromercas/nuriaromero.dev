@@ -68,7 +68,7 @@ function page({
   return `<html><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body><main>
 <section id="precios" aria-labelledby="planes-title"><h2 id="planes-title">${h2}</h2><p data-direct-answer>El SEO local tiene dos planes.</p>${plans}</section>
 <section>${details}</section>
-<section class="nap" aria-labelledby="nap-title"><h2 id="nap-title">SEO local desde La Rinconada, Sevilla</h2>${napAnswer ? `<p class="tpl-answer nap-answer" data-direct-answer>${napAnswer}</p>` : ""}<address><div><p class="name">${napName}</p><p>${napAddress}</p><p><a href="${napTel}">${napPhone}</a></p></div></address></section>
+<section class="nap" aria-labelledby="nap-title"><h2 id="nap-title">Consultora SEO en La Rinconada: dirección y teléfono</h2>${napAnswer ? `<p class="tpl-answer nap-answer" data-direct-answer>${napAnswer}</p>` : ""}<address><div><p class="name">${napName}</p><p>${napAddress}</p><p><a href="${napTel}">${napPhone}</a></p></div></address></section>
 </main></body></html>`;
 }
 const run = (html) => seoLocalQueryFailures({ html, tiers: TIERS, site: SITE });
@@ -357,8 +357,8 @@ test("every form of the home term anywhere in the NAP block fails AC2 showing th
   const spots = {
     heading: (html, p) =>
       html.replace(
-        "La Rinconada, Sevilla</h2>",
-        `La Rinconada, Sevilla, ${p}</h2>`,
+        "dirección y teléfono</h2>",
+        `dirección y teléfono, ${p}</h2>`,
       ),
     address: (html, p) =>
       html.replace(SITE.address.full, `${SITE.address.full} ${p}`),
