@@ -28,6 +28,14 @@ A price with `€/mes` is a monthly plan and stays as it is; any other plan card
 
 At 320 px the card content is about 237 px wide with a 29.75 px price at 100 % and 199 px with 34 px at 200 %. `Desde 499 € + IVA` needs two lines in both cases by estimate, and wraps at ordinary spaces. The browser check confirms it; if it takes three lines, ask the Tech Lead and do not shrink the text (NRD-616).
 
+### D5 The word limit of /automatizaciones/ goes from 890 to 891
+
+With the Google rating and the NRD-456 link, the page was at exactly 890 words (NRD-784), and «Desde» adds one. The limit moves by that one word and the 900 of check-seo-17 stays. Cutting a word would edit `src/data/**` or `src/pages/**`, which this story cannot touch; leaving «Desde» out of the count would hide visible text and need a `<span>`.
+
+### D6 Touched files are formatted whole
+
+CI runs Prettier on every changed file, and `SeoLocalPlans.astro` and `check-seo-02.mjs` were not formatted on `develop`. They are formatted whole, with no other change than the ones of this design, and the markup reference follows the new format.
+
 ## Files
 
 All in layer `app`, task 1.1. `DESIGN.md` is a shared path.
@@ -39,8 +47,9 @@ All in layer `app`, task 1.1. `DESIGN.md` is a shared path.
 | `src/components/seo-local/SeoLocalPlans.astro` | modify: import and `{planPriceLabel(tier.from)}` |
 | `scripts/lib/price-card-contract.mjs` | create: `priceCardFailures` |
 | `scripts/check-seo-02.mjs` | modify: call it for every built page |
-| `tests/fixtures/seo-local-plans.markup.txt` | modify: only the import and the price expression |
-| `tests/google-reviews-production-build.test.js` | modify: the NRD-784 price regex (line 242) expects «Desde»; new case for the built cards |
+| `tests/fixtures/seo-local-plans.markup.txt` | modify: the import, the price expression and the Prettier format of the component (D6) |
+| `tests/google-reviews-production-build.test.js` | modify: the NRD-784 price regex (line 242) expects «Desde»; new case for the built cards; the word limit test expects at most 891 (D5) |
+| `tests/automatizaciones-template.test.js` | modify: the word limit (line 411) is 891 (D5) |
 | `DESIGN.md` | modify: «Plan cards» says a one-time price starts with «Desde» and a monthly one does not |
 
 Do not edit `src/data/**`, `src/pages/**`, `package.json`, `tests/template-components.test.js` or `tests/single-price-source.test.js`.
@@ -76,7 +85,8 @@ Items 1 to 4 go in `tests/nrd-791-price-card-from.test.js`. Observe RED on 1, 2,
 3. AC4, SCprice-display-7. `/automatizaciones/` with no card, or with only a monthly one, fails naming the route; `/seo-local-sevilla/` with only monthly cards does not.
 4. AC5, SCprice-display-4. `pageSources["/seo-local-sevilla/"]` holds neither the component nor `src/lib/plan-price.ts`. It may already pass.
 5. AC1, AC2, SCprice-display-1, SCprice-display-2. In `tests/google-reviews-production-build.test.js`, the card prices of the seven built pages equal the lists of the spec.
-6. AC3, SCprice-display-3. Browser check below; `tests/nrd-616-plan-price-zoom.test.js` and `tests/nrd-579-price-no-wrap.test.js` pass unedited.
+6. SCautomatizaciones-page-1, SCautomatizaciones-page-2. The NRD-784 word limit test of `tests/google-reviews-production-build.test.js` is RED at 891 with «Desde»; its limit and the one of `tests/automatizaciones-template.test.js` become 891. Its title carries `NRD-791 SCautomatizaciones-page-1 SCautomatizaciones-page-2` and says 891.
+7. AC3, SCprice-display-3. Browser check below; `tests/nrd-616-plan-price-zoom.test.js` and `tests/nrd-579-price-no-wrap.test.js` pass unedited.
 
 Then `pnpm build`, `pnpm check:seo:dist` (word budgets in check-seo-17 gain up to three words) and `pnpm check:reflow:dist`. To see the check fail, remove «Desde» from one card of `dist/automatizaciones/index.html`, run `node scripts/check-seo-02.mjs`, then build again.
 
@@ -100,6 +110,7 @@ ADR 0003 (data in `src/data`), 0005 (SEO checks), 0006 (TDD), 0017 (update dates
 - [A future one-time price that is fixed would also say «Desde»] -> that story adds a field to the data; today there is none.
 - [PR 388 adds a page with one-time and monthly prices] -> it uses `PricingCard`, which this story and its check do not read.
 - [NRD-793 changes the same cards] -> it goes after this story.
+- [`/automatizaciones/` is again at its exact limit, 891] -> NRD-793 adds «+ IVA» there and has to set its own count, under 900.
 
 ## UI spec
 

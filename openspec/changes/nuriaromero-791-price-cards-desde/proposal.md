@@ -21,6 +21,7 @@ None.
 ### Modified Capabilities
 
 - `price-display`: two added requirements, one for the text of the plan card price and one for its build check.
+- `automatizaciones-page`: the word limit with the Google rating and the post link goes from 890 to 891, for the word «Desde».
 
 ## Impact
 
