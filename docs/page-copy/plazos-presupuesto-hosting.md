@@ -62,7 +62,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Con tus textos, fotos y logo, una landing está lista en 24 o 48 horas y una web de hasta 5 páginas, en una o dos semanas como mucho.
+> Desde que tengo tus textos, fotos y logo, una landing está lista en 24 o 48 horas y una web de hasta 5 páginas, en una o dos semanas como mucho.
 
 ### T4. Plazo, pregunta «¿Cuánto se tarda?»
 
@@ -118,7 +118,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Cuando todo está en marcha, sigo a tu lado para dudas, cambios y mejoras. Para ampliar tu web y llegar a más clientes, tienes el plan SEO Local Pro. En el resto de proyectos, ampliamos por fases, y cada fase llega con su propio precio cerrado antes de empezar.
+> Cuando todo está en marcha, sigo a tu lado para dudas, cambios y mejoras. Si tienes una web de negocio y quieres ampliarla para llegar a más clientes, está el plan SEO Local Pro. En el resto de proyectos, ampliamos por fases, y cada fase llega con su propio precio cerrado antes de empezar.
 
 ### T8. Hosting, pregunta «¿Cuánto cuesta hacer una página web?»
 
@@ -132,7 +132,7 @@ Texto actual:
 
 Texto propuesto:
 
-> El dominio lo pagas tú directamente. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago.
+> El dominio lo pagas tú directamente. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago, y lo pagas tú.
 
 ### T9. Hosting, «La web es tuya»
 
@@ -146,7 +146,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Configuro el dominio y el hosting a tu nombre y te doy todos los accesos. El dominio lo pagas tú; el coste del hosting depende de cómo sea la web. Si un día quieres cambiar de profesional, te llevas tu web sin pedir permiso a nadie.
+> Configuro el dominio y el hosting a tu nombre y te doy todos los accesos. El dominio lo pagas tú y, si el hosting es de pago, también. Si un día quieres cambiar de profesional, te llevas tu web sin pedir permiso a nadie.
 
 ### T10. WordPress o a medida, primer párrafo de la respuesta
 
@@ -162,7 +162,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Depende de ti: trabajo con las dos. WordPress, un gestor de contenidos, te encaja si ya lo conoces o si tú o tu equipo vais a hacer los cambios, y necesita un hosting de pago. A una web a medida se le puede añadir un panel para publicar.
+> Depende de ti: trabajo con las dos. WordPress, un gestor de contenidos, te encaja si ya lo conoces o si tú o tu equipo vais a hacer los cambios, y necesita un hosting de pago, que pagas tú. A una web a medida se le puede añadir un panel para publicar.
 
 ## Textos propuestos: posts publicados
 
@@ -180,7 +180,7 @@ Texto actual:
 
 Texto propuesto:
 
-> El dominio lo pagas tú directamente, a tu nombre. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago.
+> El dominio lo pagas tú directamente, a tu nombre. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago, y lo pagas tú.
 
 ### T12. Hosting, explicación del esquema de gastos
 
@@ -208,7 +208,7 @@ Texto actual:
 
 Texto propuesto:
 
-> El dominio lo pagas al proveedor, a tu nombre y cada año. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago. No pongo aquí las cuotas porque dependen del proveedor que elijas y cambian con el tiempo; lo que sí te pido es que lo tengas todo a tu nombre.
+> El dominio lo pagas al proveedor, a tu nombre y cada año. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago, y lo pagas tú. No pongo aquí las cuotas porque dependen del proveedor que elijas y cambian con el tiempo; lo que sí te pido es que lo tengas todo a tu nombre.
 
 ### T14. Después del soporte, gastos de cada año
 
@@ -222,7 +222,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Después del primer mes de soporte, para ampliar la web y llegar a más clientes tienes el plan SEO Local Pro.
+> El mantenimiento (actualizar la web y resolver dudas después del primer mes de soporte) se presupuesta aparte, según lo que necesites. Para ampliar la web y llegar a más clientes tienes el plan SEO Local Pro, que es opcional y mensual.
 
 ### T15. Después del soporte, fila de la tabla del ejemplo
 
@@ -236,7 +236,9 @@ Texto actual:
 
 Texto propuesto:
 
-> | Ampliar la web después del primer mes de soporte | Con el plan SEO Local Pro |
+> | Mantenimiento después del primer mes de soporte | Se presupuesta aparte |
+>
+> | Ampliar la web para llegar a más clientes (opcional) | Plan SEO Local Pro, mensual |
 
 ### T16. Hosting, fila y cierre de la tabla del ejemplo
 
@@ -252,7 +254,7 @@ Texto actual (fila de la tabla):
 
 Texto propuesto (fila de la tabla):
 
-> | Cuota del dominio y del hosting | Al proveedor, a tu nombre; la del hosting depende de cómo sea la web |
+> | Cuota del dominio y, si es de pago, del hosting | La pagas al proveedor, a tu nombre |
 
 Texto actual (frase bajo la tabla):
 
@@ -260,7 +262,7 @@ Texto actual (frase bajo la tabla):
 
 Texto propuesto (frase bajo la tabla):
 
-> el dominio lo pagas directamente al proveedor, y el coste del hosting depende de cómo sea la web.
+> el dominio y, si es de pago, el hosting los pagas directamente al proveedor.
 
 ### T17. Hosting, pregunta «¿Cuánto cuesta subir una página web?»
 
@@ -274,7 +276,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Para tener una web en internet pagas cada año el dominio, a tu nombre. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago. No pongo cifra porque cambia según el proveedor y el plan que elijas.
+> Para tener una web en internet pagas cada año el dominio, a tu nombre. El coste del hosting depende de cómo sea la web: con WordPress necesitas uno de pago, y lo pagas tú. No pongo cifra porque cambia según el proveedor y el plan que elijas.
 
 ### T18. Plazo, pregunta «¿Es necesario pagar para tener una página web?»
 
@@ -304,7 +306,7 @@ Texto actual:
 
 Texto propuesto:
 
-> e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y el coste del hosting depende de cómo sea la web).
+> e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y, si el hosting es de pago, también).
 
 ### T20. Hosting, web para clínicas
 
@@ -318,7 +320,7 @@ Texto actual:
 
 Texto propuesto:
 
-> parte de 399 €, e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y el coste del hosting depende de cómo sea la web). El precio se cierra por escrito antes de empezar, así que sabes exactamente en qué se traduce esa cifra.
+> parte de 399 €, e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y, si el hosting es de pago, también). El precio se cierra por escrito antes de empezar, así que sabes exactamente en qué se traduce esa cifra.
 
 ### T21. Hosting, web para comercios
 
@@ -332,7 +334,7 @@ Texto actual:
 
 Texto propuesto:
 
-> Una web de catálogo (fotos, precios y encargos por WhatsApp) parte de 399 €, e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y el coste del hosting depende de cómo sea la web).
+> Una web de catálogo (fotos, precios y encargos por WhatsApp) parte de 399 €, e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y, si el hosting es de pago, también).
 
 ### T22. Hosting, web para despachos y gestorías
 
@@ -346,7 +348,7 @@ Texto actual:
 
 Texto propuesto:
 
-> e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y el coste del hosting depende de cómo sea la web), con presupuesto cerrado por escrito antes de empezar.
+> e incluye la creación y configuración del dominio y el hosting (quedan a tu nombre; el dominio lo pagas tú y, si el hosting es de pago, también), con presupuesto cerrado por escrito antes de empezar.
 
 ## Hosting gratuito
 
@@ -360,6 +362,8 @@ Fecha de consulta de todas las páginas: 2027-01-02.
 | Cloudflare | [Acuerdo de suscripción](https://www.cloudflare.com/terms/) | No he encontrado ni una prohibición del uso comercial ni una frase que lo admita. En los servicios gratuitos no permite recoger ni tratar datos de tarjetas de crédito |
 | Vercel | [Condiciones del servicio](https://vercel.com/legal/terms) (actualizadas el 2026-10-19) | **No lo admite:** el plan gratuito (Hobby) es solo «for your personal or non-commercial use» |
 | GitHub Pages | [Límites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) | **No lo admite** como alojamiento gratuito para llevar un negocio online, una tienda o una web dirigida sobre todo a transacciones comerciales |
+
+Ojo: un informe de cliente ya publicado (`public/informes/centro-amara-9a50b0fdb3cb/index.html`, fechado el 2026-09-29) afirma que Netlify ofrece un plan gratuito, sin cuota mensual, para la web de un centro de psicología. No es una condición oficial del proveedor, así que no cambia el resultado de arriba; conviene que decidas si ese informe se revisa.
 
 Si quieres que la web diga que el hosting puede ser gratuito, hace falta que elijas proveedor y que él lo confirme por escrito (por ejemplo, preguntando a Netlify o a Cloudflare). Con esa confirmación se redactaría la frase.
 
@@ -387,6 +391,7 @@ Si quieres que la web diga que el hosting puede ser gratuito, hace falta que eli
 ## Dudas que la decisión no resuelve
 
 - **Hosting gratuito:** qué proveedor, y si te vale su confirmación por escrito.
-- **Cambios sueltos después del soporte:** la decisión habla de ampliar la web (plan SEO Local Pro), no de qué pasa con un cambio puntual o con el mantenimiento. T6 y T14 no lo prometen ni lo presupuestan.
-- **Sobre mí:** esa página habla de todos tus servicios. Con T5, el plazo de 24 horas laborables para el presupuesto se lee también para tiendas y software. Si solo vale para webs, dilo.
+- **Quién paga un hosting de pago:** tu tabla dice que el dominio lo paga el cliente y que WordPress necesita un hosting de pago, pero no quién lo paga. Las frases publicadas hoy dicen que lo paga el cliente, y T8 a T11, T13, T16, T17 y T19 a T22 lo mantienen salvo que digas otra cosa. La decisión es tuya.
+- **Mantenimiento y cambios sueltos después del soporte:** la decisión habla de ampliar la web (plan SEO Local Pro), no del mantenimiento ni de un cambio puntual. En el post, T14 y T15 mantienen lo publicado hoy (el mantenimiento se presupuesta aparte) y añaden SEO Local Pro como opción mensual; en T15 la fila actual se queda y se suma otra. T6 no menciona los cambios puntuales. Dime si el mantenimiento se sigue presupuestando aparte.
+- **Sobre mí:** esa página habla de todos tus servicios. Con T5, el plazo de 24 horas laborables para el presupuesto se lee también para tiendas y software; si solo vale para webs, dilo. T7 limita SEO Local Pro a las webs de negocio y deja las fases para el resto de proyectos.
 - **Otras webs:** no hay plazo para una web de más de 5 páginas o con reservas.
