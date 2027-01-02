@@ -25,6 +25,7 @@
       "odd/",
       "openspec/",
       "seo/ranks/",
+      "seo/geo/",
       ".github/workflows/",
       ".gitignore",
       "README.md",
